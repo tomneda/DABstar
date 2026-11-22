@@ -51,6 +51,11 @@ TiiManager::TiiManager(const SResourceConfig& cfg, QObject* parent)
   assert(mpLblTii != nullptr);
   assert(mpLblTiiDetails != nullptr);
 
+  // reserve enough width for the longest expected detail text (see _show_tii_in_header()), otherwise it is cut off
+  mpLblTiiDetails->ensurePolished();
+  const i32 detailsWidth = mpLblTiiDetails->fontMetrics().horizontalAdvance(QSL("888.8 km WSW · TII 88-88 · 88/88"));
+  mpLblTiiDetails->setMinimumWidth(std::max(mpLblTiiDetails->minimumWidth(), detailsWidth + 4));
+
   mTiiIndexCntTimer.setSingleShot(true);
   mTiiIndexCntTimer.setInterval(2000);  // cTiiIndexCntTimeoutMs
   connect(&mTiiIndexCntTimer, &QTimer::timeout, this, &TiiManager::_slot_tii_index_cnt_timeout);
