@@ -44,8 +44,8 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   Settings::EnsembleList::ledPathToScan.register_widget_and_update_ui_from_setting(ui->ledPathToScan, QDir::homePath());
 
   ui->teScanResult->setAcceptRichText(true);
-  ui->progressBar->setValue(0);
-  ui->progressBar->setStyleSheet("color: #bbb");
+  ui->progScan->setValue(0);
+  ui->progScan->setStyleSheet("color: #bbb");
 
   _setup_ui_regarding_list_mode();
 
@@ -103,11 +103,11 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   Settings::EnsembleList::cbShowELNoSignals.register_widget_and_update_ui_from_setting(ui->cbShowELNoSignals, 2);
   Settings::EnsembleList::cbShowELNewEntries.register_widget_and_update_ui_from_setting(ui->cbShowELNewEntries, 2);
   Settings::EnsembleList::cbShowELValidSignals.register_widget_and_update_ui_from_setting(ui->cbShowELValidSignals, 2);
-  Settings::EnsembleList::spMinFileSizeMB.register_widget_and_update_ui_from_setting(ui->spMinFileSizeMB, 100);
-  Settings::EnsembleList::spMinFileSizeEtiMB.register_widget_and_update_ui_from_setting(ui->spMinFileSizeEtiMB, 10);
+  Settings::EnsembleList::spMinFileSizeMB.register_widget_and_update_ui_from_setting(ui->sbMinFileSizeMB, 100);
+  Settings::EnsembleList::spMinFileSizeEtiMB.register_widget_and_update_ui_from_setting(ui->sbMinFileSizeEtiMB, 10);
 
   // the size hint of the spin boxes contains quite some unused space, the minimum size hint fits the text (prefix, max. value, suffix) well
-  for (QSpinBox* const pSpinBox : { ui->spMinFileSizeMB, ui->spMinFileSizeEtiMB })
+  for (QSpinBox* const pSpinBox : { ui->sbMinFileSizeMB, ui->sbMinFileSizeEtiMB })
   {
     pSpinBox->ensurePolished();
     pSpinBox->setFixedWidth(pSpinBox->minimumSizeHint().width());
@@ -436,7 +436,7 @@ void EnsembleList::slot_decoded_data_status(const SScanResultEL& iResult)
   {
     assert(iResult.nrPackets > 0);
     assert(iResult.curPacketIdx < iResult.nrPackets);
-    ui->progressBar->setValue((iResult.curPacketIdx + 1) * 1000 / iResult.nrPackets);
+    ui->progScan->setValue((iResult.curPacketIdx + 1) * 1000 / iResult.nrPackets);
   }
 
   const EnsembleListDB::SDbEntryData& ed = static_cast<const EnsembleListDB::SDbEntryData&>(iResult);
@@ -537,7 +537,7 @@ void EnsembleList::_stop_scan_process()
 
   mIndentGlobal = 0;
   mIsScanning = false;
-  ui->progressBar->setValue(0);
+  ui->progScan->setValue(0);
   ui->btnScanStart->setText("Auto scan");
   ui->btnScanStart->setStyleSheet(get_bg_style_sheet(cBgColorAutoScanInactive, Qt::white));
   ui->cbShowELNoSignals->setEnabled(true);
@@ -666,8 +666,8 @@ void EnsembleList::_slot_handle_add_files_in_path()
 
   QDirIterator it(startPath, QDir::Files, QDirIterator::Subdirectories);
 
-  const i64 minFileSizeSample = std::max((i64)ui->spMinFileSizeMB->value() * 1024 * 1024, cMinFileSize);
-  const i64 minFileSizeEti = std::max((i64)ui->spMinFileSizeEtiMB->value() * 1024 * 1024, cMinFileSize);
+  const i64 minFileSizeSample = std::max((i64)ui->sbMinFileSizeMB->value() * 1024 * 1024, cMinFileSize);
+  const i64 minFileSizeEti = std::max((i64)ui->sbMinFileSizeEtiMB->value() * 1024 * 1024, cMinFileSize);
   i32 fileCount = 0;
 
   _log_to_result_display(ELogType::INFOACK, QSL("Adding files to list (may take a while) ..."));

@@ -84,7 +84,7 @@
     </layout>
    </item>
    <item>
-    <widget class="QProgressBar" name="progressBar">
+    <widget class="QProgressBar" name="progScan">
      <property name="maximumSize">
       <size>
        <width>16777215</width>
@@ -109,7 +109,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QWidget" name="ContainerFilter" native="true">
+    <widget class="QWidget" name="containerFilter" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_4">
       <item>
        <widget class="QPushButton" name="btnResetDataBase">
@@ -326,7 +326,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QSpinBox" name="spMinFileSizeMB">
+       <widget class="QSpinBox" name="sbMinFileSizeMB">
         <property name="toolTip">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Minimum file size in MB for sample data files&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Files smaller than 4 MB are always ignored.&lt;/p&gt;&lt;p&gt;Increase this value to exclude files with too short a playback duration.&lt;/p&gt;&lt;p&gt;This value does not apply to ETI files, see the spin box on the right.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
@@ -351,7 +351,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QSpinBox" name="spMinFileSizeEtiMB">
+       <widget class="QSpinBox" name="sbMinFileSizeEtiMB">
         <property name="toolTip">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Minimum file size in MB for ETI files&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Files smaller than 4 MB are always ignored.&lt;/p&gt;&lt;p&gt;ETI files have a much lower data rate than sample data files (about 15 MB per minute), so they have their own minimum file size.&lt;/p&gt;&lt;p&gt;Increase this value to exclude files with too short a playback duration.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>

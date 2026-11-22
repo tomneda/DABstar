@@ -175,7 +175,7 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   connect(ui->btnEpg, &QPushButton::clicked, this, &DabRadio::_slot_handle_epg_button);
   connect(ui->btnJournaline, &QPushButton::clicked, this, &DabRadio::_slot_handle_journaline_button);
   connect(this, &DabRadio::signal_dab_processor_started, mpSpectrumViewer.get(), &SpectrumViewer::slot_update_settings);
-  connect(ui->configButton, &QPushButton::clicked, this, &DabRadio::_slot_handle_config_button);
+  connect(ui->btnConfig, &QPushButton::clicked, this, &DabRadio::_slot_handle_config_button);
 
   _initialize_and_start_timers();
 
@@ -1409,7 +1409,7 @@ void DabRadio::_initialize_epg_mot_handler()
 {
   EpgMotHandler::SResourceConfig cfg;
   cfg.pConfig           = mpConfig.get();
-  cfg.pPictureLabel     = ui->pictureLabel;
+  cfg.pPictureLabel     = ui->lblPicture;
   cfg.pBtnOpenPicFolder = ui->btnOpenPicFolder;
   cfg.pBtnDlText        = ui->btnDlText;
   cfg.pOpenFileDialog   = &mOpenFileDialog;
@@ -1804,11 +1804,11 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(mpConfig.get(), &Configuration::signal_handle_dc_and_iq_corr, this, &DabRadio::slot_handle_dc_and_iq_corr);
   connect(mpConfig->cbTestTone, &QPushButton::clicked, mpAudioManager.get(), &AudioManager::slot_set_test_tone);
   connect(mpConfig->sbPeakLevelDelay, &QSpinBox::valueChanged, mpAudioManager.get(), &AudioManager::slot_update_peak_level_delay);
-  connect(mpConfig->resetButton, &QPushButton::clicked, this, &DabRadio::_slot_handle_reset_button);
+  connect(mpConfig->btnResetSync, &QPushButton::clicked, this, &DabRadio::_slot_handle_reset_button);
   connect(mpConfig->btnSetToDefaults, &QPushButton::clicked, this, &DabRadio::_slot_handle_set_to_defaults_button);
   connect(ui->btnDumpRaw, &QPushButton::clicked, this, &DabRadio::_slot_handle_source_dump_button);
   connect(ui->btnDumpEti, &QPushButton::clicked, this, &DabRadio::_slot_handle_eti_button);
-  connect(mpConfig->loadTableButton, &QPushButton::clicked, this, &DabRadio::slot_load_table);
+  connect(mpConfig->btnLoadTiiTable, &QPushButton::clicked, this, &DabRadio::slot_load_table);
   connect(mpConfig->cmbSoundOutput, qOverload<i32>(&QComboBox::activated), this, &DabRadio::slot_set_stream_selector);
   connect(mpConfig.get(), &Configuration::signal_coordinates_changed, this, [this]() { _get_local_position_from_config(mLocalPos); mpTiiManager->set_local_pos(mLocalPos); });
   connect(mpConfig->cbUseDcAvoidance, &QCheckBox::clicked, this, &DabRadio::slot_handle_dc_avoidance_algorithm);

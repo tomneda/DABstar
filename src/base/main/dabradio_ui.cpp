@@ -216,7 +216,7 @@ void DabRadio::_initialize_ui_elements()
   // setup styles and colors of controls
   ui->btnMuteAudio->setStyleSheet(get_bg_style_sheet(0xFF3C3C));       // red      — mute (warning)
   ui->btnDeviceWidget->setStyleSheet(get_bg_style_sheet(0x38A8C0));    // cyan     — hardware device
-  ui->configButton->setStyleSheet(get_bg_style_sheet(0x509B50));       // green    — settings
+  ui->btnConfig->setStyleSheet(get_bg_style_sheet(0x509B50));          // green    — settings
   ui->btnTechDetails->setStyleSheet(get_bg_style_sheet(0xD8C040));     // yellow   — info panel
   ui->btnSpectrumScope->setStyleSheet(get_bg_style_sheet(0x9050C8));   // purple   — spectrum view
   ui->btnPrevService->setStyleSheet(get_bg_style_sheet(0xC86128));     // orange   — navigate prev
@@ -299,7 +299,7 @@ void DabRadio::_initialize_indicator_buttons()
 
   WindowVisibilityWatcher::bind(mpTiiManager->get_widget(), ui->btnTii);
   WindowVisibilityWatcher::bind(mpEnsembleList->get_widget(), ui->btnEnsembleList);
-  WindowVisibilityWatcher::bind(mpConfig.get(), ui->configButton);
+  WindowVisibilityWatcher::bind(mpConfig.get(), ui->btnConfig);
 
   mpDeviceWindowWatcher = WindowVisibilityWatcher::bind(mpInputDevice ? mpInputDevice->get_widget() : nullptr, ui->btnDeviceWidget);
   connect(mpDeviceWindowWatcher, &WindowVisibilityWatcher::signal_visibility_changed, [this](bool visible) {
@@ -722,8 +722,8 @@ void DabRadio::_slot_set_static_button_style()
   ui->btnMap->setFixedSize(QSize(32, 32));
   ui->btnDeviceWidget->setFixedSize(QSize(32, 32));
   ui->btnSpectrumScope->setFixedSize(QSize(32, 32));
-  ui->configButton->setIconSize(QSize(24, 24));
-  ui->configButton->setFixedSize(QSize(32, 32));
+  ui->btnConfig->setIconSize(QSize(24, 24));
+  ui->btnConfig->setFixedSize(QSize(32, 32));
   ui->btnFib->setFixedSize(QSize(32, 32));
   ui->btnTii->setFixedSize(QSize(32, 32));
   ui->btnCir->setFixedSize(QSize(32, 32));

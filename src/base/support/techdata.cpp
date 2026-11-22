@@ -203,11 +203,11 @@ void TechData::slot_show_fm(i32 freq) const
   if (freq == -1)
   {
     lblFmFrequency->hide();
-    fmLabel->hide();
+    lblFmCaption->hide();
   }
   else
   {
-    fmLabel->show();
+    lblFmCaption->show();
     lblFmFrequency->show();
     QString f = QString::number(freq);
     f.append(" kHz");

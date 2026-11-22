@@ -364,7 +364,7 @@
             </widget>
            </item>
            <item row="13" column="1">
-            <widget class="QLabel" name="lblBER">
+            <widget class="QLabel" name="lblBer">
              <property name="toolTip">
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bit Error Rate (BER)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Bit Error Rate of the FIC before the Viterbi decoder.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>

@@ -301,7 +301,7 @@ void SpectrumViewer::show_fic_ber(const f32 ber) const
 {
   if (!myFrame.isHidden())
   {
-    lblBER->setText(QSL("%1").arg(ber, 0, 'e', 1));
+    lblBer->setText(QSL("%1").arg(ber, 0, 'e', 1));
   }
 }
 

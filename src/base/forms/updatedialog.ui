@@ -47,7 +47,7 @@
      <item>
       <layout class="QVBoxLayout" name="verticalLayout">
        <item>
-        <widget class="QLabel" name="versionLabel">
+        <widget class="QLabel" name="lblVersion">
          <property name="text">
           <string notr="true">Version information</string>
          </property>
@@ -61,7 +61,7 @@
     </layout>
    </item>
    <item>
-    <widget class="QTextBrowser" name="releaseNotes"/>
+    <widget class="QTextBrowser" name="tbReleaseNotes"/>
    </item>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_2">

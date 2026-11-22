@@ -91,18 +91,18 @@ Configuration::Configuration(DabRadio* ipRI) :
   connect(btnSelectBasePath, &QPushButton::clicked, this, &Configuration::_slot_select_base_path);
   connect(cbDoDcCorrOnly, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_corr);
   connect(cbDoDcAndIqCorr, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_and_iq_corr);
-  connect(leLatitudeVal, &QLineEdit::editingFinished, this, &Configuration::_slot_coordinate_edited);
-  connect(leLongitudeVal, &QLineEdit::editingFinished, this, &Configuration::_slot_coordinate_edited);
+  connect(ledLatitudeVal, &QLineEdit::editingFinished, this, &Configuration::_slot_coordinate_edited);
+  connect(ledLongitudeVal, &QLineEdit::editingFinished, this, &Configuration::_slot_coordinate_edited);
 
-  leLatitudeVal->setValidator(new CoordDoubleValidator(-90.0, 90.0, 5, leLatitudeVal));
-  leLatitudeVal->setText(Settings::Config::varLatitude.read().toString());
+  ledLatitudeVal->setValidator(new CoordDoubleValidator(-90.0, 90.0, 5, ledLatitudeVal));
+  ledLatitudeVal->setText(Settings::Config::varLatitude.read().toString());
 
-  leLongitudeVal->setValidator(new CoordDoubleValidator(-180.0, 180.0, 5, leLongitudeVal));
-  leLongitudeVal->setText(Settings::Config::varLongitude.read().toString());
+  ledLongitudeVal->setValidator(new CoordDoubleValidator(-180.0, 180.0, 5, ledLongitudeVal));
+  ledLongitudeVal->setText(Settings::Config::varLongitude.read().toString());
 
   btnCheckForUpdate->setStyleSheet(get_bg_style_sheet(0x2878C0, Qt::white));
-  loadTableButton->setStyleSheet(get_bg_style_sheet(0x607898, Qt::white));
-  resetButton->setStyleSheet(get_bg_style_sheet(0x9E6A28, Qt::white));
+  btnLoadTiiTable->setStyleSheet(get_bg_style_sheet(0x607898, Qt::white));
+  btnResetSync->setStyleSheet(get_bg_style_sheet(0x9E6A28, Qt::white));
   btnSetToDefaults->setStyleSheet(get_bg_style_sheet(0x9E3A3A, Qt::white));
 
   cmbSoundOutput->setStyleSheet(get_combo_style_sheet(0xB87828));        // amber  — audio output
@@ -127,8 +127,8 @@ void Configuration::_slot_handle_dc_corr(const bool iChecked)
 
 void Configuration::_slot_coordinate_edited()
 {
-  Settings::Config::varLatitude.write(leLatitudeVal->text());
-  Settings::Config::varLongitude.write(leLongitudeVal->text());
+  Settings::Config::varLatitude.write(ledLatitudeVal->text());
+  Settings::Config::varLongitude.write(ledLongitudeVal->text());
   emit signal_coordinates_changed();
 }
 

@@ -747,7 +747,7 @@
            <item>
             <layout class="QHBoxLayout" name="horizontalLayout_6">
              <item>
-              <widget class="QLabel" name="pictureLabel">
+              <widget class="QLabel" name="lblPicture">
                <property name="sizePolicy">
                 <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                  <horstretch>0</horstretch>
@@ -1840,7 +1840,7 @@
        </widget>
       </item>
       <item>
-       <widget class="IndicatorButton" name="configButton">
+       <widget class="IndicatorButton" name="btnConfig">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
           <horstretch>0</horstretch>

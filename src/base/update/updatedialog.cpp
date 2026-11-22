@@ -109,13 +109,13 @@ UpdateDialog::UpdateDialog(const QString& version, const QString& releaseNotes, 
     "</table>"
   ).arg(PRJ_VERS).arg(version.mid(1));
 
-  ui->versionLabel->setTextFormat(Qt::RichText);
-  ui->versionLabel->setText(tableHtml);
+  ui->lblVersion->setTextFormat(Qt::RichText);
+  ui->lblVersion->setText(tableHtml);
 
   // The link color comes from the application palette which is set up in main().
-  ui->releaseNotes->document()->setMarkdown(wrap_bare_urls_in_markdown_links(releaseNotes), QTextDocument::MarkdownDialectGitHub);
-  ui->releaseNotes->setOpenExternalLinks(true);
-  ui->releaseNotes->moveCursor(QTextCursor::Start);
+  ui->tbReleaseNotes->document()->setMarkdown(wrap_bare_urls_in_markdown_links(releaseNotes), QTextDocument::MarkdownDialectGitHub);
+  ui->tbReleaseNotes->setOpenExternalLinks(true);
+  ui->tbReleaseNotes->moveCursor(QTextCursor::Start);
 
   ui->btnDeferToNextUpdate->setText(QSL("Check again in ") + QString::number(updateIntervalDays) + (updateIntervalDays == 1 ? QSL(" day") : QSL(" days")));
   ui->btnOpenReleaseSite->setText(QSL("Go to release page for download"));
