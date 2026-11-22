@@ -62,6 +62,12 @@ QString make_date_str(const QLocale& iLocale, const QDate& iDate)
 template<typename T>
 void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* const iopLayout)
 {
+  iopLayout->addWidget(_create_status_label_elem(ioElem, iColor, iName, iToolTip));
+}
+
+template<typename T>
+QLabel* DabRadio::_create_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip)
+{
   ioElem.colorOn = iColor;
   ioElem.colorOff = 0x444444;
 
@@ -83,7 +89,7 @@ void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColo
   ioElem.pLbl->setFont(font);
   ioElem.pLbl->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred); // do not take extra space, so the gaps between the labels keep equal
 
-  iopLayout->addWidget(ioElem.pLbl);
+  return ioElem.pLbl;
 }
 
 template<typename T>
@@ -360,15 +366,28 @@ void DabRadio::_initialize_status_info()
   _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "Announcement", pLayoutServ);
   // pLayoutServ->addStretch(8);
 
-  // the ensemble related indicators are placed in the ensemble header, they do not belong to the audio service
-  QBoxLayout* const pLayoutEns = ui->layoutEnsembleStatus;
-  _add_status_label_elem(mStatusInfo.EWS, 0xFF5040, "EWS", "Emergency Warning System<br>(ASA in Germany)<br>is available in this ensemble", pLayoutEns);
+  // the ensemble related indicators are placed in the ensemble header (in two rows to save width), they do not belong to the audio service
+  QGridLayout* const pLayoutEns = ui->layoutEnsembleStatus;
+  pLayoutEns->addWidget(_create_status_label_elem(mStatusInfo.EWS, 0xFF5040, "EWS", "Emergency Warning System<br>(ASA in Germany)<br>is available in this ensemble"), 1, 0);
 
   // SPI (EPG) data of the ensemble, the color of the EPG button
   auto& spiData = mStatusInfo.SpiData;
-  _add_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  "Electronic Programme Guide of the ensemble<br>steady: programme information received<br>flickering: programme information is received", pLayoutEns);
-  _add_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "Service Information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received", pLayoutEns);
-  _add_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "Station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received", pLayoutEns);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  "Electronic Programme Guide of the ensemble<br>steady: programme information received<br>flickering: programme information is received"), 1, 1);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "Service Information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received"), 2, 0);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "Station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received"), 2, 1);
+
+  // The indicators contain only capital letters, so the label height can be reduced to the cap height (plus a small margin)
+  // instead of the full line height. This brings both rows closer together.
+  constexpr i32 cCapMargin = 8;
+  for (i32 idx = 0; idx < pLayoutEns->count(); ++idx)
+  {
+    QWidget* const pWidget = pLayoutEns->itemAt(idx)->widget();
+    pWidget->setFixedHeight(pWidget->fontMetrics().capHeight() + cCapMargin);
+  }
+  // The empty rows 0 and 3 take the remaining height, so the indicator rows 1 and 2 stay together in the vertical center.
+  // (An AlignVCenter of the grid in the header would shrink the columns below the label widths.)
+  pLayoutEns->setRowStretch(0, 1);
+  pLayoutEns->setRowStretch(3, 1);
 
   for (usize idx = 0; idx < Spi::cNumContentKinds; ++idx)
   {

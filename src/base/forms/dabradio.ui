@@ -185,9 +185,12 @@
        </spacer>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="layoutEnsembleStatus">
-        <property name="spacing">
+       <layout class="QGridLayout" name="layoutEnsembleStatus">
+        <property name="horizontalSpacing">
          <number>6</number>
+        </property>
+        <property name="verticalSpacing">
+         <number>0</number>
         </property>
        </layout>
       </item>

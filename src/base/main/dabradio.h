@@ -354,6 +354,7 @@ private:
 
   // UI Display and Status Updates
   template <typename T> void _add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* iopLayout);
+  template <typename T> QLabel* _create_status_label_elem(StatusInfoElem<T>& ioElem, u32 iColor, const QString& iName, const QString& iToolTip);
   template <typename T> void _set_status_info_status(StatusInfoElem<T>& iElem, const T iValue) const;
   void _set_status_info_available(StatusInfoElem<bool>& ioElem, bool iAvailable) const;
   void _apply_status_info_color(const StatusInfoElem<bool>& iElem) const;
