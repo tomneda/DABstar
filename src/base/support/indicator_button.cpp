@@ -21,9 +21,8 @@
 #include <QTimer>
 #include <algorithm>
 #include <cmath>
-#include <map>
 
-static constexpr i32 cIconTextPixelSize = 16; // pixel size of the (not short) icon style text on a 32x32 button
+static constexpr i32 cIconTextPixelSize = 17; // pixel size of the icon style text on a 32x32 button
 
 IndicatorButton::IndicatorButton(QWidget* parent)
   : QPushButton(parent)
@@ -152,14 +151,14 @@ void IndicatorButton::set_activity_indicator_color(const QColor& iColor)
 
 void IndicatorButton::set_common_icon_text_scale(const std::span<IndicatorButton* const>& iButtons)
 {
-  // find the widest text for each text length (number of letters), this determines the common horizontal scale of this length
-  std::map<i32, std::pair<f32, QString>> widestTextPerLength; // text length -> (width, text)
+  // the widest text of all buttons determines the common horizontal scale
+  f32 widestWidth = 0.0f;
+  QString widestText;
 
   for (const IndicatorButton* const pButton : iButtons)
   {
     const QString text = pButton->text();
     const f32 textWidth = (f32)QFontMetricsF(pButton->_get_icon_text_font(cIconTextPixelSize)).horizontalAdvance(text);
-    auto& [widestWidth, widestText] = widestTextPerLength[(i32)text.size()];
 
     if (textWidth > widestWidth)
     {
@@ -170,7 +169,7 @@ void IndicatorButton::set_common_icon_text_scale(const std::span<IndicatorButton
 
   for (IndicatorButton* const pButton : iButtons)
   {
-    pButton->mIconTextScaleRef = widestTextPerLength[(i32)pButton->text().size()].second;
+    pButton->mIconTextScaleRef = widestText;
     pButton->update();
   }
 }
@@ -237,8 +236,7 @@ void IndicatorButton::_paint_icon_style_text()
   // the sizes and positions refer to a 32x32 button (taken over from the former SVG text icons)
   if (mSubText.isEmpty())
   {
-    const bool isShortText = (text().size() <= 2); // e.g. "EL"
-    _draw_fitted_text(painter, text(), isShortText ? 20 : cIconTextPixelSize, isShortText ? 23.0f : 22.0f, 26.0f, mIconTextScaleRef);
+    _draw_fitted_text(painter, text(), cIconTextPixelSize, 22.0f, 26.0f, mIconTextScaleRef);
   }
   else
   {

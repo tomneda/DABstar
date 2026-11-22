@@ -544,7 +544,7 @@
             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show the Ensemble List&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this to scan sample files or live channels with an SDR device.&lt;/p&gt;&lt;p&gt;Select &amp;quot;Play files&amp;quot; or &amp;quot;Play on ...&amp;quot; to switch between the file list and the channel list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="text">
-            <string>EL</string>
+            <string>ENS</string>
            </property>
            <property name="iconStyleText" stdset="0">
             <bool>true</bool>

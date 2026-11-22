@@ -236,7 +236,7 @@ void DabRadio::_initialize_ui_elements()
   _set_dump_button_emphasized(ui->btnDumpRaw, false, cRawDumpColor);
   _set_dump_button_emphasized(ui->btnDumpEti, false, cEtiDumpColor);
 
-  // show the same letter size on all text buttons (of the tool dock and the ensemble list button) with the same number of letters
+  // show the same letter size on all text buttons (of the tool dock and the ensemble list button)
   const std::array<IndicatorButton*, 16> iconTextButtons{ui->btnDumpRaw, ui->btnDumpEti, ui->btnDumpFrame, ui->btnDumpAudio, ui->btnDlText,
                                                          ui->btnEpg, ui->btnJournaline, ui->btnOpenPicFolder, ui->btnMap, ui->btnFib,
                                                          ui->btnTii, ui->btnCir, ui->btnTechDetails, ui->btnSpectrumScope, ui->btnDeviceWidget,
