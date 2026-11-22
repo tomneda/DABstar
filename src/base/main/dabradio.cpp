@@ -1150,8 +1150,6 @@ void DabRadio::_start_scanning(SChannelDescriptor& ioChannelDesc)
 
   if (mpDabProcessor != nullptr) mpDabProcessor->set_scan_mode(true); // avoid MSC activities
 
-  ui->rbDevicePlayer->setEnabled(false);
-  ui->rbFilePlayer->setEnabled(false);
   ui->cmbDeviceSelect->setEnabled(false);
 
   // Do not delete the whole service list here, only the entries of the scanned channels/files are renewed
@@ -1173,9 +1171,7 @@ void DabRadio::_stop_scanning(SChannelDescriptor& ioChannelDesc)
     ui->lblDynLabel->setText(_get_scan_message(true));
     mEnsListRetriggerTimer.stop();
     mScanSecurityTimer.stop();
-    ui->rbDevicePlayer->setEnabled(true);
-    ui->rbFilePlayer->setEnabled(true);
-    ui->cmbDeviceSelect->setEnabled(!mIsFileMode);
+    ui->cmbDeviceSelect->setEnabled(true);
     // ioChannelDesc.set_device_channel(""); // trigger restart of channel after next service list click (TODO: ??)
     mIsScanning.store(false);
     mpAudioManager->set_scanning(false);

@@ -171,17 +171,8 @@ void DabRadio::_initialize_traffic_lights() const
 
 void DabRadio::_initialize_ui_elements()
 {
-  // handle device/file player radio button
-  QButtonGroup* grpSLS = new QButtonGroup(this);
-  grpSLS->addButton(ui->rbDevicePlayer, (int)EServiceListSrc::DEVICE_PLAYER);
-  grpSLS->addButton(ui->rbFilePlayer, (int)EServiceListSrc::FILE_PLAYER);
-  grpSLS->setExclusive(true);
-
-  connect(grpSLS, &QButtonGroup::idClicked, this, &DabRadio::_slot_service_list_src_change);
-
-  const i32 deviceFilePlayerId = Settings::Main::varDeviceFilePlayerId.read().toInt();
-  ui->rbDevicePlayer->setChecked(deviceFilePlayerId == (int)EServiceListSrc::DEVICE_PLAYER);
-  ui->rbFilePlayer->setChecked(deviceFilePlayerId == (int)EServiceListSrc::FILE_PLAYER);
+  // the source combo box selects the SDR device or the file player (its items are added in _initialize_device_selector())
+  connect(ui->cmbDeviceSelect, &QComboBox::activated, this, &DabRadio::_slot_source_selected);
 
   // setup styles and colors of controls
   ui->btnMuteAudio->setStyleSheet(get_bg_style_sheet(0xFF3C3C));       // red      — mute (warning)
@@ -387,6 +378,8 @@ void DabRadio::_initialize_dynamic_label() const
 void DabRadio::_initialize_device_selector(SChannelDescriptor& ioChannelDesc) const
 {
   ui->cmbDeviceSelect->addItems(mpDeviceSelector->get_device_name_list());
+  ui->cmbDeviceSelect->insertSeparator(ui->cmbDeviceSelect->count());
+  ui->cmbDeviceSelect->addItem(cFilePlayerSourceText, true); // only the file player item has (true) as user data
 
   const QString h = Settings::Main::varSdrDevice.read().toString();
   const i32 k = ui->cmbDeviceSelect->findText(h);
@@ -395,6 +388,17 @@ void DabRadio::_initialize_device_selector(SChannelDescriptor& ioChannelDesc) co
   {
     ui->cmbDeviceSelect->setCurrentIndex(k);
     ioChannelDesc.set_device_name(h);
+  }
+}
+
+// shows the current source (the device or the file player) in the source combo box
+void DabRadio::_show_current_source() const
+{
+  const i32 idx = (mIsFileMode ? ui->cmbDeviceSelect->findText(cFilePlayerSourceText)
+                               : ui->cmbDeviceSelect->findText(mChannelDesc.get_device_or_file_name()));
+  if (idx >= 0)
+  {
+    ui->cmbDeviceSelect->setCurrentIndex(idx);
   }
 }
 
@@ -531,7 +535,7 @@ void DabRadio::_enable_epg_button(const bool iEnable) const
 void DabRadio::_adapt_gui_for_device_or_file_play(const bool iPlayingDevice) const
 {
 #if 1
-  ui->cmbDeviceSelect->setEnabled(iPlayingDevice);
+  (void)iPlayingDevice; // the source combo box is also needed in file mode (to switch back to a device)
 #else
   ui->btnDumpRaw->setEnabled(iPlayingDevice);
   btnScanning->setEnabled(iPlayingDevice);

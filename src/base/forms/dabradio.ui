@@ -439,38 +439,15 @@
         </widget>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_8" stretch="0,0,1,0">
+        <layout class="QHBoxLayout" name="horizontalLayout_8" stretch="1,0">
          <property name="spacing">
           <number>6</number>
          </property>
          <item>
-          <widget class="QRadioButton" name="rbFilePlayer">
-           <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to file mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this mode to play back sample data files.&lt;/p&gt;&lt;p&gt;Click the &amp;quot;EL&amp;quot; button on the right to open the ensemble list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="text">
-            <string>Play files</string>
-           </property>
-           <attribute name="buttonGroup">
-            <string notr="true">buttonGroup</string>
-           </attribute>
-          </widget>
-         </item>
-         <item>
-          <widget class="QRadioButton" name="rbDevicePlayer">
-           <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to device mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this mode to receive live channels with a suitable SDR device. Select the device from the drop-down on the right.&lt;/p&gt;&lt;p&gt;Click the &amp;quot;EL&amp;quot; button on the right to open the ensemble list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="text">
-            <string>Play on</string>
-           </property>
-           <attribute name="buttonGroup">
-            <string notr="true">buttonGroup</string>
-           </attribute>
-          </widget>
-         </item>
-         <item>
           <widget class="QComboBox" name="cmbDeviceSelect">
+           <property name="toolTip">
+            <string notr="true">&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;Select the SDR device or play recorded files</string>
+           </property>
            <property name="sizePolicy">
             <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
              <horstretch>0</horstretch>

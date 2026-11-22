@@ -337,8 +337,6 @@ void DabRadio::_slot_service_list_src_change(int iIdClicked)
     mpTiiManager->set_file_mode(false);
     _adapt_gui_for_device_or_file_play(true);
     _create_new_input_device_and_dab_processor(mChannelDesc.get_device_or_file_name());
-    ui->cmbDeviceSelect->setEnabled(true);
-    connect(ui->cmbDeviceSelect, &QComboBox::textActivated, this, &DabRadio::_slot_device_selected);
     mpEnsembleList->set_list_mode(EnsembleList::EListMode::PlayFromDevice);
     mpServiceListHandler->set_data_mode(ServiceListHandler::EDataMode::DevicePlayer);
     const QString ch = Settings::Main::varPresetCh.read().toString();
@@ -356,7 +354,6 @@ void DabRadio::_slot_service_list_src_change(int iIdClicked)
     mIsFileMode = true;
     mpTiiManager->set_file_mode(true);
     _adapt_gui_for_device_or_file_play(false);
-    disconnect(ui->cmbDeviceSelect, &QComboBox::textActivated, this, &DabRadio::_slot_device_selected);
     // _create_new_input_device_and_dab_processor is called later as the file path is not known yet, but we can stop current processes
     _clean_up_dab_processor_and_input_device();
     _show_file_player_bar(false); // the cleanup keeps it in file mode, but no file reader follows directly here
@@ -375,4 +372,30 @@ void DabRadio::_slot_service_list_src_change(int iIdClicked)
   }
 
   Settings::Main::varDeviceFilePlayerId.write(iIdClicked);
+  _show_current_source();
+}
+
+// Called by the source combo box: an SDR device or the file player is selected
+void DabRadio::_slot_source_selected(const i32 iIndex)
+{
+  if (ui->cmbDeviceSelect->itemData(iIndex).toBool()) // the file player item
+  {
+    if (!mIsFileMode)
+    {
+      _slot_service_list_src_change((i32)EServiceListSrc::FILE_PLAYER);
+    }
+    return;
+  }
+
+  const QString deviceName = ui->cmbDeviceSelect->itemText(iIndex);
+
+  if (mIsFileMode) // switch back to the device mode with the selected device
+  {
+    mChannelDesc.set_device_name(deviceName);
+    Settings::Main::varSdrDevice.write(deviceName);
+    _slot_service_list_src_change((i32)EServiceListSrc::DEVICE_PLAYER);
+    return;
+  }
+
+  _slot_device_selected(deviceName);
 }

@@ -145,6 +145,7 @@ private:
   static constexpr i32 cScanningTimeoutMs    = 6000; // max. waiting time for signal and FIB audio data while scanning
   static constexpr i32 cClockResetTimeoutMs  = 5000;
   static constexpr i32 cJournalineActivityMs = 300;  // shown time of the data receiving indicator on the JOUR button
+  inline static const QString cFilePlayerSourceText = QStringLiteral("Play files …"); // last item of the source combo box
   static constexpr i32 cSpiActivityMs        = 100;  // shown time of the SPI data receiving indicators in the status bar (like SLS)
 
   inline static bool sIsTerminating = false;
@@ -362,6 +363,7 @@ private:
   void _reset_status_info(StatusInfo& ioStatusInfo) const;
   void _reset_spi_status_info();
   void _show_ensemble_details() const;
+  void _show_current_source() const;
   void _initialize_service_filter();
   void _update_service_filter_chips() const;
   void _store_received_logos() const;
@@ -534,6 +536,7 @@ private slots:
   void _slot_file_or_channel_to_play(const SIdentInfoEL& iIdentInfo);
   void _slot_start_stop_scan(bool iIsScanning);
   void _slot_service_list_src_change(int iIdClicked);
+  void _slot_source_selected(i32 iIndex);
   void _slot_show_current_fid_or_ch_only(bool iShowOnlyCurrentFIdOrCh) const;
 
   // State Updates and Timers
