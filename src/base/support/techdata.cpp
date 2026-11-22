@@ -111,7 +111,7 @@ void TechData::show_service_data(const SAudioData* const ipAD)
   lblProgramName->setText(ipAD->serviceLabel);
   lblServiceId->setText(QString::asprintf("0x%X", ipAD->SId));
   lblSubChId->setText(QString::number(ipAD->SubChId));
-  lblCuRange->setText(QString("start %1 · size %2").arg(ipAD->CuStartAddr).arg(ipAD->CuSize));
+  lblCuRange->setText(QString("Start %1 · Size %2").arg(ipAD->CuStartAddr).arg(ipAD->CuSize));
   lblProtection->setText(QString("%1 (CR %2)").arg(getProtectionLevel(ipAD->shortForm, ipAD->protLevel), getCodeRate(ipAD->shortForm, ipAD->protLevel)));
 
   _update_codec();
