@@ -15,11 +15,14 @@
 #include "qt_compat.h"
 #include <sstream>
 #include <cassert>
+#include <algorithm>
 #include <QFileInfo>
 #include <QDir>
 #include <QUrl>
 #include <QProcess>
 #include <QDesktopServices>
+#include <QPainter>
+#include <QFontMetrics>
 // #include <QDebug>
 
 namespace {
@@ -172,4 +175,53 @@ void open_folder_and_select_file(const QString& iFilePath, const QString& iFallb
   {
     QDesktopServices::openUrl(QUrl::fromLocalFile(targetDir));
   }
+}
+
+QString get_logo_initials(const QString& iServiceLabel)
+{
+  QString initials;
+  bool isWordStart = true;
+
+  for (const QChar c : iServiceLabel)
+  {
+    if (!c.isLetterOrNumber())
+    {
+      isWordStart = true;
+      continue;
+    }
+
+    if (isWordStart)
+    {
+      initials += c.toUpper();
+      if (initials.size() >= 2)
+      {
+        break;
+      }
+      isWordStart = false;
+    }
+  }
+  return initials;
+}
+
+void draw_logo_placeholder(QPainter& ioPainter, const QRect& iRect, const QString& iServiceLabel, const QFont& iFont, const f32 iCornerRadius)
+{
+  ioPainter.setPen(Qt::NoPen);
+  ioPainter.setBrush(QColor::fromHsv((i32)(qHash(iServiceLabel) % 360), 110, 140));
+  ioPainter.drawRoundedRect(iRect, iCornerRadius, iCornerRadius);
+
+  const QString initials = get_logo_initials(iServiceLabel);
+  QFont font = iFont;
+  font.setBold(true);
+  const i32 maxTextWidth = iRect.width() * 85 / 100;
+  const i32 textWidth = QFontMetrics(font).horizontalAdvance(initials);
+
+  if (textWidth > maxTextWidth && textWidth > 0)
+  {
+    const qreal pointSize = (font.pointSizeF() > 0 ? font.pointSizeF() : QFontInfo(font).pointSizeF());
+    font.setPointSizeF(std::max<qreal>(1, pointSize * maxTextWidth / textWidth));
+  }
+
+  ioPainter.setFont(font);
+  ioPainter.setPen(Qt::white);
+  ioPainter.drawText(iRect, Qt::AlignCenter, initials);
 }

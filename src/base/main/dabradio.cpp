@@ -1552,15 +1552,9 @@ void DabRadio::_update_now_playing() const
     }
     else // placeholder like in the service list
     {
-      painter.setPen(Qt::NoPen);
-      painter.setBrush(QColor::fromHsv((i32)(qHash(serviceLabel) % 360), 110, 140));
-      painter.drawRoundedRect(QRect(0, 0, cLogoSize, cLogoSize), 6, 6);
       QFont font = ui->lblServiceLogo->font();
       font.setPointSize(20);
-      font.setBold(true);
-      painter.setFont(font);
-      painter.setPen(Qt::white);
-      painter.drawText(QRect(0, 0, cLogoSize, cLogoSize), Qt::AlignCenter, serviceLabel.trimmed().left(1).toUpper());
+      draw_logo_placeholder(painter, QRect(0, 0, cLogoSize, cLogoSize), serviceLabel, font, 6);
     }
   }
   ui->lblServiceLogo->setPixmap(pixmap);

@@ -15,6 +15,7 @@
 #include "setting_helper.h"
 #include "service_list_handler.h"
 #include "qt_compat.h"
+#include "gui_helpers.h"
 #include <QTableView>
 #include <QPainter>
 #include <QHeaderView>
@@ -85,7 +86,7 @@ void CustomItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& op
   QStyledItemDelegate::paint(painter, opt, index);
 }
 
-// Paints the station logo (or a placeholder with the first letter) and the service name, below the current programme if known
+// Paints the station logo (or a placeholder with the initials) and the service name, below the current programme if known
 void CustomItemDelegate::_paint_service_cell(QPainter* const ipPainter, const QStyleOptionViewItem& iOption, const QModelIndex& iIndex,
                                              const bool iIsLiveChannel, const bool iIsLivePlayed, const QColor& iTextColor) const
 {
@@ -106,17 +107,9 @@ void CustomItemDelegate::_paint_service_cell(QPainter* const ipPainter, const QS
   {
     ipPainter->drawImage(logoRect, logo);
   }
-  else // placeholder with the first letter, the color is derived from the name (so it is stable)
+  else // placeholder with the initials, the color is derived from the name (so it is stable)
   {
-    const QColor bgColor = QColor::fromHsv((i32)(qHash(serviceLabel) % 360), 110, 140);
-    ipPainter->setPen(Qt::NoPen);
-    ipPainter->setBrush(bgColor);
-    ipPainter->drawRoundedRect(logoRect, 4, 4);
-    QFont letterFont = iOption.font;
-    letterFont.setBold(true);
-    ipPainter->setFont(letterFont);
-    ipPainter->setPen(Qt::white);
-    ipPainter->drawText(logoRect, Qt::AlignCenter, serviceLabel.trimmed().left(1).toUpper());
+    draw_logo_placeholder(*ipPainter, logoRect, serviceLabel, iOption.font, 4);
   }
 
   const QString programme = (iIsLiveChannel && mProgrammeProvider ? mProgrammeProvider(SId) : QString());

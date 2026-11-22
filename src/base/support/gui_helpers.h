@@ -14,8 +14,19 @@
 
 #include "glob_data_types.h"
 #include <QColor>
+#include <QFont>
+#include <QRect>
+
+class QPainter;
 
 QString get_bg_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor = Qt::black, f32 iRefLuminance = 0.55f);
 QString get_active_dump_style_sheet();
 QString get_combo_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor = Qt::white, f32 iRefLuminance = 0.55f);
 void open_folder_and_select_file(const QString& iFilePath, const QString& iFallbackDir);
+
+// Returns up to two (uppercase) initials of a service label: the first character of the first word and of the second word.
+// Words are separated by any non-letter/non-digit character (e.g. "Bayern 3" -> "B3", "BR-KLASSIK" -> "BK", "SWR3" -> "S").
+QString get_logo_initials(const QString& iServiceLabel);
+// Draws a rounded placeholder logo (the color is derived from the label, so it is stable) with the initials of the label.
+// The font size is reduced if the initials would not fit into the rectangle.
+void draw_logo_placeholder(QPainter& ioPainter, const QRect& iRect, const QString& iServiceLabel, const QFont& iFont, f32 iCornerRadius);

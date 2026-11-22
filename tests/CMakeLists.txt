@@ -50,3 +50,8 @@ set_tests_properties(logo_cache_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=off
 add_executable(packet_assembler_test packet_assembler_test.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/packet_assembler.cpp)
 target_include_directories(packet_assembler_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME packet_assembler_test COMMAND packet_assembler_test)
+
+add_executable(logo_initials_test logo_initials_test.cpp ${PROJECT_SOURCE_DIR}/src/base/support/gui_helpers.cpp)
+target_include_directories(logo_initials_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(logo_initials_test PRIVATE Qt6::Gui)
+add_test(NAME logo_initials_test COMMAND logo_initials_test)
