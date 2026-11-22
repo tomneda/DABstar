@@ -284,6 +284,8 @@ private:
 
   // Structures
   StatusInfo mStatusInfo{};
+  QString mEnsChannelInfo; // channel and frequency (or file) shown in the ensemble header
+  QString mEnsCountryName; // country shown in the ensemble header
   SChannelDescriptor mChannelDesc{mIsFileMode};
   SDabService mCurPrimaryAudioService{};
   SDabService mCurPrimaryPacketService{};
@@ -349,13 +351,14 @@ private:
   QString _seconds_to_timestring(u32 iTimer) const;
 
   // UI Display and Status Updates
-  template <typename T> void _add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip);
+  template <typename T> void _add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* iopLayout = nullptr);
   template <typename T> void _set_status_info_status(StatusInfoElem<T>& iElem, const T iValue) const;
   void _set_status_info_available(StatusInfoElem<bool>& ioElem, bool iAvailable) const;
   void _apply_status_info_color(const StatusInfoElem<bool>& iElem) const;
   void _clean_screen(StatusInfo& ioStatusInfo) const;
   void _reset_status_info(StatusInfo& ioStatusInfo) const;
   void _reset_spi_status_info();
+  void _show_ensemble_details() const;
   void _display_service_label(const QString& iServiceLabel) const;
   void _write_warning_message(const QString& iMsg) const;
   static TrafficLight::EStage _fic_to_traffic_light_stage(i32 iSuccessPercent);

@@ -192,6 +192,8 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
     mChannelDesc.deferredData.bbOffset = 0;
   }
   mpSpectrumViewer->show_nominal_frequency_MHz((f32)tunedFrequencyHz / 1'000'000.0f);
+  mEnsChannelInfo = (mIsFileMode ? QSL("File") : QSL("%1 · %2 MHz").arg(iFIdOrCh).arg((f64)tunedFrequencyHz / 1'000'000.0, 0, 'f', 3));
+  _show_ensemble_details();
   mDipSyncState = EDipSyncState::NotSetYet;
   mpInputDevice->resetBuffer();
   mpInputDevice->restartReader(tunedFrequencyHz);
@@ -272,7 +274,9 @@ void DabRadio::_stop_channel()
   }
 
   ui->lblEnsName->setText("");
-  ui->lblCountryName->setText("");
+  mEnsChannelInfo.clear();
+  mEnsCountryName.clear();
+  _show_ensemble_details();
   _cleanup_ui();
 
   mServiceList.clear();

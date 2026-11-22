@@ -46,11 +46,13 @@ TiiManager::TiiManager(const SResourceConfig& cfg, QObject* parent)
   , mpConfig(cfg.pConfig)
   , mpCmbTiiList(cfg.pCmbTiiList)
   , mpLblTii(cfg.pLblTii)
+  , mpLblTiiDetails(cfg.pLblTiiDetails)
   , mpParentWidget(cfg.pParentWidget)
 {
   assert(mpConfig != nullptr);
   assert(mpCmbTiiList != nullptr);
   assert(mpLblTii != nullptr);
+  assert(mpLblTiiDetails != nullptr);
 
   mTiiIndexCntTimer.setSingleShot(true);
   mTiiIndexCntTimer.setInterval(2000);  // cTiiIndexCntTimeoutMs
@@ -125,6 +127,7 @@ void TiiManager::clear_tii_list_and_label()
 {
   mpCmbTiiList->clear();
   mpLblTii->setText("");
+  mpLblTiiDetails->setText("");
   mTiiIndex = 0;
   mTiiListDisplay.clear();
 }
@@ -188,13 +191,6 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
       continue;
     }
 
-    if (index == 0) // show only the "strongest" TII number in the label
-    {
-      const QString a = "TII: " + tiiNumber(tii.mainId) + "-" + tiiNumber(tii.subId);
-      mpLblTii->setAlignment(Qt::AlignRight);
-      mpLblTii->setText(a);
-    }
-
     // while playing a file the channel is unknown, so the database lookup has to be done channel independent
     const STiiDataEntry* pTr = mTiiHandler.get_transmitter_data((mIsFileMode ? TiiHandler::cChannelAny : mCurFIdOrCh), mCurEid, tii.mainId, tii.subId);
     const bool dataValid = (pTr != nullptr);
@@ -231,6 +227,11 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
     bd.strength_dB     = log10_times_10(tii.strength);
     bd.phase_deg       = tii.phaseDeg;
     bd.isNonEtsiPhase  = tii.isNonEtsiPhase;
+
+    if (index == 0) // show only the "strongest" transmitter in the ensemble header
+    {
+      _show_strongest_tii(tii, *pTr, bd, dataValid, ownCoordinatesSet, mTransmitterIds.size());
+    }
 
     if (mShowTiiListWindow)
     {
@@ -294,6 +295,29 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
   {
     mTiiListDisplay.finish_adding();
   }
+}
+
+// Two lines in the ensemble header: the transmitter name, below the distance, the direction, the TII and the number of transmitters
+void TiiManager::_show_strongest_tii(const STiiResult& iTii, const STiiDataEntry& iTr, const TiiListDisplay::SDerivedData& iDerived,
+                                     const bool iDataValid, const bool iOwnCoordinatesSet, const usize iNumTransmitters) const
+{
+  const QString tiiStr = "TII " + tiiNumber(iTii.mainId) + "-" + tiiNumber(iTii.subId);
+  QStringList details;
+
+  if (iDataValid && iOwnCoordinatesSet)
+  {
+    details << QSL("%1 km %2").arg(iDerived.distance_km, 0, 'f', 1).arg(CompassDirection::get_compass_direction(iDerived.corner_deg).c_str());
+  }
+  details << tiiStr;
+  details << QSL("1/%1").arg(iNumTransmitters);
+
+  const QString name = (iDataValid ? iTr.transmitterName : tiiStr);
+  const QString detailStr = details.join(QSL(" · "));
+  const QString toolTip = QSL("<b>Strongest received transmitter</b><br>%1<br>%2").arg(iDataValid ? name : QSL("(no database entry)"), detailStr);
+  mpLblTii->setText(name);
+  mpLblTii->setToolTip(toolTip);
+  mpLblTiiDetails->setText(detailStr);
+  mpLblTiiDetails->setToolTip(toolTip);
 }
 
 void TiiManager::slot_use_strongest_peak(const bool iIsChecked)

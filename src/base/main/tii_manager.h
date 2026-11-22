@@ -37,7 +37,8 @@ public:
   {
     Configuration* pConfig;
     QComboBox* pCmbTiiList;
-    QLabel* pLblTii;
+    QLabel* pLblTii;         // name of the strongest transmitter (first line in the ensemble header)
+    QLabel* pLblTiiDetails;  // distance, direction and TII of the strongest transmitter (second line in the ensemble header)
     QWidget* pParentWidget;  // for QMessageBox in load_table()
   };
 
@@ -87,6 +88,7 @@ private:
   Configuration* const mpConfig;
   QComboBox* const mpCmbTiiList;
   QLabel* const mpLblTii;
+  QLabel* const mpLblTiiDetails;
   QWidget* const mpParentWidget;
 
   // Non-owned, updated via set_*() methods
@@ -112,5 +114,6 @@ private:
   bool    mSuppressVisibilityStore = false;
 
 private slots:
+  void _show_strongest_tii(const STiiResult& iTii, const STiiDataEntry& iTr, const TiiListDisplay::SDerivedData& iDerived, bool iDataValid, bool iOwnCoordinatesSet, usize iNumTransmitters) const;
   void _slot_tii_index_cnt_timeout();
 };

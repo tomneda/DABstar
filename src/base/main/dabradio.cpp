@@ -978,7 +978,8 @@ void DabRadio::_check_for_itu_code()
     // mChannelDesc.deferredData.countryName = QString("%1(%2)").arg(itu.Country).arg(itu.ITU_Code);
     // mChannelDesc.deferredData.countryName = QString("%1(%2)").arg(itu.ITU_Code).arg(itu.Country);
     mChannelDesc.deferredData.countryName = QSL("%1(%2/%3)").arg(itu.ITU_Code).arg(mChannelDesc.ecc_byte, 2, 16, QChar('0')).arg(countryId, 1, 16, QChar('0'));
-    ui->lblCountryName->setText(itu.Country);
+    mEnsCountryName = itu.Country;
+    _show_ensemble_details();
     mpServiceListHandler->set_ecc(mChannelDesc.get_fId_or_ch(), mChannelDesc.ecc_byte); // store the ECC in the ensemble entry (for later use, e.g. EPG)
     // qDebug() << "Ch/FId" << mChannelDesc.get_fId_or_ch() << Qt::hex << Qt::showbase << "with EId" << mChannelDesc.Eid <<  "has ECC byte"  << mChannelDesc.ecc_byte << "with country name" << mChannelDesc.deferredData.countryName.value();
   }
@@ -1441,10 +1442,11 @@ void DabRadio::_initialize_epg()
 void DabRadio::_initialize_tii_manager()
 {
   TiiManager::SResourceConfig cfg;
-  cfg.pConfig       = mpConfig.get();
-  cfg.pCmbTiiList   = ui->cmbTiiList;
-  cfg.pLblTii       = ui->lblTii;
-  cfg.pParentWidget = this;
+  cfg.pConfig        = mpConfig.get();
+  cfg.pCmbTiiList    = ui->cmbTiiList;
+  cfg.pLblTii        = ui->lblTii;
+  cfg.pLblTiiDetails = ui->lblTiiDetails;
+  cfg.pParentWidget  = this;
   mpTiiManager.reset(new TiiManager(cfg, this));
 
   const bool ok = mpTiiManager->init_tii_file();

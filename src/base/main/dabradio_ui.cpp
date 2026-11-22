@@ -31,7 +31,7 @@
 #include <array>
 
 template<typename T>
-void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip)
+void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* const iopLayout)
 {
   ioElem.colorOn = iColor;
   ioElem.colorOff = 0x444444;
@@ -53,7 +53,7 @@ void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColo
   // font.setWeight(QFont::Thin);
   ioElem.pLbl->setFont(font);
 
-  ui->layoutStatus->addWidget(ioElem.pLbl);
+  (iopLayout != nullptr ? iopLayout : ui->layoutStatus)->addWidget(ioElem.pLbl);
 }
 
 template<typename T>
@@ -325,15 +325,18 @@ void DabRadio::_initialize_status_info()
   _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "Slideshow<br>steady: signalled by the service<br>flickering: MOT slideshow data are received");
   _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "Traffic Programme<br>the service supports road traffic announcements");
   _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "Announcement");
-  _add_status_label_elem(mStatusInfo.EWS,           0xFF5040, "EWS",           "Emergency Warning System<br>(ASA in Germany)<br>is available in this ensemble");
+
+  ui->layoutStatus->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum));
+
+  // the ensemble related indicators are placed in the ensemble header, they do not belong to the audio service
+  QBoxLayout* const pLayoutEns = ui->layoutEnsembleStatus;
+  _add_status_label_elem(mStatusInfo.EWS, 0xFF5040, "EWS", "Emergency Warning System<br>(ASA in Germany)<br>is available in this ensemble", pLayoutEns);
 
   // SPI (EPG) data of the ensemble, the color of the EPG button
   auto& spiData = mStatusInfo.SpiData;
-  _add_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  "Electronic Programme Guide of the ensemble<br>steady: programme information received<br>flickering: programme information is received");
-  _add_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "Service Information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received");
-  _add_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "Station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received");
-
-  ui->layoutStatus->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum));
+  _add_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  "Electronic Programme Guide of the ensemble<br>steady: programme information received<br>flickering: programme information is received", pLayoutEns);
+  _add_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "Service Information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received", pLayoutEns);
+  _add_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "Station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received", pLayoutEns);
 
   for (usize idx = 0; idx < Spi::cNumContentKinds; ++idx)
   {
@@ -346,6 +349,21 @@ void DabRadio::_initialize_status_info()
   _reset_status_info(mStatusInfo);
   _set_status_info_status(mStatusInfo.EWS, false);
   _reset_spi_status_info();
+}
+
+// Shows the channel, the frequency and the country of the ensemble in the second line of the ensemble header
+void DabRadio::_show_ensemble_details() const
+{
+  QStringList parts;
+  if (!mEnsChannelInfo.isEmpty())
+  {
+    parts << mEnsChannelInfo;
+  }
+  if (!mEnsCountryName.isEmpty())
+  {
+    parts << mEnsCountryName;
+  }
+  ui->lblEnsDetails->setText(parts.join(QSL(" · ")));
 }
 
 void DabRadio::_reset_spi_status_info()
@@ -500,7 +518,7 @@ void DabRadio::_set_clock_text(const QString& iText /*= QString()*/)
       mClockActiveStyle = false;
     }
     //ui->lblLocalTime->setText("YYYY-MM-DD hh:mm:ss");
-    ui->lblDabTime->setText("0000-00-00 00:00:00");
+    ui->lblDabTime->setText("00:00:00\n0000-00-00");
   }
 }
 
@@ -918,16 +936,18 @@ i32 DabRadio::_get_local_time(i32& oLocalHour, i32& oLocalMinute, const i32 iUtc
 
 QString DabRadio::_conv_to_time_str(i32 iYear, i32 iMonth, i32 iDay, i32 iHours, i32 iMinutes, i32 iSeconds) const
 {
-  QString t = QString::number(iYear).rightJustified(4, '0') + "-" +
-              QString::number(iMonth).rightJustified(2, '0') + "-" +
-              QString::number(iDay).rightJustified(2, '0') + "  " +
-              QString::number(iHours).rightJustified(2, '0') + ":" +
+  // two lines in the ensemble header: time above the date
+  QString t = QString::number(iHours).rightJustified(2, '0') + ":" +
               QString::number(iMinutes).rightJustified(2, '0');
 
   if (iSeconds >= 0)
   {
     t += ":" + QString::number(iSeconds).rightJustified(2, '0');
   }
+
+  t += "\n" + QString::number(iYear).rightJustified(4, '0') + "-" +
+               QString::number(iMonth).rightJustified(2, '0') + "-" +
+               QString::number(iDay).rightJustified(2, '0');
   return t;
 }
 
@@ -1299,6 +1319,7 @@ void DabRadio::slot_name_of_ensemble(const i32 iEId, const QString& iEnsName, co
 
   QFont font = ui->lblEnsName->font();
   font.setPointSize(14);
+  font.setBold(true);
   ui->lblEnsName->setFont(font);
   ui->lblEnsName->setText(iEnsName);
   // ui->lblEnsName->setText(iEnsName + QString("(") + hex_to_str(iEId) + QString(")"));
