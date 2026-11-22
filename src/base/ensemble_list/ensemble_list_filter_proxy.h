@@ -14,9 +14,11 @@
 
 #include "glob_data_types.h"
 #include <QSortFilterProxyModel>
+#include <functional>
 
-// Proxy model which additionally filters rows by a free search text (case-insensitive) over all columns except the ignored ones.
-// A (possibly long) note column is shown shortened, the search and the sorting consider the full text.
+// Proxy model which additionally filters rows by a free search text (case-insensitive) over all columns except the ignored ones
+// and an optional row predicate (e.g. favorites only). A (possibly long) note column is shown shortened, the search and the
+// sorting consider the full text.
 class EnsembleListFilterProxy final : public QSortFilterProxyModel
 {
 public:
@@ -50,6 +52,21 @@ public:
   void set_note_column(const i32 iCol)
   {
     mNoteCol = iCol;
+  }
+
+  using TRowPredicate = std::function<bool(const QAbstractItemModel* ipSrcModel, i32 iSrcRow)>; // returns true if the row is shown
+
+  void set_row_predicate(const TRowPredicate& iPredicate)
+  {
+    _begin_rows_filter_change();
+    mRowPredicate = iPredicate;
+    _end_rows_filter_change();
+  }
+
+  void update_row_filter() // the conditions of the row predicate have changed
+  {
+    _begin_rows_filter_change();
+    _end_rows_filter_change();
   }
 
   [[nodiscard]] const QString& get_search_text() const { return mSearchText; }
@@ -104,6 +121,11 @@ public:
 protected:
   bool filterAcceptsRow(const int iSrcRow, const QModelIndex& iSrcParent) const override
   {
+    if (mRowPredicate && !mRowPredicate(sourceModel(), iSrcRow))
+    {
+      return false;
+    }
+
     if (mSearchText.isEmpty())
     {
       return true;
@@ -132,6 +154,7 @@ private:
   QString mSearchText;
   QList<i32> mIgnoredCols;
   i32 mNoteCol = -1;
+  TRowPredicate mRowPredicate;
 
   void _begin_rows_filter_change()
   {

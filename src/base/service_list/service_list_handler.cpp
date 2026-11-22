@@ -70,6 +70,12 @@ void CustomItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& op
     return;
   }
 
+  if (index.column() == ServiceDB::CI_Service)
+  {
+    _paint_service_cell(painter, option, index, isLiveChannel, isLivePlayed, textColor);
+    return;
+  }
+
   QStyleOptionViewItem opt = option;
   if (isLivePlayed)
   {
@@ -77,6 +83,68 @@ void CustomItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& op
     opt.font.setBold(true);
   }
   QStyledItemDelegate::paint(painter, opt, index);
+}
+
+// Paints the station logo (or a placeholder with the first letter) and the service name, below the current programme if known
+void CustomItemDelegate::_paint_service_cell(QPainter* const ipPainter, const QStyleOptionViewItem& iOption, const QModelIndex& iIndex,
+                                             const bool iIsLiveChannel, const bool iIsLivePlayed, const QColor& iTextColor) const
+{
+  const QAbstractItemModel* const pModel = iIndex.model();
+  const QString serviceLabel = iIndex.data().toString();
+  const u32 SId = pModel->data(pModel->index(iIndex.row(), ServiceDB::CI_SId)).toUInt();
+  const u8 ecc = (u8)pModel->data(pModel->index(iIndex.row(), ServiceDB::CI_Ecc)).toUInt();
+
+  ipPainter->save();
+  ipPainter->setRenderHint(QPainter::Antialiasing);
+  ipPainter->setRenderHint(QPainter::SmoothPixmapTransform);
+
+  const QRect& rect = iOption.rect;
+  const QRect logoRect(rect.x() + 4, rect.y() + (rect.height() - cLogoSize) / 2, cLogoSize, cLogoSize);
+  const QImage logo = (mLogoProvider ? mLogoProvider(ecc, SId) : QImage());
+
+  if (!logo.isNull())
+  {
+    ipPainter->drawImage(logoRect, logo);
+  }
+  else // placeholder with the first letter, the color is derived from the name (so it is stable)
+  {
+    const QColor bgColor = QColor::fromHsv((i32)(qHash(serviceLabel) % 360), 110, 140);
+    ipPainter->setPen(Qt::NoPen);
+    ipPainter->setBrush(bgColor);
+    ipPainter->drawRoundedRect(logoRect, 4, 4);
+    QFont letterFont = iOption.font;
+    letterFont.setBold(true);
+    ipPainter->setFont(letterFont);
+    ipPainter->setPen(Qt::white);
+    ipPainter->drawText(logoRect, Qt::AlignCenter, serviceLabel.trimmed().left(1).toUpper());
+  }
+
+  const QString programme = (iIsLiveChannel && mProgrammeProvider ? mProgrammeProvider(SId) : QString());
+  const QRect textRect(logoRect.right() + 7, rect.y(), rect.right() - logoRect.right() - 9, rect.height());
+
+  QFont nameFont = iOption.font;
+  nameFont.setBold(iIsLivePlayed);
+  ipPainter->setFont(nameFont);
+  ipPainter->setPen(iTextColor);
+
+  if (programme.isEmpty())
+  {
+    ipPainter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(nameFont).elidedText(serviceLabel, Qt::ElideRight, textRect.width()));
+  }
+  else
+  {
+    const QRect nameRect(textRect.x(), textRect.y() + 2, textRect.width(), textRect.height() / 2);
+    ipPainter->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(nameFont).elidedText(serviceLabel, Qt::ElideRight, nameRect.width()));
+
+    QFont progFont = iOption.font;
+    progFont.setPointSizeF(progFont.pointSizeF() * 0.82);
+    ipPainter->setFont(progFont);
+    ipPainter->setPen(QColor(0x9a, 0xa0, 0xaa));
+    const QRect progRect(textRect.x(), textRect.y() + textRect.height() / 2, textRect.width(), textRect.height() / 2 - 2);
+    ipPainter->drawText(progRect, Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(progFont).elidedText(programme, Qt::ElideRight, progRect.width()));
+  }
+
+  ipPainter->restore();
 }
 
 QSize CustomItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
@@ -88,7 +156,14 @@ QSize CustomItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QMo
   QStyleOptionViewItem opt = option;
   opt.font.setBold(true);
   opt.fontMetrics = QFontMetrics(opt.font);
-  return QStyledItemDelegate::sizeHint(opt, index);
+  QSize size = QStyledItemDelegate::sizeHint(opt, index);
+
+  if (index.column() == ServiceDB::CI_Service)
+  {
+    size.rwidth() += cLogoSize + 7; // the logo left of the name
+  }
+  size.setHeight(std::max(size.height(), cRowHeight));
+  return size;
 }
 
 bool CustomItemDelegate::editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index)
@@ -117,14 +192,16 @@ ServiceListHandler::ServiceListHandler(const DabDatabase& iDabDatabase, QTableVi
 {
   mpTableView->setItemDelegate(&mCustomItemDelegate);
   mpTableView->setSelectionMode(QAbstractItemView::NoSelection);
-  //mpTableView->verticalHeader()->hide(); // hide first column
-  mpTableView->verticalHeader()->setDefaultSectionSize(0); // Use minimum possible size (seems work so)
+  mpTableView->verticalHeader()->hide(); // no row numbers
+  mpTableView->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+  mpTableView->verticalHeader()->setDefaultSectionSize(CustomItemDelegate::cRowHeight); // two lines: service name and current programme
   mpTableView->setFocusPolicy(Qt::NoFocus);
 
   mServiceDB.set_data_mode(ServiceDB::EDataMode::FilePlayer);
 
   // only the service column should be considered by the search text
-  mProxyModel.set_ignored_columns({ ServiceDB::CI_Fav, ServiceDB::CI_Channel, ServiceDB::CI_SId });
+  mProxyModel.set_ignored_columns({ ServiceDB::CI_Fav, ServiceDB::CI_Channel, ServiceDB::CI_SId, ServiceDB::CI_Ecc });
+  mProxyModel.set_row_predicate([this](const QAbstractItemModel* const ipSrcModel, const i32 iSrcRow) { return _is_row_shown(ipSrcModel, iSrcRow); });
   mpTableView->setModel(&mProxyModel);
 
   if (const auto sortColIdx = static_cast<ServiceDB::EColIdx>(Settings::ServiceList::varSortCol.read().toUInt());
@@ -255,6 +332,7 @@ void ServiceListHandler::set_ecc(const QString& iChannel, const u8 iEcc)
   if (mServiceDB.set_ecc(iChannel, iEcc)) // true if the ECC has changed
   {
     qCDebug(sLogServiceListHandler) << "Stored ECC" << iEcc << "for channel" << iChannel;
+    reload_from_db(); // the rows need the ECC to find their station logos
   }
 }
 
@@ -314,12 +392,100 @@ void ServiceListHandler::_fill_table_view_from_db()
   {
     mpTableView->hideColumn(ServiceDB::CI_SId);
   }
+  mpTableView->hideColumn(ServiceDB::CI_Ecc);
 
   QHeaderView* const header = mpTableView->horizontalHeader();
+
+  // the favorite star is shown at the end of the row
+  if (header->visualIndex(ServiceDB::CI_Fav) < header->visualIndex(ServiceDB::CI_Channel))
+  {
+    header->moveSection(header->visualIndex(ServiceDB::CI_Fav), header->visualIndex(ServiceDB::CI_Channel));
+  }
+
   header->setSectionResizeMode(QHeaderView::ResizeToContents);
   // Do not use setStretchLastSection(): Qt never shrinks the stretched last section below the size it had when it became
   // the last one (here the default section size of "Ch", after hiding "SId"). Stretch the service column instead.
   header->setSectionResizeMode(ServiceDB::CI_Service, QHeaderView::Stretch);
+
+  emit signal_list_reloaded();
+}
+
+void ServiceListHandler::update_view() const
+{
+  mpTableView->viewport()->update();
+}
+
+void ServiceListHandler::set_favorites_only(const bool iFavoritesOnly)
+{
+  if (iFavoritesOnly != mFavoritesOnly)
+  {
+    mFavoritesOnly = iFavoritesOnly;
+    mProxyModel.update_row_filter();
+    _jump_to_list_entry_and_emit_fav_status();
+  }
+}
+
+void ServiceListHandler::set_epg_only(const bool iEpgOnly)
+{
+  if (iEpgOnly != mEpgOnly)
+  {
+    mEpgOnly = iEpgOnly;
+    mProxyModel.update_row_filter();
+    _jump_to_list_entry_and_emit_fav_status();
+  }
+}
+
+void ServiceListHandler::set_epg_service_ids(const QSet<u32>& iSIds)
+{
+  if (iSIds != mEpgSIds)
+  {
+    mEpgSIds = iSIds;
+    if (mEpgOnly)
+    {
+      mProxyModel.update_row_filter();
+    }
+  }
+}
+
+i32 ServiceListHandler::get_num_services() const
+{
+  const QAbstractItemModel* const pModel = mProxyModel.sourceModel();
+  return (pModel != nullptr ? pModel->rowCount() : 0);
+}
+
+i32 ServiceListHandler::get_num_favorites() const
+{
+  const QAbstractItemModel* const pModel = mProxyModel.sourceModel();
+  i32 numFavorites = 0;
+
+  for (i32 rowIdx = 0; pModel != nullptr && rowIdx < pModel->rowCount(); ++rowIdx)
+  {
+    if (pModel->data(pModel->index(rowIdx, ServiceDB::CI_Fav)).toBool())
+    {
+      ++numFavorites;
+    }
+  }
+  return numFavorites;
+}
+
+bool ServiceListHandler::_is_row_shown(const QAbstractItemModel* const ipSrcModel, const i32 iSrcRow) const
+{
+  if (mFavoritesOnly && !ipSrcModel->data(ipSrcModel->index(iSrcRow, ServiceDB::CI_Fav)).toBool())
+  {
+    return false;
+  }
+
+  if (mEpgOnly)
+  {
+    const bool isCurChannel = (ipSrcModel->data(ipSrcModel->index(iSrcRow, ServiceDB::CI_Channel)).toString() == mChannelLast);
+    const u32 SId = ipSrcModel->data(ipSrcModel->index(iSrcRow, ServiceDB::CI_SId)).toUInt();
+
+    if (!isCurChannel || !mEpgSIds.contains(SId))
+    {
+      return false;
+    }
+  }
+  return true;
 }
 
 void ServiceListHandler::jump_entries(i32 iSteps)

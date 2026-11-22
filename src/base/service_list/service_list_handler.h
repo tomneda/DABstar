@@ -17,6 +17,9 @@
 #include "ensemble_list/ensemble_list_filter_proxy.h"
 #include <QObject>
 #include <QStyledItemDelegate>
+#include <QSet>
+#include <QImage>
+#include <functional>
 
 static constexpr bool cShowSIdInServiceList = false;
 
@@ -29,7 +32,15 @@ class CustomItemDelegate : public QStyledItemDelegate
   using QStyledItemDelegate::QStyledItemDelegate;
   Q_OBJECT
 public:
+  using TLogoProvider = std::function<QImage(u8 iEcc, u32 iSId)>;  // station logo, null image if not known
+  using TProgrammeProvider = std::function<QString(u32 iSId)>;     // text of the current programme of a service of the running ensemble
+
+  static constexpr i32 cRowHeight = 34;
+  static constexpr i32 cLogoSize = 24;
+
   void set_current_service(const QString& iChannel, u32 iSId) { mCurChannel = iChannel; mCurSId = iSId; }
+  void set_logo_provider(const TLogoProvider& iProvider) { mLogoProvider = iProvider; }
+  void set_programme_provider(const TProgrammeProvider& iProvider) { mProgrammeProvider = iProvider; }
 
 protected:
   void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
@@ -41,6 +52,10 @@ private:
   const QPixmap mStarFilledPixmap{":res/icons/starfilled16.png"}; // draw a filled star icon for favorites
   QString mCurChannel;
   u32 mCurSId = 0;
+  TLogoProvider mLogoProvider;
+  TProgrammeProvider mProgrammeProvider;
+
+  void _paint_service_cell(QPainter* ipPainter, const QStyleOptionViewItem& iOption, const QModelIndex& iIndex, bool iIsLiveChannel, bool iIsLivePlayed, const QColor& iTextColor) const;
 
 signals:
   void signal_selection_changed_with_fav(const QString& oChannel, const QString& oService, u32 oSId, bool oIsFav);
@@ -74,6 +89,16 @@ public:
   void jump_entries(i32 iSteps); // typ -1/+1, with wrap around
   void set_search_text(const QString& iText); // shows only services containing the text in the service name or channel
   TSIdList get_list_of_SId_in_channel(const QString& iChannel) const;
+  void set_logo_provider(const CustomItemDelegate::TLogoProvider& iProvider) { mCustomItemDelegate.set_logo_provider(iProvider); }
+  void set_programme_provider(const CustomItemDelegate::TProgrammeProvider& iProvider) { mCustomItemDelegate.set_programme_provider(iProvider); }
+  void update_view() const; // repaints the rows, e.g. after new logos or programmes are received
+
+  // additional filters of the shown services (combined with the search text and the current channel filter)
+  void set_favorites_only(bool iFavoritesOnly);
+  void set_epg_only(bool iEpgOnly); // only services of the current channel with programme data (see set_epg_service_ids())
+  void set_epg_service_ids(const QSet<u32>& iSIds);
+  [[nodiscard]] i32 get_num_services() const;  // without the additional filters and the search text
+  [[nodiscard]] i32 get_num_favorites() const; // without the additional filters and the search text
 
 private:
   QTableView* const mpTableView;
@@ -83,6 +108,11 @@ private:
   QString mChannelLast;
   u32 mServiceIdLast = 0;
   bool mShowOnlyCurrentFIdOrCh = false;
+  bool mFavoritesOnly = false;
+  bool mEpgOnly = false;
+  QSet<u32> mEpgSIds; // services of the current channel with programme data
+
+  [[nodiscard]] bool _is_row_shown(const QAbstractItemModel* ipSrcModel, i32 iSrcRow) const;
 
   void _fill_table_view_from_db();
   void _jump_to_list_entry_and_emit_fav_status(const i32 iSkipOffset = 0, const bool iCenterContent = false);
@@ -96,4 +126,5 @@ private slots:
 signals:
   void signal_selection_changed(const QString& oChannel, const QString& oService, const u32 oSId);
   void signal_favorite_status(bool oIsFav);
+  void signal_list_reloaded(); // e.g. the number of services or favorites has changed
 };

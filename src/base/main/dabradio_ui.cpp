@@ -964,6 +964,12 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
   mpEpgManager->set_current_time(QDateTime(QDate(mUTC.year, mUTC.month, mUTC.day), QTime(mUTC.hour, mUTC.minute, std::max<i32>(iFibTimeInfo.Second, 0)), QTimeZone::UTC),
                                  iFibTimeInfo.LTO_Minutes);
 
+  if (mUTC.minute != mServiceListMinute) // the current programmes in the service list could have changed
+  {
+    mServiceListMinute = mUTC.minute;
+    mpServiceListHandler->update_view();
+  }
+
   if (daysOffs != 0) // save a bit calculation time if local date is same than UTC date
   {
     _get_ymd_from_mod_julian_date(mLocalTime.year, mLocalTime.month, mLocalTime.day, iFibTimeInfo.ModJulianDate + daysOffs);

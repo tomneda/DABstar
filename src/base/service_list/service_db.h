@@ -40,6 +40,7 @@ public:
     CI_Service, // = 1
     CI_Channel, // = 2
     CI_SId,     // = 3
+    CI_Ecc,     // = 4, ECC of the ensemble (0 if unknown), used for the station logos
     CI_MAX 
   };
 

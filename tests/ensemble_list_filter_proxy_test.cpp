@@ -128,6 +128,28 @@ int main(int argc, char** argv)
   serviceProxy.set_search_text("");
   ok &= check("service: header without sort arrow change", serviceProxy.headerData(0, Qt::Horizontal).toString() == "Fav↓");
 
+  // row predicate (e.g. favorites only), alone and combined with the search text
+  const i32 numAll = serviceProxy.rowCount();
+  serviceProxy.set_row_predicate([](const QAbstractItemModel* ipSrc, const i32 iSrcRow) { return ipSrc->data(ipSrc->index(iSrcRow, 0)).toString() == "1"; });
+  i32 numFav = 0;
+  for (i32 row = 0; row < serviceModel.rowCount(); ++row)
+  {
+    numFav += (serviceModel.data(serviceModel.index(row, 0)).toString() == "1" ? 1 : 0);
+  }
+  ok &= check("service: row predicate filters", serviceProxy.rowCount() == numFav && numFav < numAll);
+
+  serviceProxy.set_search_text("bayern");
+  bool allFavBayern = true;
+  for (i32 row = 0; row < serviceProxy.rowCount(); ++row)
+  {
+    allFavBayern &= service(row).contains("Bayern") && serviceProxy.data(serviceProxy.index(row, 0)).toString() == "1";
+  }
+  ok &= check("service: row predicate combined with search text", allFavBayern);
+
+  serviceProxy.set_search_text("");
+  serviceProxy.set_row_predicate({});
+  ok &= check("service: predicate removed", serviceProxy.rowCount() == numAll);
+
   if (!ok)
   {
     return 1;

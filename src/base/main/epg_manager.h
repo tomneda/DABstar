@@ -19,6 +19,7 @@
 #include <QPixmap>
 #include <QTimer>
 #include <map>
+#include <optional>
 #include <vector>
 
 // Collects the SPI (EPG) data of the current ensemble: the service information and the programme schedules.
@@ -52,6 +53,7 @@ public:
   [[nodiscard]] QString get_service_label(u32 iSId) const;
   [[nodiscard]] const SService* get_service(u32 iSId) const;
   [[nodiscard]] std::vector<Spi::SProgramme> get_programmes(u32 iSId) const; // sorted by start time
+  [[nodiscard]] std::optional<Spi::SProgramme> get_current_programme(u32 iSId) const; // the programme running at the current time
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
   [[nodiscard]] QDateTime get_current_time() const; // UTC, of the ensemble if known, else of the system
   [[nodiscard]] i32 get_lto_minutes() const; // local time offset of the ensemble if known, else of the system

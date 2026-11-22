@@ -28,6 +28,7 @@ static const QString sTeServiceLabel = QSL("Service");
 static const QString sTeFIdOrCh      = QSL("Channel");
 static const QString sTeServiceId    = QSL("SId");
 static const QString sTeIsFav        = QSL("IsFav");
+static const QString sTeEcc          = QSL("EnsEcc");
 
 // ensemble entry of the current data mode with the given channel/FId
 static const QString sSelEnsembleId = "SELECT " + cColId + " FROM " + cTabEnsemble + " WHERE " + cColMode + " = :mode AND " + cColFIdOrCh + " = :channel";
@@ -185,7 +186,7 @@ QAbstractItemModel* ServiceDB::create_model(const QString& iFilterToFIdOrCh)
 
   // the inner query provides the columns IsFav, Service, Channel and SId of the current data mode
   QString innerQuery = "SELECT " + sIsFavExpr + " AS " + sTeIsFav + ", s." + cColService + " AS " + sTeServiceLabel +
-                       ", e." + cColFIdOrCh + " AS " + sTeFIdOrCh + ", s." + cColSId + " AS " + sTeServiceId +
+                       ", e." + cColFIdOrCh + " AS " + sTeFIdOrCh + ", s." + cColSId + " AS " + sTeServiceId + ", e." + cColEcc + " AS " + sTeEcc +
                        " FROM " + cTabService + " s JOIN " + cTabEnsemble + " e ON e." + cColId + " = s." + cColEnsRef +
                        " WHERE e." + cColMode + " = :mode";
 
@@ -195,7 +196,7 @@ QAbstractItemModel* ServiceDB::create_model(const QString& iFilterToFIdOrCh)
   }
 
   QSqlQuery query(mDB);
-  query.prepare("SELECT " + colNameIsFav + "," + colNameService + "," + colNameChannel + "," + colNameServiceId +
+  query.prepare("SELECT " + colNameIsFav + "," + colNameService + "," + colNameChannel + "," + colNameServiceId + "," + sTeEcc + " AS Ecc" +
                 " FROM (" + innerQuery + ") ORDER BY " + sortName);
   query.bindValue(":mode", _cur_mode());
 

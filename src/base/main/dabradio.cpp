@@ -54,7 +54,9 @@
 #include "window_visibility_watcher.h"
 #include "gui_helpers.h"
 #include "dab_database.h"
+#include "logo_cache.h"
 #include <QApplication>
+#include <QStandardPaths>
 #include <QDir>
 #include <QFileInfo>
 #include <QMessageBox>
@@ -123,6 +125,9 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   Settings::Main::cmbFileEndAction.register_widget_and_update_ui_from_setting(ui->cmbFileEndAction, "Loop");
 
   mpServiceListHandler.reset(new ServiceListHandler(iDabDatabase, ui->tblServiceList));
+  mpLogoCache = std::make_unique<LogoCache>(QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).filePath("station_logos"));
+  mpServiceListHandler->set_logo_provider([this](const u8 iEcc, const u32 iSId) { return mpLogoCache->get(iEcc, iSId); });
+  mpServiceListHandler->set_programme_provider([this](const u32 iSId) { return _get_current_programme_text(iSId); });
   mpTechDataWidget.reset(new TechData(this, mpTechDataBuffer));
   mpEnsembleList.reset(new EnsembleList(iDabDatabase));
   mpMotSlideProgress.reset(new MotSlideProgress(ui->gapProgBarMot));
@@ -136,6 +141,7 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   _initialize_tii_manager();
   _initialize_signal_slot_connections();
   _initialize_ui_elements();
+  _initialize_service_filter();
   _initialize_ensemble_list();
   _initialize_indicator_buttons();
   _initialize_status_info();
@@ -1427,6 +1433,11 @@ void DabRadio::_initialize_epg()
   });
   connect(mpEpgManager.get(), &EpgManager::signal_epg_changed, this, [this]()
   {
+    _store_received_logos();
+    const std::vector<u32> epgSIds = mpEpgManager->get_service_ids();
+    mpServiceListHandler->set_epg_service_ids(QSet<u32>(epgSIds.cbegin(), epgSIds.cend()));
+    mpServiceListHandler->update_view(); // new logos or programmes
+
     auto& spiData = mStatusInfo.SpiData;
     _set_status_info_available(spiData[(usize)Spi::EContentKind::ProgrammeInformation], mpEpgManager->has_data());
     _set_status_info_available(spiData[(usize)Spi::EContentKind::ServiceInformation], mpEpgManager->has_service_information());
@@ -1437,6 +1448,91 @@ void DabRadio::_initialize_epg()
       mpEpgViewer->slot_update();
     }
   });
+}
+
+// The filter chips above the service list, they can be combined ("All" resets them)
+void DabRadio::_initialize_service_filter()
+{
+  const QString chipStyle = QSL("QPushButton { background-color: #2a2e36; color: #a0a6b0; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
+                                "QPushButton:checked { background-color: #3d5f8a; color: white; border-color: #3d5f8a; }"
+                                "QPushButton:hover { border-color: #6c9bd2; }");
+  for (QPushButton* const pChip : { ui->btnFilterAll, ui->btnFilterFav, ui->btnFilterChannel, ui->btnFilterEpg })
+  {
+    pChip->setStyleSheet(chipStyle);
+    pChip->setFocusPolicy(Qt::NoFocus);
+  }
+
+  connect(ui->btnFilterFav, &QPushButton::toggled, this, [this](const bool iChecked)
+  {
+    mpServiceListHandler->set_favorites_only(iChecked);
+    _update_service_filter_chips();
+  });
+  connect(ui->btnFilterEpg, &QPushButton::toggled, this, [this](const bool iChecked)
+  {
+    mpServiceListHandler->set_epg_only(iChecked);
+    _update_service_filter_chips();
+  });
+  // the current channel filter is the setting of the ensemble list, it reports back via _slot_show_current_fid_or_ch_only()
+  connect(ui->btnFilterChannel, &QPushButton::clicked, this, [this](const bool iChecked) { mpEnsembleList->set_show_current_fid_or_ch_only(iChecked); });
+  connect(ui->btnFilterAll, &QPushButton::clicked, this, [this]()
+  {
+    ui->btnFilterFav->setChecked(false);
+    ui->btnFilterEpg->setChecked(false);
+    mpEnsembleList->set_show_current_fid_or_ch_only(false);
+    _update_service_filter_chips();
+  });
+  connect(mpServiceListHandler.get(), &ServiceListHandler::signal_list_reloaded, this, &DabRadio::_update_service_filter_chips);
+
+  _update_service_filter_chips();
+}
+
+void DabRadio::_update_service_filter_chips() const
+{
+  const bool anyFilter = ui->btnFilterFav->isChecked() || ui->btnFilterChannel->isChecked() || ui->btnFilterEpg->isChecked();
+  ui->btnFilterAll->setChecked(!anyFilter);
+  ui->btnFilterAll->setText(QSL("All %1").arg(mpServiceListHandler->get_num_services()));
+  ui->btnFilterFav->setText(QSL("★ %1").arg(mpServiceListHandler->get_num_favorites()));
+
+  const QString& fIdOrCh = mChannelDesc.get_fId_or_ch();
+  ui->btnFilterChannel->setText(mIsFileMode || fIdOrCh.isEmpty() ? QSL("Ch") : fIdOrCh);
+}
+
+// Stores the logos of the running ensemble received via SPI in the persistent logo cache (for the service list)
+void DabRadio::_store_received_logos() const
+{
+  if (mChannelDesc.ecc_byte == 0)
+  {
+    return; // the logos are identified by ECC and SId, wait for the ECC
+  }
+
+  for (const auto& service : mServiceList)
+  {
+    const QPixmap logo = mpEpgManager->get_logo(service.SId, LogoCache::cLogoSize);
+    if (!logo.isNull())
+    {
+      mpLogoCache->store(mChannelDesc.ecc_byte, service.SId, logo.toImage());
+    }
+  }
+}
+
+// Text of the current programme of a service of the running ensemble (from the EPG), e.g. "News · until 22:00"
+QString DabRadio::_get_current_programme_text(const u32 iSId) const
+{
+  const std::optional<Spi::SProgramme> programme = mpEpgManager->get_current_programme(iSId);
+
+  if (!programme.has_value())
+  {
+    return {};
+  }
+
+  QString text = programme->names.best();
+
+  if (programme->startTime.isValid() && programme->durationSec > 0)
+  {
+    const QDateTime endLocal = programme->startTime.addSecs(programme->durationSec).toOffsetFromUtc(mpEpgManager->get_lto_minutes() * 60);
+    text += QSL(" · until ") + endLocal.toString("HH:mm");
+  }
+  return text;
 }
 
 void DabRadio::_initialize_tii_manager()

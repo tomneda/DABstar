@@ -61,6 +61,7 @@ public:
   void show();
   void setVisible(bool iVisible) { if (iVisible) show(); else hide(); }
   void init_after_connect();
+  void set_show_current_fid_or_ch_only(bool iShowOnly); // like the check box, e.g. from the filter chips of the service list
   void set_device_available(bool iIsAvailable); // only relevant in device mode, the auto scan is possible only with a selected device
 
 private:

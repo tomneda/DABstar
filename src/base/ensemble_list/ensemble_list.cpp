@@ -229,6 +229,11 @@ void EnsembleList::init_after_connect()
   emit signal_show_current_fid_or_ch_only(ui->cbShowSLCurChOnly->isChecked());
 }
 
+void EnsembleList::set_show_current_fid_or_ch_only(const bool iShowOnly)
+{
+  ui->cbShowSLCurChOnly->setChecked(iShowOnly); // stores the setting and emits signal_show_current_fid_or_ch_only() via the check box handler
+}
+
 void EnsembleList::set_device_available(const bool iIsAvailable)
 {
   if (mIsDeviceAvailable == iIsAvailable)

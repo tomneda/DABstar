@@ -67,6 +67,7 @@ class Qt_Audio;
 class EpgManager;
 class EpgViewer;
 class ServiceListHandler;
+class LogoCache;
 class TechData;
 class MapViewer;
 class IndicatorButton;
@@ -218,6 +219,7 @@ private:
   QScopedPointer<EpgManager> mpEpgManager;
   QScopedPointer<EpgViewer> mpEpgViewer;
   QScopedPointer<ServiceListHandler> mpServiceListHandler;
+  std::unique_ptr<LogoCache> mpLogoCache; // station logos of all services (received via SPI)
   QScopedPointer<EnsembleList> mpEnsembleList;
   QScopedPointer<AudioManager> mpAudioManager;
   QScopedPointer<EpgMotHandler> mpEpgMotHandler;
@@ -286,6 +288,7 @@ private:
   StatusInfo mStatusInfo{};
   QString mEnsChannelInfo; // channel and frequency (or file) shown in the ensemble header
   QString mEnsCountryName; // country shown in the ensemble header
+  i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
   SChannelDescriptor mChannelDesc{mIsFileMode};
   SDabService mCurPrimaryAudioService{};
   SDabService mCurPrimaryPacketService{};
@@ -359,6 +362,10 @@ private:
   void _reset_status_info(StatusInfo& ioStatusInfo) const;
   void _reset_spi_status_info();
   void _show_ensemble_details() const;
+  void _initialize_service_filter();
+  void _update_service_filter_chips() const;
+  void _store_received_logos() const;
+  [[nodiscard]] QString _get_current_programme_text(u32 iSId) const;
   void _display_service_label(const QString& iServiceLabel) const;
   void _write_warning_message(const QString& iMsg) const;
   static TrafficLight::EStage _fic_to_traffic_light_stage(i32 iSuccessPercent);

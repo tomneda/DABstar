@@ -194,6 +194,7 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
   mpSpectrumViewer->show_nominal_frequency_MHz((f32)tunedFrequencyHz / 1'000'000.0f);
   mEnsChannelInfo = (mIsFileMode ? QSL("File") : QSL("%1 · %2 MHz").arg(iFIdOrCh).arg((f64)tunedFrequencyHz / 1'000'000.0, 0, 'f', 3));
   _show_ensemble_details();
+  _update_service_filter_chips(); // the channel chip shows the channel
   ui->signalBars->reset();
   ui->signalBars->setVisible(!mIsEtiMode); // an ETI file provides no SNR
   mDipSyncState = EDipSyncState::NotSetYet;

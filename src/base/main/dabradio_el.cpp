@@ -315,6 +315,10 @@ void DabRadio::_slot_show_current_fid_or_ch_only(const bool iShowOnlyCurrentFIdO
 {
   mpServiceListHandler->set_sort_to_FId_Or_Ch(iShowOnlyCurrentFIdOrCh);
   mpServiceListHandler->set_selector(mChannelDesc.get_fId_or_ch(), mChannelDesc.get_sId_next());
+
+  const QSignalBlocker blocker(ui->btnFilterChannel);
+  ui->btnFilterChannel->setChecked(iShowOnlyCurrentFIdOrCh);
+  _update_service_filter_chips();
 }
 
 void DabRadio::_slot_service_list_src_change(int iIdClicked)

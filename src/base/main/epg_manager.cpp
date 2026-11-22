@@ -438,6 +438,37 @@ std::vector<Spi::SProgramme> EpgManager::get_programmes(const u32 iSId) const
   return programmes;
 }
 
+std::optional<Spi::SProgramme> EpgManager::get_current_programme(const u32 iSId) const
+{
+  const auto itSId = mProgrammes.find(iSId);
+  if (itSId == mProgrammes.end() || itSId->second.empty())
+  {
+    return std::nullopt;
+  }
+
+  const auto& programmeMap = itSId->second; // start time -> programme
+  const qint64 now = get_current_time().toSecsSinceEpoch();
+  auto it = programmeMap.upper_bound(now);  // first programme starting after now
+
+  if (it == programmeMap.begin())
+  {
+    return std::nullopt; // all programmes start in the future
+  }
+
+  const auto itNext = it;
+  --it; // the last programme started before or at now
+  const Spi::SProgramme& programme = it->second;
+
+  // without a duration the programme runs until the next one starts
+  const qint64 end = (programme.durationSec > 0 ? it->first + programme.durationSec
+                                                : (itNext != programmeMap.end() ? itNext->first : std::numeric_limits<qint64>::max()));
+  if (now >= end)
+  {
+    return std::nullopt;
+  }
+  return programme;
+}
+
 const QByteArray* EpgManager::_find_logo_data(const QString& iUrl) const
 {
   if (iUrl.isEmpty())
