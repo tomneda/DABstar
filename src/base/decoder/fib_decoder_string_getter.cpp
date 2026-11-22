@@ -40,7 +40,7 @@ QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
 
   out << QSL("E"); // empty line
   out << QSL("C;Primary data services:");
-  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;FEC_Scheme;AppType;PacketAddr;DSCTy");
+  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;FEC_Scheme;PacketAddr;DSCTy;AppType");
 
   for (const auto& fig0s2 : mpFibConfigFig0Curr->Fig0s2_BasicService_ServiceCompDefVec)
   {
@@ -52,7 +52,7 @@ QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
 
   out << QSL("E"); // empty line
   out << QSL("C;Secondary data services:");
-  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;FEC_Scheme;AppType;PacketAddr;DSCTy");
+  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;FEC_Scheme;PacketAddr;DSCTy;AppType");
 
   for (const auto& fig0s2 : mpFibConfigFig0Curr->Fig0s2_BasicService_ServiceCompDefVec)
   {
@@ -115,16 +115,19 @@ QString FibDecoder::_get_packet_data_str(const FibConfigFig0::SFig0s2_BasicServi
   ts << getProtectionLevel(pd.shortForm, pd.protLevel) << ";";
   ts << getCodeRate(pd.shortForm, pd.protLevel) << ";";
   ts << QString::number(pd.FEC_scheme) << ";";
+  ts << pd.PacketAddress << ";";
 
   assert(!pd.appTypeVec.empty()); // must have at least one element
+  ts << pd.DSCTy << " (" << get_DSCTy_AppType(pd.DSCTy, pd.appTypeVec[0]) << ");";
+
   for (i16 i = 0; i < (i16)pd.appTypeVec.size(); ++i)
   {
     ts << dec_hex_str(pd.appTypeVec[i]);
-    ts << (i < (i16)pd.appTypeVec.size() - 1 ? "," : ";");
+    if (i < (i16)pd.appTypeVec.size() - 1)
+    {
+      ts << ",";
+    }
   }
-
-  ts << pd.PacketAddress << ";";
-  ts << pd.DSCTy << " (" << get_DSCTy_AppType(pd.DSCTy, pd.appTypeVec[0]) << ")";
 
   return str;
 }
