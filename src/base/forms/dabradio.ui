@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>764</width>
+    <width>779</width>
     <height>626</height>
    </rect>
   </property>
@@ -129,7 +129,7 @@
          <number>8</number>
         </property>
         <item>
-         <widget class="SignalBars" name="signalBars"/>
+         <widget class="SignalBars" name="signalBars" native="true"/>
         </item>
         <item>
          <layout class="QVBoxLayout" name="layoutHeaderTii">
@@ -150,11 +150,11 @@
               <height>0</height>
              </size>
             </property>
-            <property name="styleSheet">
-             <string notr="true">QLabel { font-weight: bold; }</string>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Strongest received TII (Transmitter Identification Information)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">QLabel { font-weight: bold; }</string>
             </property>
             <property name="text">
              <string/>
@@ -179,7 +179,7 @@
              <string notr="true">QLabel { color: #8a909a; }</string>
             </property>
             <property name="text">
-             <string></string>
+             <string/>
             </property>
            </widget>
           </item>
@@ -218,11 +218,11 @@
         <property name="frameShape">
          <enum>QFrame::Shape::NoFrame</enum>
         </property>
-        <property name="textFormat">
-         <enum>Qt::TextFormat::RichText</enum>
-        </property>
         <property name="text">
          <string notr="true">--:--:--</string>
+        </property>
+        <property name="textFormat">
+         <enum>Qt::TextFormat::RichText</enum>
         </property>
         <property name="alignment">
          <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -304,11 +304,11 @@
            <property name="toolTip">
             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Search in service list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows only services containing the entered text in the service name (case-insensitive).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
-           <property name="clearButtonEnabled">
-            <bool>true</bool>
-           </property>
            <property name="placeholderText">
             <string>Search...</string>
+           </property>
+           <property name="clearButtonEnabled">
+            <bool>true</bool>
            </property>
           </widget>
          </item>
@@ -331,7 +331,7 @@
         </widget>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_11" stretch="0,0,0,1,0">
+        <layout class="QHBoxLayout" name="horizontalLayout_11">
          <item>
           <widget class="QPushButton" name="btnToggleFavorite">
            <property name="minimumSize">
@@ -360,6 +360,19 @@
             </size>
            </property>
           </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_6">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>15</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
          </item>
          <item>
           <widget class="QPushButton" name="btnPrevService">
@@ -690,7 +703,7 @@
                  <string notr="true">QLabel { color: #e4e6ea; }</string>
                 </property>
                 <property name="text">
-                 <string></string>
+                 <string/>
                 </property>
                </widget>
               </item>
@@ -700,7 +713,7 @@
                  <string notr="true">QLabel { color: #8a909a; }</string>
                 </property>
                 <property name="text">
-                 <string></string>
+                 <string/>
                 </property>
                </widget>
               </item>
@@ -1796,17 +1809,17 @@
       </item>
       <item>
        <widget class="QSlider" name="sliderVolume">
-        <property name="minimumSize">
-         <size>
-          <width>140</width>
-          <height>0</height>
-         </size>
-        </property>
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
           <horstretch>0</horstretch>
           <verstretch>0</verstretch>
          </sizepolicy>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>140</width>
+          <height>0</height>
+         </size>
         </property>
         <property name="toolTip">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio volume&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Typically leave this at maximum and use the OS volume control. Reduce this level to lower the volume relative to other audio applications.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
