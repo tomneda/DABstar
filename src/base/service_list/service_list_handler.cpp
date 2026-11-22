@@ -192,7 +192,7 @@ ServiceListHandler::ServiceListHandler(const DabDatabase& iDabDatabase, QTableVi
 
   mServiceDB.set_data_mode(ServiceDB::EDataMode::FilePlayer);
 
-  // only the service column should be considered by the search text
+  // only the service column should be considered by the filter text
   mProxyModel.set_ignored_columns({ ServiceDB::CI_Fav, ServiceDB::CI_Channel, ServiceDB::CI_SId, ServiceDB::CI_Ecc });
   mProxyModel.set_row_predicate([this](const QAbstractItemModel* const ipSrcModel, const i32 iSrcRow) { return _is_row_shown(ipSrcModel, iSrcRow); });
   mpTableView->setModel(&mProxyModel);
@@ -486,12 +486,12 @@ void ServiceListHandler::jump_entries(i32 iSteps)
   _jump_to_list_entry_and_emit_fav_status(iSteps, true);
 }
 
-void ServiceListHandler::set_search_text(const QString& iText)
+void ServiceListHandler::set_filter_text(const QString& iText)
 {
-  mProxyModel.set_search_text(iText);
+  mProxyModel.set_filter_text(iText);
   _jump_to_list_entry_and_emit_fav_status();
 
-  if (mProxyModel.get_search_text().isEmpty())
+  if (mProxyModel.get_filter_text().isEmpty())
   {
     // the view updates its layout of the again shown rows delayed, so center the current service afterwards (like the target service button)
     QTimer::singleShot(0, this, [this]() { jump_entries(0); });
@@ -507,7 +507,7 @@ ServiceListHandler::TSIdList ServiceListHandler::get_list_of_SId_in_channel(cons
     return sl;
   }
 
-  const QAbstractItemModel* const pModel = mProxyModel.sourceModel(); // consider also the entries hidden by the search text
+  const QAbstractItemModel* const pModel = mProxyModel.sourceModel(); // consider also the entries hidden by the filter text
   assert(pModel != nullptr);
 
   for (i32 rowIdx = 0; rowIdx < pModel->rowCount(); ++rowIdx)
@@ -574,7 +574,7 @@ void ServiceListHandler::_jump_to_list_entry_and_emit_fav_status(const i32 iSkip
     }
     else if (iSkipOffset != 0 && maxRows > 0)
     {
-      // the current service is hidden by the search text, so step into the shown entries (first or last one)
+      // the current service is hidden by the filter text, so step into the shown entries (first or last one)
       rowIdxFound = (iSkipOffset > 0 ? 0 : maxRows - 1);
     }
 
@@ -599,7 +599,7 @@ void ServiceListHandler::_jump_to_list_entry_and_emit_fav_status(const i32 iSkip
     }
     else
     {
-      // the current service may be hidden by the search text, so take the favorite state from the unfiltered list
+      // the current service may be hidden by the filter text, so take the favorite state from the unfiltered list
       const QAbstractItemModel* const pSrcModel = mProxyModel.sourceModel();
 
       if (const i32 srcRowIdx = _find_current_service_row(pSrcModel);

@@ -51,7 +51,7 @@
         <item>
          <widget class="QLineEdit" name="ledNote">
           <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Personal note for the current ensemble entry&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The note is saved automatically. The list shows only the beginning of the note, the search field also finds the rest of it.&lt;/p&gt;&lt;p&gt;The favourites and notes are stored separately and are kept when the database is reset or the entries are rescanned.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Personal note for the current ensemble entry&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The note is saved automatically. The list shows only the beginning of the note, the text filter also matches the rest of it.&lt;/p&gt;&lt;p&gt;The favourites and notes are stored separately and are kept when the database is reset or the entries are rescanned.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
           <property name="placeholderText">
            <string>Personal note for the current entry…</string>
@@ -77,7 +77,7 @@
      <item>
       <widget class="QLabel" name="lblEntryStats">
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Statistics of the ensemble list entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&amp;quot;Shown&amp;quot; is the number of entries currently shown in the list (considering the filters and the search text) compared to the number of all entries.&lt;/p&gt;&lt;p&gt;The filter buttons &amp;quot;New entries&amp;quot;, &amp;quot;Valid signals&amp;quot; and &amp;quot;No signals&amp;quot; show the number of entries of the current list (channels or files) regardless of the other filters and the search text.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Statistics of the ensemble list entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&amp;quot;Shown&amp;quot; is the number of entries currently shown in the list (considering the filters and the filter text) compared to the number of all entries.&lt;/p&gt;&lt;p&gt;The filter buttons &amp;quot;New entries&amp;quot;, &amp;quot;Valid signals&amp;quot; and &amp;quot;No signals&amp;quot; show the number of entries of the current list (channels or files) regardless of the other filters and the filter text.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
      </item>
@@ -155,7 +155,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QLineEdit" name="ledSearchInList">
+       <widget class="QLineEdit" name="ledFilterInList">
         <property name="minimumSize">
          <size>
           <width>120</width>
@@ -169,13 +169,13 @@
          </size>
         </property>
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Search in list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows only entries containing the entered text in any column (case-insensitive), including the full text of the notes.&lt;/p&gt;&lt;p&gt;This search works additionally to the filters on the right.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Filter list by text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows only entries containing the entered text in any column (case-insensitive), including the full text of the notes.&lt;/p&gt;&lt;p&gt;This text filter works in addition to the filter buttons on the right.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="clearButtonEnabled">
          <bool>true</bool>
         </property>
         <property name="placeholderText">
-         <string>Search...</string>
+         <string>Filter entries...</string>
         </property>
        </widget>
       </item>

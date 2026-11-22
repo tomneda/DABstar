@@ -262,7 +262,7 @@ void EnsembleListDbHandler::_fill_table_view_from_db()
   }
 
   _hide_columns(); // hide service level column
-  // the hidden scan level column and the favorite column (shown as star) should not be considered by the search text
+  // the hidden scan level column and the favorite column (shown as star) should not be considered by the filter text
   mProxyModel.set_ignored_columns({ _get_scan_level_col_idx(), EnsembleListDB::CI_Fav });
   mProxyModel.set_note_column(_get_note_col_idx());
 
@@ -290,9 +290,9 @@ void EnsembleListDbHandler::set_data_filter(const EnsembleListDB::SDataFilter& i
   _fill_table_view_from_db();
 }
 
-void EnsembleListDbHandler::set_search_text(const QString& iText)
+void EnsembleListDbHandler::set_filter_text(const QString& iText)
 {
-  mProxyModel.set_search_text(iText);
+  mProxyModel.set_filter_text(iText);
   _jump_to_list_entry();
   _emit_entry_stats();
 }

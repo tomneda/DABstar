@@ -87,23 +87,23 @@ public:
   void set_favorite_state(const bool iIsFavorite);
   void reload_from_db(); // e.g. after a scan or after deleting ensemble list entries (their services are deleted, too)
   void jump_entries(i32 iSteps); // typ -1/+1, with wrap around
-  void set_search_text(const QString& iText); // shows only services containing the text in the service name or channel
+  void set_filter_text(const QString& iText); // shows only services containing the text in the service name or channel
   TSIdList get_list_of_SId_in_channel(const QString& iChannel) const;
   void set_logo_provider(const CustomItemDelegate::TLogoProvider& iProvider) { mCustomItemDelegate.set_logo_provider(iProvider); }
   void set_programme_provider(const CustomItemDelegate::TProgrammeProvider& iProvider) { mCustomItemDelegate.set_programme_provider(iProvider); }
   void update_view() const; // repaints the rows, e.g. after new logos or programmes are received
 
-  // additional filters of the shown services (combined with the search text and the current channel filter)
+  // additional filters of the shown services (combined with the filter text and the current channel filter)
   void set_favorites_only(bool iFavoritesOnly);
   void set_epg_only(bool iEpgOnly); // only services of the current channel with programme data (see set_epg_service_ids())
   void set_epg_service_ids(const QSet<u32>& iSIds);
-  [[nodiscard]] i32 get_num_services() const;  // without the additional filters and the search text
-  [[nodiscard]] i32 get_num_favorites() const; // without the additional filters and the search text
+  [[nodiscard]] i32 get_num_services() const;  // without the additional filters and the filter text
+  [[nodiscard]] i32 get_num_favorites() const; // without the additional filters and the filter text
 
 private:
   QTableView* const mpTableView;
   ServiceDB mServiceDB;
-  EnsembleListFilterProxy mProxyModel; // used here only for the search text filter, the sorting is done by the database query
+  EnsembleListFilterProxy mProxyModel; // used here only for the filter text filter, the sorting is done by the database query
   CustomItemDelegate mCustomItemDelegate;
   QString mChannelLast;
   u32 mServiceIdLast = 0;

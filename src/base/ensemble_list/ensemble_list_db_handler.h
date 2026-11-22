@@ -74,7 +74,7 @@ public:
   [[nodiscard]] QString get_full_path(const QString& iFId) const;
   void jump_entries(i32 iSteps); // typ -1/+1, with wrap around
   void set_data_filter(const EnsembleListDB::SDataFilter& iDataFilter);
-  void set_search_text(const QString& iText);
+  void set_filter_text(const QString& iText);
   void set_sorting_to_FId_or_Ch(bool iRestoreSorting);
   [[nodiscard]] EnsembleListDB::SUserData get_user_data(const EnsembleListDB::SUserDataKey& iKey) const;
   void set_favorite(const EnsembleListDB::SUserDataKey& iKey, bool iIsFav);

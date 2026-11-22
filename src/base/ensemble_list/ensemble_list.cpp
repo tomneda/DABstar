@@ -87,7 +87,7 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   connect(ui->cbShowELNewEntries, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
   connect(ui->cbShowELValidSignals, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
   connect(ui->cbShowELNoSignals, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
-  connect(ui->ledSearchInList, &QLineEdit::textChanged, this, &EnsembleList::_slot_handle_search_text_changed);
+  connect(ui->ledFilterInList, &QLineEdit::textChanged, this, &EnsembleList::_slot_handle_filter_text_changed);
   connect(ui->btnToggleFavorite, &QPushButton::clicked, this, &EnsembleList::_slot_handle_favorite_button);
   connect(ui->ledNote, &QLineEdit::textEdited, this, &EnsembleList::_slot_handle_note_changed); // only user edits (also the clear button), not setText()
   connect(ui->ledNote, &QLineEdit::editingFinished, this, &EnsembleList::_flush_note);
@@ -114,7 +114,7 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   }
 
   _slot_handle_ensemble_list_filter();
-  _slot_handle_search_text_changed(ui->ledSearchInList->text());
+  _slot_handle_filter_text_changed(ui->ledFilterInList->text());
 
   if (_get_nr_rows_in_table() == 0) // init device database if not existing
   {
@@ -410,10 +410,10 @@ void EnsembleList::slot_select_fid_or_ch(const QString& iFIdOrCh, const u32 iSId
 
   consider_filters();
 
-  // still not found? Maybe the search text inhibits showing this row, so clear it and retry
-  if (rowIdx < 0 && !ui->ledSearchInList->text().isEmpty())
+  // still not found? Maybe the filter text inhibits showing this row, so clear it and retry
+  if (rowIdx < 0 && !ui->ledFilterInList->text().isEmpty())
   {
-    ui->ledSearchInList->clear(); // this calls immediately the search text update
+    ui->ledFilterInList->clear(); // this calls immediately the filter text update
     rowIdx = mpDbHandler->set_selector(iFIdOrCh);
     consider_filters();
   }
@@ -738,9 +738,9 @@ void EnsembleList::_slot_handle_ensemble_list_filter(const int /*iState*/)
   _update_remove_invalid_files_button_state();
 }
 
-void EnsembleList::_slot_handle_search_text_changed(const QString& iText)
+void EnsembleList::_slot_handle_filter_text_changed(const QString& iText)
 {
-  mpDbHandler->set_search_text(iText);
+  mpDbHandler->set_filter_text(iText);
 }
 
 void EnsembleList::_slot_handle_show_current_fid_or_ch_only(const int iState)
@@ -894,7 +894,7 @@ void EnsembleList::_slot_current_entry_changed(const EnsembleListDB::SUserDataKe
 void EnsembleList::_slot_entry_stats_changed(const i32 iNrShown, const EnsembleListDB::SEntryCounts& iCounts)
 {
   ui->lblEntryStats->setText(QSL("Shown: %1 / %2").arg(iNrShown).arg(iCounts.total));
-  // the filter chips show the number of entries they would filter (regardless of the other filters and the search text)
+  // the filter chips show the number of entries they would filter (regardless of the other filters and the filter text)
   ui->cbShowELNewEntries->setText(QSL("New entries %1").arg(iCounts.notScanned));
   ui->cbShowELValidSignals->setText(QSL("Valid signals %1").arg(iCounts.valid));
   ui->cbShowELNoSignals->setText(QSL("No signals %1").arg(iCounts.noSignal));

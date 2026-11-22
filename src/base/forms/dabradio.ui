@@ -294,7 +294,7 @@
           </widget>
          </item>
          <item>
-          <widget class="QLineEdit" name="ledSearchInServiceList">
+          <widget class="QLineEdit" name="ledFilterInServiceList">
            <property name="minimumSize">
             <size>
              <width>80</width>
@@ -302,10 +302,10 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Search in service list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows only services containing the entered text in the service name (case-insensitive).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Filter service list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows only services containing the entered text in the service name (case-insensitive).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="placeholderText">
-            <string>Search...</string>
+            <string>Filter services...</string>
            </property>
            <property name="clearButtonEnabled">
             <bool>true</bool>

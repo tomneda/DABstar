@@ -39,38 +39,38 @@ int main(int argc, char** argv)
   proxy.set_note_column(cNoteCol);
   bool ok = true;
 
-  ok &= check("empty search shows all rows", proxy.rowCount() == 3);
+  ok &= check("empty filter shows all rows", proxy.rowCount() == 3);
 
-  proxy.set_search_text("deutsch");
+  proxy.set_filter_text("deutsch");
   ok &= check("case-insensitive match in name column", proxy.rowCount() == 1);
   ok &= check("matched row is 5C", proxy.data(proxy.index(0, 0)).toString() == "5C");
 
-  proxy.set_search_text("1d");
+  proxy.set_filter_text("1d");
   ok &= check("match in channel and EId columns", proxy.rowCount() == 1 && proxy.data(proxy.index(0, 0)).toString() == "11D");
 
-  proxy.set_search_text("1");
+  proxy.set_filter_text("1");
   ok &= check("substring matches multiple columns", proxy.rowCount() == 3);
 
-  proxy.set_search_text("0");
-  ok &= check("ignored column is not searched", proxy.rowCount() == 2); // row 12A has "0" only in the ignored column
+  proxy.set_filter_text("0");
+  ok &= check("ignored column is not filtered", proxy.rowCount() == 2); // row 12A has "0" only in the ignored column
 
-  proxy.set_search_text("  süd ");
-  ok &= check("search text is trimmed", proxy.rowCount() == 1);
+  proxy.set_filter_text("  süd ");
+  ok &= check("filter text is trimmed", proxy.rowCount() == 1);
 
-  proxy.set_search_text("xyz");
+  proxy.set_filter_text("xyz");
   ok &= check("no match shows no rows", proxy.rowCount() == 0);
 
-  proxy.set_search_text("");
-  ok &= check("cleared search shows all rows", proxy.rowCount() == 3);
+  proxy.set_filter_text("");
+  ok &= check("cleared filter shows all rows", proxy.rowCount() == 3);
 
-  proxy.set_search_text("0");
+  proxy.set_filter_text("0");
   proxy.set_ignored_columns({});
   ok &= check("changing ignored column refilters", proxy.rowCount() == 3);
 
   proxy.set_ignored_columns({ 1, 3 });
   ok &= check("multiple ignored columns", proxy.rowCount() == 0); // "0" is only in the SL and EId columns
 
-  proxy.set_search_text("");
+  proxy.set_filter_text("");
   proxy.sort(0); // 11D, 12A, 5C
   ok &= check("long note is shortened", proxy.data(proxy.index(2, cNoteCol)).toString() == "Good reception with ...");
   ok &= check("tooltip shows full note", proxy.data(proxy.index(2, cNoteCol), Qt::ToolTipRole).toString() == "Good reception with roof antenna only");
@@ -78,9 +78,9 @@ int main(int argc, char** argv)
   ok &= check("empty note has no tooltip", !proxy.data(proxy.index(0, cNoteCol), Qt::ToolTipRole).isValid());
   ok &= check("other columns unchanged", proxy.data(proxy.index(2, 2)).toString() == "DR Deutschland");
 
-  proxy.set_search_text("antenna");
-  ok &= check("search finds text beyond the shortened note", proxy.rowCount() == 1 && proxy.data(proxy.index(0, 0)).toString() == "5C");
-  proxy.set_search_text("");
+  proxy.set_filter_text("antenna");
+  ok &= check("filter matches text beyond the shortened note", proxy.rowCount() == 1 && proxy.data(proxy.index(0, 0)).toString() == "5C");
+  proxy.set_filter_text("");
 
   // the sort direction is shown as arrow in the header label of the sorted column
   i32 headerChangedCnt = 0;
@@ -113,22 +113,22 @@ int main(int argc, char** argv)
   serviceProxy.set_ignored_columns({ 0, 2, 3 }); // the favorite, channel and SId columns
   auto service = [&serviceProxy](const i32 iRow) { return serviceProxy.data(serviceProxy.index(iRow, 1)).toString(); };
 
-  serviceProxy.set_search_text("bayern");
+  serviceProxy.set_filter_text("bayern");
   ok &= check("service: source order is kept", serviceProxy.rowCount() == 2 && service(0) == "Bayern 3" && service(1) == "Antenne Bayern");
 
-  serviceProxy.set_search_text("ö");
+  serviceProxy.set_filter_text("ö");
   ok &= check("service: case-insensitive umlaut match", serviceProxy.rowCount() == 1 && service(0) == "Ö1");
 
-  serviceProxy.set_search_text("5c");
-  ok &= check("service: channel column is not searched", serviceProxy.rowCount() == 0);
+  serviceProxy.set_filter_text("5c");
+  ok &= check("service: channel column is not filtered", serviceProxy.rowCount() == 0);
 
-  serviceProxy.set_search_text("0");
-  ok &= check("service: favorite, channel and SId columns are not searched", serviceProxy.rowCount() == 0);
+  serviceProxy.set_filter_text("0");
+  ok &= check("service: favorite, channel and SId columns are not filtered", serviceProxy.rowCount() == 0);
 
-  serviceProxy.set_search_text("");
+  serviceProxy.set_filter_text("");
   ok &= check("service: header without sort arrow change", serviceProxy.headerData(0, Qt::Horizontal).toString() == "Fav↓");
 
-  // row predicate (e.g. favorites only), alone and combined with the search text
+  // row predicate (e.g. favorites only), alone and combined with the filter text
   const i32 numAll = serviceProxy.rowCount();
   serviceProxy.set_row_predicate([](const QAbstractItemModel* ipSrc, const i32 iSrcRow) { return ipSrc->data(ipSrc->index(iSrcRow, 0)).toString() == "1"; });
   i32 numFav = 0;
@@ -138,15 +138,15 @@ int main(int argc, char** argv)
   }
   ok &= check("service: row predicate filters", serviceProxy.rowCount() == numFav && numFav < numAll);
 
-  serviceProxy.set_search_text("bayern");
+  serviceProxy.set_filter_text("bayern");
   bool allFavBayern = true;
   for (i32 row = 0; row < serviceProxy.rowCount(); ++row)
   {
     allFavBayern &= service(row).contains("Bayern") && serviceProxy.data(serviceProxy.index(row, 0)).toString() == "1";
   }
-  ok &= check("service: row predicate combined with search text", allFavBayern);
+  ok &= check("service: row predicate combined with filter text", allFavBayern);
 
-  serviceProxy.set_search_text("");
+  serviceProxy.set_filter_text("");
   serviceProxy.set_row_predicate({});
   ok &= check("service: predicate removed", serviceProxy.rowCount() == numAll);
 

@@ -16,8 +16,8 @@
 #include <QSortFilterProxyModel>
 #include <functional>
 
-// Proxy model which additionally filters rows by a free search text (case-insensitive) over all columns except the ignored ones
-// and an optional row predicate (e.g. favorites only). A (possibly long) note column is shown shortened, the search and the
+// Proxy model which additionally filters rows by a free text (case-insensitive) over all columns except the ignored ones
+// and an optional row predicate (e.g. favorites only). A (possibly long) note column is shown shortened, the filtering and the
 // sorting consider the full text.
 class EnsembleListFilterProxy final : public QSortFilterProxyModel
 {
@@ -26,15 +26,15 @@ public:
 
   static constexpr i32 cNoteMaxDisplayChars = 20;
 
-  void set_search_text(const QString& iText)
+  void set_filter_text(const QString& iText)
   {
     const QString text = iText.trimmed();
-    if (text == mSearchText)
+    if (text == mFilterText)
     {
       return;
     }
     _begin_rows_filter_change();
-    mSearchText = text;
+    mFilterText = text;
     _end_rows_filter_change();
   }
 
@@ -69,7 +69,7 @@ public:
     _end_rows_filter_change();
   }
 
-  [[nodiscard]] const QString& get_search_text() const { return mSearchText; }
+  [[nodiscard]] const QString& get_filter_text() const { return mFilterText; }
 
   [[nodiscard]] QVariant data(const QModelIndex& iIndex, const int iRole = Qt::DisplayRole) const override
   {
@@ -126,7 +126,7 @@ protected:
       return false;
     }
 
-    if (mSearchText.isEmpty())
+    if (mFilterText.isEmpty())
     {
       return true;
     }
@@ -141,7 +141,7 @@ protected:
         continue;
       }
 
-      if (pModel->data(pModel->index(iSrcRow, col, iSrcParent)).toString().contains(mSearchText, Qt::CaseInsensitive))
+      if (pModel->data(pModel->index(iSrcRow, col, iSrcParent)).toString().contains(mFilterText, Qt::CaseInsensitive))
       {
         return true;
       }
@@ -151,7 +151,7 @@ protected:
   }
 
 private:
-  QString mSearchText;
+  QString mFilterText;
   QList<i32> mIgnoredCols;
   i32 mNoteCol = -1;
   TRowPredicate mRowPredicate;
