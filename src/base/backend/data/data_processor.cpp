@@ -133,6 +133,7 @@ void DataProcessor::_handle_packets(const std::span<const u8>& iBits)
     if (lengthBits < pLengthBits)
     {  // be on the safe side
       qWarning() << "Packet lengthBits too short" << lengthBits << "bits" << pLengthBits << "needed";
+      mPacketLostSinceLastGood = true;
       return;
     }
 
@@ -159,6 +160,7 @@ void DataProcessor::_handle_packet(const std::span<const u8>& iPacketBits)
   // check the CRC first, as a corrupted header could lead to a wrong address or continuity index
   if (!check_CRC_bits(iPacketBits))
   {
+    mPacketLostSinceLastGood = true; // the address is unknown, so it may have been one of our packets
     return;
   }
 
@@ -172,10 +174,12 @@ void DataProcessor::_handle_packet(const std::span<const u8>& iPacketBits)
 
   const PacketAssembler::SResult result = mPacketAssembler.add_packet(iPacketBits);
 
-  if (result.continuityMismatch)
+  // A mismatch after a dropped packet is the expected consequence of bad reception, only an unexplained gap is of interest.
+  if (result.continuityMismatch && !mPacketLostSinceLastGood)
   {
-    qDebug() << "Continuity index mismatch" << result.continuityIndex << "!=" << result.expectedIndex << "address" << address;
+    qDebug() << "Continuity index mismatch without preceding packet loss" << result.continuityIndex << "!=" << result.expectedIndex << "address" << address;
   }
+  mPacketLostSinceLastGood = false;
 
   if (result.dataGroupComplete)
   {

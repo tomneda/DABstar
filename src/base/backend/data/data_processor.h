@@ -64,6 +64,7 @@ private:
 
   PacketAssembler mPacketAssembler;
   i32 mStreamAddress;    // int since we init with -1
+  bool mPacketLostSinceLastGood = false; // a packet was dropped (e.g. CRC error) since the last good packet of our address
 
   // result handlers
   void _handle_TDC_async_stream(const std::span<const u8>& iBits);
