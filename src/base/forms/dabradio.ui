@@ -911,7 +911,7 @@
                </widget>
               </item>
               <item row="0" column="0">
-               <widget class="QPushButton" name="btnOpenPicFolder">
+               <widget class="IndicatorButton" name="btnOpenPicFolder">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                   <horstretch>0</horstretch>
@@ -930,23 +930,14 @@
                   <height>32</height>
                  </size>
                 </property>
-                <property name="font">
-                 <font>
-                  <family>Cantarell</family>
-                 </font>
-                </property>
                 <property name="toolTip">
                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open folder where the slides are stored&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated (see the configuration window).&lt;/p&gt;&lt;p&gt;If no slide is shown yet then the base slide folder (PIC/) is opened.&lt;br/&gt;If a slide is shown then the folder where this slide is stored is opened.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
-                <property name="icon">
-                 <iconset resource="../../../resources.qrc">
-                  <normaloff>:/res/icons/folder24.png</normaloff>:/res/icons/folder24.png</iconset>
+                <property name="text">
+                 <string>PIC</string>
                 </property>
-                <property name="iconSize">
-                 <size>
-                  <width>24</width>
-                  <height>24</height>
-                 </size>
+                <property name="iconStyleText" stdset="0">
+                 <bool>true</bool>
                 </property>
                </widget>
               </item>
