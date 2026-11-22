@@ -55,3 +55,8 @@ add_executable(logo_initials_test logo_initials_test.cpp ${PROJECT_SOURCE_DIR}/s
 target_include_directories(logo_initials_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(logo_initials_test PRIVATE Qt6::Gui)
 add_test(NAME logo_initials_test COMMAND logo_initials_test)
+
+add_executable(elided_label_test elided_label_test.cpp ${PROJECT_SOURCE_DIR}/src/base/support/elided_label.cpp)
+target_include_directories(elided_label_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(elided_label_test PRIVATE Qt6::Widgets)
+add_test(NAME elided_label_test COMMAND elided_label_test)

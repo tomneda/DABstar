@@ -17,6 +17,7 @@
 #include "map_viewer.h"
 #include "setting_helper.h"
 #include "compass_direction.h"
+#include "elided_label.h"
 #include "window_visibility_watcher.h"
 #include "qt_compat.h"
 #include <QDir>
@@ -50,6 +51,10 @@ TiiManager::TiiManager(const SResourceConfig& cfg, QObject* parent)
   assert(mpConfig != nullptr);
   assert(mpLblTii != nullptr);
   assert(mpLblTiiDetails != nullptr);
+
+  // Reserve width for a transmitter name of about 40 characters, which covers about 95% of the names in the TII database
+  // (without the very long Korean address entries). Longer names are elided with "…", the full name is shown in the tool tip.
+  mpLblTii->set_min_width_for_text(QSL("Schöneck (Vogtland) Muldenberger Straße"));
 
   // reserve enough width for the longest expected detail text (see _show_tii_in_header()), otherwise it is cut off
   mpLblTiiDetails->ensurePolished();
@@ -127,7 +132,7 @@ void TiiManager::hide_tii_display()
 
 void TiiManager::clear_tii_list_and_label()
 {
-  mpLblTii->setText("");
+  mpLblTii->set_full_text("");
   mpLblTiiDetails->setText("");
   mTiiIndex = 0;
   mTiiListDisplay.clear();
@@ -283,7 +288,7 @@ void TiiManager::_show_tii_in_header(const STiiResult& iTii, const STiiDataEntry
   const QString detailStr = details.join(QSL(" · "));
   const QString title = (iIndex == 0 ? QSL("Strongest received transmitter") : QSL("Received transmitter %1 of %2").arg(iIndex + 1).arg(iNumTransmitters));
   const QString toolTip = QSL("<b>%1</b><br>%2<br>%3").arg(title, iDataValid ? name : QSL("(no database entry)"), detailStr);
-  mpLblTii->setText(name);
+  mpLblTii->set_full_text(name);
   mpLblTii->setToolTip(toolTip);
   mpLblTiiDetails->setText(detailStr);
   mpLblTiiDetails->setToolTip(toolTip);

@@ -23,6 +23,7 @@
 #include <vector>
 
 class Configuration;
+class ElidedLabel;
 class DabProcessor;
 class MapViewer;
 class QLabel;
@@ -35,7 +36,7 @@ public:
   struct SResourceConfig
   {
     Configuration* pConfig;
-    QLabel* pLblTii;         // name of the shown transmitter (first line in the ensemble header)
+    ElidedLabel* pLblTii;    // name of the shown transmitter (first line in the ensemble header)
     QLabel* pLblTiiDetails;  // distance, direction, TII and index of the shown transmitter (second line in the ensemble header)
     QWidget* pParentWidget;  // for QMessageBox in load_table()
   };
@@ -84,7 +85,7 @@ signals:
 private:
   // Non-owned resources (from config)
   Configuration* const mpConfig;
-  QLabel* const mpLblTii;
+  ElidedLabel* const mpLblTii;
   QLabel* const mpLblTiiDetails;
   QWidget* const mpParentWidget;
 
