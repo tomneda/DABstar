@@ -114,7 +114,7 @@ private:
   void _stop_scan_process();
   void _flush_note();
   void _set_favorite_button_style() const;
-  static void _setup_filter_chip(QCheckBox* ipCheckBox, const QColor& iRowColor);
+  static void _setup_filter_chip(QCheckBox* ipCheckBox, const QColor& iCheckedColor, const QColor& iBorderColor);
 
 public slots:
   void slot_select_fid_or_ch(const QString& iFIdOrCh, u32 iSId);   // trigger this will sent signal_file_or_channel_to_play back to DabRadio

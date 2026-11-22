@@ -55,9 +55,10 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   ui->btnPathToScan->setStyleSheet(get_bg_style_sheet(0x4A7898, fg));
   ui->btnAddFilesInPath->setStyleSheet(get_bg_style_sheet(0x408870, fg));
   ui->btnAddSingleFile->setStyleSheet(get_bg_style_sheet(0x3A7A60, fg));
-  _setup_filter_chip(ui->cbShowELNewEntries, cBgColorNewEntries);
-  _setup_filter_chip(ui->cbShowELValidSignals, cBgColorUnselected);
-  _setup_filter_chip(ui->cbShowELNoSignals, cBgColorFailed);
+  _setup_filter_chip(ui->cbShowELNewEntries, QColor(cBgColorNewEntries).lighter(170), QColor(cBgColorNewEntries).lighter(130));
+  _setup_filter_chip(ui->cbShowELValidSignals, QColor(cBgColorUnselected).lighter(170), QColor(cBgColorUnselected).lighter(130));
+  _setup_filter_chip(ui->cbShowELNoSignals, QColor(cBgColorFailed).lighter(170), QColor(cBgColorFailed).lighter(130));
+  _setup_filter_chip(ui->cbShowSLCurChOnly, QColor(0x3d5f8a), QColor(0x3a3f48)); // same colors as the filter chips above the service list
 
   mpDbHandler.reset(new EnsembleListDbHandler(iDabDatabase, ui->tblEnsembleList));
   connect(mpDbHandler.get(), &EnsembleListDbHandler::signal_entry_stats_changed, this, &EnsembleList::_slot_entry_stats_changed);
@@ -899,12 +900,12 @@ void EnsembleList::_slot_entry_stats_changed(const i32 iNrShown, const EnsembleL
   ui->cbShowELNoSignals->setText(QSL("No signals %1").arg(iCounts.noSignal));
 }
 
-// The ensemble list filters are check boxes (stored in the settings) styled like the filter chips above the service list.
-// The checked chip uses the (brightened) background color of the rows it shows, the border hints this color also in the unchecked state.
-void EnsembleList::_setup_filter_chip(QCheckBox* const ipCheckBox, const QColor& iRowColor)
+// The filters are check boxes (stored in the settings) styled like the filter chips above the service list.
+// The ensemble list filter chips use the (brightened) background color of the rows they show when checked, the border hints this color also in the unchecked state.
+void EnsembleList::_setup_filter_chip(QCheckBox* const ipCheckBox, const QColor& iCheckedColor, const QColor& iBorderColor)
 {
-  const QString checkedColor = iRowColor.lighter(170).name();
-  const QString borderColor = iRowColor.lighter(130).name();
+  const QString checkedColor = iCheckedColor.name();
+  const QString borderColor = iBorderColor.name();
   ipCheckBox->setStyleSheet(QSL("QCheckBox { background-color: #2a2e36; color: #a0a6b0; border: 1px solid %2; border-radius: 9px; padding: 1px 8px; min-height: 16px; spacing: 0px; }"
                                 "QCheckBox::indicator { width: 0px; height: 0px; }"
                                 "QCheckBox:checked { background-color: %1; color: white; border-color: %1; }"
