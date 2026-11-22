@@ -433,9 +433,15 @@ void DabRadio::_initialize_version_and_copyright_info()
 {
   ui->lblVersion->setText(QSL("V") + mVersionStr);
 
-  // A click on the version label or the copyright icon opens a dedicated window with the copyright
+  // show the DABstar logo, scaled smoothly for the device pixel ratio to keep it sharp on HiDPI screens
+  const f64 dpr = devicePixelRatioF();
+  QPixmap logo = QPixmap(QSL(":res/logo/dabstar.png")).scaled(ui->lblCopyrightIcon->minimumSize() * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+  logo.setDevicePixelRatio(dpr);
+  ui->lblCopyrightIcon->setPixmap(logo);
+
+  // A click on the version label or the logo opens a dedicated window with the copyright
   // text, so the contained links become clickable (which is not possible within a tool tip).
-  const QString tip(QSL("Click to show version and copyright information"));
+  const QString tip(QSL("<b>About DABstar</b><br>Click to show version and copyright information"));
   ui->lblVersion->setToolTip(tip);
   ui->lblVersion->setCursor(Qt::PointingHandCursor);
   ui->lblVersion->installEventFilter(this);
