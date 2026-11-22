@@ -55,9 +55,9 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   ui->btnPathToScan->setStyleSheet(get_bg_style_sheet(0x4A7898, fg));
   ui->btnAddFilesInPath->setStyleSheet(get_bg_style_sheet(0x408870, fg));
   ui->btnAddSingleFile->setStyleSheet(get_bg_style_sheet(0x3A7A60, fg));
-  ui->cbShowELNewEntries->setStyleSheet(get_bg_style_sheet(cBgColorNewEntries, fg, cRefLuminance));
-  ui->cbShowELValidSignals->setStyleSheet(get_bg_style_sheet(cBgColorUnselected, fg, cRefLuminance));
-  ui->cbShowELNoSignals->setStyleSheet(get_bg_style_sheet(cBgColorFailed, fg, cRefLuminance));
+  _setup_filter_chip(ui->cbShowELNewEntries, cBgColorNewEntries);
+  _setup_filter_chip(ui->cbShowELValidSignals, cBgColorUnselected);
+  _setup_filter_chip(ui->cbShowELNoSignals, cBgColorFailed);
 
   mpDbHandler.reset(new EnsembleListDbHandler(iDabDatabase, ui->tblEnsembleList));
   connect(mpDbHandler.get(), &EnsembleListDbHandler::signal_entry_stats_changed, this, &EnsembleList::_slot_entry_stats_changed);
@@ -892,6 +892,23 @@ void EnsembleList::_slot_current_entry_changed(const EnsembleListDB::SUserDataKe
 
 void EnsembleList::_slot_entry_stats_changed(const i32 iNrShown, const EnsembleListDB::SEntryCounts& iCounts)
 {
-  ui->lblEntryStats->setText(QSL("Shown: %1 / %2 | New: %3 | Valid: %4 | No signal: %5") // same order like the filter check boxes
-                             .arg(iNrShown).arg(iCounts.total).arg(iCounts.notScanned).arg(iCounts.valid).arg(iCounts.noSignal));
+  ui->lblEntryStats->setText(QSL("Shown: %1 / %2").arg(iNrShown).arg(iCounts.total));
+  // the filter chips show the number of entries they would filter (regardless of the other filters and the search text)
+  ui->cbShowELNewEntries->setText(QSL("New entries %1").arg(iCounts.notScanned));
+  ui->cbShowELValidSignals->setText(QSL("Valid signals %1").arg(iCounts.valid));
+  ui->cbShowELNoSignals->setText(QSL("No signals %1").arg(iCounts.noSignal));
+}
+
+// The ensemble list filters are check boxes (stored in the settings) styled like the filter chips above the service list.
+// The checked chip uses the (brightened) background color of the rows it shows, the border hints this color also in the unchecked state.
+void EnsembleList::_setup_filter_chip(QCheckBox* const ipCheckBox, const QColor& iRowColor)
+{
+  const QString checkedColor = iRowColor.lighter(170).name();
+  const QString borderColor = iRowColor.lighter(130).name();
+  ipCheckBox->setStyleSheet(QSL("QCheckBox { background-color: #2a2e36; color: #a0a6b0; border: 1px solid %2; border-radius: 9px; padding: 1px 8px; min-height: 16px; spacing: 0px; }"
+                                "QCheckBox::indicator { width: 0px; height: 0px; }"
+                                "QCheckBox:checked { background-color: %1; color: white; border-color: %1; }"
+                                "QCheckBox:hover { border-color: #6c9bd2; }"
+                                "QCheckBox:disabled { color: #606670; border-color: #3a3f48; }").arg(checkedColor, borderColor));
+  ipCheckBox->setFocusPolicy(Qt::NoFocus);
 }

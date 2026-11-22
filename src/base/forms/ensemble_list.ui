@@ -77,7 +77,7 @@
      <item>
       <widget class="QLabel" name="lblEntryStats">
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Statistics of the ensemble list entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&amp;quot;Shown&amp;quot; is the number of entries currently shown in the list (considering the filters and the search text) compared to the number of all entries.&lt;/p&gt;&lt;p&gt;&amp;quot;New&amp;quot;, &amp;quot;Valid&amp;quot; and &amp;quot;No signal&amp;quot; count all entries of the current list (channels or files) regardless of the filters.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Statistics of the ensemble list entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&amp;quot;Shown&amp;quot; is the number of entries currently shown in the list (considering the filters and the search text) compared to the number of all entries.&lt;/p&gt;&lt;p&gt;The filter buttons &amp;quot;New entries&amp;quot;, &amp;quot;Valid signals&amp;quot; and &amp;quot;No signals&amp;quot; show the number of entries of the current list (channels or files) regardless of the other filters and the search text.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
      </item>
