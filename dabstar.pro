@@ -27,7 +27,7 @@ RESOURCES	+= resources.qrc
 
 DEFINES		+= APP_NAME=\\\"$$TARGET\\\"
 DEFINES		+= PRJ_NAME=\\\"DABstar\\\"
-DEFINES		+= PRJ_VERS=\\\"6.0.0\\\"
+DEFINES		+= PRJ_VERS=\\\"7.0.0\\\"
 
 # For more parallel processing, uncomment the following
 # defines
