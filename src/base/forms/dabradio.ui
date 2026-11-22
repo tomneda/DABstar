@@ -28,7 +28,7 @@
      <property name="styleSheet">
       <string notr="true">#frmHeader { background-color: #171a1f; border-radius: 6px; }</string>
      </property>
-     <layout class="QHBoxLayout" name="layoutHeader" stretch="0,0,1,4,1,0,0,0">
+     <layout class="QHBoxLayout" name="layoutHeader" stretch="0,0,1,4,1,0,0">
       <property name="spacing">
        <number>10</number>
       </property>
@@ -215,56 +215,20 @@
         <property name="toolTip">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Date and time from the DAB data stream&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The seconds may advance in larger steps due to the DAB transmission format.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
-        <property name="frameShape">
-         <enum>QFrame::Shape::WinPanel</enum>
+        <property name="styleSheet">
+         <string notr="true">#lblDabTime { background-color: #23272e; border-radius: 6px; padding: 2px 8px; }</string>
         </property>
-        <property name="frameShadow">
-         <enum>QFrame::Shadow::Sunken</enum>
+        <property name="frameShape">
+         <enum>QFrame::Shape::NoFrame</enum>
+        </property>
+        <property name="textFormat">
+         <enum>Qt::TextFormat::RichText</enum>
         </property>
         <property name="text">
-         <string>00:00:00
-0000-00-00</string>
+         <string notr="true">--:--:--</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignmentFlag::AlignCenter</set>
-        </property>
-        <property name="margin">
-         <number>2</number>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="IndicatorButton" name="configButton">
-        <property name="sizePolicy">
-         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-          <horstretch>0</horstretch>
-          <verstretch>0</verstretch>
-         </sizepolicy>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>32</width>
-          <height>32</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>32</width>
-          <height>32</height>
-         </size>
-        </property>
-        <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the configuration-control widget&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-        </property>
-        <property name="icon">
-         <iconset resource="../../../resources.qrc">
-          <normaloff>:/res/icons/setting24.png</normaloff>:/res/icons/setting24.png</iconset>
-        </property>
-        <property name="iconSize">
-         <size>
-          <width>24</width>
-          <height>24</height>
-         </size>
         </property>
        </widget>
       </item>
@@ -1498,7 +1462,7 @@
      <property name="styleSheet">
       <string notr="true">#frmBottom { background-color: #171a1f; border-radius: 6px; }</string>
      </property>
-     <layout class="QHBoxLayout" name="layoutBottom" stretch="1,0,0,0">
+     <layout class="QHBoxLayout" name="layoutBottom" stretch="1,0,0,0,0">
       <property name="spacing">
        <number>10</number>
       </property>
@@ -1874,6 +1838,41 @@
         </property>
         <property name="tickPosition">
          <enum>QSlider::TickPosition::NoTicks</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="IndicatorButton" name="configButton">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>32</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the configuration-control widget&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resources.qrc">
+          <normaloff>:/res/icons/setting24.png</normaloff>:/res/icons/setting24.png</iconset>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>24</width>
+          <height>24</height>
+         </size>
         </property>
        </widget>
       </item>

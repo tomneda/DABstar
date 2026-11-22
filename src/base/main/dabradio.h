@@ -266,7 +266,6 @@ private:
   bool mUsingFileDevice = false;
   bool mMutingActive = false;
   bool mCurFavoriteState = false;
-  bool mClockActiveStyle = true;
 
   // Atomic booleans
   std::atomic<bool> mIsChannelRunning{false};
@@ -350,7 +349,7 @@ private:
   // Time and Date Handling
   void _get_ymd_from_mod_julian_date(i32& oYear, i32& oMonth, i32& oDay, const i32 iMJD) const;
   i32 _get_local_time(i32& oLocalHour, i32& oLocalMinute, i32 iUtcHour, i32 iUtcMinute, i32 iLtoMinutes) const;
-  QString _conv_to_time_str(i32 iYear, i32 iMonth, i32 iDay, i32 iHours, i32 iMinutes, i32 iSeconds = -1) const;
+  QString _conv_to_time_str(i32 iYear, i32 iMonth, i32 iDay, i32 iHours, i32 iMinutes, i32 iSeconds, bool iIsUtc) const;
   QString _seconds_to_timestring(u32 iTimer) const;
 
   // UI Display and Status Updates
@@ -410,6 +409,7 @@ private:
   void _initialize_ensemble_list();
   void _initialize_indicator_buttons();
   void _initialize_ui_elements();
+  void _initialize_clock_label() const;
   void _initialize_file_player_bar();
   void _setup_file_player_bar(const QString& iFileName);
   void _set_file_paused(bool iPaused);

@@ -28,7 +28,36 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QProxyStyle>
+#include <QLocale>
+#include <QTextDocument>
 #include <array>
+#include <cmath>
+
+namespace
+{
+// rich text of the clock label in the header: large time above a smaller, muted date line
+QString make_clock_html(const QString& iTime, const QString& iDate, const bool iIsUtc, const bool iValid)
+{
+  const QString timeColor = iValid ? QSL("#e8eaed") : QSL("#5f6368");
+  const QString dateColor = iValid ? QSL("#9aa0a6") : QSL("#5f6368");
+
+  QString html = QSL("<div style=\"font-size:16pt; font-weight:700; color:%1;\">%2").arg(timeColor, iTime);
+
+  if (iIsUtc)
+  {
+    html += QSL("<span style=\"font-size:8pt; font-weight:400; color:%1;\"> UTC</span>").arg(dateColor);
+  }
+
+  html += QSL("</div><div style=\"font-size:9pt; color:%1;\">%2</div>").arg(dateColor, iDate.toHtmlEscaped());
+  return html;
+}
+
+// localized date with short weekday name, e.g. "So., 22.11.26"
+QString make_date_str(const QLocale& iLocale, const QDate& iDate)
+{
+  return iLocale.dayName(iDate.dayOfWeek(), QLocale::ShortFormat) + QSL(", ") + iLocale.toString(iDate, QLocale::ShortFormat);
+}
+} // namespace
 
 template<typename T>
 void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* const iopLayout)
@@ -227,6 +256,8 @@ void DabRadio::_initialize_ui_elements()
 
   const auto levelMeterMode = static_cast<ELevelMeterMode>(Settings::Main::varLevelMeterMode.read().toUInt());
   _set_level_meter_mode(levelMeterMode);
+
+  _initialize_clock_label();
 
   // only the queued call will consider the button size
   QMetaObject::invokeMethod(this, &DabRadio::_slot_update_mute_state, Qt::QueuedConnection, false);
@@ -503,24 +534,32 @@ void DabRadio::_set_clock_text(const QString& iText /*= QString()*/)
   if (!iText.isEmpty())
   {
     mClockResetTimer.start(cClockResetTimeoutMs); // if in 5000ms no new clock text is sent, this method is called with an empty iText
-
-    if (!mClockActiveStyle)
-    {
-      ui->lblDabTime->setStyleSheet(get_bg_style_sheet(0xff3c3c, 0xffffff));
-      mClockActiveStyle = true;
-    }
     ui->lblDabTime->setText(iText);
   }
   else
   {
-    if (mClockActiveStyle)
-    {
-      ui->lblDabTime->setStyleSheet(get_bg_style_sheet(0x440000, 0x333333));
-      mClockActiveStyle = false;
-    }
-    //ui->lblLocalTime->setText("YYYY-MM-DD hh:mm:ss");
-    ui->lblDabTime->setText("00:00:00\n0000-00-00");
+    ui->lblDabTime->setText(make_clock_html(QSL("--:--:--"), QSL("--"), Settings::Config::cbUseUtcTime.read().toBool(), false));
   }
+}
+
+void DabRadio::_initialize_clock_label() const
+{
+  // keep the label width constant, otherwise the changing weekday names and digits would let the header layout jitter
+  const QLocale locale;
+  QTextDocument doc;
+  doc.setDefaultFont(ui->lblDabTime->font());
+  doc.setDocumentMargin(0);
+  f64 maxWidth = 0;
+
+  for (i32 dayIdx = 0; dayIdx < 7; ++dayIdx)
+  {
+    const QDate date = QDate(2026, 11, 23).addDays(dayIdx); // starts on a Monday, day and month have two digits
+    doc.setHtml(make_clock_html(QSL("00:00:00"), make_date_str(locale, date), true, true));
+    maxWidth = std::max(maxWidth, doc.idealWidth());
+  }
+
+  constexpr i32 cPaddingAndSlack = 2 * 8 + 4; // horizontal padding of the style sheet plus a bit of slack
+  ui->lblDabTime->setFixedWidth(static_cast<i32>(std::ceil(maxWidth)) + cPaddingAndSlack);
 }
 
 void DabRadio::_enable_epg_button(const bool iEnable) const
@@ -935,21 +974,18 @@ i32 DabRadio::_get_local_time(i32& oLocalHour, i32& oLocalMinute, const i32 iUtc
   return 0; // no day-shift needed
 }
 
-QString DabRadio::_conv_to_time_str(i32 iYear, i32 iMonth, i32 iDay, i32 iHours, i32 iMinutes, i32 iSeconds) const
+QString DabRadio::_conv_to_time_str(const i32 iYear, const i32 iMonth, const i32 iDay, const i32 iHours, const i32 iMinutes, const i32 iSeconds, const bool iIsUtc) const
 {
   // two lines in the ensemble header: time above the date
-  QString t = QString::number(iHours).rightJustified(2, '0') + ":" +
-              QString::number(iMinutes).rightJustified(2, '0');
+  QString time = QString::number(iHours).rightJustified(2, '0') + ":" +
+                 QString::number(iMinutes).rightJustified(2, '0');
 
   if (iSeconds >= 0)
   {
-    t += ":" + QString::number(iSeconds).rightJustified(2, '0');
+    time += ":" + QString::number(iSeconds).rightJustified(2, '0');
   }
 
-  t += "\n" + QString::number(iYear).rightJustified(4, '0') + "-" +
-               QString::number(iMonth).rightJustified(2, '0') + "-" +
-               QString::number(iDay).rightJustified(2, '0');
-  return t;
+  return make_clock_html(time, make_date_str(QLocale(), QDate(iYear, iMonth, iDay)), iIsUtc, true);
 }
 
 void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
@@ -986,11 +1022,11 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
 
   if (Settings::Config::cbUseUtcTime.read().toBool())
   {
-    _set_clock_text(_conv_to_time_str(mUTC.year, mUTC.month, mUTC.day, mUTC.hour, mUTC.minute, iFibTimeInfo.Second));
+    _set_clock_text(_conv_to_time_str(mUTC.year, mUTC.month, mUTC.day, mUTC.hour, mUTC.minute, iFibTimeInfo.Second, true));
   }
   else
   {
-    _set_clock_text(_conv_to_time_str(mLocalTime.year, mLocalTime.month, mLocalTime.day, mLocalTime.hour, mLocalTime.minute, iFibTimeInfo.Second));
+    _set_clock_text(_conv_to_time_str(mLocalTime.year, mLocalTime.month, mLocalTime.day, mLocalTime.hour, mLocalTime.minute, iFibTimeInfo.Second, false));
   }
 }
 
