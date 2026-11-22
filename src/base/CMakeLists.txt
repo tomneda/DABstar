@@ -180,6 +180,7 @@ set(${baseLibName}_HDRS
         backend/data/mot/mot_dir.h
         backend/data/mot/mot_spi_object.h
         backend/data/data_processor.h
+        backend/data/packet_assembler.h
         audio/audiofifo.h
         audio/audiooutput_if.h
         audio/audioiodevice.h
@@ -297,6 +298,7 @@ set(${baseLibName}_SRCS
         backend/data/mot/mot_object.cpp
         backend/data/mot/mot_dir.cpp
         backend/data/data_processor.cpp
+        backend/data/packet_assembler.cpp
         audio/audioiodevice.cpp
         audio/test_tone.cpp
         audio/audiooutputqt.cpp

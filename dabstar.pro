@@ -212,6 +212,7 @@ HEADERS += \
     src/base/backend/audio/mp2processor.h \
     src/base/backend/audio/mp4processor.h \
     src/base/backend/data/data_processor.h \
+    src/base/backend/data/packet_assembler.h \
     src/base/backend/data/ip_datahandler.h \
     src/base/backend/data/journaline_datahandler.h \
     src/base/backend/data/journaline_viewer.h \
@@ -354,6 +355,7 @@ SOURCES += \
     src/base/backend/audio/mp2processor.cpp \
     src/base/backend/audio/mp4processor.cpp \
     src/base/backend/data/data_processor.cpp \
+    src/base/backend/data/packet_assembler.cpp \
     src/base/backend/data/ip_datahandler.cpp \
     src/base/backend/data/journaline_datahandler.cpp \
     src/base/backend/data/journaline_viewer.cpp \

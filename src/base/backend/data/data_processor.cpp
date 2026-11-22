@@ -102,8 +102,6 @@ DataProcessor::DataProcessor(DabRadio* ipDR, const SPacketData* const ipPD, Ring
     mpDataHandler.reset(new VirtualDataHandler);
     break;
   }
-
-  mPacketState = 0;
 }
 
 void DataProcessor::add_to_frame(const std::vector<u8>& outV)
@@ -158,102 +156,30 @@ void DataProcessor::_handle_packets(const std::span<const u8>& iBits)
 // For the time being we only handle a single stream!!!!
 void DataProcessor::_handle_packet(const std::span<const u8>& iPacketBits)
 {
-  const u8* const data = iPacketBits.data();
+  // check the CRC first, as a corrupted header could lead to a wrong address or continuity index
+  if (!check_CRC_bits(iPacketBits))
+  {
+    return;
+  }
+
   // see TS 300 401 5.3.2.0
-  const i16 continuityIndex = getBits_2(data, 2);
-  const i16 firstLast = getBits_2(data, 4);
-  const i16 address = getBits(data, 6, 10);
-  const u16 command = getBits_1(data, 16);
-  const i32 usefulLength = getBits_7(data, 17);
+  const i16 address = getBits(iPacketBits.data(), 6, 10);
 
   if (mPacketAddress != address)
   {
     return;
   }
 
-  if (continuityIndex != mExpectedIndex) // the continuityIndex is dependent on the address, so do it after address filtering
+  const PacketAssembler::SResult result = mPacketAssembler.add_packet(iPacketBits);
+
+  if (result.continuityMismatch)
   {
-    if (!mFirstPacket) // at first packet suppress warning
-    {
-      qDebug() << "Continuity index mismatch" << continuityIndex << "!=" << mExpectedIndex << "address" << address;
-    }
-    mExpectedIndex = 0;
-    return;
+    qDebug() << "Continuity index mismatch" << result.continuityIndex << "!=" << result.expectedIndex << "address" << address;
   }
-  mFirstPacket = false;
 
-  mExpectedIndex = (mExpectedIndex + 1) % 4;
-  (void)command;
-
-  if (!check_CRC_bits(iPacketBits))
+  if (result.dataGroupComplete)
   {
-    return;
-  }
-
-  //	assemble the full MSC datagroup
-
-  if (mPacketState == 0)
-  {  // waiting for a start
-    if (firstLast == 02)
-    {  // first packet
-      mPacketState = 1;
-      mSeriesVec.resize(usefulLength * 8);
-      for (u16 i = 0; i < mSeriesVec.size(); i++)
-      {
-        mSeriesVec[i] = data[24 + i];
-      }
-    }
-    else if (firstLast == 03)
-    {  // single packet, mostly padding
-      mSeriesVec.resize(usefulLength * 8);
-      for (u16 i = 0; i < mSeriesVec.size(); i++)
-      {
-        mSeriesVec[i] = data[24 + i];
-      }
-      mpDataHandler->add_MSC_data_group(mSeriesVec);
-    }
-    else
-    {
-      mSeriesVec.clear();
-    }  // packetState remains 0
-  }
-  else if (mPacketState == 01)
-  {  // within a series
-    if (firstLast == 0)
-    {  // intermediate packet
-      i32 currentLength = mSeriesVec.size();
-      mSeriesVec.resize(currentLength + 8 * usefulLength);
-      for (u16 i = 0; i < 8 * usefulLength; i++)
-      {
-        mSeriesVec[currentLength + i] = data[24 + i];
-      }
-    }
-    else if (firstLast == 01)
-    {  // last packet
-      i32 currentLength = mSeriesVec.size();
-      mSeriesVec.resize(currentLength + 8 * usefulLength);
-      for (u16 i = 0; i < 8 * usefulLength; i++)
-      {
-        mSeriesVec[currentLength + i] = data[24 + i];
-      }
-
-      mpDataHandler->add_MSC_data_group(mSeriesVec);
-      mPacketState = 0;
-    }
-    else if (firstLast == 02)
-    {  // first packet, previous one erroneous
-      mPacketState = 1;
-      mSeriesVec.resize(usefulLength * 8);
-      for (u16 i = 0; i < mSeriesVec.size(); i++)
-      {
-        mSeriesVec[i] = data[24 + i];
-      }
-    }
-    else
-    {
-      mPacketState = 0;
-      mSeriesVec.clear();
-    }
+    mpDataHandler->add_MSC_data_group(mPacketAssembler.get_data_group());
   }
 }
 

@@ -15,6 +15,7 @@
  */
 
 #pragma once
+#include <cassert> // needed by bit_extractors.h
 
 static inline u8 getBits_1(const u8* d, i32 offset)
 {

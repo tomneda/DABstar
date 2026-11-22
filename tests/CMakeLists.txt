@@ -46,3 +46,7 @@ target_include_directories(logo_cache_test PRIVATE ${PROJECT_SOURCE_DIR}/src/bas
 target_link_libraries(logo_cache_test PRIVATE Qt6::Gui)
 add_test(NAME logo_cache_test COMMAND logo_cache_test)
 set_tests_properties(logo_cache_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(packet_assembler_test packet_assembler_test.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/packet_assembler.cpp)
+target_include_directories(packet_assembler_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
+add_test(NAME packet_assembler_test COMMAND packet_assembler_test)

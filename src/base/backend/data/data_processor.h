@@ -31,6 +31,7 @@
 #pragma once
 
 #include "frame_processor.h"
+#include "packet_assembler.h"
 #include "ringbuffer.h"
 #include "virtual_datahandler.h"
 #include <span>
@@ -61,10 +62,7 @@ private:
   RingBuffer<u8>* const mpDataBuffer;
   QScopedPointer<VirtualDataHandler> mpDataHandler;
 
-  i16 mExpectedIndex = 0;
-  bool mFirstPacket = true; // only to suppress message while startup
-  std::vector<u8> mSeriesVec;
-  u8 mPacketState;
+  PacketAssembler mPacketAssembler;
   i32 mStreamAddress;    // int since we init with -1
 
   // result handlers
