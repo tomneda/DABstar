@@ -46,6 +46,11 @@ int main(int argc, char** argv)
   }
 
   {
+    const QImage same = make_logo(QColor(10, 20, 30, 200), LogoCache::cLogoSize, LogoCache::cLogoSize);
+    ok &= check("logo of the right size is unchanged", LogoCache::to_square(same) == same);
+  }
+
+  {
     LogoCache cache(dir); // like after a restart
     ok &= check("logo known after restart", !cache.get(0xE0, 0xD210).isNull());
     ok &= check("unchanged after restart", !cache.store(0xE0, 0xD210, red));

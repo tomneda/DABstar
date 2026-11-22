@@ -611,14 +611,14 @@
            <widget class="QLabel" name="lblServiceLogo">
             <property name="minimumSize">
              <size>
-              <width>56</width>
-              <height>56</height>
+              <width>64</width>
+              <height>64</height>
              </size>
             </property>
             <property name="maximumSize">
              <size>
-              <width>56</width>
-              <height>56</height>
+              <width>64</width>
+              <height>64</height>
              </size>
             </property>
             <property name="toolTip">

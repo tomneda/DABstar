@@ -30,16 +30,17 @@ public:
   ~LogoCache() = default;
 
   // stores the logo if it is new or changed, returns true in this case
-  bool store(u8 iEcc, u32 iSId, const QImage& iLogo);
+  bool store(u8 iEcc, u32 iSId, const QImage& iLogo) const;
   // returns a null image if no logo is known
   [[nodiscard]] QImage get(u8 iEcc, u32 iSId) const;
 
   [[nodiscard]] static QString file_name(u8 iEcc, u32 iSId);
+  // scales the logo into a transparent square of cLogoSize pixels (keeping the aspect ratio)
+  [[nodiscard]] static QImage to_square(const QImage& iLogo);
 
 private:
   const QString mDirPath;
   mutable QHash<u64, QImage> mImages; // also caches unknown logos as null image, so the file system is only asked once
 
   [[nodiscard]] static u64 _key(const u8 iEcc, const u32 iSId) { return ((u64)iEcc << 32) | iSId; }
-  [[nodiscard]] static QImage _to_square(const QImage& iLogo);
 };

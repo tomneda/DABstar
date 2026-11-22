@@ -1532,7 +1532,7 @@ void DabRadio::_update_now_playing() const
   }
 
   // logo: received in this ensemble, else from the cache
-  constexpr i32 cLogoSize = 56;
+  constexpr i32 cLogoSize = LogoCache::cLogoSize; // the logo is shown 1:1 without further scaling
   QImage logo = mpEpgManager->get_logo(SId, LogoCache::cLogoSize).toImage();
   if (logo.isNull() && mChannelDesc.ecc_byte != 0)
   {
@@ -1544,11 +1544,9 @@ void DabRadio::_update_now_playing() const
   {
     QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
-    painter.setRenderHint(QPainter::SmoothPixmapTransform);
     if (!logo.isNull())
     {
-      const QImage scaled = logo.scaled(cLogoSize, cLogoSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-      painter.drawImage((cLogoSize - scaled.width()) / 2, (cLogoSize - scaled.height()) / 2, scaled);
+      painter.drawImage(0, 0, LogoCache::to_square(logo));
     }
     else // placeholder like in the service list
     {

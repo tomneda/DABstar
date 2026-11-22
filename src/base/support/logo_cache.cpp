@@ -33,14 +33,14 @@ QString LogoCache::file_name(const u8 iEcc, const u32 iSId)
   return QSL("%1_%2.png").arg(iEcc, 2, 16, QChar('0')).arg(iSId, 4, 16, QChar('0'));
 }
 
-bool LogoCache::store(const u8 iEcc, const u32 iSId, const QImage& iLogo)
+bool LogoCache::store(const u8 iEcc, const u32 iSId, const QImage& iLogo) const
 {
   if (iLogo.isNull() || mDirPath.isEmpty())
   {
     return false;
   }
 
-  const QImage logo = _to_square(iLogo);
+  const QImage logo = to_square(iLogo);
 
   if (get(iEcc, iSId) == logo)
   {
@@ -84,7 +84,7 @@ QImage LogoCache::get(const u8 iEcc, const u32 iSId) const
 }
 
 // scales the logo into a transparent square of cLogoSize pixels (keeping the aspect ratio)
-QImage LogoCache::_to_square(const QImage& iLogo)
+QImage LogoCache::to_square(const QImage& iLogo)
 {
   QImage square(cLogoSize, cLogoSize, QImage::Format_ARGB32); // not premultiplied, so the PNG file gives back exactly the same image
   square.fill(Qt::transparent);
