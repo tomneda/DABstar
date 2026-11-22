@@ -260,6 +260,7 @@ void DabRadio::_initialize_ui_elements()
   _set_level_meter_mode(levelMeterMode);
 
   _initialize_clock_label();
+  _initialize_ensemble_labels();
 
   // only the queued call will consider the button size
   QMetaObject::invokeMethod(this, &DabRadio::_slot_update_mute_state, Qt::QueuedConnection, false);
@@ -395,7 +396,7 @@ void DabRadio::_show_ensemble_details() const
   {
     parts << mEnsCountryName;
   }
-  ui->lblEnsDetails->setText(parts.join(QSL(" · ")));
+  ui->lblEnsDetails->set_full_text(parts.join(QSL(" · ")));
 }
 
 void DabRadio::_reset_spi_status_info()
@@ -566,6 +567,26 @@ void DabRadio::_initialize_clock_label() const
 
   constexpr i32 cPaddingAndSlack = 2 * 8 + 4; // horizontal padding of the style sheet plus a bit of slack
   ui->lblDabTime->setFixedWidth(static_cast<i32>(std::ceil(maxWidth)) + cPaddingAndSlack);
+}
+
+void DabRadio::_initialize_ensemble_labels() const
+{
+  QFont font = ui->lblEnsName->font();
+  font.setPointSize(14);
+  font.setBold(true);
+  ui->lblEnsName->setFont(font);
+
+  // Keep the width of the ensemble block constant, otherwise the following header elements (e.g. the SNR bars) would move
+  // with each ensemble change. The ensemble label has up to 16 characters, the details contain the channel, the frequency
+  // and the country. Longer texts are elided with "…".
+  ui->lblEnsName->ensurePolished();
+  ui->lblEnsDetails->ensurePolished();
+  const i32 nameWidth = ui->lblEnsName->fontMetrics().horizontalAdvance(QSL("BBC NATIONAL DAB"));
+  const i32 detailsWidth = ui->lblEnsDetails->fontMetrics().horizontalAdvance(QSL("13F · 239.200 MHz · Bosnia Herz"));
+  constexpr i32 cSlack = 4;
+  const i32 width = std::max(nameWidth, detailsWidth) + cSlack;
+  ui->lblEnsName->setFixedWidth(width);
+  ui->lblEnsDetails->setFixedWidth(width);
 }
 
 void DabRadio::_enable_epg_button(const bool iEnable) const
@@ -1388,11 +1409,7 @@ void DabRadio::slot_name_of_ensemble(const i32 iEId, const QString& iEnsName, co
     return;
   }
 
-  QFont font = ui->lblEnsName->font();
-  font.setPointSize(14);
-  font.setBold(true);
-  ui->lblEnsName->setFont(font);
-  ui->lblEnsName->setText(iEnsName);
+  ui->lblEnsName->set_full_text(iEnsName);
   // ui->lblEnsName->setText(iEnsName + QString("(") + hex_to_str(iEId) + QString(")"));
 
   mChannelDesc.ensembleName = iEnsName;

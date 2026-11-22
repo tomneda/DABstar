@@ -276,7 +276,7 @@ void DabRadio::_stop_channel()
     mpMapViewer->reset();
   }
 
-  ui->lblEnsName->setText("");
+  ui->lblEnsName->set_full_text("");
   mEnsChannelInfo.clear();
   mEnsCountryName.clear();
   _show_ensemble_details();

@@ -28,7 +28,7 @@
      <property name="styleSheet">
       <string notr="true">#frmHeader { background-color: #171a1f; border-radius: 6px; }</string>
      </property>
-     <layout class="QHBoxLayout" name="layoutHeader" stretch="0,0,1,4,1,0,0">
+     <layout class="QHBoxLayout" name="layoutHeader" stretch="0,0,4,1,0,0">
       <property name="spacing">
        <number>10</number>
       </property>
@@ -92,14 +92,14 @@
          <number>0</number>
         </property>
         <item>
-         <widget class="QLabel" name="lblEnsName">
+         <widget class="ElidedLabel" name="lblEnsName">
           <property name="text">
            <string>ensemble</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QLabel" name="lblEnsDetails">
+         <widget class="ElidedLabel" name="lblEnsDetails">
           <property name="styleSheet">
            <string notr="true">QLabel { color: #8a909a; }</string>
           </property>
@@ -111,26 +111,7 @@
        </layout>
       </item>
       <item>
-       <spacer name="spacerHeader1">
-        <property name="orientation">
-         <enum>Qt::Orientation::Horizontal</enum>
-        </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>0</width>
-          <height>0</height>
-         </size>
-        </property>
-       </spacer>
-      </item>
-      <item>
        <layout class="QHBoxLayout" name="layoutHeaderReception">
-        <property name="spacing">
-         <number>8</number>
-        </property>
-        <property name="leftMargin">
-         <number>20</number>
-        </property>
         <item>
          <widget class="SignalBars" name="signalBars" native="true"/>
         </item>
@@ -240,7 +221,7 @@
      <item>
       <layout class="QVBoxLayout" name="verticalLayout_4">
        <item>
-        <layout class="QHBoxLayout" name="layoutServiceFilter" stretch="0,0,0,0,1">
+        <layout class="QHBoxLayout" name="layoutServiceFilter" stretch="0,0,0,0">
          <property name="spacing">
           <number>5</number>
          </property>
@@ -1990,11 +1971,6 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>ElidedLabel</class>
-   <extends>QLabel</extends>
-   <header>elided_label.h</header>
-  </customwidget>
-  <customwidget>
    <class>SignalBars</class>
    <extends>QWidget</extends>
    <header>signal_bars.h</header>
@@ -2018,6 +1994,11 @@
    <class>IndicatorButton</class>
    <extends>QPushButton</extends>
    <header>indicator_button.h</header>
+  </customwidget>
+  <customwidget>
+   <class>ElidedLabel</class>
+   <extends>QLabel</extends>
+   <header>elided_label.h</header>
   </customwidget>
  </customwidgets>
  <resources>

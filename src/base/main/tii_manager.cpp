@@ -54,7 +54,7 @@ TiiManager::TiiManager(const SResourceConfig& cfg, QObject* parent)
 
   // Reserve width for a transmitter name of about 40 characters, which covers about 95% of the names in the TII database
   // (without the very long Korean address entries). Longer names are elided with "…", the full name is shown in the tool tip.
-  mpLblTii->set_min_width_for_text(QSL("Schöneck (Vogtland) Muldenberger Straße"));
+  mpLblTii->set_min_width_for_text(QSL("Schöneck (Vogtland) Muldenberger"));
 
   // reserve enough width for the longest expected detail text (see _show_tii_in_header()), otherwise it is cut off
   mpLblTiiDetails->ensurePolished();
