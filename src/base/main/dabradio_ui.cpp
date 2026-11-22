@@ -243,7 +243,7 @@ void DabRadio::_initialize_ui_elements()
                                                          ui->btnEnsembleList};
   IndicatorButton::set_common_icon_text_scale(std::span(iconTextButtons));
 
-  // EPG and JOUR are only enabled if the according data is received
+  // EPG and JRN are only enabled if the according data is received
   ui->btnEpg->setEnabled(false);
   ui->btnJournaline->setEnabled(false);
 

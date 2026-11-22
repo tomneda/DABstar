@@ -61,7 +61,7 @@ JournalineDataHandler::JournalineDataHandler(DabRadio* const ipDR)
 
   connect(this, &JournalineDataHandler::signal_new_data, &mJournalineViewer, &JournalineViewer::slot_new_data);
 
-  // the JOUR button on the main window is enabled with the first received Journaline object
+  // the JRN button on the main window is enabled with the first received Journaline object
   const QWidget* const pViewerWidget = mJournalineViewer.get_widget();
   connect(this, &JournalineDataHandler::signal_new_data, ipDR, [ipDR, pViewerWidget]() { ipDR->set_journaline_data_received(pViewerWidget); });
   ipDR->register_journaline_viewer(mJournalineViewer.get_widget());

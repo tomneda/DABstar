@@ -127,7 +127,7 @@ public:
 
   AudioPipeline* get_audio_pipeline() const;
 
-  // the JOUR button opens the latest registered Journaline viewer
+  // the JRN button opens the latest registered Journaline viewer
   void register_journaline_viewer(QWidget* ipViewerWidget);
   void unregister_journaline_viewer(const QWidget* ipViewerWidget);
   void set_journaline_data_received(const QWidget* ipViewerWidget) const;
@@ -144,7 +144,7 @@ private:
   static constexpr i32 cDynInfoReserveHeight = 30;   // reserved window height for the dynamic info fields (sizes not known at startup)
   static constexpr i32 cScanningTimeoutMs    = 6000; // max. waiting time for signal and FIB audio data while scanning
   static constexpr i32 cClockResetTimeoutMs  = 5000;
-  static constexpr i32 cJournalineActivityMs = 300;  // shown time of the data receiving indicator on the JOUR button
+  static constexpr i32 cJournalineActivityMs = 300;  // shown time of the data receiving indicator on the JRN button
   static constexpr i32 cSpiActivityMs        = 100;  // shown time of the SPI data receiving indicators in the status bar (like SLS)
 
   inline static bool sIsTerminating = false;

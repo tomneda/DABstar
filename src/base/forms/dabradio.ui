@@ -903,7 +903,7 @@
                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open the Journaline window&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled if Journaline data is received.&lt;/p&gt;&lt;p&gt;The yellow circle shows an open window, the orange circle flashes on receiving new Journaline data.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
-                 <string>JOUR</string>
+                 <string>JRN</string>
                 </property>
                 <property name="iconStyleText" stdset="0">
                  <bool>true</bool>
@@ -1151,10 +1151,10 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide a widget showing details of the currently selected audio service&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the audio service details&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Codec, bitrate, reception errors, multiplex data and the audio spectrum of the currently selected service.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
-                 <string>INFO</string>
+                 <string>AUD</string>
                 </property>
                 <property name="iconStyleText" stdset="0">
                  <bool>true</bool>

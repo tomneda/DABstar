@@ -108,7 +108,7 @@ JournalineViewer::JournalineViewer(TMapData& ioTableVec)
   connect(mpTimerRecMarker, &QTimer::timeout, this, &JournalineViewer::_slot_colorize_receive_marker_timeout);
   connect(mpTimerHtmlRebuild, &QTimer::timeout, this, &JournalineViewer::_slot_html_rebuild_timeout);
 
-  // the window is opened via the JOUR button on the main window, closing it only hides it (data are still collected)
+  // the window is opened via the JRN button on the main window, closing it only hides it (data are still collected)
 }
 
 JournalineViewer::~JournalineViewer()
