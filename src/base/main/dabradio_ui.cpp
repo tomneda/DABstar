@@ -53,7 +53,7 @@ void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColo
   // font.setWeight(QFont::Thin);
   ioElem.pLbl->setFont(font);
 
-  (iopLayout != nullptr ? iopLayout : ui->layoutStatus)->addWidget(ioElem.pLbl);
+  iopLayout->addWidget(ioElem.pLbl);
 }
 
 template<typename T>
@@ -312,20 +312,21 @@ void DabRadio::_initialize_status_info()
     R"( </tbody>)"
     R"(</table>)";
 
-  ui->layoutStatus->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum));
-
-  _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip);
-  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "Used audio decoder standard");
-  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "Input bit-rate of the audio decoder");
-  _add_status_label_elem(mStatusInfo.OutSampRate,   0xDE9769, "OutSampRate",   "Output sample-rate of the audio decoder");
-  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "Stereo");
-  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "Parametric Stereo");
-  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "Spectral Band Replication");
-  _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "Slideshow<br>steady: signalled by the service<br>flickering: MOT slideshow data are received");
-  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "Traffic Programme<br>the service supports road traffic announcements");
-  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "Announcement");
-
-  ui->layoutStatus->addItem(new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum));
+  // the service related indicators are placed in one line of the "now playing" card: technique, a gap, features
+  QBoxLayout* const pLayoutTech = ui->layoutServiceStatus;
+  QBoxLayout* const pLayoutFeat = ui->layoutServiceStatus;
+  _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutTech);
+  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "Used audio decoder standard", pLayoutTech);
+  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "Input bit-rate of the audio decoder", pLayoutTech);
+  _add_status_label_elem(mStatusInfo.OutSampRate,   0xDE9769, "OutSampRate",   "Output sample-rate of the audio decoder", pLayoutTech);
+  pLayoutTech->addSpacing(8);
+  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "Stereo", pLayoutFeat);
+  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "Parametric Stereo", pLayoutFeat);
+  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "Spectral Band Replication", pLayoutFeat);
+  _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "Slideshow<br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutFeat);
+  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "Traffic Programme<br>the service supports road traffic announcements", pLayoutFeat);
+  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "Announcement", pLayoutFeat);
+  pLayoutFeat->addStretch(1);
 
   // the ensemble related indicators are placed in the ensemble header, they do not belong to the audio service
   QBoxLayout* const pLayoutEns = ui->layoutEnsembleStatus;
@@ -348,6 +349,7 @@ void DabRadio::_initialize_status_info()
   _reset_status_info(mStatusInfo);
   _set_status_info_status(mStatusInfo.EWS, false);
   _reset_spi_status_info();
+  ui->lblProgType->setVisible(false); // shown with the first service
 }
 
 // Shows the channel, the frequency and the country of the ensemble in the second line of the ensemble header
@@ -968,6 +970,7 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
   {
     mServiceListMinute = mUTC.minute;
     mpServiceListHandler->update_view();
+    _update_now_playing(); // the progress of the current programme
   }
 
   if (daysOffs != 0) // save a bit calculation time if local date is same than UTC date
@@ -995,7 +998,14 @@ void DabRadio::_clean_screen(StatusInfo& ioStatusInfo) const
 {
   if (!mIsScanning) ui->lblDynLabel->setText("");
   ui->lblServiceName->setText("");
+  ui->lblServiceName->setToolTip("");
   ui->lblProgType->setText("");
+  ui->lblProgType->setVisible(false);
+  ui->lblServiceLogo->clear();
+  ui->lblEpgNow->setText("");
+  ui->lblEpgNow->setToolTip("");
+  ui->lblEpgRemaining->setText("");
+  ui->progEpg->setValue(0);
   mpTechDataWidget->cleanUp();
   _reset_status_info(ioStatusInfo);
 

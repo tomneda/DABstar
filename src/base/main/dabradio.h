@@ -354,7 +354,7 @@ private:
   QString _seconds_to_timestring(u32 iTimer) const;
 
   // UI Display and Status Updates
-  template <typename T> void _add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* iopLayout = nullptr);
+  template <typename T> void _add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* iopLayout);
   template <typename T> void _set_status_info_status(StatusInfoElem<T>& iElem, const T iValue) const;
   void _set_status_info_available(StatusInfoElem<bool>& ioElem, bool iAvailable) const;
   void _apply_status_info_color(const StatusInfoElem<bool>& iElem) const;
@@ -365,6 +365,7 @@ private:
   void _initialize_service_filter();
   void _update_service_filter_chips() const;
   void _store_received_logos() const;
+  void _update_now_playing() const; // logo and current EPG programme of the "now playing" card
   [[nodiscard]] QString _get_current_programme_text(u32 iSId) const;
   void _display_service_label(const QString& iServiceLabel) const;
   void _write_warning_message(const QString& iMsg) const;

@@ -57,6 +57,7 @@
 #include "logo_cache.h"
 #include <QApplication>
 #include <QStandardPaths>
+#include <QPainter>
 #include <QDir>
 #include <QFileInfo>
 #include <QMessageBox>
@@ -660,6 +661,7 @@ void DabRadio::_display_service_label(const QString& iServiceLabel) const
   ui->lblServiceName->setStyleSheet("QLabel { color: lightblue; }");
   ui->lblServiceName->setFont(font);
   ui->lblServiceName->setText(iServiceLabel);
+  ui->lblServiceName->setToolTip(iServiceLabel); // the label could be shortened
 }
 
 void DabRadio::_write_sid_to_settings(const u32 iSId) const
@@ -941,6 +943,8 @@ void DabRadio::_update_audio_data_addon(const u32 iSId)
   mpDabProcessor->get_fib_decoder()->get_data_for_audio_service_addon(iSId, adao);
   mpTechDataWidget->show_service_data_addon(&adao);
   ui->lblProgType->setText(adao.programType.has_value() ? getProgramType(adao.programType.value()) : "(no info received)");
+  ui->lblProgType->setVisible(true);
+  _update_now_playing();
 
   constexpr u16 cASuRoadTrafficFlash = 0x0002; // ASu flag b1
   _set_status_info_status(mStatusInfo.TP, adao.announcementSupportFlags.has_value() && (adao.announcementSupportFlags.value() & cASuRoadTrafficFlash) != 0);
@@ -1437,6 +1441,7 @@ void DabRadio::_initialize_epg()
     const std::vector<u32> epgSIds = mpEpgManager->get_service_ids();
     mpServiceListHandler->set_epg_service_ids(QSet<u32>(epgSIds.cbegin(), epgSIds.cend()));
     mpServiceListHandler->update_view(); // new logos or programmes
+    _update_now_playing();
 
     auto& spiData = mStatusInfo.SpiData;
     _set_status_info_available(spiData[(usize)Spi::EContentKind::ProgrammeInformation], mpEpgManager->has_data());
@@ -1513,6 +1518,106 @@ void DabRadio::_store_received_logos() const
       mpLogoCache->store(mChannelDesc.ecc_byte, service.SId, logo.toImage());
     }
   }
+}
+
+// Shows the logo (or a placeholder with the first letter) and the current EPG programme of the played service
+void DabRadio::_update_now_playing() const
+{
+  const u32 SId = mCurPrimaryAudioService.SId;
+  const QString& serviceLabel = mCurPrimaryAudioService.serviceLabel;
+
+  if (SId == 0 || !mIsChannelRunning.load())
+  {
+    return;
+  }
+
+  // logo: received in this ensemble, else from the cache
+  constexpr i32 cLogoSize = 56;
+  QImage logo = mpEpgManager->get_logo(SId, LogoCache::cLogoSize).toImage();
+  if (logo.isNull() && mChannelDesc.ecc_byte != 0)
+  {
+    logo = mpLogoCache->get(mChannelDesc.ecc_byte, SId);
+  }
+
+  QPixmap pixmap(cLogoSize, cLogoSize);
+  pixmap.fill(Qt::transparent);
+  {
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    if (!logo.isNull())
+    {
+      const QImage scaled = logo.scaled(cLogoSize, cLogoSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+      painter.drawImage((cLogoSize - scaled.width()) / 2, (cLogoSize - scaled.height()) / 2, scaled);
+    }
+    else // placeholder like in the service list
+    {
+      painter.setPen(Qt::NoPen);
+      painter.setBrush(QColor::fromHsv((i32)(qHash(serviceLabel) % 360), 110, 140));
+      painter.drawRoundedRect(QRect(0, 0, cLogoSize, cLogoSize), 6, 6);
+      QFont font = ui->lblServiceLogo->font();
+      font.setPointSize(20);
+      font.setBold(true);
+      painter.setFont(font);
+      painter.setPen(Qt::white);
+      painter.drawText(QRect(0, 0, cLogoSize, cLogoSize), Qt::AlignCenter, serviceLabel.trimmed().left(1).toUpper());
+    }
+  }
+  ui->lblServiceLogo->setPixmap(pixmap);
+
+  // current programme with the progress, the next programme in the tool tip
+  const std::optional<Spi::SProgramme> programme = mpEpgManager->get_current_programme(SId);
+
+  if (!programme.has_value())
+  {
+    ui->lblEpgNow->setStyleSheet(QSL("QLabel { color: #6c727c; }"));
+    ui->lblEpgNow->setText(QSL("No programme information"));
+    ui->lblEpgNow->setToolTip("");
+    ui->lblEpgRemaining->setText("");
+    ui->progEpg->setValue(0);
+    return;
+  }
+
+  const i32 ltoSec = mpEpgManager->get_lto_minutes() * 60;
+  const QDateTime now = mpEpgManager->get_current_time();
+  QString nowText = programme->names.best();
+  QString remainText;
+  i32 progress = 0;
+
+  if (programme->startTime.isValid())
+  {
+    nowText = programme->startTime.toOffsetFromUtc(ltoSec).toString("HH:mm") + QSL("  ") + nowText;
+
+    if (programme->durationSec > 0)
+    {
+      const qint64 elapsedSec = programme->startTime.secsTo(now);
+      const qint64 remainMin = (programme->durationSec - elapsedSec + 59) / 60;
+      remainText = QSL("%1 min left").arg(std::max<qint64>(remainMin, 0));
+      progress = (i32)std::clamp<qint64>(elapsedSec * 1000 / programme->durationSec, 0, 1000);
+    }
+  }
+
+  QString toolTip = QSL("<b>%1</b>").arg(programme->names.best().toHtmlEscaped());
+  if (!programme->shortDescription.isEmpty())
+  {
+    toolTip += QSL("<br>") + programme->shortDescription.toHtmlEscaped();
+  }
+
+  // the next programme
+  for (const auto& p : mpEpgManager->get_programmes(SId))
+  {
+    if (p.startTime.isValid() && p.startTime > now)
+    {
+      toolTip += QSL("<br><br>Next: %1  %2").arg(p.startTime.toOffsetFromUtc(ltoSec).toString("HH:mm"), p.names.best().toHtmlEscaped());
+      break;
+    }
+  }
+
+  ui->lblEpgNow->setStyleSheet(QSL("QLabel { color: #e4e6ea; }"));
+  ui->lblEpgNow->setText(nowText);
+  ui->lblEpgNow->setToolTip(toolTip);
+  ui->lblEpgRemaining->setText(remainText);
+  ui->progEpg->setValue(progress);
 }
 
 // Text of the current programme of a service of the running ensemble (from the EPG), e.g. "News · until 22:00"
