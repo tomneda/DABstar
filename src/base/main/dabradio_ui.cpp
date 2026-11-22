@@ -1225,6 +1225,7 @@ void DabRadio::slot_show_lcd_data(const OfdmDecoder::SLcdData& iQD)
   mChannelDesc.merLast = iQD.MER;
 
   ui->tlCoherent->set_stage(iQD.CoherentReady ? TrafficLight::EStage::Green : TrafficLight::EStage::RedYellow);
+  ui->signalBars->set_snr(iQD.SNR);
 
   if (mLevelMeterMode == ELevelMeterMode::SnrMer)
   {

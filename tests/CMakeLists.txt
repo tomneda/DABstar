@@ -35,3 +35,8 @@ add_executable(ensemble_list_filter_proxy_test ensemble_list_filter_proxy_test.c
 target_include_directories(ensemble_list_filter_proxy_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ensemble_list ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(ensemble_list_filter_proxy_test PRIVATE Qt6::Widgets)
 add_test(NAME ensemble_list_filter_proxy_test COMMAND ensemble_list_filter_proxy_test)
+
+add_executable(signal_bars_test signal_bars_test.cpp)
+target_include_directories(signal_bars_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(signal_bars_test PRIVATE Qt6::Widgets)
+add_test(NAME signal_bars_test COMMAND signal_bars_test)

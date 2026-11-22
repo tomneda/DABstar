@@ -205,6 +205,7 @@ set(${baseLibName}_HDRS
         support/time_meas.h
         support/copyright_info.h
         support/traffic_light.h
+        support/signal_bars.h
         support/indicator_button.h
         support/window_visibility_watcher.h
         scopes/iqdisplay.h
@@ -317,6 +318,7 @@ set(${baseLibName}_SRCS
         support/compass_direction.cpp
         support/copyright_info.cpp
         support/traffic_light.cpp
+        support/signal_bars.cpp
         support/indicator_button.cpp
         support/window_visibility_watcher.cpp
         scopes/iqdisplay.cpp
