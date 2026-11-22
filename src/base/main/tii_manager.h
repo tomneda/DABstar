@@ -25,7 +25,6 @@
 class Configuration;
 class DabProcessor;
 class MapViewer;
-class QComboBox;
 class QLabel;
 class QWidget;
 
@@ -36,9 +35,8 @@ public:
   struct SResourceConfig
   {
     Configuration* pConfig;
-    QComboBox* pCmbTiiList;
-    QLabel* pLblTii;         // name of the strongest transmitter (first line in the ensemble header)
-    QLabel* pLblTiiDetails;  // distance, direction and TII of the strongest transmitter (second line in the ensemble header)
+    QLabel* pLblTii;         // name of the shown transmitter (first line in the ensemble header)
+    QLabel* pLblTiiDetails;  // distance, direction, TII and index of the shown transmitter (second line in the ensemble header)
     QWidget* pParentWidget;  // for QMessageBox in load_table()
   };
 
@@ -86,7 +84,6 @@ signals:
 private:
   // Non-owned resources (from config)
   Configuration* const mpConfig;
-  QComboBox* const mpCmbTiiList;
   QLabel* const mpLblTii;
   QLabel* const mpLblTiiDetails;
   QWidget* const mpParentWidget;
@@ -114,6 +111,7 @@ private:
   bool    mSuppressVisibilityStore = false;
 
 private slots:
-  void _show_strongest_tii(const STiiResult& iTii, const STiiDataEntry& iTr, const TiiListDisplay::SDerivedData& iDerived, bool iDataValid, bool iOwnCoordinatesSet, usize iNumTransmitters) const;
+  void _show_tii_in_header(const STiiResult& iTii, const STiiDataEntry& iTr, const TiiListDisplay::SDerivedData& iDerived, bool iDataValid,
+                           bool iOwnCoordinatesSet, usize iIndex, usize iNumTransmitters) const;
   void _slot_tii_index_cnt_timeout();
 };

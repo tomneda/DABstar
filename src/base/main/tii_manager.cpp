@@ -20,7 +20,6 @@
 #include "window_visibility_watcher.h"
 #include "qt_compat.h"
 #include <QDir>
-#include <QComboBox>
 #include <QDateTime>
 #include <QFile>
 #include <QLabel>
@@ -44,13 +43,11 @@ static QString tiiNumber(const i32 n)
 TiiManager::TiiManager(const SResourceConfig& cfg, QObject* parent)
   : QObject(parent)
   , mpConfig(cfg.pConfig)
-  , mpCmbTiiList(cfg.pCmbTiiList)
   , mpLblTii(cfg.pLblTii)
   , mpLblTiiDetails(cfg.pLblTiiDetails)
   , mpParentWidget(cfg.pParentWidget)
 {
   assert(mpConfig != nullptr);
-  assert(mpCmbTiiList != nullptr);
   assert(mpLblTii != nullptr);
   assert(mpLblTiiDetails != nullptr);
 
@@ -125,7 +122,6 @@ void TiiManager::hide_tii_display()
 
 void TiiManager::clear_tii_list_and_label()
 {
-  mpCmbTiiList->clear();
   mpLblTii->setText("");
   mpLblTiiDetails->setText("");
   mTiiIndex = 0;
@@ -158,7 +154,6 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
     return;
   }
 
-  const bool isDropDownVisible = mpCmbTiiList->view()->isVisible();
   const f32 ownLatitude   = real(mLocalPos);
   const f32 ownLongitude  = imag(mLocalPos);
   const bool ownCoordinatesSet = (ownLatitude != 0.0f && ownLongitude != 0.0f);
@@ -168,11 +163,6 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
     mTiiListDisplay.start_adding();
   }
 
-  if (!isDropDownVisible)
-  {
-    mpCmbTiiList->clear();
-  }
-
   if (mShowTiiListWindow)
   {
     mTiiListDisplay.show();
@@ -180,6 +170,19 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
   }
 
   mTransmitterIds = iTiiList;
+
+  // the header shows the strongest transmitter, or iterates over all received transmitters if selected in the configuration
+  usize numValid = 0;
+  for (const auto& tii : mTransmitterIds)
+  {
+    if (tii.mainId != 0xFF)
+    {
+      ++numValid;
+    }
+  }
+  const bool autoIterate = mpConfig->cbAutoIterTiiEntries->isChecked() && numValid > 0;
+  const usize shownValidIdx = (autoIterate ? mTiiIndex % numValid : 0);
+  usize validIdx = 0;
   STiiDataEntry tr_fb; // fallback data storage if no database entry found
 
   for (u32 index = 0; index < mTransmitterIds.size(); index++)
@@ -228,49 +231,14 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
     bd.phase_deg       = tii.phaseDeg;
     bd.isNonEtsiPhase  = tii.isNonEtsiPhase;
 
-    if (index == 0) // show only the "strongest" transmitter in the ensemble header
+    if (validIdx++ == shownValidIdx)
     {
-      _show_strongest_tii(tii, *pTr, bd, dataValid, ownCoordinatesSet, mTransmitterIds.size());
+      _show_tii_in_header(tii, *pTr, bd, dataValid, ownCoordinatesSet, index, mTransmitterIds.size());
     }
 
     if (mShowTiiListWindow)
     {
       mTiiListDisplay.add_row(*pTr, bd, dataValid);
-    }
-
-    if (!isDropDownVisible)
-    {
-      if (dataValid)
-      {
-        if (ownCoordinatesSet)
-        {
-          mpCmbTiiList->addItem(QSL("%1/%2: %3  %4km  %5  %6m + %7m")
-                                .arg(index + 1)
-                                .arg(mTransmitterIds.size())
-                                .arg(pTr->transmitterName)
-                                .arg(bd.distance_km, 0, 'f', 1)
-                                .arg(CompassDirection::get_compass_direction(bd.corner_deg).c_str())
-                                .arg(pTr->altitude)
-                                .arg(pTr->height));
-        }
-        else
-        {
-          mpCmbTiiList->addItem(QSL("%1/%2: %3 (set map coord. for dist./dir.) %4m + %5m")
-                                .arg(index + 1)
-                                .arg(mTransmitterIds.size())
-                                .arg(pTr->transmitterName)
-                                .arg(pTr->altitude)
-                                .arg(pTr->height));
-        }
-      }
-      else
-      {
-        mpCmbTiiList->addItem(QSL("%1/%2: No database entry found for TII %3-%4")
-                              .arg(index + 1)
-                              .arg(mTransmitterIds.size())
-                              .arg(tiiNumber(tii.mainId))
-                              .arg(tiiNumber(tii.subId)));
-      }
     }
 
     if (mpMapViewer != nullptr && dataValid)
@@ -279,16 +247,11 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
     }
   }
 
-  // iterate over combobox entries if auto-iterate is active
-  if (mpConfig->cbAutoIterTiiEntries->isChecked() && mpCmbTiiList->count() > 0 && !isDropDownVisible)
+  // the next transmitter is shown in the header after a while
+  if (autoIterate && !mTiiIndexCntTimer.isActive())
   {
-    mpCmbTiiList->setCurrentIndex((i32)mTiiIndex % mpCmbTiiList->count());
-
-    if (!mTiiIndexCntTimer.isActive())
-    {
-      mTiiIndex = (mTiiIndex + 1) % (u32)mpCmbTiiList->count();
-      mTiiIndexCntTimer.start();
-    }
+    mTiiIndex = (mTiiIndex + 1) % (u32)numValid;
+    mTiiIndexCntTimer.start();
   }
 
   if (mShowTiiListWindow)
@@ -297,9 +260,9 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
   }
 }
 
-// Two lines in the ensemble header: the transmitter name, below the distance, the direction, the TII and the number of transmitters
-void TiiManager::_show_strongest_tii(const STiiResult& iTii, const STiiDataEntry& iTr, const TiiListDisplay::SDerivedData& iDerived,
-                                     const bool iDataValid, const bool iOwnCoordinatesSet, const usize iNumTransmitters) const
+// Two lines in the ensemble header: the transmitter name, below the distance, the direction, the TII and the index of the transmitter
+void TiiManager::_show_tii_in_header(const STiiResult& iTii, const STiiDataEntry& iTr, const TiiListDisplay::SDerivedData& iDerived, const bool iDataValid,
+                                     const bool iOwnCoordinatesSet, const usize iIndex, const usize iNumTransmitters) const
 {
   const QString tiiStr = "TII " + tiiNumber(iTii.mainId) + "-" + tiiNumber(iTii.subId);
   QStringList details;
@@ -309,11 +272,12 @@ void TiiManager::_show_strongest_tii(const STiiResult& iTii, const STiiDataEntry
     details << QSL("%1 km %2").arg(iDerived.distance_km, 0, 'f', 1).arg(CompassDirection::get_compass_direction(iDerived.corner_deg).c_str());
   }
   details << tiiStr;
-  details << QSL("1/%1").arg(iNumTransmitters);
+  details << QSL("%1/%2").arg(iIndex + 1).arg(iNumTransmitters);
 
   const QString name = (iDataValid ? iTr.transmitterName : tiiStr);
   const QString detailStr = details.join(QSL(" · "));
-  const QString toolTip = QSL("<b>Strongest received transmitter</b><br>%1<br>%2").arg(iDataValid ? name : QSL("(no database entry)"), detailStr);
+  const QString title = (iIndex == 0 ? QSL("Strongest received transmitter") : QSL("Received transmitter %1 of %2").arg(iIndex + 1).arg(iNumTransmitters));
+  const QString toolTip = QSL("<b>%1</b><br>%2<br>%3").arg(title, iDataValid ? name : QSL("(no database entry)"), detailStr);
   mpLblTii->setText(name);
   mpLblTii->setToolTip(toolTip);
   mpLblTiiDetails->setText(detailStr);

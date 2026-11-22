@@ -1443,7 +1443,6 @@ void DabRadio::_initialize_tii_manager()
 {
   TiiManager::SResourceConfig cfg;
   cfg.pConfig        = mpConfig.get();
-  cfg.pCmbTiiList    = ui->cmbTiiList;
   cfg.pLblTii        = ui->lblTii;
   cfg.pLblTiiDetails = ui->lblTiiDetails;
   cfg.pParentWidget  = this;

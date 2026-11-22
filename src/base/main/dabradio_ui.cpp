@@ -220,7 +220,6 @@ void DabRadio::_initialize_ui_elements()
   _enable_ui_elements_for_safety(false);
 
   // ui->cmbDeviceSelect->setStyleSheet(get_combo_style_sheet(0x2E8EA3)); // cyan     — device (matches btnDeviceWidget)
-  // ui->cmbTiiList->setStyleSheet(get_combo_style_sheet(0x6868A8));     // slate blue — TII transmitter list
 
   _set_map_button(EMapButtonState::Off);
   _initialize_file_player_bar();
