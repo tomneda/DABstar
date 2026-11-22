@@ -22,7 +22,7 @@
     <height>528</height>
    </size>
   </property>
-  <layout class="QVBoxLayout" name="layoutMain" stretch="0,1,0,0">
+  <layout class="QVBoxLayout" name="layoutMain" stretch="0,1,0,0,0">
    <item>
     <widget class="QFrame" name="frmHeader">
      <property name="styleSheet">
@@ -1457,6 +1457,16 @@
       </layout>
      </item>
     </layout>
+   </item>
+   <item>
+    <widget class="Line" name="lineFilePlayer_2">
+     <property name="styleSheet">
+      <string notr="true">background-color: #333333;</string>
+     </property>
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+    </widget>
    </item>
    <item>
     <widget class="QFrame" name="frmBottom">

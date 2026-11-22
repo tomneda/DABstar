@@ -1187,7 +1187,7 @@ void DabRadio::_stop_scanning(SChannelDescriptor& ioChannelDesc)
 // Starts the SPI (EPG) services of the ensemble in the background, they keep running when the selected service changes
 void DabRadio::_start_epg_services()
 {
-  if (mIsScanning || !Settings::Config::cbReceiveEpg.read().toBool())
+  if (mIsScanning)
   {
     return;
   }
