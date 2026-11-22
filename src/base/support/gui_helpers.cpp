@@ -177,36 +177,76 @@ void open_folder_and_select_file(const QString& iFilePath, const QString& iFallb
   }
 }
 
-QString get_logo_initials(const QString& iServiceLabel)
+namespace {
+
+// Splits a service label into words, separated by any non-letter/non-digit character
+QStringList _split_label_into_words(const QString& iServiceLabel)
 {
-  QString initials;
-  bool isWordStart = true;
+  QStringList words;
+  QString curWord;
 
   for (const QChar c : iServiceLabel)
   {
-    if (!c.isLetterOrNumber())
+    if (c.isLetterOrNumber())
     {
-      isWordStart = true;
-      continue;
+      curWord += c;
     }
-
-    if (isWordStart)
+    else if (!curWord.isEmpty())
     {
-      initials += c.toUpper();
-      if (initials.size() >= 2)
+      words.append(curWord);
+      curWord.clear();
+    }
+  }
+
+  if (!curWord.isEmpty())
+  {
+    words.append(curWord);
+  }
+  return words;
+}
+
+}
+
+QString get_logo_initials(const QString& iServiceLabel)
+{
+  const QStringList words = _split_label_into_words(iServiceLabel);
+
+  if (words.isEmpty())
+  {
+    return {};
+  }
+
+  const QString& firstWord = words.front();
+  QString initials = firstWord.front().toUpper();
+
+  if (words.size() >= 2)
+  {
+    initials += words.at(1).front().toUpper();
+  }
+  else // single word: append the first digit (if any) to distinguish e.g. "SWR1" and "SWR3"
+  {
+    for (i32 i = 1; i < firstWord.size(); ++i)
+    {
+      if (firstWord.at(i).isDigit())
       {
+        initials += firstWord.at(i);
         break;
       }
-      isWordStart = false;
     }
   }
   return initials;
 }
 
+QString get_logo_color_key(const QString& iServiceLabel)
+{
+  const QStringList words = _split_label_into_words(iServiceLabel);
+  return (words.isEmpty() ? iServiceLabel : words.front().toLower());
+}
+
 void draw_logo_placeholder(QPainter& ioPainter, const QRect& iRect, const QString& iServiceLabel, const QFont& iFont, const f32 iCornerRadius)
 {
   ioPainter.setPen(Qt::NoPen);
-  ioPainter.setBrush(QColor::fromHsv((i32)(qHash(iServiceLabel) % 360), 110, 140));
+  ioPainter.setBrush(QColor::fromHsv((i32)(qHash(get_logo_color_key(iServiceLabel)) % 360), 110, 140));
   ioPainter.drawRoundedRect(iRect, iCornerRadius, iCornerRadius);
 
   const QString initials = get_logo_initials(iServiceLabel);

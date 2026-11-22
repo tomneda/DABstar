@@ -24,9 +24,13 @@ QString get_active_dump_style_sheet();
 QString get_combo_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor = Qt::white, f32 iRefLuminance = 0.55f);
 void open_folder_and_select_file(const QString& iFilePath, const QString& iFallbackDir);
 
-// Returns up to two (uppercase) initials of a service label: the first character of the first word and of the second word.
-// Words are separated by any non-letter/non-digit character (e.g. "Bayern 3" -> "B3", "BR-KLASSIK" -> "BK", "SWR3" -> "S").
+// Returns up to two (uppercase) initials of a service label, words are separated by any non-letter/non-digit character.
+// With two or more words the first characters of the first two words are used (e.g. "Bayern 3" -> "B3", "BR-KLASSIK" -> "BK"),
+// with a single word the first character and the first following digit, if any (e.g. "SWR3" -> "S3", "Antenne" -> "A").
 QString get_logo_initials(const QString& iServiceLabel);
-// Draws a rounded placeholder logo (the color is derived from the label, so it is stable) with the initials of the label.
+// Returns the key the placeholder color is derived from: the first word in lower case, so related services
+// (e.g. "Bayern 1" and "BAYERN 3") share the same color.
+QString get_logo_color_key(const QString& iServiceLabel);
+// Draws a rounded placeholder logo (the color is derived from the first word of the label, so it is stable) with the initials of the label.
 // The font size is reduced if the initials would not fit into the rectangle.
 void draw_logo_placeholder(QPainter& ioPainter, const QRect& iRect, const QString& iServiceLabel, const QFont& iFont, f32 iCornerRadius);

@@ -24,12 +24,22 @@ int main()
   ok &= check("DLF Kultur", "DK");
   ok &= check("antenne bayern", "AB");
   ok &= check("Radio Bob Rock", "RB");     // at most two letters
-  ok &= check("  SWR3  ", "S");            // single word -> one letter
+  ok &= check("  SWR3  ", "S3");           // single word -> first letter and first digit
+  ok &= check("Bayern3", "B3");
+  ok &= check("SWR1BW", "S1");
+  ok &= check("Antenne", "A");             // single word without digit -> one letter
+  ok &= check("1LIVE", "1");
   ok &= check("BR-KLASSIK", "BK");         // non-alphanumeric characters separate words
   ok &= check("(DAB+) Info", "DI");
   ok &= check("Ö3 Österreich", "ÖÖ");
   ok &= check("", "");
   ok &= check("  - ", "");
+
+  // the color key is the first word in lower case
+  ok &= (get_logo_color_key(QStringLiteral("Bayern 1")) == get_logo_color_key(QStringLiteral("BAYERN 3")));
+  ok &= (get_logo_color_key(QStringLiteral("Bayern 1")) == QStringLiteral("bayern"));
+  ok &= (get_logo_color_key(QStringLiteral("Bayern 1")) != get_logo_color_key(QStringLiteral("Antenne Bayern")));
+  ok &= (get_logo_color_key(QStringLiteral(" - ")) == QStringLiteral(" - "));
 
   if (!ok)
   {
