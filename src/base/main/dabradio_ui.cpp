@@ -1326,6 +1326,20 @@ void DabRadio::slot_show_rs_corrections(const i32 iRsError, const i32 iCrcError)
   }
 }
 
+// called from the MP4 decoder
+void DabRadio::slot_show_rs_errors(const i32 iRsErrors) const
+{
+  if (!mIsChannelRunning)
+  {
+    return;
+  }
+
+  if (!mpTechDataWidget->isHidden())
+  {
+    mpTechDataWidget->slot_show_rs_errors(iRsErrors);
+  }
+}
+
 // called from the DAB processor
 void DabRadio::slot_show_clock_error(const f32 e) const
 {

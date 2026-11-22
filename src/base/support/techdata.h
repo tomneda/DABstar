@@ -50,8 +50,8 @@ public:
   TechData(DabRadio*, RingBuffer<i16>* ipAudioBuffer);
   ~TechData() override;
 
-  void show_service_data(const SAudioData* ad) const;
-  void show_service_data_addon(const SAudioDataAddOns* adon) const;
+  void show_service_data(const SAudioData* ipAD);
+  void show_service_data_addon(const SAudioDataAddOns* ipADAO) const;
   void cleanUp();
   void show();
   void hide();
@@ -62,6 +62,8 @@ public:
 private:
   static constexpr i32 cDefaultPlotWindowHeight = 560;
   static constexpr i32 cMinPlotWindowHeight     = 450;
+  static constexpr const char* cColorWarning = "#D4A030"; // amber: errors which were corrected
+  static constexpr const char* cColorError   = "#E05050"; // red: errors with data loss
 
   DabRadio* const mpRadioInterface;
   RingBuffer<i16>* mpAudioBuffer;
@@ -69,22 +71,24 @@ private:
   AudioDisplay* mpAudioDisplay = nullptr;
   i32 mSavedPlotWindowHeight = 0;
 
-  void _show_service_label(const QString&) const;
-  void _show_SId(u32) const;
-  void _show_bitrate(i32) const;
-  void _show_subChId(i32) const;
-  void _show_CU_start_address(i32) const;
-  void _show_CU_size(i32) const;
-  void _show_ASCTy(i32) const;
-  void _show_uep_eep(i32, i32) const;
-  void _show_coderate(i32, i32) const;
+  bool mIsDabPlus = false;
+  i32 mBitRate = 0;     // kbps, 0 = unknown
+  i32 mSampleRate = 0;  // Hz, 0 = unknown
+  bool mSbrUsed = false;
+  bool mPsUsed = false;
+
+  void _update_codec() const;
+  void _update_bitrate() const;
+  void _set_reception_not_available() const;
+  static void _set_error_count(QLabel* ipLbl, i32 iVal, const char* iColor);
   void _update_audio_plot_mode(EAudioPlotMode iMode);
 
 public slots:
-  void slot_show_rs_corrections(i32, i32) const;
+  void slot_show_rs_corrections(i32 iRsCorrections, i32 iCrcErrors) const;
+  void slot_show_rs_errors(i32 iRsErrors) const;
   void slot_show_language(i32) const;
   void slot_show_fm(i32) const;
-  void slot_show_sample_rate_and_audio_flags(i32 iSampleRate, bool iSbrUsed, bool iPsUsed) const;
+  void slot_show_sample_rate_and_audio_flags(i32 iSampleRate, bool iSbrUsed, bool iPsUsed);
   void slot_audio_data_available(i32, i32) const;
 };
 

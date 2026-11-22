@@ -442,6 +442,7 @@ public slots:
   void slot_show_aac_errors(i32 iAacErrors);
   void slot_show_fic_status(i32 iSuccessPercent, f32 iBER) const;
   void slot_show_rs_corrections(i32 iRsError, i32 iCrcError);
+  void slot_show_rs_errors(i32 iRsErrors) const;
   void slot_show_audio_buffer_filled_state(i32 iPercent, i32 iQualFillState, i32 iCorrDir) const;
 
   // Signal Quality and Measurements

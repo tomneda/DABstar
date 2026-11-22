@@ -70,6 +70,7 @@ Mp4Processor::Mp4Processor(DabRadio* iRI, const i16 iBitRate, RingBuffer<i16>* c
     connect(this, &Mp4Processor::signal_new_aac_frame, iRI->get_audio_pipeline(), &AudioPipeline::slot_new_aac_mp2_frame);
   }
   connect(this, &Mp4Processor::signal_show_rs_corrections, iRI, &DabRadio::slot_show_rs_corrections);
+  connect(this, &Mp4Processor::signal_show_rs_errors, iRI, &DabRadio::slot_show_rs_errors);
 
 #ifdef  __WITH_FDK_AAC__
   mpAacDecoder = std::make_unique<FdkAAC>(iRI, iopAudioBuffer);

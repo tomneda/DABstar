@@ -53,8 +53,9 @@ TechData::TechData(DabRadio* mr, RingBuffer<i16>* ipAudioBuffer)
   Settings::TechDataViewer::posAndSize.read_widget_geometry(&mFrame);
   mSavedPlotWindowHeight = (mFrame.height() >= cMinPlotWindowHeight) ? mFrame.height() : cDefaultPlotWindowHeight;
 
-  formLayout->setLabelAlignment(Qt::AlignLeft);
-  formLayout_2->setLabelAlignment(Qt::AlignLeft);
+  formLayoutAudio->setLabelAlignment(Qt::AlignLeft);
+  formLayoutReception->setLabelAlignment(Qt::AlignLeft);
+  formLayoutMultiplex->setLabelAlignment(Qt::AlignLeft);
 
   mpAudioDisplay = new AudioDisplay(mr, plotAudioFft, &Settings::Storage::instance());
 
@@ -84,36 +85,52 @@ TechData::~TechData()
 void TechData::cleanUp()
 {
   const QString es("-");
+  mIsDabPlus = false;
+  mBitRate = 0;
+  mSampleRate = 0;
+  mSbrUsed = false;
+  mPsUsed = false;
+
   lblProgramName->setText(es);
-  lblUepField->setText(es);
-  lblCodeRate->setText(es);
-  lblAscTy->setText(es);
+  lblCodec->setText(es);
+  lblBitrate->setText(es);
   lblLanguage->setText(es);
-  lblSbrUsed->setText(es);
+  lblServiceId->setText(es);
+  lblSubChId->setText(es);
+  lblCuRange->setText(es);
+  lblProtection->setText(es);
   slot_show_rs_corrections(0, 0); // call via this method to consider color change
-  lblBitrate->setText("0");
-  lblStartAddress->setText("0");
-  lblLength->setText("0");
-  lblSubChId->setText("0");
-  lblAudioRate->setText("0");
+  slot_show_rs_errors(0);
 }
 
-void TechData::show_service_data(const SAudioData* ad) const
+void TechData::show_service_data(const SAudioData* const ipAD)
 {
-  _show_service_label(ad->serviceLabel);
-  _show_SId(ad->SId);
-  _show_bitrate(ad->bitRate);
-  _show_CU_start_address(ad->CuStartAddr);
-  _show_CU_size(ad->CuSize);
-  _show_subChId(ad->SubChId);
-  _show_uep_eep(ad->shortForm, ad->protLevel);
-  _show_ASCTy(ad->ASCTy);
-  _show_coderate(ad->shortForm, ad->protLevel);
+  mIsDabPlus = (ipAD->ASCTy == 0x3F);
+  mBitRate = ipAD->bitRate;
+
+  lblProgramName->setText(ipAD->serviceLabel);
+  lblServiceId->setText(QString::asprintf("0x%X", ipAD->SId));
+  lblSubChId->setText(QString::number(ipAD->SubChId));
+  lblCuRange->setText(QString("start %1 · size %2").arg(ipAD->CuStartAddr).arg(ipAD->CuSize));
+  lblProtection->setText(QString("%1 (CR %2)").arg(getProtectionLevel(ipAD->shortForm, ipAD->protLevel), getCodeRate(ipAD->shortForm, ipAD->protLevel)));
+
+  _update_codec();
+  _update_bitrate();
+
+  if (mIsDabPlus)
+  {
+    slot_show_rs_corrections(0, 0);
+    slot_show_rs_errors(0);
+  }
+  else
+  {
+    _set_reception_not_available();
+  }
 }
 
-void TechData::show_service_data_addon(const SAudioDataAddOns* adon) const
+void TechData::show_service_data_addon(const SAudioDataAddOns* const ipADAO) const
 {
-  slot_show_language(adon->language.value_or(0));
+  slot_show_language(ipADAO->language.value_or(0));
   slot_show_fm(-1);  // TODO: switched off
   // slot_show_fm(ad->fmFrequency);
 }
@@ -133,69 +150,76 @@ bool TechData::isHidden() const
   return mFrame.isHidden();
 }
 
-void TechData::slot_show_rs_corrections(i32 c, i32 ec) const
+void TechData::_set_error_count(QLabel* const ipLbl, const i32 iVal, const char* const iColor)
 {
-  // highlight non-zero values with amber color
-  auto set_val_with_col = [](QLabel* ipLbl, i32 iVal)
+  // highlight non-zero values with the given color
+  ipLbl->setStyleSheet(iVal > 0 ? QString("font-weight: bold; color: %1;").arg(iColor) : QString("font-weight: bold;"));
+  ipLbl->setText(QString::number(iVal));
+}
+
+void TechData::_set_reception_not_available() const
+{
+  for (QLabel* const pLbl : { lblRsCorrections, lblRsUncorrectable, lblLostFrames })
   {
-    ipLbl->setStyleSheet(iVal > 0 ? "font-weight: bold; color: #D4A030;" : "font-weight: bold;");
-    ipLbl->setText(QString::number(iVal));
-  };
-
-  set_val_with_col(lblRsCorrections, c);
-  set_val_with_col(lblEcCorrections, ec);
+    pLbl->setStyleSheet("font-weight: bold;");
+    pLbl->setText("n/a");
+  }
 }
 
-void TechData::_show_service_label(const QString& s) const
+void TechData::slot_show_rs_corrections(const i32 iRsCorrections, const i32 iCrcErrors) const
 {
-  lblProgramName->setText(s);
+  _set_error_count(lblRsCorrections, iRsCorrections, cColorWarning);
+  _set_error_count(lblLostFrames, iCrcErrors, cColorError);
 }
 
-void TechData::_show_SId(u32 iSId) const
+void TechData::slot_show_rs_errors(const i32 iRsErrors) const
 {
-  lblServiceId->setText(QString::asprintf("0x%X", iSId));
+  _set_error_count(lblRsUncorrectable, iRsErrors, cColorError);
 }
 
-void TechData::_show_bitrate(i32 br) const
+void TechData::_update_codec() const
 {
-  lblBitrate->setText(QString::number(br));
+  QString codec;
+
+  if (!mIsDabPlus)
+  {
+    codec = "DAB · MPEG-1 Layer II";
+  }
+  else if (mSampleRate == 0)
+  {
+    codec = "DAB+ · AAC"; // audio flags not yet known
+  }
+  else if (mPsUsed)
+  {
+    codec = "DAB+ · HE-AAC v2 (SBR+PS)";
+  }
+  else if (mSbrUsed)
+  {
+    codec = "DAB+ · HE-AAC (SBR)";
+  }
+  else
+  {
+    codec = "DAB+ · AAC-LC";
+  }
+
+  lblCodec->setText(codec);
 }
 
-void TechData::_show_CU_start_address(i32 sa) const
+void TechData::_update_bitrate() const
 {
-  lblStartAddress->setText(QString::number(sa));
+  QString s = (mBitRate > 0 ? QString("%1 kbps").arg(mBitRate) : QString("-"));
+
+  if (mSampleRate > 0)
+  {
+    s += QString(" · %1 kHz").arg(mSampleRate / 1000.0, 0, 'g', 4);
+  }
+
+  lblBitrate->setText(s);
 }
 
-void TechData::_show_CU_size(i32 l) const
-{
-  lblLength->setText(QString::number(l));
-}
-
-void TechData::_show_subChId(i32 subChId) const
-{
-  lblSubChId->setText(QString::number(subChId));
-}
-
-void TechData::slot_show_language(i32 l) const
+void TechData::slot_show_language(const i32 l) const
 {
   lblLanguage->setText(getLanguage(l));
-}
-
-void TechData::_show_ASCTy(const i32 a) const
-{
-  const bool isDabPlus = (a == 077);
-  lblAscTy->setText(isDabPlus ? "DAB+" : "DAB");
-}
-
-void TechData::_show_uep_eep(i32 shortForm, i32 protLevel) const
-{
-  QString protL = getProtectionLevel(shortForm, protLevel);
-  lblUepField->setText(protL);
-}
-
-void TechData::_show_coderate(i32 shortForm, i32 protLevel) const
-{
-  lblCodeRate->setText(getCodeRate(shortForm, protLevel));
 }
 
 void TechData::slot_show_fm(i32 freq) const
@@ -262,12 +286,11 @@ void TechData::slot_audio_data_available(i32 /*iNumSamples*/, i32 iSampleRate) c
   mpAudioBuffer->flush_ring_buffer();
 }
 
-void TechData::slot_show_sample_rate_and_audio_flags(i32 iSampleRate, bool iSbrUsed, bool iPsUsed) const
+void TechData::slot_show_sample_rate_and_audio_flags(const i32 iSampleRate, const bool iSbrUsed, const bool iPsUsed)
 {
-  lblAudioRate->setText(QString::number(iSampleRate / 1000));
-  QString afs;
-  afs += (iSbrUsed ? "YES / " : "NO / ");
-  afs += (iPsUsed ? "YES" : "NO");
-  lblSbrUsed->setText(afs);
+  mSampleRate = iSampleRate;
+  mSbrUsed = iSbrUsed;
+  mPsUsed = iPsUsed;
+  _update_codec();
+  _update_bitrate();
 }
-
