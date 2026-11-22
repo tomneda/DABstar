@@ -112,8 +112,8 @@ EnsembleListDbHandler::EnsembleListDbHandler(const DabDatabase& iDabDatabase, QT
 {
   mpTableView->setItemDelegate(&mCustomItemDelegate);
   mpTableView->setSelectionMode(QAbstractItemView::NoSelection);
-  //mpTableView->verticalHeader()->hide(); // hide first column
-  mpTableView->verticalHeader()->setDefaultSectionSize(0); // Use minimum possible size (seems work so)
+  mpTableView->verticalHeader()->hide(); // no row numbers
+  mpTableView->verticalHeader()->setDefaultSectionSize(0); // Use minimum possible size (seems work so), the hidden header still defines the row height
   mpTableView->setFocusPolicy(Qt::NoFocus);
 
   mProxyModel.setSortCaseSensitivity(Qt::CaseInsensitive);

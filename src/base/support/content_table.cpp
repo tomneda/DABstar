@@ -29,6 +29,7 @@
  *    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include <QDataStream>
+#include <QHeaderView>
 #include "content_table.h"
 #include "openfiledialog.h"
 #include "setting_helper.h"
@@ -90,6 +91,7 @@ FibContentTable::FibContentTable(DabRadio* ipDabRadio, QSettings* /*s*/, const Q
   mpTableWidget.reset(new QTableWidget(0, iNumCols));
   mpTableWidget->setSelectionBehavior(QAbstractItemView::SelectRows);
   mpTableWidget->setSelectionMode(QAbstractItemView::SingleSelection);
+  mpTableWidget->verticalHeader()->hide(); // no row numbers
   mpScrollArea->setWidget(mpTableWidget.get());
 
   connect(mpTableWidget.get(), &QTableWidget::cellClicked, this, &FibContentTable::_slot_select_service);
