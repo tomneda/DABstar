@@ -684,7 +684,11 @@
              </layout>
             </item>
             <item>
-             <layout class="QHBoxLayout" name="layoutServiceStatus"/>
+             <layout class="QHBoxLayout" name="layoutServiceStatus">
+              <property name="spacing">
+               <number>4</number>
+              </property>
+             </layout>
             </item>
             <item>
              <layout class="QHBoxLayout" name="layoutEpgNow">

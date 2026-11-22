@@ -81,6 +81,7 @@ void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColo
   font.setBold(true);
   // font.setWeight(QFont::Thin);
   ioElem.pLbl->setFont(font);
+  ioElem.pLbl->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred); // do not take extra space, so the gaps between the labels keep equal
 
   iopLayout->addWidget(ioElem.pLbl);
 }
@@ -343,21 +344,19 @@ void DabRadio::_initialize_status_info()
     R"( </tbody>)"
     R"(</table>)";
 
-  // the service related indicators are placed in one line of the "now playing" card: technique, a gap, features
-  QBoxLayout* const pLayoutTech = ui->layoutServiceStatus;
-  QBoxLayout* const pLayoutFeat = ui->layoutServiceStatus;
-  _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutTech);
-  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "Used audio decoder standard", pLayoutTech);
-  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "Input bit-rate of the audio decoder", pLayoutTech);
-  _add_status_label_elem(mStatusInfo.OutSampRate,   0xDE9769, "OutSampRate",   "Output sample-rate of the audio decoder", pLayoutTech);
-  pLayoutTech->addSpacing(8);
-  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "Stereo", pLayoutFeat);
-  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "Parametric Stereo", pLayoutFeat);
-  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "Spectral Band Replication", pLayoutFeat);
-  _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "Slideshow<br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutFeat);
-  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "Traffic Programme<br>the service supports road traffic announcements", pLayoutFeat);
-  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "Announcement", pLayoutFeat);
-  pLayoutFeat->addStretch(1);
+  // the service related indicators are placed equidistantly in one line of the "now playing" card
+  QBoxLayout* const pLayoutServ = ui->layoutServiceStatus;
+  _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutServ);
+  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "Used audio decoder standard", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "Input bit-rate of the audio decoder", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.OutSampRate,   0xDE9769, "OutSampRate",   "Output sample-rate of the audio decoder", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "Stereo", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "Parametric Stereo", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "Spectral Band Replication", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "Slideshow<br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "Traffic Programme<br>the service supports road traffic announcements", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "Announcement", pLayoutServ);
+  // pLayoutServ->addStretch(8);
 
   // the ensemble related indicators are placed in the ensemble header, they do not belong to the audio service
   QBoxLayout* const pLayoutEns = ui->layoutEnsembleStatus;
