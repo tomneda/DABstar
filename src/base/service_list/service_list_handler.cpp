@@ -418,28 +418,6 @@ void ServiceListHandler::set_favorites_only(const bool iFavoritesOnly)
   }
 }
 
-void ServiceListHandler::set_epg_only(const bool iEpgOnly)
-{
-  if (iEpgOnly != mEpgOnly)
-  {
-    mEpgOnly = iEpgOnly;
-    mProxyModel.update_row_filter();
-    _jump_to_list_entry_and_emit_fav_status();
-  }
-}
-
-void ServiceListHandler::set_epg_service_ids(const QSet<u32>& iSIds)
-{
-  if (iSIds != mEpgSIds)
-  {
-    mEpgSIds = iSIds;
-    if (mEpgOnly)
-    {
-      mProxyModel.update_row_filter();
-    }
-  }
-}
-
 i32 ServiceListHandler::get_num_services() const
 {
   const QAbstractItemModel* const pModel = mProxyModel.sourceModel();
@@ -466,17 +444,6 @@ bool ServiceListHandler::_is_row_shown(const QAbstractItemModel* const ipSrcMode
   if (mFavoritesOnly && !ipSrcModel->data(ipSrcModel->index(iSrcRow, ServiceDB::CI_Fav)).toBool())
   {
     return false;
-  }
-
-  if (mEpgOnly)
-  {
-    const bool isCurChannel = (ipSrcModel->data(ipSrcModel->index(iSrcRow, ServiceDB::CI_Channel)).toString() == mChannelLast);
-    const u32 SId = ipSrcModel->data(ipSrcModel->index(iSrcRow, ServiceDB::CI_SId)).toUInt();
-
-    if (!isCurChannel || !mEpgSIds.contains(SId))
-    {
-      return false;
-    }
   }
   return true;
 }

@@ -1438,8 +1438,6 @@ void DabRadio::_initialize_epg()
   connect(mpEpgManager.get(), &EpgManager::signal_epg_changed, this, [this]()
   {
     _store_received_logos();
-    const std::vector<u32> epgSIds = mpEpgManager->get_service_ids();
-    mpServiceListHandler->set_epg_service_ids(QSet<u32>(epgSIds.cbegin(), epgSIds.cend()));
     mpServiceListHandler->update_view(); // new logos or programmes
     _update_now_playing();
 
@@ -1461,7 +1459,7 @@ void DabRadio::_initialize_service_filter()
   const QString chipStyle = QSL("QPushButton { background-color: #2a2e36; color: #a0a6b0; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
                                 "QPushButton:checked { background-color: #3d5f8a; color: white; border-color: #3d5f8a; }"
                                 "QPushButton:hover { border-color: #6c9bd2; }");
-  for (QPushButton* const pChip : { ui->btnFilterAll, ui->btnFilterFav, ui->btnFilterChannel, ui->btnFilterEpg })
+  for (QPushButton* const pChip : { ui->btnFilterAll, ui->btnFilterFav, ui->btnFilterChannel })
   {
     pChip->setStyleSheet(chipStyle);
     pChip->setFocusPolicy(Qt::NoFocus);
@@ -1472,17 +1470,11 @@ void DabRadio::_initialize_service_filter()
     mpServiceListHandler->set_favorites_only(iChecked);
     _update_service_filter_chips();
   });
-  connect(ui->btnFilterEpg, &QPushButton::toggled, this, [this](const bool iChecked)
-  {
-    mpServiceListHandler->set_epg_only(iChecked);
-    _update_service_filter_chips();
-  });
   // the current channel filter is the setting of the ensemble list, it reports back via _slot_show_current_fid_or_ch_only()
   connect(ui->btnFilterChannel, &QPushButton::clicked, this, [this](const bool iChecked) { mpEnsembleList->set_show_current_fid_or_ch_only(iChecked); });
   connect(ui->btnFilterAll, &QPushButton::clicked, this, [this]()
   {
     ui->btnFilterFav->setChecked(false);
-    ui->btnFilterEpg->setChecked(false);
     mpEnsembleList->set_show_current_fid_or_ch_only(false);
     _update_service_filter_chips();
   });
@@ -1493,7 +1485,7 @@ void DabRadio::_initialize_service_filter()
 
 void DabRadio::_update_service_filter_chips() const
 {
-  const bool anyFilter = ui->btnFilterFav->isChecked() || ui->btnFilterChannel->isChecked() || ui->btnFilterEpg->isChecked();
+  const bool anyFilter = ui->btnFilterFav->isChecked() || ui->btnFilterChannel->isChecked();
   ui->btnFilterAll->setChecked(!anyFilter);
   ui->btnFilterAll->setText(QSL("All %1").arg(mpServiceListHandler->get_num_services()));
   ui->btnFilterFav->setText(QSL("★ %1").arg(mpServiceListHandler->get_num_favorites()));

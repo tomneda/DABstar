@@ -17,7 +17,6 @@
 #include "ensemble_list/ensemble_list_filter_proxy.h"
 #include <QObject>
 #include <QStyledItemDelegate>
-#include <QSet>
 #include <QImage>
 #include <functional>
 
@@ -95,8 +94,6 @@ public:
 
   // additional filters of the shown services (combined with the filter text and the current channel filter)
   void set_favorites_only(bool iFavoritesOnly);
-  void set_epg_only(bool iEpgOnly); // only services of the current channel with programme data (see set_epg_service_ids())
-  void set_epg_service_ids(const QSet<u32>& iSIds);
   [[nodiscard]] i32 get_num_services() const;  // without the additional filters and the filter text
   [[nodiscard]] i32 get_num_favorites() const; // without the additional filters and the filter text
 
@@ -109,8 +106,6 @@ private:
   u32 mServiceIdLast = 0;
   bool mShowOnlyCurrentFIdOrCh = false;
   bool mFavoritesOnly = false;
-  bool mEpgOnly = false;
-  QSet<u32> mEpgSIds; // services of the current channel with programme data
 
   [[nodiscard]] bool _is_row_shown(const QAbstractItemModel* ipSrcModel, i32 iSrcRow) const;
 

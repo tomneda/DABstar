@@ -281,19 +281,6 @@
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="btnFilterEpg">
-           <property name="toolTip">
-            <string>Show only services of the current channel with programme information (EPG)</string>
-           </property>
-           <property name="text">
-            <string>EPG</string>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
           <widget class="QLineEdit" name="ledFilterInServiceList">
            <property name="minimumSize">
             <size>
