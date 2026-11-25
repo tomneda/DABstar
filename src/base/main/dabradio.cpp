@@ -1131,7 +1131,7 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
 
 void DabRadio::_write_warning_message(const QString& iMsg) const
 {
-  ui->lblDynLabel->setStyleSheet("color: #ff9100");
+  ui->lblDynLabel->setStyleSheet("#lblDynLabel { color: #ff9100; }"); // selector needed, otherwise the tool tip inherits the color
   ui->lblDynLabel->setText(iMsg);
 }
 
@@ -1636,13 +1636,11 @@ void DabRadio::_initialize_tii_manager()
   const bool ok = mpTiiManager->init_tii_file();
   mChannelDesc.tiiFile = ok;
 
-  connect(mpTiiManager.get(), &TiiManager::signal_tii_file_status, this, [this](bool valid, const QString& toolTip) {
+  // the error text replaces the button tool tip, so keep the original one to restore it when the file gets valid again
+  connect(mpTiiManager.get(), &TiiManager::signal_tii_file_status, this, [this, mapToolTip = ui->btnMap->toolTip()](bool valid, const QString& toolTip) {
     mChannelDesc.tiiFile = valid;
     ui->btnMap->setEnabled(valid && !mIsEtiMode);
-    if (!valid)
-    {
-      ui->btnMap->setToolTip(toolTip);
-    }
+    ui->btnMap->setToolTip(valid ? mapToolTip : toolTip);
   });
 }
 

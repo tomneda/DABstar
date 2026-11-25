@@ -96,6 +96,9 @@
           <property name="text">
            <string>ensemble</string>
           </property>
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Name of the received ensemble&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
          </widget>
         </item>
         <item>
@@ -231,7 +234,7 @@
          <item>
           <widget class="QPushButton" name="btnFilterAll">
            <property name="toolTip">
-            <string>Show all services</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show all services&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="text">
             <string>All</string>
@@ -244,7 +247,7 @@
          <item>
           <widget class="QPushButton" name="btnFilterFav">
            <property name="toolTip">
-            <string>Show only the favorite services</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show only the favorite services&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="text">
             <string>★</string>
@@ -257,7 +260,7 @@
          <item>
           <widget class="QPushButton" name="btnFilterChannel">
            <property name="toolTip">
-            <string>Show only the services of the current channel (also selectable in the ensemble list)</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show only the services of the current channel&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This can also be selected in the ensemble list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="text">
             <string>Ch</string>
@@ -321,7 +324,7 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Toggle the current service as a favourite&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Mark or unmark the current service as a favorite&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="icon">
             <iconset resource="../../../resources.qrc">
@@ -363,7 +366,7 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Step one list entry up&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to the previous service in the list&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="icon">
             <iconset resource="../../../resources.qrc">
@@ -392,7 +395,7 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Step one list entry down&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to the next service in the list&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="icon">
             <iconset resource="../../../resources.qrc">
@@ -434,7 +437,7 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Scroll the service list to show the currently playing service in the centre&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Scroll the service list to show the currently playing service in the center&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="icon">
             <iconset resource="../../../resources.qrc">
@@ -468,7 +471,7 @@
          <item>
           <widget class="QRadioButton" name="rbFilePlayer">
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to file mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this mode to play back sample data files.&lt;/p&gt;&lt;p&gt;Click the &amp;quot;EL&amp;quot; button on the right to open the ensemble list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to file mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this mode to play back sample data files.&lt;/p&gt;&lt;p&gt;Click the &quot;ENS&quot; button on the right to open the ensemble list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="text">
             <string>Play files</string>
@@ -481,7 +484,7 @@
          <item>
           <widget class="QRadioButton" name="rbDevicePlayer">
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to device mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this mode to receive live channels with a suitable SDR device. Select the device from the drop-down on the right.&lt;/p&gt;&lt;p&gt;Click the &amp;quot;EL&amp;quot; button on the right to open the ensemble list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch to device mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this mode to receive live channels with a suitable SDR (Software Defined Radio) device. Select the device from the drop-down on the right.&lt;/p&gt;&lt;p&gt;Click the &quot;ENS&quot; button on the right to open the ensemble list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="text">
             <string>Play on</string>
@@ -500,7 +503,7 @@
             </sizepolicy>
            </property>
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Select the wanted SDR device to receive the radio signal&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Ensure the device is connected to the USB port before selecting.&lt;/p&gt;&lt;p&gt;If a problem occurs, an error message is shown below the image in the main window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Select the SDR (Software Defined Radio) device to receive the radio signal&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Ensure the device is connected to the USB port before selecting.&lt;/p&gt;&lt;p&gt;If a problem occurs, an error message is shown below the slide in the main window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="frame">
             <bool>false</bool>
@@ -528,7 +531,7 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show the Ensemble List&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this to scan sample files or live channels with an SDR device.&lt;/p&gt;&lt;p&gt;Select &amp;quot;Play files&amp;quot; or &amp;quot;Play on ...&amp;quot; to switch between the file list and the channel list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the ensemble list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use this to scan sample files or live channels with an SDR device.&lt;/p&gt;&lt;p&gt;Select &quot;Play files&quot; or &quot;Play on ...&quot; to switch between the file list and the channel list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="text">
             <string>ENS</string>
@@ -596,7 +599,7 @@
              </size>
             </property>
             <property name="toolTip">
-             <string notr="true">Station logo (received via SPI)</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Station logo&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Received via SPI (Service and Programme Information).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="alignment">
              <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -639,6 +642,9 @@
                 </property>
                 <property name="text">
                  <string/>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Programme type (PTy) of the current service&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                </widget>
               </item>
@@ -693,6 +699,9 @@
                 <property name="text">
                  <string/>
                 </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Remaining time of the current programme&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Taken from the EPG (Electronic Programme Guide).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
                </widget>
               </item>
              </layout>
@@ -716,6 +725,9 @@
               </property>
               <property name="textVisible">
                <bool>false</bool>
+              </property>
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Elapsed time of the current programme&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Taken from the EPG (Electronic Programme Guide).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
              </widget>
             </item>
@@ -795,6 +807,9 @@
              <property name="textVisible">
               <bool>false</bool>
              </property>
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reception progress of the next slide&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The slides are transmitted in segments via MOT (Multimedia Object Transfer). The bar disappears a few seconds after the reception has stopped.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
             </widget>
            </item>
           </layout>
@@ -856,7 +871,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open the EPG (Electronic Programme Guide)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the programme schedule of the services of the ensemble, received via SPI (Service and Programme Information). Double-click a service in the guide to select it.&lt;/p&gt;&lt;p&gt;Only enabled if programme data has been received. The orange circle flashes on receiving SPI data.&lt;/p&gt;&lt;p&gt;Background reception of the SPI of the ensemble can be activated in the configuration.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the EPG (Electronic Programme Guide)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the programme schedule of the services of the ensemble, received via SPI (Service and Programme Information). Double-click a service in the guide to select it.&lt;/p&gt;&lt;p&gt;Only enabled if programme data has been received. The orange circle flashes on receiving SPI data.&lt;/p&gt;&lt;p&gt;Background reception of the SPI of the ensemble can be activated in the configuration.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>EPG</string>
@@ -887,7 +902,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open the Journaline window&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled if Journaline data is received.&lt;/p&gt;&lt;p&gt;The yellow circle shows an open window, the orange circle flashes on receiving new Journaline data.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the Journaline window&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Journaline is a text-based news and information service.&lt;/p&gt;&lt;p&gt;Only enabled if Journaline data is received.&lt;/p&gt;&lt;p&gt;The yellow circle shows an open window, the orange circle flashes on receiving new Journaline data.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>JRN</string>
@@ -918,7 +933,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open folder where the slides are stored&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated (see the configuration window).&lt;/p&gt;&lt;p&gt;If no slide is shown yet then the base slide folder (PIC/) is opened.&lt;br/&gt;If a slide is shown then the folder where this slide is stored is opened.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open the folder where the slides are stored&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated (see the configuration window).&lt;/p&gt;&lt;p&gt;If no slide is shown yet then the base slide folder (PIC/) is opened.&lt;/p&gt;&lt;p&gt;If a slide is shown then the folder where this slide is stored is opened.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>PIC</string>
@@ -1028,7 +1043,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the dynamic label text to a file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Click again to close the file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the dynamic label text to a file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Click to open a file selection dialog. Click again to close the file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>DYL</string>
@@ -1059,7 +1074,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Generate an ETI file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Note that generating an ETI file requires considerable resources.&lt;/p&gt;&lt;p&gt;Clicking this button opens a file selection dialog. After selecting a file, the ensemble content is written in ETI format. The ETI session stops when this button is clicked again or when switching to another channel.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the ensemble to an ETI (Ensemble Transport Interface) file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Note that generating an ETI file requires considerable resources.&lt;/p&gt;&lt;p&gt;Clicking this button opens a file selection dialog. After selecting a file, the ensemble content is written in ETI format. The ETI session stops when this button is clicked again or when switching to another channel.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>ETI</string>
@@ -1090,7 +1105,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the raw input signal to a file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;A file selection dialog will open to choose a filename. Note that the file sizes can be very large.&lt;/p&gt;&lt;p&gt;Click again to stop recording. The file can be reloaded using the &amp;quot;Ensemble List&amp;quot; (&amp;quot;EL&amp;quot; button).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the raw input signal to a file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;A file selection dialog will open to choose a filename. Note that the file sizes can be very large.&lt;/p&gt;&lt;p&gt;Click again to stop recording. The file can be reloaded using the ensemble list (&quot;ENS&quot; button).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>RAW</string>
@@ -1169,7 +1184,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the FIB content list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Click a column header to sort by that column.&lt;br/&gt;Single-click a row to start the service.&lt;br/&gt;Double-click to export the table to a CSV file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the FIB (Fast Information Block) content list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Click a column header to sort by that column.&lt;/p&gt;&lt;p&gt;Single-click a row to start the service.&lt;/p&gt;&lt;p&gt;Double-click to export the table to a CSV file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>FIB</string>
@@ -1200,7 +1215,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the CIR&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Opens a window showing the Channel Impulse Response (CIR) for the whole DAB frame.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the CIR (Channel Impulse Response)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Opens a window showing the Channel Impulse Response for the whole DAB frame.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>CIR</string>
@@ -1231,7 +1246,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the detailed TII list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This works only if the receiver's map coordinates are set in the configuration.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the detailed TII (Transmitter Identification Information) list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This works only if the receiver's map coordinates are set in the configuration.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>TII</string>
@@ -1324,7 +1339,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the control widget of the SDR device&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the control widget of the SDR (Software Defined Radio) device&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>SDR</string>
@@ -1384,7 +1399,7 @@
           </font>
          </property>
          <property name="toolTip">
-          <string notr="true"/>
+          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic label (DL)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Text sent along with the current service, e.g. title and artist. Contained links can be clicked.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
          </property>
          <property name="text">
           <string>---</string>
@@ -1671,7 +1686,7 @@
              </font>
             </property>
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;RMS and Peak level in dBFS&lt;/span&gt;&lt;/p&gt;&lt;p&gt;- Top: left channel&lt;br/&gt;- Bottom: right channel&lt;/p&gt;&lt;p&gt;Use the test-tone in the configuration to calibrate the timing&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;RMS and Peak level in dBFS&lt;/span&gt;&lt;/p&gt;&lt;p&gt;- Top: left channel&lt;br/&gt;- Bottom: right channel&lt;/p&gt;&lt;p&gt;Use the test tone in the configuration to calibrate the peak level delay.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="lowerBound" stdset="0">
              <double>-22.000000000000000</double>
@@ -1729,7 +1744,7 @@
            <enum>Qt::FocusPolicy::NoFocus</enum>
           </property>
           <property name="toolTip">
-           <string>Switch level meter display between Audio Level (L/R) and RF Signal Quality (SNR/MER)</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the level meter display&lt;/span&gt;&lt;/p&gt;&lt;p&gt;A: Audio Level (L/R)&lt;br/&gt;Q: RF Signal Quality (SNR/MER)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
           <property name="text">
            <string>M</string>
@@ -1838,7 +1853,7 @@
          </size>
         </property>
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the configuration-control widget&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the configuration window&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="icon">
          <iconset resource="../../../resources.qrc">
@@ -1920,7 +1935,7 @@
         <item>
          <widget class="QLabel" name="lblFileTime">
           <property name="toolTip">
-           <string>Elapsed time / total time of the played file</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Elapsed time / total time of the played file&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
           <property name="text">
            <string>0:00 / 0:00</string>
@@ -1933,7 +1948,7 @@
         <item>
          <widget class="QSlider" name="sliderFilePos">
           <property name="toolTip">
-           <string>Grab the handle and slide to move through the file.</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;File position&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Drag the handle to move through the file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
           <property name="maximum">
            <number>1000</number>
@@ -1946,7 +1961,7 @@
         <item>
          <widget class="QComboBox" name="cmbFileEndAction">
           <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;How to proceed after file end&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stop:&lt;/span&gt; The playback is paused at the begin of the file. Press the play button to replay it.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Loop:&lt;/span&gt; The file is replayed from its begin, the current service is kept.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;ANS&lt;/span&gt; (Auto Next Service): The file is replayed from its begin and the next service in the service list is selected automatically. This way all services of the recorded ensemble can be listened to one after another.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;How to proceed after file end&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stop:&lt;/span&gt;&lt;br/&gt;The playback is paused at the beginning of the file. Press the play button to replay it.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Loop:&lt;/span&gt;&lt;br/&gt;The file is replayed from its beginning, the current service is kept.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;ANS&lt;/span&gt; (Auto Next Service):&lt;br/&gt;The file is replayed from its beginning and the next service in the service list is selected automatically. This way all services of the recorded ensemble can be listened to one after another.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
           <item>
            <property name="text">

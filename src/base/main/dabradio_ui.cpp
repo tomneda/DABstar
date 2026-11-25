@@ -330,7 +330,7 @@ void DabRadio::_initialize_indicator_buttons()
 void DabRadio::_initialize_status_info()
 {
   const char* const protLevToolTip =
-    R"(Protection level<br>)"
+    R"(<b>Protection level</b><br>)"
     R"(<table>)"
     R"( <thead>)"
     R"(  <tr><th>ProtLevel</th><th>CodeRate</th></tr>)"
@@ -355,26 +355,26 @@ void DabRadio::_initialize_status_info()
   // the service related indicators are placed equidistantly in one line of the "now playing" card
   QBoxLayout* const pLayoutServ = ui->layoutServiceStatus;
   _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutServ);
-  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "Used audio decoder standard", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "Input bit-rate of the audio decoder", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.OutSampRate,   0xDE9769, "OutSampRate",   "Output sample-rate of the audio decoder", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "Stereo", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "Parametric Stereo", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "Spectral Band Replication", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "Slideshow<br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "Traffic Programme<br>the service supports road traffic announcements", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "Announcement", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "<b>Audio standard</b><br>used audio decoder standard (MP2 for DAB, AAC variants for DAB+)", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "<b>Input bit rate</b><br>bit rate of the audio service in kbps", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.OutSampRate,   0xDE9769, "OutSampRate",   "<b>Output sample rate</b><br>sample rate of the decoded audio in kSps", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "<b>Stereo</b><br>lit: the audio is transmitted in stereo", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "<b>SBR (Spectral Band Replication)</b><br>lit: the HE-AAC bandwidth extension is used", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)", pLayoutServ);
   // pLayoutServ->addStretch(8);
 
   // the ensemble related indicators are placed in the ensemble header (in two rows to save width), they do not belong to the audio service
   QGridLayout* const pLayoutEns = ui->layoutEnsembleStatus;
-  pLayoutEns->addWidget(_create_status_label_elem(mStatusInfo.EWS, 0xFF5040, "EWS", "Emergency Warning System<br>(ASA in Germany)<br>is available in this ensemble"), 1, 0);
+  pLayoutEns->addWidget(_create_status_label_elem(mStatusInfo.EWS, 0xFF5040, "EWS", "<b>EWS (Emergency Warning System)</b><br>(ASA in Germany)<br>is available in this ensemble"), 1, 0);
 
   // SPI (EPG) data of the ensemble, the color of the EPG button
   auto& spiData = mStatusInfo.SpiData;
-  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  "Electronic Programme Guide of the ensemble<br>steady: programme information received<br>flickering: programme information is received"), 1, 1);
-  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "Service Information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received"), 2, 0);
-  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "Station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received"), 2, 1);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  "<b>EPG (Electronic Programme Guide)</b><br>programme information of the ensemble (SPI)<br>steady: programme information received<br>flickering: programme information is received"), 1, 1);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "<b>SI (Service Information)</b><br>service information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received"), 2, 0);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "<b>LOGO</b><br>station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received"), 2, 1);
 
   // The indicators contain only capital letters, so the label height can be reduced to the cap height (plus a small margin)
   // instead of the full line height. This brings both rows closer together.
@@ -803,7 +803,7 @@ void DabRadio::_set_level_meter_mode(const ELevelMeterMode iMode, const bool iSt
   {
     ui->btnToggleMeterMode->setText(QSL("Q"));
     ui->btnToggleMeterMode->setStyleSheet(get_bg_style_sheet(0x00A840) + sCompactBtnStyle);
-    ui->btnToggleMeterMode->setToolTip(QSL("Current Mode: RF Signal Quality (SNR/MER)\nClick to switch to Audio Level (L/R)"));
+    ui->btnToggleMeterMode->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch the level meter display to Audio Level (L/R)</span></p><p>Current mode Q: RF Signal Quality (SNR/MER)</p></body></html>"));
     ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));
 
     if (mpAudioManager != nullptr)
@@ -855,7 +855,7 @@ void DabRadio::_set_level_meter_mode(const ELevelMeterMode iMode, const bool iSt
   {
     ui->btnToggleMeterMode->setText(QSL("A"));
     ui->btnToggleMeterMode->setStyleSheet(get_bg_style_sheet(0x5060A0) + sCompactBtnStyle);
-    ui->btnToggleMeterMode->setToolTip(QSL("Current Mode: Audio Level (L/R)\nClick to switch to RF Signal Quality (SNR/MER)"));
+    ui->btnToggleMeterMode->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch the level meter display to RF Signal Quality (SNR/MER)</span></p><p>Current mode A: Audio Level (L/R)</p></body></html>"));
     ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));
 
     const QVector<QPair<f32, u32>> audioStops = {
@@ -868,7 +868,7 @@ void DabRadio::_set_level_meter_mode(const ELevelMeterMode iMode, const bool iSt
       { 1.0f,       0xFF2828 },  // bright red            (Overflow end)
     };
 
-    const QString audioToolTip = QSL("<html><head/><body><p><span style=\" font-weight:700;\">RMS and Peak level in dBFS</span></p><p>- Top: left channel<br/>- Bottom: right channel</p><p>Use the test-tone in the configuration to calibrate the timing</p></body></html>");
+    const QString audioToolTip = QSL("<html><head/><body><p><span style=\" font-weight:700;\">RMS and Peak level in dBFS</span></p><p>- Top: left channel<br/>- Bottom: right channel</p><p>Use the test tone in the configuration to calibrate the peak level delay.</p></body></html>");
 
     // Top meter: Left audio (-22 to 0 dBFS)
     ui->levelMeterLeft->set_lower_bound(-22.0f);
@@ -1234,7 +1234,7 @@ void DabRadio::slot_show_label(const QString& iLabel)
 {
   if (mIsChannelRunning.load())
   {
-    ui->lblDynLabel->setStyleSheet("color: white");
+    ui->lblDynLabel->setStyleSheet("#lblDynLabel { color: white; }"); // selector needed, otherwise the tool tip inherits the color (white on white)
     ui->lblDynLabel->setText(_convert_links_to_clickable(iLabel));
   }
 
