@@ -307,7 +307,7 @@
             <item>
              <widget class="QToolButton" name="btnSelectBasePath">
               <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose the base directory for slides, MOT and EPG data&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Subdirectories PIC/ (slides), MOT/ (other MOT objects) and EPG/ will be created inside it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose the base directory for slides, MOT and EPG data&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Subdirectories PIC/ (slides), MOT/ (other MOT objects) and XMLTV/ (EPG) will be created inside it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="icon">
                <iconset theme="QIcon::ThemeIcon::FolderOpen"/>
@@ -369,7 +369,7 @@
           <item>
            <widget class="QCheckBox" name="cbSaveEpgXmltv">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the EPG as XMLTV file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The EPG of each ensemble is written as XMLTV file into the EPG folder and updated when new data are received. XMLTV can be read by other applications (e.g. Kodi, Tvheadend).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the EPG as XMLTV file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The EPG of each ensemble is written as XMLTV file into the XMLTV folder and updated when new data are received. XMLTV can be read by other applications (e.g. Kodi, Tvheadend).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Save EPG as XMLTV file per ensemble</string>

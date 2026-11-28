@@ -415,7 +415,13 @@ DABstar receives it **in the background**, independent of the selected audio ser
 
 The times are shown in the local time of the ensemble (as the programmes are billed in this time) or in UTC if "Use UTC time" is selected.
 
-Optionally, the received EPG objects can be saved to the `EPG/` folder below the base path for slides/EPG (see the configuration window).
+The received EPG data are cached, so the last known EPG of an ensemble (or of a played file) is shown directly when it is selected again,
+also after a restart. Cached data not received again within 14 days are deleted.
+
+Optionally, the EPG of each ensemble can be saved as [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd) file to the `XMLTV/` folder
+below the base path for slides/EPG (see "Save EPG as XMLTV file per ensemble" in the configuration window), e.g. to use it in Kodi or Tvheadend.
+The file name contains the ensemble name and the ECC/EId of the ensemble (e.g. `DR-Deutschland_e0_10bc.xml`) or the FId of a played file.
+The file is updated when new EPG data are received.
 
 ## ETI file playback
 

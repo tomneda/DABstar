@@ -79,7 +79,7 @@ private:
   QTimer mTimerMotReceived;
 
   // Path state (read from settings in init_paths())
-  QString mEpgPath;
+  QString mXmltvPath;
   QString mPicPath;
   QString mMotPath;
 

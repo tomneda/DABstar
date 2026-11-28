@@ -73,7 +73,7 @@ void EpgMotHandler::slot_init_paths()
   const QString basePath = Settings::Config::varDataBasePath5.read().toString();
   mPicPath = basePath + "PIC/";
   mMotPath = basePath + "MOT/";
-  mEpgPath = basePath + "EPG/";
+  mXmltvPath = basePath + "XMLTV/";
 }
 
 void EpgMotHandler::set_channel_info(const QString& iFIdOrChDescr, const QString& iEnsembleName)
@@ -182,7 +182,7 @@ void EpgMotHandler::_slot_mot_timer_timeout()
 // The file is only written if its content has changed.
 void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc, const u16 iEId)
 {
-  if (mEpgPath.isEmpty() || !mpConfig->cbSaveEpgXmltv->isChecked() || !iEpgManager.has_data())
+  if (mXmltvPath.isEmpty() || !mpConfig->cbSaveEpgXmltv->isChecked() || !iEpgManager.has_data())
   {
     return;
   }
@@ -227,7 +227,7 @@ void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc,
   const QString fileName = ensembleName + "_"
                          + (isFile ? mCurFIdOrChDescr : QSL("%1_%2").arg(iEcc, 2, 16, QChar('0')).arg(iEId, 4, 16, QChar('0')))
                          + ".xml";
-  const QString path = QDir::toNativeSeparators(mEpgPath + fileName);
+  const QString path = QDir::toNativeSeparators(mXmltvPath + fileName);
 
   if (path == mXmltvPathLast && hash == mXmltvHashLast)
   {
