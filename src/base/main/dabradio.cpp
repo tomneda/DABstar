@@ -638,13 +638,6 @@ void DabRadio::slot_ews_available()
   _set_status_info_status(mStatusInfo.EWS, true);
 }
 
-// Called from the service list handler when when the favorite state has changed
-void DabRadio::_slot_favorite_changed(const bool iIsFav)
-{
-  mCurFavoriteState = iIsFav;
-  _set_favorite_button_style();
-}
-
 // Called from the service list handler when channel and service has changed
 void DabRadio::_slot_service_changed(const QString& iFIdOrCh, const QString& /*iService*/, const u32 iSId)
 {
@@ -1494,11 +1487,12 @@ void DabRadio::_initialize_service_filter()
   const QString chipStyle = QSL("QPushButton { background-color: #2a2e36; color: #a0a6b0; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
                                 "QPushButton:checked { background-color: #3d5f8a; color: white; border-color: #3d5f8a; }"
                                 "QPushButton:hover { border-color: #6c9bd2; }");
-  for (QPushButton* const pChip : { ui->btnFilterAll, ui->btnFilterFav, ui->btnFilterChannel })
+  for (QPushButton* const pChip : { ui->btnFilterAll, ui->btnFilterFav, ui->btnFilterChannel, ui->btnTargetService })
   {
     pChip->setStyleSheet(chipStyle);
     pChip->setFocusPolicy(Qt::NoFocus);
   }
+  ui->btnTargetService->setIconSize(QSize(14, 14));
 
   connect(ui->btnFilterFav, &QPushButton::toggled, this, [this](const bool iChecked)
   {
@@ -1822,11 +1816,8 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(ui->btnTechDetails, &QPushButton::clicked, this, &DabRadio::_slot_handle_tech_detail_button);
   connect(ui->btnSpectrumScope, &QPushButton::clicked, this, &DabRadio::_slot_handle_spectrum_button);
   connect(ui->btnDeviceWidget, &QPushButton::clicked, this, &DabRadio::_slot_handle_device_widget_button);
-  connect(ui->btnPrevService, &QPushButton::clicked, this, &DabRadio::_slot_handle_prev_service_button);
-  connect(ui->btnNextService, &QPushButton::clicked, this, &DabRadio::_slot_handle_next_service_button);
   connect(ui->btnTargetService, &QPushButton::clicked, this, &DabRadio::_slot_handle_target_service_button);
   connect(ui->btnMuteAudio, &QPushButton::clicked, this, &DabRadio::_slot_handle_mute_button);
-  connect(ui->btnToggleFavorite, &QPushButton::clicked, this, &DabRadio::_slot_handle_favorite_button);
   connect(ui->btnTii, &QPushButton::clicked, mpTiiManager.get(), &TiiManager::slot_handle_tii_button);
   connect(ui->btnCir, &QPushButton::clicked, this, &DabRadio::_slot_handle_cir_button);
   connect(ui->btnOpenSlsFolder, &QPushButton::clicked, this, &DabRadio::_slot_handle_open_sls_folder_button);
@@ -1864,7 +1855,6 @@ void DabRadio::_initialize_signal_slot_connections()
   // Service list connections
   assert(mpServiceListHandler != nullptr);
   connect(mpServiceListHandler.get(), &ServiceListHandler::signal_selection_changed, this, &DabRadio::_slot_service_changed);
-  connect(mpServiceListHandler.get(), &ServiceListHandler::signal_favorite_status, this, &DabRadio::_slot_favorite_changed);
   connect(ui->ledFilterInServiceList, &QLineEdit::textChanged, mpServiceListHandler.get(), &ServiceListHandler::set_filter_text);
 }
 

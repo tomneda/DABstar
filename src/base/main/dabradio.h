@@ -268,7 +268,6 @@ private:
   QString mFileTotalTimeText;
   bool mUsingFileDevice = false;
   bool mMutingActive = false;
-  bool mCurFavoriteState = false;
 
   // Atomic booleans
   std::atomic<bool> mIsChannelRunning{false};
@@ -377,7 +376,6 @@ private:
   static TrafficLight::EStage _error_to_traffic_light_stage(i32 iErrorCount);
 
   // UI Controls and Styling
-  void _set_favorite_button_style();
   void _set_level_meter_mode(ELevelMeterMode iMode, bool iStoreSetting = true);
   void _enable_epg_button(const bool iEnable) const;
   enum class EMapButtonState { Off, On };
@@ -516,7 +514,6 @@ private slots:
   void _slot_handle_source_dump_button();
 
   // Button Handlers - Service Navigation
-  void _slot_handle_prev_service_button();
   void _slot_handle_next_service_button();
   void _slot_handle_target_service_button();
   void _slot_handle_file_looped();
@@ -531,9 +528,6 @@ private slots:
   // Button Handlers - Audio Control
   void _slot_handle_mute_button();
 
-  // Button Handlers - Favorites
-  void _slot_handle_favorite_button(bool iClicked);
-
   // Service and Channel Management
   void _slot_device_selected(const QString&);
   void _slot_device_connected();
@@ -544,7 +538,6 @@ private slots:
   void _slot_show_current_fid_or_ch_only(bool iShowOnlyCurrentFIdOrCh) const;
 
   // State Updates and Timers
-  void _slot_favorite_changed(bool iIsFav);
   void _slot_update_mute_state(bool iMute);
   void _slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingState);
   void _slot_update_time_display();

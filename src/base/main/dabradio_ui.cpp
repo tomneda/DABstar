@@ -225,10 +225,6 @@ void DabRadio::_initialize_ui_elements()
   ui->btnConfig->setStyleSheet(get_bg_style_sheet(0x509B50));          // green    — settings
   ui->btnTechDetails->setStyleSheet(get_bg_style_sheet(0xD8C040));     // yellow   — info panel
   ui->btnSpectrumScope->setStyleSheet(get_bg_style_sheet(0x9050C8));   // purple   — spectrum view
-  ui->btnPrevService->setStyleSheet(get_bg_style_sheet(0xC86128));     // orange   — navigate prev
-  ui->btnNextService->setStyleSheet(get_bg_style_sheet(0xC86128));     // orange   — navigate next
-  ui->btnTargetService->setStyleSheet(get_bg_style_sheet(0x308878));   // teal     — target service
-  ui->btnToggleFavorite->setStyleSheet(get_bg_style_sheet(0x6464FF));  // blue     — favourite
   ui->btnFib->setStyleSheet(get_bg_style_sheet(0xB84878));             // rose     — FIB data
   ui->btnTii->setStyleSheet(get_bg_style_sheet(0x6868A8));             // lavender — TII
   ui->btnCir->setStyleSheet(get_bg_style_sheet(0xB030A0));             // magenta  — CIR view
@@ -270,7 +266,6 @@ void DabRadio::_initialize_ui_elements()
 
   // only the queued call will consider the button size
   QMetaObject::invokeMethod(this, &DabRadio::_slot_update_mute_state, Qt::QueuedConnection, false);
-  QMetaObject::invokeMethod(this, &DabRadio::_slot_favorite_changed, Qt::QueuedConnection, false);
   QMetaObject::invokeMethod(this, &DabRadio::_slot_set_static_button_style, Qt::QueuedConnection);
 
   // Let the layout enforce its minimum size so that no widgets overlap (e.g. the right button row and the MOT picture).
@@ -502,13 +497,6 @@ bool DabRadio::eventFilter(QObject* ipObj, QEvent* ipEvent)
   return QWidget::eventFilter(ipObj, ipEvent);
 }
 
-
-void DabRadio::_set_favorite_button_style()
-{
-  ui->btnToggleFavorite->setIcon(QIcon(mCurFavoriteState ? ":res/icons/starfilled24.png" : ":res/icons/starempty24.png"));
-  ui->btnToggleFavorite->setIconSize(QSize(24, 24));
-  ui->btnToggleFavorite->setFixedSize(QSize(32, 32));
-}
 
 QStringList DabRadio::_get_soft_bit_gen_names() const
 {
@@ -744,21 +732,8 @@ void DabRadio::_slot_handle_journaline_button() const
 }
 
 
-void DabRadio::_slot_handle_favorite_button(bool /*iClicked*/)
-{
-  mCurFavoriteState = !mCurFavoriteState;
-  _set_favorite_button_style();
-  mpServiceListHandler->set_favorite_state(mCurFavoriteState);
-}
-
 void DabRadio::_slot_set_static_button_style()
 {
-  ui->btnPrevService->setIconSize(QSize(24, 24));
-  ui->btnPrevService->setFixedSize(QSize(32, 32));
-  ui->btnNextService->setIconSize(QSize(24, 24));
-  ui->btnNextService->setFixedSize(QSize(32, 32));
-  ui->btnTargetService->setIconSize(QSize(24, 24));
-  ui->btnTargetService->setFixedSize(QSize(32, 32));
   ui->btnTechDetails->setFixedSize(QSize(32, 32));
   ui->btnMap->setFixedSize(QSize(32, 32));
   ui->btnDeviceWidget->setFixedSize(QSize(32, 32));
@@ -1480,11 +1455,6 @@ void DabRadio::_slot_handle_content_button()
   }
 }
 
-void DabRadio::_slot_handle_prev_service_button()
-{
-  mpServiceListHandler->jump_entries(-1);
-}
-
 void DabRadio::_slot_handle_next_service_button()
 {
   mpServiceListHandler->jump_entries(+1);
@@ -1636,9 +1606,6 @@ void DabRadio::_slot_handle_target_service_button()
 // In those case we are sure not to have an operating dabProcessor, we hide some buttons
 void DabRadio::_enable_ui_elements_for_safety(const bool iEnable) const
 {
-  ui->btnToggleFavorite->setEnabled(iEnable);
-  ui->btnPrevService->setEnabled(iEnable);
-  ui->btnNextService->setEnabled(iEnable);
   ui->ledFilterInServiceList->setEnabled(iEnable);
   _enable_dab_processor_dependent_buttons();
 }
