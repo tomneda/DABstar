@@ -913,7 +913,7 @@
                </widget>
               </item>
               <item row="0" column="0">
-               <widget class="IndicatorButton" name="btnOpenPicFolder">
+               <widget class="IndicatorButton" name="btnOpenSlsFolder">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
                   <horstretch>0</horstretch>
@@ -933,10 +933,10 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open the folder where the slides are stored&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated (see the configuration window).&lt;/p&gt;&lt;p&gt;If no slide is shown yet then the base slide folder (PIC/) is opened.&lt;/p&gt;&lt;p&gt;If a slide is shown then the folder where this slide is stored is opened.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Open the folder where the slides are stored&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated (see the configuration window).&lt;/p&gt;&lt;p&gt;If no slide is shown yet then the base slide folder (SLS/) is opened.&lt;/p&gt;&lt;p&gt;If a slide is shown then its folder in SLS/by_ensemble_service/ is opened and the slide is selected.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
-                 <string>PIC</string>
+                 <string>SLS</string>
                 </property>
                 <property name="iconStyleText" stdset="0">
                  <bool>true</bool>

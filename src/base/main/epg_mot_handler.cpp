@@ -17,6 +17,7 @@
 #include "mot_file_type.h"
 #include "mot_content_types.h"
 #include "setting_helper.h"
+#include "slide_store.h"
 #include "gui_helpers.h"
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -46,13 +47,13 @@ EpgMotHandler::EpgMotHandler(const SResourceConfig& iCfg, QObject* ipParent)
   : QObject(ipParent)
   , mpConfig(iCfg.pConfig)
   , mpPictureLabel(iCfg.pPictureLabel)
-  , mpBtnOpenPicFolder(iCfg.pBtnOpenPicFolder)
+  , mpBtnOpenSlsFolder(iCfg.pBtnOpenSlsFolder)
   , mpBtnDlText(iCfg.pBtnDlText)
   , mpOpenFileDialog(iCfg.pOpenFileDialog)
 {
   assert(mpConfig != nullptr);
   assert(mpPictureLabel != nullptr);
-  assert(mpBtnOpenPicFolder != nullptr);
+  assert(mpBtnOpenSlsFolder != nullptr);
   assert(mpBtnDlText != nullptr);
   assert(mpOpenFileDialog != nullptr);
 
@@ -70,8 +71,8 @@ EpgMotHandler::~EpgMotHandler()
 
 void EpgMotHandler::slot_init_paths()
 {
-  const QString basePath = Settings::Config::varDataBasePath5.read().toString();
-  mPicPath = basePath + "PIC/";
+  const QString basePath = Settings::Config::varDataBasePath7.read().toString();
+  mSlsPath = basePath + "SLS/";
   mMotPath = basePath + "MOT/";
   mXmltvPath = basePath + "XMLTV/";
 }
@@ -84,7 +85,7 @@ void EpgMotHandler::set_channel_info(const QString& iFIdOrChDescr, const QString
 
 void EpgMotHandler::on_stop_services()
 {
-  mMotPicPathLast.clear();
+  mSlsPathLast.clear();
 }
 
 void EpgMotHandler::show_pause_slide() const
@@ -116,9 +117,9 @@ void EpgMotHandler::set_dl_text_button_emphasized(const bool iEmphasized) const
   mpBtnDlText->setFixedSize(QSize(32, 32));
 }
 
-QString EpgMotHandler::get_pic_folder() const
+QString EpgMotHandler::get_sls_folder() const
 {
-  return (mMotPicPathLast.isEmpty() ? mPicPath : QFileInfo(mMotPicPathLast).absolutePath());
+  return (mSlsPathLast.isEmpty() ? mSlsPath : QFileInfo(mSlsPathLast).absolutePath());
 }
 
 void EpgMotHandler::handle_mot_object(const QByteArray& iResult, const QString& iObjectName, const i32 iContentType, bool /*iDirElement*/)
@@ -139,9 +140,9 @@ void EpgMotHandler::handle_mot_object(const QByteArray& iResult, const QString& 
   }
 }
 
-void EpgMotHandler::slot_handle_mot_saving_selector(const i32 iIdx)
+void EpgMotHandler::slot_handle_slide_saving(const bool iSaveSlides)
 {
-  mpBtnOpenPicFolder->setEnabled(iIdx > 0);
+  mpBtnOpenSlsFolder->setEnabled(iSaveSlides);
 }
 
 void EpgMotHandler::trigger_mot_indicator()
@@ -258,7 +259,8 @@ void EpgMotHandler::_save_mot_file(const QByteArray& iData, const i32 iContentTy
     return;
   }
 
-  const QString path = QDir::toNativeSeparators(_generate_unique_file_path_from_hash(mMotPath, get_mot_file_extension(iData, iContentType), iData, 0));
+  const QString path = QDir::toNativeSeparators(mMotPath + _generate_unique_file_name_from_hash(get_mot_file_extension(iData, iContentType), iData));
+  _create_directory(path, true);
 
   if (QFile::exists(path))
   {
@@ -299,32 +301,28 @@ void EpgMotHandler::_show_mot_image(const QByteArray& iData, const i32 iContentT
 
   qCDebug(sLogEpgMot, "show_MOTlabel %s, contentType 0x%x, dirs %d, type %s", iPictureName.toLocal8Bit().constData(), iContentType, iDirs, type);
 
-  const bool saveMotObject = mpConfig->cmbMotObjectSaving5->currentIndex() > 0;
-
-  if (saveMotObject && !mPicPath.isEmpty() && !mCurServiceLabel.isEmpty())
+  if (mpConfig->cbSaveSlides->isChecked() && !mSlsPath.isEmpty() && !mCurServiceLabel.isEmpty())
   {
-    const i32 dirLevel = mpConfig->cmbMotObjectSaving5->currentIndex() - 1;
-    QString pict = _generate_unique_file_path_from_hash(mPicPath, type, iData, dirLevel);
-    pict = QDir::toNativeSeparators(pict);
+    const SlideStore::SPaths paths = SlideStore::get_paths(mSlsPath, to_path_element(mCurEnsembleName), to_path_element(mCurServiceLabel),
+                                                           _generate_unique_file_name_from_hash(type, iData));
+    const QString pict = QDir::toNativeSeparators(paths.byEnsembleService);
 
-    if (!QFile::exists(pict))
+    switch (SlideStore::store(paths, iData))
     {
-      QFile file(pict);
-      if (!file.open(QIODevice::WriteOnly))
+    case SlideStore::EResult::Written:
+      qCInfo(sLogEpgMot) << "Write picture to" << pict;
+      break;
+    case SlideStore::EResult::AlreadyStored:
+      if (pict != mSlsPathLast) // show this message only once because some services transfers only one picture all day long
       {
-        qCCritical(sLogEpgMot) << "Cannot write file" << pict;
+        qCInfo(sLogEpgMot) << "File" << pict << "already exists";
       }
-      else
-      {
-        qCInfo(sLogEpgMot) << "Write picture to" << pict;
-        file.write(iData);
-      }
+      break;
+    case SlideStore::EResult::Failed:
+      qCCritical(sLogEpgMot) << "Cannot write file" << pict;
+      break;
     }
-    else if (pict != mMotPicPathLast) // show this message only once because some services transfers only one picture all day long
-    {
-      qCInfo(sLogEpgMot) << "File" << pict << "already exists";
-    }
-    mMotPicPathLast = pict;
+    mSlsPathLast = pict;
   }
 
   {
@@ -382,25 +380,13 @@ void EpgMotHandler::_create_directory(const QString& iDirOrPath, const bool iCon
   }
 }
 
-QString EpgMotHandler::_generate_unique_file_path_from_hash(const QString& iBasePath, const QString& iFileExt, const QByteArray& iData, const i32 iDirLevel) const
+QString EpgMotHandler::_generate_unique_file_name_from_hash(const QString& iFileExt, const QByteArray& iData) const
 {
-  QString filename = QCryptographicHash::hash(iData, QCryptographicHash::Sha1).toHex().left(8);
-  if (!iFileExt.isEmpty()) filename += "." + iFileExt;
-  return _generate_file_path(iBasePath, filename, iDirLevel);
-}
-
-QString EpgMotHandler::_generate_file_path(const QString& iBasePath, const QString& iFileName, const i32 iDirLevel) const
-{
-  const QString pathEnsemble = to_path_element(mCurEnsembleName);
-  const QString pathService = to_path_element(mCurServiceLabel);
-  const QString filename = pathEnsemble + "_" + pathService + "_" + iFileName;
-
-  QString path = iBasePath;
-  if (iDirLevel >= 1) path += pathEnsemble + "/";
-  if (iDirLevel >= 2) path += pathService + "/";
-  path += filename;
-
-  _create_directory(path, true);
-
-  return path;
+  QString filename = to_path_element(mCurEnsembleName) + "_" + to_path_element(mCurServiceLabel) + "_"
+                   + QCryptographicHash::hash(iData, QCryptographicHash::Sha1).toHex().left(8);
+  if (!iFileExt.isEmpty())
+  {
+    filename += "." + iFileExt;
+  }
+  return filename;
 }

@@ -76,3 +76,8 @@ target_include_directories(mot_file_type_test PRIVATE ${PROJECT_SOURCE_DIR}/src/
 target_link_libraries(mot_file_type_test PRIVATE Qt6::Gui)
 add_test(NAME mot_file_type_test COMMAND mot_file_type_test)
 set_tests_properties(mot_file_type_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(slide_store_test slide_store_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/slide_store.cpp)
+target_include_directories(slide_store_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(slide_store_test PRIVATE Qt6::Core)
+add_test(NAME slide_store_test COMMAND slide_store_test)

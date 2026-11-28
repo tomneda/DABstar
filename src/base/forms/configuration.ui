@@ -296,64 +296,54 @@
          </property>
          <layout class="QVBoxLayout" name="vl_filesaving">
           <item>
-           <layout class="QHBoxLayout" name="hl_base_path" stretch="0,0">
+           <layout class="QVBoxLayout" name="vl_base_path">
+            <property name="spacing">
+             <number>0</number>
+            </property>
             <item>
              <widget class="QLabel" name="lblBasePathHeader">
               <property name="text">
-               <string>Base path for slides/EPG:</string>
+               <string>Base path for SLS/MOT/EPG:</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QToolButton" name="btnSelectBasePath">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose the base directory for slides, MOT and EPG data&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Subdirectories PIC/ (slides), MOT/ (other MOT objects) and XMLTV/ (EPG) will be created inside it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="icon">
-               <iconset theme="QIcon::ThemeIcon::FolderOpen"/>
-              </property>
-             </widget>
+             <layout class="QHBoxLayout" name="hl_base_path" stretch="1,0">
+              <item>
+               <widget class="QLabel" name="lblDataBasePath">
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Current base directory for slides, MOT and EPG data storage&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>-</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>false</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QToolButton" name="btnSelectBasePath">
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose the base directory for slides, MOT and EPG data&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Subdirectories SLS/ (slides), MOT/ (other MOT objects) and XMLTV/ (EPG) will be created inside it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="icon">
+                 <iconset theme="QIcon::ThemeIcon::FolderOpen"/>
+                </property>
+               </widget>
+              </item>
+             </layout>
             </item>
            </layout>
           </item>
           <item>
-           <widget class="QLabel" name="lblDataBasePath">
+           <widget class="QCheckBox" name="cbSaveSlides">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Current base directory for slides, MOT and EPG data storage&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the slides (SLS) in SLS/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Each slide is stored in three views with the same file name &amp;lt;ensemble&amp;gt;_&amp;lt;service&amp;gt;_&amp;lt;hash&amp;gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;SLS/by_ensemble_service/&amp;lt;ensemble&amp;gt;/&amp;lt;service&amp;gt;/&lt;/li&gt;&lt;li&gt;SLS/by_ensemble/&amp;lt;ensemble&amp;gt;/&lt;/li&gt;&lt;li&gt;SLS/flat/&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;The last two views are hard links to the first one, so the data are stored only once. If the file system does not support hard links (e.g. FAT32, exFAT), copies are made.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
-             <string>-</string>
+             <string>Save slides (SLS)</string>
             </property>
-            <property name="wordWrap">
-             <bool>false</bool>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QComboBox" name="cmbMotObjectSaving5">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose whether slides should be saved&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Slideshow pictures are saved in PIC/.&lt;/p&gt;&lt;p&gt;Files can be saved in a single folder or in a directory tree.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <item>
-             <property name="text">
-              <string>Do not save slides</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Save slides in the PIC base folder</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Save slides in a sub-folder &lt;ensemble&gt;</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Save slides in a sub-folder &lt;ens&gt;/&lt;service&gt;</string>
-             </property>
-            </item>
            </widget>
           </item>
           <item>

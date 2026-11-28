@@ -233,7 +233,7 @@ void DabRadio::_initialize_ui_elements()
   ui->btnTii->setStyleSheet(get_bg_style_sheet(0x6868A8));             // lavender — TII
   ui->btnCir->setStyleSheet(get_bg_style_sheet(0xB030A0));             // magenta  — CIR view
   ui->btnEnsembleList->setStyleSheet(get_bg_style_sheet(0x4848C8));    // indigo   — ensemble list
-  ui->btnOpenPicFolder->setStyleSheet(get_bg_style_sheet(0xDCB42D));   // gold     — picture folder
+  ui->btnOpenSlsFolder->setStyleSheet(get_bg_style_sheet(0xDCB42D));   // gold     — slide (SLS) folder
   ui->btnMap->setStyleSheet(get_bg_style_sheet(0x45bb24));             // green    — transmitter map
   ui->btnToggleMeterMode->setStyleSheet(get_bg_style_sheet(0x5060A0)); // slate blue — meter mode toggle
   ui->btnEpg->setStyleSheet(get_bg_style_sheet(0xB89028));             // amber    — EPG
@@ -244,7 +244,7 @@ void DabRadio::_initialize_ui_elements()
 
   // show the same letter size on all text buttons (of the tool dock and the ensemble list button)
   const std::array<IndicatorButton*, 16> iconTextButtons{ui->btnDumpRaw, ui->btnDumpEti, ui->btnDumpFrame, ui->btnDumpAudio, ui->btnDlText,
-                                                         ui->btnEpg, ui->btnJournaline, ui->btnOpenPicFolder, ui->btnMap, ui->btnFib,
+                                                         ui->btnEpg, ui->btnJournaline, ui->btnOpenSlsFolder, ui->btnMap, ui->btnFib,
                                                          ui->btnTii, ui->btnCir, ui->btnTechDetails, ui->btnSpectrumScope, ui->btnDeviceWidget,
                                                          ui->btnEnsembleList};
   IndicatorButton::set_common_icon_text_scale(std::span(iconTextButtons));
@@ -260,7 +260,7 @@ void DabRadio::_initialize_ui_elements()
 
   _set_map_button(EMapButtonState::Off);
   _initialize_file_player_bar();
-  mpEpgMotHandler->slot_handle_mot_saving_selector(mpConfig->cmbMotObjectSaving5->currentIndex());
+  mpEpgMotHandler->slot_handle_slide_saving(mpConfig->cbSaveSlides->isChecked());
 
   const auto levelMeterMode = static_cast<ELevelMeterMode>(Settings::Main::varLevelMeterMode.read().toUInt());
   _set_level_meter_mode(levelMeterMode);
@@ -769,7 +769,7 @@ void DabRadio::_slot_set_static_button_style()
   ui->btnTii->setFixedSize(QSize(32, 32));
   ui->btnCir->setFixedSize(QSize(32, 32));
   ui->btnEnsembleList->setFixedSize(QSize(32, 32));
-  ui->btnOpenPicFolder->setFixedSize(QSize(32, 32));
+  ui->btnOpenSlsFolder->setFixedSize(QSize(32, 32));
   ui->btnFilePlayPause->setIconSize(QSize(24, 24));
   ui->btnFilePlayPause->setFixedSize(QSize(32, 32));
   ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));

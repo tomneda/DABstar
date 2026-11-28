@@ -504,7 +504,7 @@ private slots:
   void _slot_handle_set_to_defaults_button();
   void _slot_handle_spectrum_button();
   void _slot_handle_cir_button();
-  void _slot_handle_open_pic_folder_button() const;
+  void _slot_handle_open_sls_folder_button() const;
   void _slot_handle_device_widget_button() const;
   void _slot_handle_config_button();
   void _slot_handle_map_button();

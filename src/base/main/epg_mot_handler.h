@@ -36,7 +36,7 @@ public:
   {
     Configuration* pConfig;
     QLabel* pPictureLabel;
-    QPushButton* pBtnOpenPicFolder;
+    QPushButton* pBtnOpenSlsFolder;
     QPushButton* pBtnDlText;
     OpenFileDialog* pOpenFileDialog;
   };
@@ -56,9 +56,9 @@ public:
   void close_dl_text_file();
   void set_dl_text_button_emphasized(bool iEmphasized) const;
 
-  // Called from DabRadio::_slot_handle_open_pic_folder_button
-  QString get_pic_folder() const;
-  QString get_last_saved_pic_path() const { return mMotPicPathLast; }
+  // Called from DabRadio::_slot_handle_open_sls_folder_button
+  QString get_sls_folder() const;
+  QString get_last_saved_sls_path() const { return mSlsPathLast; }
   // Called from DabRadio::slot_show_label for DL text file writing
   FILE* get_dl_text_file() const { return mpDlTextFile; }
 
@@ -71,7 +71,7 @@ private:
   // Non-owned resources (from config, valid for lifetime of EpgMotHandler)
   Configuration* const mpConfig;
   QLabel* const mpPictureLabel;
-  QPushButton* const mpBtnOpenPicFolder;
+  QPushButton* const mpBtnOpenSlsFolder;
   QPushButton* const mpBtnDlText;
   OpenFileDialog* const mpOpenFileDialog;
 
@@ -80,11 +80,11 @@ private:
 
   // Path state (read from settings in init_paths())
   QString mXmltvPath;
-  QString mPicPath;
+  QString mSlsPath;
   QString mMotPath;
 
   // Per-channel/-service state
-  QString mMotPicPathLast;
+  QString mSlsPathLast;
   QString mCurFIdOrChDescr;
   QString mCurEnsembleName;
   QString mCurServiceLabel;
@@ -100,12 +100,11 @@ private:
   void _write_picture(const QPixmap& iPixMap) const;
   QString _check_and_create_dir(const QString& iPath) const;
   void _create_directory(const QString& iDirOrPath, bool iContainsFileName) const;
-  QString _generate_unique_file_path_from_hash(const QString& iBasePath, const QString& iFileExt, const QByteArray& iData, i32 iDirLevel) const;
-  QString _generate_file_path(const QString& iBasePath, const QString& iFileName, i32 iDirLevel) const;
+  QString _generate_unique_file_name_from_hash(const QString& iFileExt, const QByteArray& iData) const; // <ensemble>_<service>_<hash>.<ext>
 
 public slots:
   void slot_init_paths(); // Called once after construction to load paths from settings
-  void slot_handle_mot_saving_selector(i32 iIdx); // Connected from configuration combobox
+  void slot_handle_slide_saving(bool iSaveSlides); // Connected from configuration checkbox
   void slot_handle_dl_text_button(); // Connected from btnDlText
 
 private slots:

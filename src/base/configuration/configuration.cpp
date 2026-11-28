@@ -48,6 +48,23 @@ class CoordDoubleValidator : public QDoubleValidator
   }
 };
 
+namespace
+{
+// takes over the state of the former slide saving combobox (DABstar < v7), the old entry is kept for older DABstar versions
+void migrate_slide_saving_setting()
+{
+  QSettings& settings = Settings::Storage::instance();
+  const QString oldSlideSavingKey = "Configuration/cmbMotObjectSaving5";
+  const QString& newSlideSavingKey = Settings::Config::cbSaveSlides.get_key();
+
+  if (settings.contains(oldSlideSavingKey) && !settings.contains(newSlideSavingKey))
+  {
+    const QString oldSelection = settings.value(oldSlideSavingKey).toString();
+    const bool saveSlides = !oldSelection.isEmpty() && oldSelection != "Do not save slides";
+    settings.setValue(newSlideSavingKey, saveSlides ? Qt::Checked : Qt::Unchecked);
+  }
+}
+}
 
 Configuration::Configuration(DabRadio* ipRI) :
   Ui_configWidget(),
@@ -59,6 +76,8 @@ Configuration::Configuration(DabRadio* ipRI) :
   const i32 updateStatusReserveHeight = cUpdateStatusReserveLines * fontMetrics().lineSpacing();
   Settings::Config::posAndSize.read_widget_geometry(this, false, true, 0, updateStatusReserveHeight);
 
+  migrate_slide_saving_setting();
+
   // register UI elements to setting manager and provide default setting
   Settings::Config::sbTiiThreshold.register_widget_and_update_ui_from_setting(sbTiiThreshold, 8);
   Settings::Config::sbTiiSubId.register_widget_and_update_ui_from_setting(sbTiiSubId, 2);
@@ -68,7 +87,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::cbUseNativeIqFormat.register_widget_and_update_ui_from_setting(cbUseNativeIqFormat, 2);
   Settings::Config::cbUseUtcTime.register_widget_and_update_ui_from_setting(cbUseUtcTime, 0);
   Settings::Config::cbAlwaysOnTop.register_widget_and_update_ui_from_setting(cbAlwaysOnTop, 0);
-  Settings::Config::cmbMotObjectSaving5.register_widget_and_update_ui_from_setting(cmbMotObjectSaving5, "");
+  Settings::Config::cbSaveSlides.register_widget_and_update_ui_from_setting(cbSaveSlides, 0);
   Settings::Config::cbSaveMotObjects.register_widget_and_update_ui_from_setting(cbSaveMotObjects, 0);
   Settings::Config::cbSaveEpgXmltv.register_widget_and_update_ui_from_setting(cbSaveEpgXmltv, 0);
   Settings::Config::cbUseDcAvoidance.register_widget_and_update_ui_from_setting(cbUseDcAvoidance, 0);
@@ -83,9 +102,9 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::sbUpdateCheckDays.register_widget_and_update_ui_from_setting(sbUpdateCheckDays, 1);
   Settings::Config::sbPeakLevelDelay.register_widget_and_update_ui_from_setting(sbPeakLevelDelay, 4);
 
-  const QString defaultBasePath = QDir(QDir::homePath()).filePath(PRJ_NAME"5") + "/";  // as the file structure with v5 has changed, add a "5" to the default path
-  Settings::Config::varDataBasePath5.define_default_value(defaultBasePath);
-  lblDataBasePath->setText(Settings::Config::varDataBasePath5.read().toString());
+  const QString defaultBasePath = QDir(QDir::homePath()).filePath(PRJ_NAME"7") + "/";  // as the file structure with v7 has changed, add a "7" to the default path
+  Settings::Config::varDataBasePath7.define_default_value(defaultBasePath);
+  lblDataBasePath->setText(Settings::Config::varDataBasePath7.read().toString());
 
   Settings::Config::varSkipFile.define_default_value("");
 
@@ -108,7 +127,6 @@ Configuration::Configuration(DabRadio* ipRI) :
 
   cmbSoundOutput->setStyleSheet(get_combo_style_sheet(0xB87828));        // amber  — audio output
   cmbSoftBitGen->setStyleSheet(get_combo_style_sheet(0x5060A0));         // indigo — decoding algorithm
-  cmbMotObjectSaving5->setStyleSheet(get_combo_style_sheet(0x4A7898));   // steel blue — MOT saving
 }
 
 void Configuration::save_position_and_config()
@@ -143,7 +161,7 @@ void Configuration::_slot_handle_dc_and_iq_corr(const bool iChecked)
 
 void Configuration::_slot_select_base_path()
 {
-  const QString current = Settings::Config::varDataBasePath5.read().toString();
+  const QString current = Settings::Config::varDataBasePath7.read().toString();
   const bool useNativeFileDialog = Settings::Config::cbUseNativeFileDialog.read().toBool();
 
   QString dir = QFileDialog::getExistingDirectory(this, "Select Data Base Path", current, QFileDialog::ShowDirsOnly | (useNativeFileDialog ? QFileDialog::Options() : QFileDialog::DontUseNativeDialog));
@@ -156,7 +174,7 @@ void Configuration::_slot_select_base_path()
   {
     dir += '/';
   }
-  Settings::Config::varDataBasePath5.write(dir);
+  Settings::Config::varDataBasePath7.write(dir);
   lblDataBasePath->setText(dir);
   emit signal_data_base_path_changed();
 }

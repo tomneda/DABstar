@@ -415,9 +415,9 @@ void DabRadio::_slot_handle_cir_button()
   mpCirViewer->setVisible(mpCirViewer->is_hidden());
 }
 
-void DabRadio::_slot_handle_open_pic_folder_button() const
+void DabRadio::_slot_handle_open_sls_folder_button() const
 {
-  open_folder_and_select_file(mpEpgMotHandler->get_last_saved_pic_path(), mpEpgMotHandler->get_pic_folder());
+  open_folder_and_select_file(mpEpgMotHandler->get_last_saved_sls_path(), mpEpgMotHandler->get_sls_folder());
 }
 
 void DabRadio::_slot_handle_reset_button()
@@ -1434,7 +1434,7 @@ void DabRadio::_initialize_epg_mot_handler()
   EpgMotHandler::SResourceConfig cfg;
   cfg.pConfig           = mpConfig.get();
   cfg.pPictureLabel     = ui->lblPicture;
-  cfg.pBtnOpenPicFolder = ui->btnOpenPicFolder;
+  cfg.pBtnOpenSlsFolder = ui->btnOpenSlsFolder;
   cfg.pBtnDlText        = ui->btnDlText;
   cfg.pOpenFileDialog   = &mOpenFileDialog;
   mpEpgMotHandler.reset(new EpgMotHandler(cfg, this));
@@ -1820,7 +1820,7 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(ui->btnToggleFavorite, &QPushButton::clicked, this, &DabRadio::_slot_handle_favorite_button);
   connect(ui->btnTii, &QPushButton::clicked, mpTiiManager.get(), &TiiManager::slot_handle_tii_button);
   connect(ui->btnCir, &QPushButton::clicked, this, &DabRadio::_slot_handle_cir_button);
-  connect(ui->btnOpenPicFolder, &QPushButton::clicked, this, &DabRadio::_slot_handle_open_pic_folder_button);
+  connect(ui->btnOpenSlsFolder, &QPushButton::clicked, this, &DabRadio::_slot_handle_open_sls_folder_button);
   connect(ui->btnToggleMeterMode, &QPushButton::clicked, this, &DabRadio::_slot_toggle_level_meter_mode);
 
   // configuration UI connections
@@ -1839,7 +1839,7 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(mpConfig->sbTiiThreshold, &QSpinBox::valueChanged, mpTiiManager.get(), &TiiManager::slot_handle_tii_threshold);
   connect(mpConfig->cbTiiCollisions, &QCheckBox::clicked, mpTiiManager.get(), &TiiManager::slot_handle_tii_collisions);
   connect(mpConfig->sbTiiSubId, &QSpinBox::valueChanged, mpTiiManager.get(), &TiiManager::slot_handle_tii_subid);
-  connect(mpConfig->cmbMotObjectSaving5, qOverload<i32>(&QComboBox::activated), mpEpgMotHandler.get(), &EpgMotHandler::slot_handle_mot_saving_selector);
+  connect(mpConfig->cbSaveSlides, &QCheckBox::toggled, mpEpgMotHandler.get(), &EpgMotHandler::slot_handle_slide_saving);
   connect(mpConfig->cbSaveEpgXmltv, &QCheckBox::clicked, this, [this](bool)
   {
     mpEpgMotHandler->save_epg_xmltv(*mpEpgManager, mChannelDesc.ecc_byte, (u16)mChannelDesc.Eid); // write the current data directly if switched on

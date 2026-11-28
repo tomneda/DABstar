@@ -62,7 +62,7 @@ CATEGORY_END(Main)
 
 CATEGORY_BEGIN_NEW_NAME(Config, "Configuration")  // provide the name "Configuration" as category name in ini file instead of "Config"
   DEFINE_POS_SIZE(Config)
-  DEFINE_VARIANT_NODEF(Config, varDataBasePath5) // with ..._NODEF the default is set later in the code, "5" is for >= v5 DABstar version
+  DEFINE_VARIANT_NODEF(Config, varDataBasePath7) // with ..._NODEF the default is set later in the code, "7" is for >= v7 DABstar version
   DEFINE_VARIANT_NODEF(Config, varSkipFile)
   DEFINE_VARIANT(Config, varLatitude, 0)
   DEFINE_VARIANT(Config, varLongitude, 0)
@@ -72,7 +72,7 @@ CATEGORY_BEGIN_NEW_NAME(Config, "Configuration")  // provide the name "Configura
   DEFINE_WIDGET(Config, cbUseNativeIqFormat)
   DEFINE_WIDGET(Config, cbUseUtcTime)
   DEFINE_WIDGET(Config, cbAlwaysOnTop)
-  DEFINE_WIDGET(Config, cmbMotObjectSaving5)
+  DEFINE_WIDGET(Config, cbSaveSlides)
   DEFINE_WIDGET(Config, cbSaveMotObjects)
   DEFINE_WIDGET(Config, cbSaveEpgXmltv)
   DEFINE_WIDGET(Config, cbUseDcAvoidance)
