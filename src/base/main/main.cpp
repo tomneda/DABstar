@@ -33,6 +33,7 @@
 #include "setting_helper.h"
 #include "dabradio.h"
 #include "dab_database.h"
+#include "app_paths.h"
 #include "git_hash.h"
 #include "qt_compat.h"
 #include <QApplication>
@@ -261,6 +262,16 @@ i32 main(i32 argc, char** argv)
     if (setToDefaultsOptions.deleteDatabase && !dabDatabase.delete_db_file())
     {
       qWarning() << "Could not delete the database:" << dabDatabase.get_last_error();
+    }
+
+    // all cache users (logos, EPG, map tiles) are gone with radioInterface, the folders are created anew when needed
+    if (setToDefaultsOptions.deleteCache)
+    {
+      const QString cacheDir = get_app_cache_dir();
+      if (!cacheDir.isEmpty() && QDir(cacheDir).exists() && !QDir(cacheDir).removeRecursively())
+      {
+        qWarning() << "Could not (completely) delete the cache folder:" << cacheDir;
+      }
     }
 
     qInfo() << "Selected settings are set to their defaults, restarting" << PRJ_NAME;

@@ -490,6 +490,14 @@ void DabRadio::_slot_handle_set_to_defaults_button()
     "used mode (device or file) and keeps the favorites and notes.",
     defaultOptions.deleteDatabase);
 
+  const QString cacheDir = get_app_cache_dir();
+  QCheckBox* const pCbCache = add_check_box("Delete the cache folder",
+    "The cache folder with the stored station logos, EPG data and map tiles is deleted, "
+    "the content is received or downloaded anew when needed:<br>"
+    "<b>" + QDir::toNativeSeparators(cacheDir).toHtmlEscaped() + "</b>",
+    defaultOptions.deleteCache);
+  pCbCache->setEnabled(!cacheDir.isEmpty());
+
   auto* const pFooter = new QLabel("<p>" PRJ_NAME " will restart afterwards.</p>", &dialog);
   pFooter->setTextFormat(Qt::RichText);
   pLayout->addWidget(pFooter);
@@ -504,7 +512,7 @@ void DabRadio::_slot_handle_set_to_defaults_button()
   connect(pButtonBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
   // the OK button is only usable if at least one action is selected
-  const std::array<QCheckBox*, 5> checkBoxes = { pCbWindowGeometry, pCbHomeLocation, pCbFftwWisdom, pCbSettings, pCbDatabase };
+  const std::array<QCheckBox*, 6> checkBoxes = { pCbWindowGeometry, pCbHomeLocation, pCbFftwWisdom, pCbSettings, pCbDatabase, pCbCache };
   const auto update_ok_button = [pBtnOk, checkBoxes]()
   {
     pBtnOk->setEnabled(std::any_of(checkBoxes.begin(), checkBoxes.end(), [](const QCheckBox* const ipCb) { return ipCb->isChecked(); }));
@@ -525,6 +533,7 @@ void DabRadio::_slot_handle_set_to_defaults_button()
   mSetToDefaultsOptions.deleteFftwWisdom = pCbFftwWisdom->isChecked();
   mSetToDefaultsOptions.resetSettings = pCbSettings->isChecked();
   mSetToDefaultsOptions.deleteDatabase = pCbDatabase->isChecked();
+  mSetToDefaultsOptions.deleteCache = pCbCache->isChecked();
 
   // the selected actions are done in main() after all components have written their last settings on shutdown
   _slot_terminate_process();

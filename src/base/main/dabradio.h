@@ -111,6 +111,7 @@ struct SSetToDefaultsOptions
   bool deleteFftwWisdom = true;
   bool resetSettings = true;
   bool deleteDatabase = false;
+  bool deleteCache = false;
 };
 
 class DabRadio : public QWidget
