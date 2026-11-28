@@ -81,3 +81,7 @@ add_executable(slide_store_test slide_store_test.cpp ${PROJECT_SOURCE_DIR}/src/b
 target_include_directories(slide_store_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(slide_store_test PRIVATE Qt6::Core)
 add_test(NAME slide_store_test COMMAND slide_store_test)
+
+add_executable(loudness_analyzer_test loudness_analyzer_test.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/loudness_analyzer.cpp)
+target_include_directories(loudness_analyzer_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
+add_test(NAME loudness_analyzer_test COMMAND loudness_analyzer_test)

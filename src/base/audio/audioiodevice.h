@@ -16,6 +16,7 @@
 #include "test_tone.h"
 #include "ringbuffer.h"
 #include "delay_line.h"
+#include "loudness_analyzer.h"
 #include <QTimer>
 #include <span>
 #include <QIODevice>
@@ -67,11 +68,12 @@ private:
 
   union SStereoPeakLevel
   {
-    std::array<f32, 4> buffer;
-    struct { f32 peakLeft, peakRight, rmsLeft, rmsRight; };
+    std::array<f32, 6> buffer;
+    struct { f32 peakLeft, peakRight, rmsLeft, rmsRight, loudness, correlation; };
     // MSVC causes error C2926: a default member initializer is not allowed
     // so we initialize in the constructor (see issue https://github.com/tomneda/DABstar/issues/126)
-    SStereoPeakLevel() : peakLeft(-40.0f), peakRight(-40.0f), rmsLeft(-40.0f), rmsRight(-40.0f) {}
+    SStereoPeakLevel() : peakLeft(-40.0f), peakRight(-40.0f), rmsLeft(-40.0f), rmsRight(-40.0f),
+                         loudness(LoudnessAnalyzer::cLoudnessInvalid), correlation(LoudnessAnalyzer::cCorrelationInvalid) {}
   };
 
   DelayLine<SStereoPeakLevel> mDelayLine{SStereoPeakLevel()};
@@ -83,6 +85,7 @@ private:
   f32 mMeanSqLeft = 0;
   f32 mMeanSqRight = 0;
   f32 mRmsAlpha = 1;
+  LoudnessAnalyzer mLoudnessAnalyzer;
 
   QTimer* mpTimerPeakLevel = nullptr;
 
@@ -98,5 +101,6 @@ private slots:
 
 signals:
   void signal_show_audio_peak_level(f32 iPeakLeftDb, f32 iPeakRightDb, f32 iRmsLeftDb, f32 iRmsRightDb) const;
+  void signal_show_audio_loudness(f32 iLoudnessLufs, f32 iCorrelation) const;
   void signal_audio_data_available(i32 iNumSamples, i32 iSampleRate);
 };

@@ -187,6 +187,7 @@ set(${baseLibName}_HDRS
         audio/audiofifo.h
         audio/audiooutput_if.h
         audio/audioiodevice.h
+        audio/loudness_analyzer.h
         audio/test_tone.h
         audio/audiooutputqt.h
         audio/audio_pipeline.h
@@ -219,6 +220,7 @@ set(${baseLibName}_HDRS
         scopes/audio_display.h
         scopes/plot_widget.h
         scopes/level_meter.h
+        scopes/loudness_meter.h
         spectrum_viewer/spectrum_viewer.h
         spectrum_viewer/cir_viewer.h
         spectrum_viewer/spectrum_scope.h
@@ -307,6 +309,7 @@ set(${baseLibName}_SRCS
         backend/data/data_processor.cpp
         backend/data/packet_assembler.cpp
         audio/audioiodevice.cpp
+        audio/loudness_analyzer.cpp
         audio/test_tone.cpp
         audio/audiooutputqt.cpp
         audio/audio_pipeline.cpp
@@ -338,6 +341,7 @@ set(${baseLibName}_SRCS
         scopes/audio_display.cpp
         scopes/plot_widget.cpp
         scopes/level_meter.cpp
+        scopes/loudness_meter.cpp
         spectrum_viewer/spectrum_viewer.cpp
         spectrum_viewer/spectrum_scope.cpp
         spectrum_viewer/waterfall_scope.cpp

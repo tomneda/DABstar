@@ -32,6 +32,7 @@ AudioPipeline::AudioPipeline(RingBuffer<i16>* const ipAudioBufferFromDecoder,
 
   connect(mpAudioOutput, &IAudioOutput::signal_audio_devices_list, this, &AudioPipeline::signal_audio_devices_list);
   connect(mpAudioOutput->get_audio_io_device(), &AudioIODevice::signal_show_audio_peak_level, this, &AudioPipeline::signal_show_audio_peak_level);
+  connect(mpAudioOutput->get_audio_io_device(), &AudioIODevice::signal_show_audio_loudness, this, &AudioPipeline::signal_show_audio_loudness);
   connect(mpAudioOutput->get_audio_io_device(), &AudioIODevice::signal_audio_data_available, this, &AudioPipeline::signal_audio_data_available);
 }
 

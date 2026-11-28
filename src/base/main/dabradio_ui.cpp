@@ -541,6 +541,7 @@ void DabRadio::_cleanup_ui() const
     ui->levelMeterLeft->set_value(-100.0f);
     ui->levelMeterRight->set_value(-100.0f);
   }
+  ui->loudnessMeter->reset();
 }
 
 void DabRadio::_set_clock_text(const QString& iText /*= QString()*/)

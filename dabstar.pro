@@ -194,6 +194,7 @@ HEADERS += \
     src/base/audio/audio_pipeline.h \
     src/base/audio/audiofifo.h \
     src/base/audio/audioiodevice.h \
+    src/base/audio/loudness_analyzer.h \
     src/base/audio/audiooutput_if.h \
     src/base/audio/audiooutputqt.h \
     src/base/audio/delay_line.h \
@@ -280,6 +281,7 @@ HEADERS += \
     src/base/scopes/carrier_display.h \
     src/base/scopes/iqdisplay.h \
     src/base/scopes/level_meter.h \
+    src/base/scopes/loudness_meter.h \
     src/base/scopes/plot_widget.h \
     src/base/database/dab_database.h \
     src/base/service_list/service_db.h \
@@ -348,6 +350,7 @@ SOURCES += \
 SOURCES += \
     src/base/audio/audio_pipeline.cpp \
     src/base/audio/audioiodevice.cpp \
+    src/base/audio/loudness_analyzer.cpp \
     src/base/audio/audiooutputqt.cpp \
     src/base/audio/test_tone.cpp \
     src/base/backend/backend.cpp \
@@ -423,6 +426,7 @@ SOURCES += \
     src/base/scopes/carrier_display.cpp \
     src/base/scopes/iqdisplay.cpp \
     src/base/scopes/level_meter.cpp \
+    src/base/scopes/loudness_meter.cpp \
     src/base/scopes/plot_widget.cpp \
     src/base/database/dab_database.cpp \
     src/base/service_list/service_db.cpp \

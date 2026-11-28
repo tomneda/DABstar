@@ -21,6 +21,7 @@
 #include <vector>
 
 class LevelMeter;
+class LoudnessMeter;
 class TechData;
 class Configuration;
 class QThread;
@@ -42,6 +43,7 @@ public:
     TechData* pTechDataWidget;
     LevelMeter* pLevelMeterLeft;
     LevelMeter* pLevelMeterRight;
+    LoudnessMeter* pLoudnessMeter;
     QSlider* pSliderVolume;
     OpenFileDialog* pOpenFileDialog;
     IndicatorButton* pFrameDumpButton;
@@ -78,6 +80,7 @@ private:
   TechData* const mpTechDataWidget;
   LevelMeter* const mpLevelMeterLeft;
   LevelMeter* const mpLevelMeterRight;
+  LoudnessMeter* const mpLoudnessMeter;
   QSlider* const mpSliderVolume;
   OpenFileDialog* const mpOpenFileDialog;
   IndicatorButton* const mpFrameDumpButton;
@@ -109,6 +112,7 @@ private:
 public slots:
   // Connected from AudioPipeline
   void slot_show_audio_peak_level(f32 iPeakLeftDb, f32 iPeakRightDb, f32 iRmsLeftDb, f32 iRmsRightDb);
+  void slot_show_audio_loudness(f32 iLoudnessLufs, f32 iCorrelation) const;
   void slot_show_sample_rate_and_audio_flags(i32 iSampleRate, bool iSbrUsed, bool iPsUsed);
   void slot_audio_dump_state_changed(bool iIsDumping);
   void slot_frame_dump_state_changed(bool iIsDumping);

@@ -40,7 +40,7 @@ RingBufferFactory<f32>::RingBufferFactory()
 {
   create_ringbuffer(EId::CarrBuffer,       "CarrBuffer",     2 * 1536);
   create_ringbuffer(EId::ResponseBuffer,   "ResponseBuffer", 2 * 2048 /*32768*/);
-  create_ringbuffer(EId::LevelMeterBuffer, "LevelMeterBuffer", 4 * 4, true);
+  create_ringbuffer(EId::LevelMeterBuffer, "LevelMeterBuffer", 4 * 6, true);
 }
 
 template <>

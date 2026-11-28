@@ -1394,6 +1394,7 @@ void DabRadio::_initialize_audio_output()
   cfg.pTechDataWidget         = mpTechDataWidget.get();
   cfg.pLevelMeterLeft         = ui->levelMeterLeft;
   cfg.pLevelMeterRight        = ui->levelMeterRight;
+  cfg.pLoudnessMeter          = ui->loudnessMeter;
   cfg.pSliderVolume           = ui->sliderVolume;
   cfg.pOpenFileDialog         = &mOpenFileDialog;
   cfg.pFrameDumpButton        = ui->btnDumpFrame;

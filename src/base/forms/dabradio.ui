@@ -1580,6 +1580,30 @@
          </layout>
         </item>
         <item>
+         <widget class="LoudnessMeter" name="loudnessMeter" native="true">
+          <property name="minimumSize">
+           <size>
+            <width>64</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>64</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>7</pointsize>
+           </font>
+          </property>
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Short-term loudness and stereo correlation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Top: short-term loudness (3 s window, K-weighted) in LUFS according to EBU R128 / ITU-R BS.1770.&lt;/p&gt;&lt;p&gt;Bottom: stereo correlation of the left and right channel:&lt;br/&gt;- +1: mono (identical channels)&lt;br/&gt;- 0 to +1: normal stereo&lt;br/&gt;- 0: unrelated channels (very wide stereo)&lt;br/&gt;- below 0: phase problems (channels cancel out in mono)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QPushButton" name="btnToggleMeterMode">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
@@ -1867,6 +1891,11 @@
    <class>LevelMeter</class>
    <extends>QWidget</extends>
    <header>level_meter.h</header>
+  </customwidget>
+  <customwidget>
+   <class>LoudnessMeter</class>
+   <extends>QWidget</extends>
+   <header>loudness_meter.h</header>
   </customwidget>
   <customwidget>
    <class>GapProgressBar</class>

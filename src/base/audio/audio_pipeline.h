@@ -71,6 +71,7 @@ public slots:
 signals:
   void signal_audio_devices_list(const QList<QAudioDevice>& iDeviceList);
   void signal_show_audio_peak_level(f32 iPeakLeftDb, f32 iPeakRightDb, f32 iRmsLeftDb, f32 iRmsRightDb);
+  void signal_show_audio_loudness(f32 iLoudnessLufs, f32 iCorrelation);
   void signal_audio_data_available(i32 numSamples, i32 sampleRate);
   void signal_audio_buffer_filled_state(i32 percent, i32 qualFillState, i32 corrDir);
   void signal_output_sample_rate(u32 kSps);

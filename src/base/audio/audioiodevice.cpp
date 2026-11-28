@@ -31,6 +31,7 @@ void AudioIODevice::set_buffer(SAudioFifo* const iBuffer)
   mSampleRateKHz = iBuffer->sampleRate / 1000;
   mPeakLevelSampleCntBothChannels = iBuffer->sampleRate / cNumPeakLevelPerSecond; // 20 "peaks" per second
   mRmsAlpha = 5.0f / (f32)iBuffer->sampleRate;
+  mLoudnessAnalyzer.set_sample_rate(iBuffer->sampleRate);
   mTestTone.set_sample_rate(mSampleRateKHz);
 }
 
@@ -259,6 +260,7 @@ void AudioIODevice::_eval_peak_audio_level(const std::span<const i16>& iData)
   assert(iNumSamples % 2 == 0);
   mpTechDataBuffer->put_data_into_ring_buffer(ipData, (i32)iNumSamples);  // for audio spectrum analyzer
   emit signal_audio_data_available((i32)iNumSamples, (i32)mSampleRateKHz * 1000);
+  mLoudnessAnalyzer.process(iData);
 
   for (i32 idx = 0; idx < iNumSamples; idx+=2)
   {
@@ -284,6 +286,8 @@ void AudioIODevice::_eval_peak_audio_level(const std::span<const i16>& iData)
       spl.peakRight = (mAbsPeakRight > 0 ? 20.0f * std::log10((f32) mAbsPeakRight) - cOffs_dB : -40.0f);
       spl.rmsLeft   = (mMeanSqLeft   > 0 ? 10.0f * std::log10(mMeanSqLeft)  - cOffs_dB : -40.0f);
       spl.rmsRight  = (mMeanSqRight  > 0 ? 10.0f * std::log10(mMeanSqRight) - cOffs_dB : -40.0f);
+      spl.loudness    = mLoudnessAnalyzer.get_short_term_loudness();
+      spl.correlation = mLoudnessAnalyzer.get_correlation();
 
       // Peak-level packets are produced every 1 / cNumPeakLevelPerSecond.
       // Since the ring buffer is more than twice that interval, use this small buffer to read each packet back at a constant rate.
@@ -306,24 +310,25 @@ void AudioIODevice::_eval_peak_audio_level(const std::span<const i16>& iData)
 
 void AudioIODevice::_slot_timer_level_meter()
 {
+  constexpr i32 cNumFloatsPerPacket = (i32)std::tuple_size_v<decltype(SStereoPeakLevel::buffer)>;
   const i32 numFloats = mpLevelMeterBuffer->get_ring_buffer_read_available();
 
-  if ((numFloats % 4) != 0)
+  if ((numFloats % cNumFloatsPerPacket) != 0)
   {
     qWarning() << "buffer not correct aligned";
     mpLevelMeterBuffer->flush_ring_buffer();
     return;
   }
 
-  if (numFloats >= 4)
+  if (numFloats >= cNumFloatsPerPacket)
   {
 #ifdef _WIN32
     // On Windows: timer resolution is coarse (~15ms) and audio blocks are large, so multiple
     // packets may accumulate. Skip stale ones and keep only the latest.
-    const i32 numPackets = numFloats / 4;
+    const i32 numPackets = numFloats / cNumFloatsPerPacket;
     if (numPackets > 1)
     {
-      mpLevelMeterBuffer->advance_ring_buffer_read_index((numPackets - 1) * 4);
+      mpLevelMeterBuffer->advance_ring_buffer_read_index((numPackets - 1) * cNumFloatsPerPacket);
     }
 #endif
 
@@ -335,5 +340,6 @@ void AudioIODevice::_slot_timer_level_meter()
   const SStereoPeakLevel delayed = mDelayLine.get_set_value(mLastSpl);
   // qDebug() << "emit signal_show_audio_peak_level";
   emit signal_show_audio_peak_level(delayed.peakLeft, delayed.peakRight, delayed.rmsLeft, delayed.rmsRight);
+  emit signal_show_audio_loudness(delayed.loudness, delayed.correlation);
 }
 

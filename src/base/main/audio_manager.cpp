@@ -20,6 +20,7 @@
 #include <QThread>
 #include <cassert>
 #include "level_meter.h"
+#include "loudness_meter.h"
 #include "gui_helpers.h"
 #include "indicator_button.h"
 
@@ -32,6 +33,7 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
   , mpTechDataWidget(cfg.pTechDataWidget)
   , mpLevelMeterLeft(cfg.pLevelMeterLeft)
   , mpLevelMeterRight(cfg.pLevelMeterRight)
+  , mpLoudnessMeter(cfg.pLoudnessMeter)
   , mpSliderVolume(cfg.pSliderVolume)
   , mpOpenFileDialog(cfg.pOpenFileDialog)
   , mpFrameDumpButton(cfg.pFrameDumpButton)
@@ -45,6 +47,7 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
 
   connect(mpAudioPipeline, &AudioPipeline::signal_audio_devices_list, this, &AudioManager::slot_load_audio_device_list);
   connect(mpAudioPipeline, &AudioPipeline::signal_show_audio_peak_level, this, &AudioManager::slot_show_audio_peak_level);
+  connect(mpAudioPipeline, &AudioPipeline::signal_show_audio_loudness, this, &AudioManager::slot_show_audio_loudness);
   connect(mpAudioPipeline, &AudioPipeline::signal_audio_data_available, mpTechDataWidget, &TechData::slot_audio_data_available, Qt::QueuedConnection);
   connect(mpAudioPipeline, &AudioPipeline::signal_output_sample_rate, this, &AudioManager::signal_output_sample_rate);
   connect(mpAudioPipeline, &AudioPipeline::signal_audio_buffer_filled_state, this, &AudioManager::signal_audio_buffer_filled_state);
@@ -242,6 +245,12 @@ void AudioManager::slot_show_audio_peak_level(const f32 iPeakLeftDb, const f32 i
   // each 50ms...
   _update_level_meter(mpLevelMeterLeft, iPeakLeftDb, iRmsLeftDb);
   _update_level_meter(mpLevelMeterRight, iPeakRightDb, iRmsRightDb);
+}
+
+void AudioManager::slot_show_audio_loudness(const f32 iLoudnessLufs, const f32 iCorrelation) const
+{
+  // shown independently of the level meter mode (audio level or SNR/MER)
+  mpLoudnessMeter->set_values(iLoudnessLufs, iCorrelation);
 }
 
 void AudioManager::slot_load_audio_device_list(const QList<QAudioDevice>& iDeviceList) const
