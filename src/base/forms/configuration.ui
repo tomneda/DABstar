@@ -362,7 +362,7 @@
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save other MOT objects (no slides) in MOT/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;MOT objects which are no slideshow pictures by their content type (text and MOT transport objects) are saved in MOT/. The file names contain the ensemble and the service, the file extension is taken from the content if possible.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
-             <string>Save other MOT objects (no slides) in MOT/</string>
+             <string>Save other MOT objects (no slides)</string>
             </property>
            </widget>
           </item>
