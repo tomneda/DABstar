@@ -92,14 +92,10 @@ private:
   QByteArray mXmltvHashLast;
   bool mIsChannelRunning = false;
 
-  // Counters
-  i32 mMotObjectCnt = 0;
-
   // File handles
   FILE* mpDlTextFile = nullptr;
 
-  void _save_mot_object(const QByteArray& iResult, const QString& iName);
-  void _save_mot_text(const QByteArray& iResult, i32 iContentType, const QString& iName) const;
+  void _save_mot_file(const QByteArray& iData, i32 iContentType) const;
   void _show_mot_image(const QByteArray& iData, i32 iContentType, const QString& iPictureName, i32 iDirs);
   void _write_picture(const QPixmap& iPixMap) const;
   QString _check_and_create_dir(const QString& iPath) const;

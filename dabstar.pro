@@ -259,6 +259,7 @@ HEADERS += \
     src/base/main/epg_manager.h \
     src/base/main/epg_cache.h \
     src/base/main/epg_xmltv.h \
+    src/base/main/mot_file_type.h \
     src/base/main/gap_progress_bar.h \
     src/base/main/glob_enums.h \
     src/base/main/mot_content_types.h \
@@ -402,6 +403,7 @@ SOURCES += \
     src/base/main/epg_manager.cpp \
     src/base/main/epg_cache.cpp \
     src/base/main/epg_xmltv.cpp \
+    src/base/main/mot_file_type.cpp \
     src/base/main/main.cpp \
     src/base/main/mot_slide_progress.cpp \
     src/base/main/tii_manager.cpp \

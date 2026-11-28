@@ -70,3 +70,9 @@ add_executable(epg_xmltv_test epg_xmltv_test.cpp ${PROJECT_SOURCE_DIR}/src/base/
 target_include_directories(epg_xmltv_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(epg_xmltv_test PRIVATE Qt6::Core)
 add_test(NAME epg_xmltv_test COMMAND epg_xmltv_test)
+
+add_executable(mot_file_type_test mot_file_type_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/mot_file_type.cpp)
+target_include_directories(mot_file_type_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(mot_file_type_test PRIVATE Qt6::Gui)
+add_test(NAME mot_file_type_test COMMAND mot_file_type_test)
+set_tests_properties(mot_file_type_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

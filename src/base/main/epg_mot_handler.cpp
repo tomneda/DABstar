@@ -14,6 +14,7 @@
 #include "configuration.h"
 #include "epg_manager.h"
 #include "epg_xmltv.h"
+#include "mot_file_type.h"
 #include "mot_content_types.h"
 #include "setting_helper.h"
 #include "gui_helpers.h"
@@ -127,11 +128,11 @@ void EpgMotHandler::handle_mot_object(const QByteArray& iResult, const QString& 
   switch (getContentBaseType((MOTContentType)iContentType))
   {
   case MOTBaseTypeGeneralData: break;
-  case MOTBaseTypeText:        _save_mot_text(iResult, iContentType, iObjectName); break;
+  case MOTBaseTypeText:        _save_mot_file(iResult, iContentType); break;
   case MOTBaseTypeImage:       _show_mot_image(iResult, iContentType, iObjectName, 0); break;
   case MOTBaseTypeAudio: break;
   case MOTBaseTypeVideo: break;
-  case MOTBaseTypeTransport:   _save_mot_object(iResult, iObjectName); break;
+  case MOTBaseTypeTransport:   _save_mot_file(iResult, iContentType); break;
   case MOTBaseTypeSystem: break;
   case MOTBaseTypeApplication: break; // SPI (EPG) objects are handled by the EpgManager
   case MOTBaseTypeProprietary: break;
@@ -237,47 +238,34 @@ void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc)
   mXmltvHashLast = hash;
 }
 
-void EpgMotHandler::_save_mot_text(const QByteArray& iResult, const i32 /*iContentType*/, const QString& /*iName*/) const
+// Saves MOT objects which are no pictures by content type (text and MOT transport objects) into the MOT folder,
+// if the saving of MOT objects is selected. The file extension is taken from the content if possible.
+void EpgMotHandler::_save_mot_file(const QByteArray& iData, const i32 iContentType) const
 {
-  if (mMotPath.isEmpty())
+  const i32 savingIdx = mpConfig->cmbMotObjectSaving5->currentIndex();
+
+  if (mMotPath.isEmpty() || savingIdx <= 0 || iData.isEmpty())
   {
     return;
   }
 
-  // TODO: we do not know the real content type for sure, so we omit the file extension here (seems to be almost png images)
-  const i32 dirLevel = mpConfig->cmbMotObjectSaving5->currentIndex() - 1;
-  QString path = _generate_unique_file_path_from_hash(mMotPath, "", iResult, dirLevel);
-  path = QDir::toNativeSeparators(path);
+  const QString path = QDir::toNativeSeparators(_generate_unique_file_path_from_hash(mMotPath, get_mot_file_extension(iData, iContentType), iData, savingIdx - 1));
 
-  if (!QFile::exists(path))
+  if (QFile::exists(path))
   {
-    QFile file(path);
-    if (!file.open(QIODevice::WriteOnly))
-    {
-      qCCritical(sLogEpgMot, "_save_mot_text(): cannot write file %s", path.toUtf8().data());
-    }
-    else
-    {
-      qCDebug(sLogEpgMot, "_save_mot_text(): going to write MOT file %s", path.toUtf8().data());
-      file.write(iResult);
-    }
-  }
-  else
-  {
-    qCDebug(sLogEpgMot, "_save_mot_text(): file %s already exists", path.toUtf8().data());
-  }
-}
-
-void EpgMotHandler::_save_mot_object(const QByteArray& iResult, const QString& iName)
-{
-  if (mMotPath.isEmpty())
-  {
+    qCDebug(sLogEpgMot, "_save_mot_file(): file %s already exists", path.toUtf8().data());
     return;
   }
 
-  // _create_directory(mMotPath, false) is called in _save_mot_text()
-  const QString effectiveName = (iName.isEmpty() ? "motObject_" + QString::number(mMotObjectCnt++) : iName);
-  _save_mot_text(iResult, 5, effectiveName);
+  QFile file(path);
+  if (!file.open(QIODevice::WriteOnly))
+  {
+    qCCritical(sLogEpgMot, "_save_mot_file(): cannot write file %s", path.toUtf8().data());
+    return;
+  }
+
+  qCDebug(sLogEpgMot, "_save_mot_file(): going to write MOT file %s", path.toUtf8().data());
+  file.write(iData);
 }
 
 void EpgMotHandler::_show_mot_image(const QByteArray& iData, const i32 iContentType, const QString& iPictureName, const i32 iDirs)
