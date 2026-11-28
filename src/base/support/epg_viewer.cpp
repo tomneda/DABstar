@@ -191,7 +191,9 @@ void EpgViewer::_update_service_list()
   {
     auto* const pItem = new QListWidgetItem(mpEpgManager->get_service_label(SId), mpServiceList);
     pItem->setData(Qt::UserRole, SId);
-    pItem->setToolTip(QString("SId %1\nDouble-click to select this service").arg(SId, 0, 16).toUpper());
+    const QString sidHex = QString::number(SId, 16).toUpper();
+    pItem->setToolTip(QString("<html><head/><body><p><span style=\"font-weight:700;\">SId 0x%1</span></p>"
+                              "<p>Double-click to select this service.</p></body></html>").arg(sidHex));
 
     if (const QPixmap logo = mpEpgManager->get_logo(SId, cLogoSize); !logo.isNull())
     {
