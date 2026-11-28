@@ -332,7 +332,7 @@
           <item>
            <widget class="QComboBox" name="cmbMotObjectSaving5">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose whether slides should be saved&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Slideshow pictures are saved in PIC/, other MOT objects (text/transport) in MOT/.&lt;/p&gt;&lt;p&gt;Files can be saved in a single folder or in a directory tree.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose whether slides should be saved&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Slideshow pictures are saved in PIC/.&lt;/p&gt;&lt;p&gt;Files can be saved in a single folder or in a directory tree.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <item>
              <property name="text">
@@ -354,6 +354,16 @@
               <string>Save slides in a sub-folder &lt;ens&gt;/&lt;service&gt;</string>
              </property>
             </item>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="cbSaveMotObjects">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save other MOT objects (no slides) in MOT/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;MOT objects which are no slideshow pictures by their content type (text and MOT transport objects) are saved in MOT/. The file names contain the ensemble and the service, the file extension is taken from the content if possible.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Save other MOT objects (no slides) in MOT/</string>
+            </property>
            </widget>
           </item>
           <item>

@@ -73,6 +73,7 @@ CATEGORY_BEGIN_NEW_NAME(Config, "Configuration")  // provide the name "Configura
   DEFINE_WIDGET(Config, cbUseUtcTime)
   DEFINE_WIDGET(Config, cbAlwaysOnTop)
   DEFINE_WIDGET(Config, cmbMotObjectSaving5)
+  DEFINE_WIDGET(Config, cbSaveMotObjects)
   DEFINE_WIDGET(Config, cbSaveEpgXmltv)
   DEFINE_WIDGET(Config, cbUseDcAvoidance)
   DEFINE_WIDGET(Config, cbDoDcCorrOnly)

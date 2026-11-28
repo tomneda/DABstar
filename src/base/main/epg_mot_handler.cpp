@@ -239,17 +239,16 @@ void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc)
 }
 
 // Saves MOT objects which are no pictures by content type (text and MOT transport objects) into the MOT folder,
-// if the saving of MOT objects is selected. The file extension is taken from the content if possible.
+// if selected in the configuration. The files are stored flat, their names contain the ensemble and the service.
+// The file extension is taken from the content if possible.
 void EpgMotHandler::_save_mot_file(const QByteArray& iData, const i32 iContentType) const
 {
-  const i32 savingIdx = mpConfig->cmbMotObjectSaving5->currentIndex();
-
-  if (mMotPath.isEmpty() || savingIdx <= 0 || iData.isEmpty())
+  if (mMotPath.isEmpty() || !mpConfig->cbSaveMotObjects->isChecked() || iData.isEmpty())
   {
     return;
   }
 
-  const QString path = QDir::toNativeSeparators(_generate_unique_file_path_from_hash(mMotPath, get_mot_file_extension(iData, iContentType), iData, savingIdx - 1));
+  const QString path = QDir::toNativeSeparators(_generate_unique_file_path_from_hash(mMotPath, get_mot_file_extension(iData, iContentType), iData, 0));
 
   if (QFile::exists(path))
   {
@@ -382,7 +381,6 @@ QString EpgMotHandler::_generate_unique_file_path_from_hash(const QString& iBase
 
 QString EpgMotHandler::_generate_file_path(const QString& iBasePath, const QString& iFileName, const i32 iDirLevel) const
 {
-
   const QString pathEnsemble = to_path_element(mCurEnsembleName);
   const QString pathService = to_path_element(mCurServiceLabel);
   const QString filename = pathEnsemble + "_" + pathService + "_" + iFileName;
