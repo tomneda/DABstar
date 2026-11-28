@@ -16,10 +16,13 @@
 #include <QCryptographicHash>
 #include <QDataStream>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QLoggingCategory>
+#include <QRegularExpression>
 #include <QSaveFile>
+#include <algorithm>
 
 Q_LOGGING_CATEGORY(sLogEpgCache, "EpgCache", QtWarningMsg)
 
@@ -28,6 +31,8 @@ namespace
 constexpr u32 cMagic = 0x44535049; // "DSPI"
 constexpr u16 cFormatVersion = 1;
 const QString cFileSuffix = QSL(".spi");
+const QString cLiveDir = QSL("live");
+const QString cFilesDir = QSL("files");
 }
 
 EpgCache::EpgCache(const QString& iDirPath)
@@ -41,20 +46,19 @@ EpgCache::EpgCache(const QString& iDirPath)
   remove_expired();
 }
 
-std::vector<SMotSpiObject> EpgCache::open_ensemble(const u8 iEcc, const u16 iEId, const QDateTime& iNowUtc)
+std::vector<SMotSpiObject> EpgCache::open_ensemble(const QString& iKey, const QDateTime& iNowUtc)
 {
   close_ensemble();
 
   std::vector<SMotSpiObject> objects;
 
-  if (mDirPath.isEmpty() || iEId == 0)
+  if (mDirPath.isEmpty() || iKey.isEmpty())
   {
     return objects;
   }
 
-  mEcc = iEcc;
-  mEId = iEId;
-  mEnsembleDirPath = QDir(mDirPath).filePath(ensemble_dir_name(iEcc, iEId));
+  mKey = iKey;
+  mEnsembleDirPath = QDir(mDirPath).filePath(iKey);
 
   const QDir dir(mEnsembleDirPath);
   const QFileInfoList files = dir.entryInfoList({ QSL("*") + cFileSuffix }, QDir::Files, QDir::Name);
@@ -98,9 +102,8 @@ std::vector<SMotSpiObject> EpgCache::open_ensemble(const u8 iEcc, const u16 iEId
 
 void EpgCache::close_ensemble()
 {
+  mKey.clear();
   mEnsembleDirPath.clear();
-  mEcc = 0;
-  mEId = 0;
   mEntries.clear();
 }
 
@@ -153,27 +156,33 @@ void EpgCache::remove_expired(const QDateTime& iNowUtc) const
     return;
   }
 
-  const QDir baseDir(mDirPath);
-  const QStringList ensembleDirs = baseDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+  QDirIterator itFiles(mDirPath, { QSL("*") + cFileSuffix }, QDir::Files, QDirIterator::Subdirectories);
 
-  for (const QString& ensembleDir : ensembleDirs)
+  while (itFiles.hasNext())
   {
-    const QDir dir(baseDir.filePath(ensembleDir));
-    const QFileInfoList files = dir.entryInfoList({ QSL("*") + cFileSuffix }, QDir::Files);
+    const QFileInfo fi(itFiles.next());
 
-    for (const QFileInfo& fi : files)
+    if (_is_expired(fi.lastModified().toUTC(), iNowUtc))
     {
-      if (_is_expired(fi.lastModified().toUTC(), iNowUtc))
-      {
-        qCDebug(sLogEpgCache) << "Delete expired object" << fi.filePath();
-        QFile::remove(fi.filePath());
-      }
+      qCDebug(sLogEpgCache) << "Delete expired object" << fi.filePath();
+      QFile::remove(fi.filePath());
     }
+  }
 
-    if (dir.isEmpty())
-    {
-      baseDir.rmdir(ensembleDir);
-    }
+  // remove the empty directories, the deepest first (rmdir() keeps directories which are not empty)
+  QStringList dirs;
+  QDirIterator itDirs(mDirPath, QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+
+  while (itDirs.hasNext())
+  {
+    dirs << itDirs.next();
+  }
+
+  std::sort(dirs.begin(), dirs.end(), [](const QString& iA, const QString& iB) { return iA.size() > iB.size(); });
+
+  for (const QString& dir : dirs)
+  {
+    QDir().rmdir(dir);
   }
 }
 
@@ -189,9 +198,27 @@ bool EpgCache::is_cacheable(const SMotSpiObject& iObject)
   return baseType == MOTBaseTypeApplication || baseType == MOTBaseTypeImage;
 }
 
-QString EpgCache::ensemble_dir_name(const u8 iEcc, const u16 iEId)
+QString EpgCache::live_key(const u8 iEcc, const u16 iEId)
 {
-  return QSL("%1_%2").arg(iEcc, 2, 16, QChar('0')).arg(iEId, 4, 16, QChar('0'));
+  if (iEId == 0)
+  {
+    return {};
+  }
+
+  return cLiveDir + QSL("/%1_%2").arg(iEcc, 2, 16, QChar('0')).arg(iEId, 4, 16, QChar('0'));
+}
+
+// The FId is a hex string (a hash of the file content), so it is safe as directory name. Other strings are refused.
+QString EpgCache::file_key(const QString& iFId)
+{
+  static const QRegularExpression regex(QSL("^[0-9A-Za-z_-]+$"));
+
+  if (!regex.match(iFId).hasMatch())
+  {
+    return {};
+  }
+
+  return cFilesDir + "/" + iFId.toLower();
 }
 
 // The ContentName identifies an object within the SPI service, the ScopeID and ProfileSubset are added to separate objects

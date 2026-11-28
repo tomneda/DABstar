@@ -1219,30 +1219,25 @@ void DabRadio::_start_epg_services()
 }
 
 // Gives the cached SPI (EPG) objects of the ensemble to the EpgManager and stores the received objects from now on for it.
-// Recordings are not cached, as their data would mix up with the data of the live reception.
+// Played files are cached separately (identified by their FId), so their data do not mix up with the live reception.
 void DabRadio::_load_epg_cache()
 {
-  if (mIsFileMode || mIsEtiMode || mChannelDesc.Eid == 0)
+  const QString key = (mIsFileMode ? EpgCache::file_key(mChannelDesc.get_fId_or_ch())
+                                   : EpgCache::live_key(mChannelDesc.ecc_byte, (u16)mChannelDesc.Eid));
+
+  if (key.isEmpty() || mpEpgCache->is_open_for(key))
   {
     return;
   }
 
-  const u8 ecc = mChannelDesc.ecc_byte;
-  const u16 eId = (u16)mChannelDesc.Eid;
-
-  if (mpEpgCache->is_open_for(ecc, eId))
-  {
-    return;
-  }
-
-  const std::vector<SMotSpiObject> objects = mpEpgCache->open_ensemble(ecc, eId);
+  const std::vector<SMotSpiObject> objects = mpEpgCache->open_ensemble(key);
 
   for (const auto& object : objects)
   {
     mpEpgManager->handle_spi_object(object);
   }
 
-  qCInfo(sLogDabRadio).nospace() << "Loaded " << objects.size() << " cached EPG objects of ensemble " << Qt::hex << eId << " (ECC " << ecc << ")";
+  qCInfo(sLogDabRadio).nospace() << "Loaded " << objects.size() << " cached EPG objects (" << key << ")";
 }
 
 void DabRadio::_slot_handle_epg_button()
