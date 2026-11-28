@@ -14,6 +14,9 @@
 #include "setting_helper.h"
 #include "ensemble_list_db_handler.h"
 #include <QEvent>
+#include <QMouseEvent>
+#include <QHelpEvent>
+#include <QToolTip>
 #include <QTableView>
 #include <QPainter>
 #include <QHeaderView>
@@ -93,6 +96,21 @@ QSize CustomItemDelegate2::sizeHint(const QStyleOptionViewItem& option, const QM
 
 bool CustomItemDelegate2::editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index)
 {
+  if (index.column() == EnsembleListDB::CI_Fav)
+  {
+    // a click onto the star toggles the favorite state of this entry only, it does not select (play) the entry
+    // (a double click counts as two clicks, so each click toggles the state)
+    if ((event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonDblClick) &&
+        static_cast<const QMouseEvent*>(event)->button() == Qt::LeftButton)
+    {
+      const QString fIdOrCh = model->data(model->index(index.row(), mCurFIdOrChColIdx)).toString();
+      const bool isFav = model->data(model->index(index.row(), EnsembleListDB::CI_Fav)).toBool();
+
+      emit signal_favorite_clicked(fIdOrCh, !isFav);
+    }
+    return true; // no other handling of mouse events in the star column
+  }
+
   if (event->type() == QEvent::MouseButtonPress)
   {
     const QString fId = model->data(model->index(index.row(), mCurFIdOrChColIdx)).toString();
@@ -103,6 +121,17 @@ bool CustomItemDelegate2::editorEvent(QEvent* event, QAbstractItemModel* model, 
   }
 
   return QStyledItemDelegate::editorEvent(event, model, option, index);
+}
+
+bool CustomItemDelegate2::helpEvent(QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option, const QModelIndex& index)
+{
+  if (event->type() == QEvent::ToolTip && index.column() == EnsembleListDB::CI_Fav)
+  {
+    QToolTip::showText(event->globalPos(), QStringLiteral("Click to toggle the favorite state of this entry"), view, option.rect);
+    return true;
+  }
+
+  return QStyledItemDelegate::helpEvent(event, view, option, index);
 }
 
 
@@ -137,6 +166,7 @@ EnsembleListDbHandler::EnsembleListDbHandler(const DabDatabase& iDabDatabase, QT
 
   connect(mpTableView->horizontalHeader(), &QHeaderView::sectionClicked, this, &EnsembleListDbHandler::_slot_header_clicked);
   connect(&mCustomItemDelegate, &CustomItemDelegate2::signal_selection_changed, this, &EnsembleListDbHandler::_slot_selection_changed);
+  connect(&mCustomItemDelegate, &CustomItemDelegate2::signal_favorite_clicked, this, &EnsembleListDbHandler::_slot_favorite_clicked);
 }
 
 void EnsembleListDbHandler::insert_or_update_entry(const EnsembleListDB::SDbEntryData& iEntryData, const EnsembleListDB::EDbDataType iDataType)
@@ -351,6 +381,16 @@ void EnsembleListDbHandler::_slot_selection_changed(const QString& iFIdOrCh)
   emit signal_selection_changed(iFIdOrCh);
 }
 
+void EnsembleListDbHandler::_slot_favorite_clicked(const QString& iFIdOrCh, const bool iNewIsFav)
+{
+  // no user data can be assigned e.g. to a channel without known EId
+  if (const EnsembleListDB::SUserDataKey key = mEnsembleListDb.get_user_data_key(iFIdOrCh);
+      key.is_valid())
+  {
+    emit signal_favorite_clicked(key, iNewIsFav);
+  }
+}
+
 void EnsembleListDbHandler::_slot_header_clicked(i32 iIndex)
 {
   const auto oldSortCol = mProxyModel.sortColumn();
@@ -419,7 +459,7 @@ EnsembleListDB::SUserData EnsembleListDbHandler::get_user_data(const EnsembleLis
   return mEnsembleListDb.get_user_data(iKey);
 }
 
-void EnsembleListDbHandler::set_favorite(const EnsembleListDB::SUserDataKey& iKey, const bool iIsFav)
+void EnsembleListDbHandler::set_favorite(const EnsembleListDB::SUserDataKey& iKey, const bool iIsFav, const bool iKeepScrollPos /*= false*/)
 {
   if (!iKey.is_valid())
   {
@@ -427,8 +467,26 @@ void EnsembleListDbHandler::set_favorite(const EnsembleListDB::SUserDataKey& iKe
   }
 
   (void)mEnsembleListDb.set_favorite(iKey, iIsFav);
-  _fill_table_view_from_db();
-  _jump_to_list_entry();
+
+  if (iKeepScrollPos)
+  {
+    QScrollBar* const pVScrollBar = mpTableView->verticalScrollBar();
+    QScrollBar* const pHScrollBar = mpTableView->horizontalScrollBar();
+    const i32 vScrollPos = pVScrollBar->value();
+    const i32 hScrollPos = pHScrollBar->value();
+
+    _fill_table_view_from_db();
+
+    mpTableView->doItemsLayout(); // update the scroll bar ranges to the new content before restoring the positions
+    pVScrollBar->setValue(vScrollPos);
+    pHScrollBar->setValue(hScrollPos);
+    mpTableView->update();
+  }
+  else
+  {
+    _fill_table_view_from_db();
+    _jump_to_list_entry();
+  }
 }
 
 void EnsembleListDbHandler::set_note(const EnsembleListDB::SUserDataKey& iKey, const QString& iNote)

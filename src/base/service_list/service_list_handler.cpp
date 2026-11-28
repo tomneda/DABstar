@@ -19,6 +19,10 @@
 #include <QTableView>
 #include <QPainter>
 #include <QHeaderView>
+#include <QMouseEvent>
+#include <QHelpEvent>
+#include <QScrollBar>
+#include <QToolTip>
 #include <QTimer>
 #include <QLoggingCategory>
 
@@ -161,6 +165,22 @@ QSize CustomItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QMo
 
 bool CustomItemDelegate::editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index)
 {
+  if (index.column() == ServiceDB::CI_Fav)
+  {
+    // a click onto the star toggles the favorite state of this service only, it does not select (tune) the service
+    // (a double click counts as two clicks, so each click toggles the state)
+    if ((event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonDblClick) &&
+        static_cast<const QMouseEvent*>(event)->button() == Qt::LeftButton)
+    {
+      const QString channel = model->data(model->index(index.row(), ServiceDB::CI_Channel)).toString();
+      const u32     SId     = model->data(model->index(index.row(), ServiceDB::CI_SId)).toUInt();
+      const bool    isFav   = model->data(model->index(index.row(), ServiceDB::CI_Fav)).toBool();
+
+      emit signal_favorite_clicked(channel, SId, !isFav);
+    }
+    return true; // no other handling of mouse events in the star column
+  }
+
   if (event->type() == QEvent::MouseButtonPress)
   {
     const QString channel = model->data(model->index(index.row(), ServiceDB::CI_Channel)).toString();
@@ -176,6 +196,17 @@ bool CustomItemDelegate::editorEvent(QEvent* event, QAbstractItemModel* model, c
   }
 
   return QStyledItemDelegate::editorEvent(event, model, option, index);
+}
+
+bool CustomItemDelegate::helpEvent(QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option, const QModelIndex& index)
+{
+  if (event->type() == QEvent::ToolTip && index.column() == ServiceDB::CI_Fav)
+  {
+    QToolTip::showText(event->globalPos(), QSL("Click to toggle the favorite state of this service"), view, option.rect);
+    return true;
+  }
+
+  return QStyledItemDelegate::helpEvent(event, view, option, index);
 }
 
 
@@ -207,6 +238,7 @@ ServiceListHandler::ServiceListHandler(const DabDatabase& iDabDatabase, QTableVi
 
   connect(mpTableView->horizontalHeader(), &QHeaderView::sectionClicked, this, &ServiceListHandler::_slot_header_clicked);
   connect(&mCustomItemDelegate, &CustomItemDelegate::signal_selection_changed_with_fav, this, &ServiceListHandler::_slot_selection_changed_with_fav);
+  connect(&mCustomItemDelegate, &CustomItemDelegate::signal_favorite_clicked, this, &ServiceListHandler::_slot_favorite_clicked);
 }
 
 void ServiceListHandler::add_entry(const QString& iChannel, const QString& iServiceLabel, const u32 iSId)
@@ -401,6 +433,19 @@ void ServiceListHandler::_fill_table_view_from_db()
   header->setSectionResizeMode(ServiceDB::CI_Service, QHeaderView::Stretch);
 
   emit signal_list_reloaded();
+}
+
+// Used if the shown entry should stay where it is (e.g. after a click onto a star), not jumping to the current service
+void ServiceListHandler::_fill_table_view_from_db_keeping_scroll_pos()
+{
+  QScrollBar* const pVScrollBar = mpTableView->verticalScrollBar();
+  const i32 scrollPos = pVScrollBar->value();
+
+  _fill_table_view_from_db();
+
+  mpTableView->doItemsLayout(); // update the scroll bar range to the new content before restoring the position
+  pVScrollBar->setValue(scrollPos);
+  mpTableView->update();
 }
 
 void ServiceListHandler::update_view() const
@@ -607,6 +652,17 @@ void ServiceListHandler::_slot_selection_changed_with_fav(const QString& iChanne
 
   emit signal_selection_changed(iChannel, iServiceLabel, iSId);  // triggers an service change in radio.h
   emit signal_favorite_status(iIsFav); // this emit speeds up the FavButton setting, the other one is more important
+}
+
+void ServiceListHandler::_slot_favorite_clicked(const QString& iChannel, const u32 iSId, const bool iNewIsFav)
+{
+  mServiceDB.set_favorite(iChannel, iSId, iNewIsFav);
+  _fill_table_view_from_db_keeping_scroll_pos(); // the number of favorites is updated with signal_list_reloaded
+
+  if (iChannel == mChannelLast && iSId == mServiceIdLast)
+  {
+    emit signal_favorite_status(iNewIsFav); // keep the favorite button in sync
+  }
 }
 
 void ServiceListHandler::_sort_and_update_service_list(const i32 iIndex, const ServiceDB::ESortDir iSortDir)

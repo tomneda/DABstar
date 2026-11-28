@@ -45,6 +45,7 @@ protected:
   void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
   QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
   bool editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index) override;
+  bool helpEvent(QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option, const QModelIndex& index) override;
 
 private:
   const QPixmap mStarEmptyPixmap{":res/icons/starempty16.png"};   // draw a empty star icon for favorites
@@ -58,6 +59,7 @@ private:
 
 signals:
   void signal_selection_changed_with_fav(const QString& oChannel, const QString& oService, u32 oSId, bool oIsFav);
+  void signal_favorite_clicked(const QString& oChannel, u32 oSId, bool oNewIsFav); // click onto the star, the entry is not selected
 };
 
 class ServiceListHandler : public QObject
@@ -110,12 +112,14 @@ private:
   [[nodiscard]] bool _is_row_shown(const QAbstractItemModel* ipSrcModel, i32 iSrcRow) const;
 
   void _fill_table_view_from_db();
+  void _fill_table_view_from_db_keeping_scroll_pos();
   void _jump_to_list_entry_and_emit_fav_status(const i32 iSkipOffset = 0, const bool iCenterContent = false);
   [[nodiscard]] i32 _find_current_service_row(const QAbstractItemModel* ipModel) const; // returns -1 if not found
   void _sort_and_update_service_list(i32 iIndex, ServiceDB::ESortDir iSortDir);
 
 private slots:
   void _slot_selection_changed_with_fav(const QString& iChannel, const QString& iServiceLabel, u32 iSId, const bool iIsFav);
+  void _slot_favorite_clicked(const QString& iChannel, u32 iSId, bool iNewIsFav);
   void _slot_header_clicked(i32 iIndex);
 
 signals:

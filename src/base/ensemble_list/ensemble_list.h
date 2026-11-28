@@ -132,6 +132,7 @@ private slots:
   void _slot_handle_show_current_fid_or_ch_only(int iState);
   void _slot_handle_table_click(const QModelIndex& index);
   void _slot_handle_favorite_button();
+  void _slot_favorite_clicked_in_list(const EnsembleListDB::SUserDataKey& iKey, bool iNewIsFav);
   void _slot_handle_note_changed();
   void _slot_current_entry_changed(const EnsembleListDB::SUserDataKey& iKey);
   void _slot_entry_stats_changed(i32 iNrShown, const EnsembleListDB::SEntryCounts& iCounts);

@@ -38,6 +38,7 @@ protected:
   void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
   QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
   bool editorEvent(QEvent* event, QAbstractItemModel* model, const QStyleOptionViewItem& option, const QModelIndex& index) override;
+  bool helpEvent(QHelpEvent* event, QAbstractItemView* view, const QStyleOptionViewItem& option, const QModelIndex& index) override;
 
 private:
   const QPixmap mStarEmptyPixmap{":res/icons/starempty16.png"};   // draw a empty star icon for favorites
@@ -48,6 +49,7 @@ private:
 
 signals:
   void signal_selection_changed(const QString& oFIdOrCh);
+  void signal_favorite_clicked(const QString& oFIdOrCh, bool oNewIsFav); // click onto the star, the entry is not selected
 };
 
 class EnsembleListDbHandler : public QObject
@@ -77,7 +79,7 @@ public:
   void set_filter_text(const QString& iText);
   void set_sorting_to_FId_or_Ch(bool iRestoreSorting);
   [[nodiscard]] EnsembleListDB::SUserData get_user_data(const EnsembleListDB::SUserDataKey& iKey) const;
-  void set_favorite(const EnsembleListDB::SUserDataKey& iKey, bool iIsFav);
+  void set_favorite(const EnsembleListDB::SUserDataKey& iKey, bool iIsFav, bool iKeepScrollPos = false); // iKeepScrollPos: do not jump to the current entry
   void set_note(const EnsembleListDB::SUserDataKey& iKey, const QString& iNote);
 
 private:
@@ -103,10 +105,12 @@ private:
 
 private slots:
   void _slot_selection_changed(const QString& iFIdOrCh);
+  void _slot_favorite_clicked(const QString& iFIdOrCh, bool iNewIsFav);
   void _slot_header_clicked(i32 iIndex);
 
 signals:
   void signal_selection_changed(const QString& oFId);
   void signal_current_entry_changed(const EnsembleListDB::SUserDataKey& oKey); // the user data key of the highlighted (current) entry has changed (also its EId), invalid if none
+  void signal_favorite_clicked(const EnsembleListDB::SUserDataKey& oKey, bool oNewIsFav); // click onto the star of an entry with a valid user data key
   void signal_entry_stats_changed(i32 oNrShown, const EnsembleListDB::SEntryCounts& oCounts); // number of shown entries and counts of all entries
 };

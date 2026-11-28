@@ -93,6 +93,7 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   connect(ui->ledNote, &QLineEdit::editingFinished, this, &EnsembleList::_flush_note);
   connect(&mNoteSaveTimer, &QTimer::timeout, this, &EnsembleList::_flush_note);
   connect(mpDbHandler.get(), &EnsembleListDbHandler::signal_current_entry_changed, this, &EnsembleList::_slot_current_entry_changed);
+  connect(mpDbHandler.get(), &EnsembleListDbHandler::signal_favorite_clicked, this, &EnsembleList::_slot_favorite_clicked_in_list);
 
   mNoteSaveTimer.setSingleShot(true);
   mNoteSaveTimer.setInterval(cNoteSaveDelayMs);
@@ -822,7 +823,8 @@ const QString& EnsembleList::_list_mode_str(const QString& iTextDeviceMode, cons
 
 void EnsembleList::_slot_handle_table_click(const QModelIndex& index)
 {
-  if (!index.isValid())
+  // a click onto the star only toggles the favorite state (see _slot_favorite_clicked_in_list())
+  if (!index.isValid() || index.column() == EnsembleListDB::CI_Fav)
   {
     return;
   }
@@ -874,6 +876,23 @@ void EnsembleList::_slot_handle_favorite_button()
   mCurFavState = !mCurFavState;
   _set_favorite_button_style();
   mpDbHandler->set_favorite(mUserDataKey, mCurFavState);
+}
+
+void EnsembleList::_slot_favorite_clicked_in_list(const EnsembleListDB::SUserDataKey& iKey, const bool iNewIsFav)
+{
+  if (mIsScanning) // like the favorite button, which is disabled while scanning
+  {
+    return;
+  }
+
+  _flush_note();
+  mpDbHandler->set_favorite(iKey, iNewIsFav, true);
+
+  if (iKey == mUserDataKey) // keep the favorite button of the current entry in sync
+  {
+    mCurFavState = iNewIsFav;
+    _set_favorite_button_style();
+  }
 }
 
 void EnsembleList::_slot_current_entry_changed(const EnsembleListDB::SUserDataKey& iKey)
