@@ -14,8 +14,6 @@
 
 #include "dab_constants.h"
 #include "openfiledialog.h"
-#include "epgdec.h"
-#include "mot_spi_object.h"
 #include <QObject>
 #include <QTimer>
 #include <QString>
@@ -24,6 +22,7 @@
 #include <vector>
 
 class Configuration;
+class EpgManager;
 class QLabel;
 class QPushButton;
 class QPixmap;
@@ -65,7 +64,7 @@ public:
 
   // Called from DabRadio wrappers (not slots — invoked directly)
   void handle_mot_object(const QByteArray& iResult, const QString& iObjectName, i32 iContentType, bool iDirElement);
-  void save_epg_object(const SMotSpiObject& iObject) const; // saves EPG objects as XML file, if selected in the configuration
+  void save_epg_xmltv(const EpgManager& iEpgManager, u8 iEcc); // saves the EPG of the ensemble as XMLTV file, if selected in the configuration
   void trigger_mot_indicator();
 
 private:
@@ -77,7 +76,6 @@ private:
   OpenFileDialog* const mpOpenFileDialog;
 
   // Owned objects
-  QScopedPointer<CEPGDecoder> mpEpgHandler;
   QTimer mTimerMotReceived;
 
   // Path state (read from settings in init_paths())
@@ -90,6 +88,8 @@ private:
   QString mCurFIdOrChDescr;
   QString mCurEnsembleName;
   QString mCurServiceLabel;
+  QString mXmltvPathLast;       // path and hash of the last written XMLTV file, to write it only if it has changed
+  QByteArray mXmltvHashLast;
   bool mIsChannelRunning = false;
 
   // Counters

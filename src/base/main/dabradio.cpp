@@ -1422,7 +1422,6 @@ void DabRadio::slot_handle_spi_object(const SMotSpiObject& iObject) const
 {
   mpEpgManager->handle_spi_object(iObject);
   mpEpgCache->store(iObject);
-  mpEpgMotHandler->save_epg_object(iObject);
 }
 
 void DabRadio::slot_trigger_mot_indicator() const
@@ -1464,6 +1463,7 @@ void DabRadio::_initialize_epg()
   connect(mpEpgManager.get(), &EpgManager::signal_epg_changed, this, [this]()
   {
     _store_received_logos();
+    mpEpgMotHandler->save_epg_xmltv(*mpEpgManager, mChannelDesc.ecc_byte);
     mpServiceListHandler->update_view(); // new logos or programmes
     _update_now_playing();
 
@@ -1840,6 +1840,10 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(mpConfig->cbTiiCollisions, &QCheckBox::clicked, mpTiiManager.get(), &TiiManager::slot_handle_tii_collisions);
   connect(mpConfig->sbTiiSubId, &QSpinBox::valueChanged, mpTiiManager.get(), &TiiManager::slot_handle_tii_subid);
   connect(mpConfig->cmbMotObjectSaving5, qOverload<i32>(&QComboBox::activated), mpEpgMotHandler.get(), &EpgMotHandler::slot_handle_mot_saving_selector);
+  connect(mpConfig->cbSaveEpgXmltv, &QCheckBox::clicked, this, [this](bool)
+  {
+    mpEpgMotHandler->save_epg_xmltv(*mpEpgManager, mChannelDesc.ecc_byte); // write the current data directly if switched on
+  });
   connect(ui->btnDlText, &QPushButton::clicked, mpEpgMotHandler.get(), &EpgMotHandler::slot_handle_dl_text_button);
   connect(mpConfig.get(), &Configuration::signal_data_base_path_changed, mpEpgMotHandler.get(), &EpgMotHandler::slot_init_paths);
   connect(mpConfig->btnCheckForUpdate, &QPushButton::clicked, this, &DabRadio::slot_check_for_update);

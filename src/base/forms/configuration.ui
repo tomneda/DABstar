@@ -357,30 +357,13 @@
            </widget>
           </item>
           <item>
-           <widget class="QComboBox" name="cmbEpgObjectSaving5">
+           <widget class="QCheckBox" name="cbSaveEpgXmltv">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose whether EPG data should be saved&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Files can be saved in a single folder or in a directory tree.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the EPG as XMLTV file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The EPG of each ensemble is written as XMLTV file into the EPG folder and updated when new data are received. XMLTV can be read by other applications (e.g. Kodi, Tvheadend).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <item>
-             <property name="text">
-              <string>Do not save EPG objects</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Save EPG objects in the EPG base folder</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Save EPG obj. in a sub-folder &lt;ensemble&gt;</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Save EPG obj. in a sub-folder &lt;ens&gt;/&lt;service&gt;</string>
-             </property>
-            </item>
+            <property name="text">
+             <string>Save EPG as XMLTV file per ensemble</string>
+            </property>
            </widget>
           </item>
           <item>

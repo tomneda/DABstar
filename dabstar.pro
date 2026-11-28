@@ -142,7 +142,6 @@ INCLUDEPATH += \
     src/base/backend \
     src/base/backend/audio \
     src/base/backend/data \
-    src/base/backend/data/epg \
     src/base/backend/data/spi \
     src/base/backend/data/journaline \
     src/base/backend/data/mot \
@@ -222,7 +221,6 @@ HEADERS += \
     src/base/backend/data/pad_handler.h \
     src/base/backend/data/tdc_datahandler.h \
     src/base/backend/data/virtual_datahandler.h \
-    src/base/backend/data/epg/epgdec.h \
     src/base/backend/data/spi/spi_decoder.h \
     src/base/backend/data/spi/spi_types.h \
     src/base/backend/data/journaline/cpplog.h \
@@ -260,6 +258,7 @@ HEADERS += \
     src/base/main/epg_mot_handler.h \
     src/base/main/epg_manager.h \
     src/base/main/epg_cache.h \
+    src/base/main/epg_xmltv.h \
     src/base/main/gap_progress_bar.h \
     src/base/main/glob_enums.h \
     src/base/main/mot_content_types.h \
@@ -368,7 +367,6 @@ SOURCES += \
     src/base/backend/data/journaline_viewer.cpp \
     src/base/backend/data/pad_handler.cpp \
     src/base/backend/data/tdc_datahandler.cpp \
-    src/base/backend/data/epg/epgdec.cpp \
     src/base/backend/data/spi/spi_decoder.cpp \
     src/base/backend/data/journaline/crc_8_16.c \
     src/base/backend/data/journaline/dabdgdec_impl.c \
@@ -403,6 +401,7 @@ SOURCES += \
     src/base/main/epg_mot_handler.cpp \
     src/base/main/epg_manager.cpp \
     src/base/main/epg_cache.cpp \
+    src/base/main/epg_xmltv.cpp \
     src/base/main/main.cpp \
     src/base/main/mot_slide_progress.cpp \
     src/base/main/tii_manager.cpp \

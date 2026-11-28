@@ -65,3 +65,8 @@ add_executable(epg_cache_test epg_cache_test.cpp ${PROJECT_SOURCE_DIR}/src/base/
 target_include_directories(epg_cache_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(epg_cache_test PRIVATE Qt6::Core)
 add_test(NAME epg_cache_test COMMAND epg_cache_test)
+
+add_executable(epg_xmltv_test epg_xmltv_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_xmltv.cpp)
+target_include_directories(epg_xmltv_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(epg_xmltv_test PRIVATE Qt6::Core)
+add_test(NAME epg_xmltv_test COMMAND epg_xmltv_test)

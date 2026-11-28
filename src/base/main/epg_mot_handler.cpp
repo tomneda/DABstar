@@ -12,7 +12,8 @@
  */
 #include "epg_mot_handler.h"
 #include "configuration.h"
-#include "epgdec.h"
+#include "epg_manager.h"
+#include "epg_xmltv.h"
 #include "mot_content_types.h"
 #include "setting_helper.h"
 #include "gui_helpers.h"
@@ -26,8 +27,19 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QSaveFile>
 
 Q_LOGGING_CATEGORY(sLogEpgMot, "EpgMot", QtInfoMsg)
+
+namespace
+{
+// replaces invalid file path characters (and white spaces)
+QString to_path_element(const QString& iName)
+{
+  static const QRegularExpression regex(R"([<>:\"/\\|?*\s])");
+  return iName.trimmed().replace(regex, "-");
+}
+}
 
 EpgMotHandler::EpgMotHandler(const SResourceConfig& iCfg, QObject* ipParent)
   : QObject(ipParent)
@@ -42,8 +54,6 @@ EpgMotHandler::EpgMotHandler(const SResourceConfig& iCfg, QObject* ipParent)
   assert(mpBtnOpenPicFolder != nullptr);
   assert(mpBtnDlText != nullptr);
   assert(mpOpenFileDialog != nullptr);
-
-  mpEpgHandler.reset(new CEPGDecoder);
 
   set_dl_text_button_emphasized(false);
 
@@ -166,23 +176,65 @@ void EpgMotHandler::_slot_mot_timer_timeout()
   emit signal_mot_indicator(false);
 }
 
-void EpgMotHandler::save_epg_object(const SMotSpiObject& iObject) const
+// Writes one XMLTV file per ensemble into the EPG folder, played files get an own file (with the FId in the name).
+// The file is only written if its content has changed.
+void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc)
 {
-  if (mEpgPath.isEmpty() || mpConfig->cmbEpgObjectSaving5->currentIndex() <= 0)
+  if (mEpgPath.isEmpty() || !mpConfig->cbSaveEpgXmltv->isChecked() || !iEpgManager.has_data())
   {
     return;
   }
 
-  if (getContentBaseType(static_cast<MOTContentType>(iObject.contentType)) != MOTBaseTypeApplication || iObject.isCompressed || iObject.body.isEmpty())
+  const QString ensembleName = to_path_element(mCurEnsembleName);
+
+  if (ensembleName.isEmpty())
   {
     return;
   }
 
-  const std::vector<u8> epgData(iObject.body.begin(), iObject.body.end());
-  const QString name = (iObject.contentName.isEmpty() ? QString("epg_file") : iObject.contentName);
-  const i32 dirLevel = mpConfig->cmbEpgObjectSaving5->currentIndex() - 1;
-  const QString path = _generate_file_path(mEpgPath, name, dirLevel);
-  mpEpgHandler->decode(epgData, QDir::toNativeSeparators(path));
+  std::vector<EpgXmltv::SChannel> channels;
+
+  for (const u32 SId : iEpgManager.get_service_ids())
+  {
+    EpgXmltv::SChannel channel;
+    channel.id = EpgXmltv::channel_id(iEcc, SId);
+    channel.displayNames.push_back(iEpgManager.get_service_label(SId));
+
+    if (const EpgManager::SService* const pService = iEpgManager.get_service(SId); pService != nullptr)
+    {
+      const QString name = pService->names.best();
+      if (!name.isEmpty() && name != channel.displayNames.front())
+      {
+        channel.displayNames.push_back(name);
+      }
+    }
+
+    channel.programmes = iEpgManager.get_programmes(SId);
+    channels.emplace_back(std::move(channel));
+  }
+
+  const QByteArray data = EpgXmltv::create(channels, mCurEnsembleName.trimmed());
+  const QByteArray hash = QCryptographicHash::hash(data, QCryptographicHash::Sha1);
+  const QString fileName = ensembleName + (mCurFIdOrChDescr.startsWith("FId_") ? "_" + mCurFIdOrChDescr : QString()) + ".xml";
+  const QString path = QDir::toNativeSeparators(mEpgPath + fileName);
+
+  if (path == mXmltvPathLast && hash == mXmltvHashLast)
+  {
+    return;
+  }
+
+  _create_directory(path, true);
+  QSaveFile file(path);
+
+  if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
+  {
+    qCCritical(sLogEpgMot, "save_epg_xmltv(): cannot write file %s", path.toUtf8().data());
+    return;
+  }
+
+  qCDebug(sLogEpgMot, "save_epg_xmltv(): written file %s", path.toUtf8().data());
+  mXmltvPathLast = path;
+  mXmltvHashLast = hash;
 }
 
 void EpgMotHandler::_save_mot_text(const QByteArray& iResult, const i32 /*iContentType*/, const QString& /*iName*/) const
@@ -342,10 +394,9 @@ QString EpgMotHandler::_generate_unique_file_path_from_hash(const QString& iBase
 
 QString EpgMotHandler::_generate_file_path(const QString& iBasePath, const QString& iFileName, const i32 iDirLevel) const
 {
-  static const QRegularExpression regex(R"([<>:\"/\\|?*\s])"); // remove invalid file path characters
 
-  const QString pathEnsemble = mCurEnsembleName.trimmed().replace(regex, "-");
-  const QString pathService = mCurServiceLabel.trimmed().replace(regex, "-");
+  const QString pathEnsemble = to_path_element(mCurEnsembleName);
+  const QString pathService = to_path_element(mCurServiceLabel);
   const QString filename = pathEnsemble + "_" + pathService + "_" + iFileName;
 
   QString path = iBasePath;

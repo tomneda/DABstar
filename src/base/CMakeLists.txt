@@ -120,6 +120,7 @@ set(${baseLibName}_HDRS
         main/epg_mot_handler.h
         main/epg_manager.h
         main/epg_cache.h
+        main/epg_xmltv.h
         main/tii_manager.h
         main/gap_progress_bar.h
         main/dab_channel_desc.h
@@ -171,7 +172,6 @@ set(${baseLibName}_HDRS
         backend/data/journaline/dabdgdec_impl.h
         backend/data/journaline/newsobject.h
         backend/data/journaline/NML.h
-        backend/data/epg/epgdec.h
         backend/data/spi/spi_decoder.h
         backend/data/spi/spi_types.h
         backend/data/virtual_datahandler.h
@@ -246,6 +246,7 @@ set(${baseLibName}_SRCS
         main/epg_mot_handler.cpp
         main/epg_manager.cpp
         main/epg_cache.cpp
+        main/epg_xmltv.cpp
         main/tii_manager.cpp
         main/dabradio_el.cpp
         main/dabradio_ctrl.cpp
@@ -294,7 +295,6 @@ set(${baseLibName}_SRCS
         backend/data/journaline/newsobject.cpp
         backend/data/journaline/NML.cpp
         backend/data/spi/spi_decoder.cpp
-        backend/data/epg/epgdec.cpp
         backend/data/tdc_datahandler.cpp
         backend/data/pad_handler.cpp
         backend/data/mot/mot_handler.cpp
@@ -380,7 +380,6 @@ target_include_directories(${baseLibName}
         backend/data/journaline
         backend/data/mot
         backend/data/spi
-        backend/data/epg
         support
         support/tii_library
         support/viterbi_spiral

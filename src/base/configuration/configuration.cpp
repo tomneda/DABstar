@@ -69,7 +69,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::cbUseUtcTime.register_widget_and_update_ui_from_setting(cbUseUtcTime, 0);
   Settings::Config::cbAlwaysOnTop.register_widget_and_update_ui_from_setting(cbAlwaysOnTop, 0);
   Settings::Config::cmbMotObjectSaving5.register_widget_and_update_ui_from_setting(cmbMotObjectSaving5, "");
-  Settings::Config::cmbEpgObjectSaving5.register_widget_and_update_ui_from_setting(cmbEpgObjectSaving5, "");
+  Settings::Config::cbSaveEpgXmltv.register_widget_and_update_ui_from_setting(cbSaveEpgXmltv, 0);
   Settings::Config::cbUseDcAvoidance.register_widget_and_update_ui_from_setting(cbUseDcAvoidance, 0);
   Settings::Config::cbDoDcCorrOnly.register_widget_and_update_ui_from_setting(cbDoDcCorrOnly, 0);
   Settings::Config::cbDoDcAndIqCorr.register_widget_and_update_ui_from_setting(cbDoDcAndIqCorr, 0);
@@ -108,7 +108,6 @@ Configuration::Configuration(DabRadio* ipRI) :
   cmbSoundOutput->setStyleSheet(get_combo_style_sheet(0xB87828));        // amber  — audio output
   cmbSoftBitGen->setStyleSheet(get_combo_style_sheet(0x5060A0));         // indigo — decoding algorithm
   cmbMotObjectSaving5->setStyleSheet(get_combo_style_sheet(0x4A7898));   // steel blue — MOT saving
-  cmbEpgObjectSaving5->setStyleSheet(get_combo_style_sheet(0x408870));   // teal — EPG saving
 }
 
 void Configuration::save_position_and_config()
