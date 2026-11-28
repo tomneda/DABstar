@@ -56,8 +56,8 @@
 #include "gui_helpers.h"
 #include "dab_database.h"
 #include "logo_cache.h"
+#include "app_paths.h"
 #include <QApplication>
-#include <QStandardPaths>
 #include <QPainter>
 #include <QDir>
 #include <QFileInfo>
@@ -127,7 +127,7 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   Settings::Main::cmbFileEndAction.register_widget_and_update_ui_from_setting(ui->cmbFileEndAction, "Loop");
 
   mpServiceListHandler.reset(new ServiceListHandler(iDabDatabase, ui->tblServiceList));
-  mpLogoCache = std::make_unique<LogoCache>(QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).filePath("station_logos"));
+  mpLogoCache = std::make_unique<LogoCache>(QDir(get_app_cache_dir()).filePath("station_logos"));
   mpServiceListHandler->set_logo_provider([this](const u8 iEcc, const u32 iSId) { return mpLogoCache->get(iEcc, iSId); });
   mpServiceListHandler->set_programme_provider([this](const u32 iSId) { return _get_current_programme_text(iSId); });
   mpTechDataWidget.reset(new TechData(this, mpTechDataBuffer));
@@ -1450,7 +1450,7 @@ void DabRadio::_initialize_epg()
   qRegisterMetaType<SMotSpiObject>();
 
   mpEpgManager.reset(new EpgManager(this));
-  mpEpgCache = std::make_unique<EpgCache>(QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).filePath("epg_cache"));
+  mpEpgCache = std::make_unique<EpgCache>(QDir(get_app_cache_dir()).filePath("epg_cache"));
   connect(mpEpgManager.get(), &EpgManager::signal_epg_available, this, [this](const bool iAvailable)
   {
     _enable_epg_button(iAvailable);

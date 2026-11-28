@@ -174,6 +174,7 @@ INCLUDEPATH += \
 
 # --- src/common ---
 HEADERS += \
+    src/common/app_paths.h \
     src/common/dab_constants.h \
     src/common/device_handler_if.h \
     src/common/device_selector_if.h \

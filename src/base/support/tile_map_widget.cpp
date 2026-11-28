@@ -11,6 +11,7 @@
  * Foundation, Inc. 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "tile_map_widget.h"
+#include "app_paths.h"
 #include <QDateTime>
 #include <QDir>
 #include <QHelpEvent>
@@ -20,7 +21,6 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPainter>
-#include <QStandardPaths>
 #include <QToolButton>
 #include <QToolTip>
 #include <QUrl>
@@ -49,7 +49,7 @@ TileMapWidget::TileMapWidget(QWidget* const ipParent)
   setFocusPolicy(Qt::WheelFocus);
 
   mpNetMgr = new QNetworkAccessManager(this);
-  const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+  const QString cacheDir = get_app_cache_dir();
   if (!cacheDir.isEmpty())
   {
     auto* const pDiskCache = new QNetworkDiskCache(mpNetMgr);
