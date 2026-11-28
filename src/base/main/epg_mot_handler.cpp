@@ -177,9 +177,10 @@ void EpgMotHandler::_slot_mot_timer_timeout()
   emit signal_mot_indicator(false);
 }
 
-// Writes one XMLTV file per ensemble into the EPG folder, played files get an own file (with the FId in the name).
+// Writes one XMLTV file per ensemble into the EPG folder. Besides the ensemble name, the file name contains the ECC and EId
+// for the live reception (ensemble names are not unique) or the FId for played files.
 // The file is only written if its content has changed.
-void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc)
+void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc, const u16 iEId)
 {
   if (mEpgPath.isEmpty() || !mpConfig->cbSaveEpgXmltv->isChecked() || !iEpgManager.has_data())
   {
@@ -216,7 +217,16 @@ void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc)
 
   const QByteArray data = EpgXmltv::create(channels, mCurEnsembleName.trimmed());
   const QByteArray hash = QCryptographicHash::hash(data, QCryptographicHash::Sha1);
-  const QString fileName = ensembleName + (mCurFIdOrChDescr.startsWith("FId_") ? "_" + mCurFIdOrChDescr : QString()) + ".xml";
+  const bool isFile = mCurFIdOrChDescr.startsWith("FId_");
+
+  if (!isFile && iEId == 0)
+  {
+    return;
+  }
+
+  const QString fileName = ensembleName + "_"
+                         + (isFile ? mCurFIdOrChDescr : QSL("%1_%2").arg(iEcc, 2, 16, QChar('0')).arg(iEId, 4, 16, QChar('0')))
+                         + ".xml";
   const QString path = QDir::toNativeSeparators(mEpgPath + fileName);
 
   if (path == mXmltvPathLast && hash == mXmltvHashLast)

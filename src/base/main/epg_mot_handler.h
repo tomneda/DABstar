@@ -64,7 +64,7 @@ public:
 
   // Called from DabRadio wrappers (not slots — invoked directly)
   void handle_mot_object(const QByteArray& iResult, const QString& iObjectName, i32 iContentType, bool iDirElement);
-  void save_epg_xmltv(const EpgManager& iEpgManager, u8 iEcc); // saves the EPG of the ensemble as XMLTV file, if selected in the configuration
+  void save_epg_xmltv(const EpgManager& iEpgManager, u8 iEcc, u16 iEId); // saves the EPG of the ensemble as XMLTV file, if selected in the configuration
   void trigger_mot_indicator();
 
 private:
