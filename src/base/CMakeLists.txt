@@ -119,6 +119,7 @@ set(${baseLibName}_HDRS
         main/audio_manager.h
         main/epg_mot_handler.h
         main/epg_manager.h
+        main/epg_cache.h
         main/tii_manager.h
         main/gap_progress_bar.h
         main/dab_channel_desc.h
@@ -244,6 +245,7 @@ set(${baseLibName}_SRCS
         main/audio_manager.cpp
         main/epg_mot_handler.cpp
         main/epg_manager.cpp
+        main/epg_cache.cpp
         main/tii_manager.cpp
         main/dabradio_el.cpp
         main/dabradio_ctrl.cpp

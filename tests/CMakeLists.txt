@@ -60,3 +60,8 @@ add_executable(elided_label_test elided_label_test.cpp ${PROJECT_SOURCE_DIR}/src
 target_include_directories(elided_label_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(elided_label_test PRIVATE Qt6::Widgets)
 add_test(NAME elided_label_test COMMAND elided_label_test)
+
+add_executable(epg_cache_test epg_cache_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_cache.cpp)
+target_include_directories(epg_cache_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(epg_cache_test PRIVATE Qt6::Core)
+add_test(NAME epg_cache_test COMMAND epg_cache_test)

@@ -37,6 +37,7 @@
 #include "setting_helper.h"
 #include "qt_compat.h"
 #include "epg_manager.h"
+#include "epg_cache.h"
 #include "epg_viewer.h"
 #include "map_viewer.h"
 #include "updatechecker.h"
@@ -1085,6 +1086,7 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
   {
     if (!mIsScanning) // ioChannelDesc.SId_next is invalid while scanning
     {
+      _load_epg_cache(); // before the EPG services start, so the received objects replace the cached ones
       _start_epg_services();
 
       // u32 sId = mChannelDesc.get_sId_next();
@@ -1214,6 +1216,33 @@ void DabRadio::_start_epg_services()
     mpDabProcessor->set_data_channel(pd, mpDataBuffer, EProcessFlag::Global);
     mCurGlobalServiceVec.emplace_back(pd);
   }
+}
+
+// Gives the cached SPI (EPG) objects of the ensemble to the EpgManager and stores the received objects from now on for it.
+// Recordings are not cached, as their data would mix up with the data of the live reception.
+void DabRadio::_load_epg_cache()
+{
+  if (mIsFileMode || mIsEtiMode || mChannelDesc.Eid == 0)
+  {
+    return;
+  }
+
+  const u8 ecc = mChannelDesc.ecc_byte;
+  const u16 eId = (u16)mChannelDesc.Eid;
+
+  if (mpEpgCache->is_open_for(ecc, eId))
+  {
+    return;
+  }
+
+  const std::vector<SMotSpiObject> objects = mpEpgCache->open_ensemble(ecc, eId);
+
+  for (const auto& object : objects)
+  {
+    mpEpgManager->handle_spi_object(object);
+  }
+
+  qCInfo(sLogDabRadio).nospace() << "Loaded " << objects.size() << " cached EPG objects of ensemble " << Qt::hex << eId << " (ECC " << ecc << ")";
 }
 
 void DabRadio::_slot_handle_epg_button()
@@ -1397,6 +1426,7 @@ void DabRadio::slot_handle_mot_object(const QByteArray& iResult, const QString& 
 void DabRadio::slot_handle_spi_object(const SMotSpiObject& iObject) const
 {
   mpEpgManager->handle_spi_object(iObject);
+  mpEpgCache->store(iObject);
   mpEpgMotHandler->save_epg_object(iObject);
 }
 
@@ -1425,6 +1455,7 @@ void DabRadio::_initialize_epg()
   qRegisterMetaType<SMotSpiObject>();
 
   mpEpgManager.reset(new EpgManager(this));
+  mpEpgCache = std::make_unique<EpgCache>(QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).filePath("epg_cache"));
   connect(mpEpgManager.get(), &EpgManager::signal_epg_available, this, [this](const bool iAvailable)
   {
     _enable_epg_button(iAvailable);

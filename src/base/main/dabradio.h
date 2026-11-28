@@ -65,6 +65,7 @@ class Configuration;
 class QSettings;
 class Qt_Audio;
 class EpgManager;
+class EpgCache;
 class EpgViewer;
 class ServiceListHandler;
 class LogoCache;
@@ -217,6 +218,7 @@ private:
   QScopedPointer<ItuTables> mpItuTables;
   QScopedPointer<DabProcessor> mpDabProcessor;
   QScopedPointer<EpgManager> mpEpgManager;
+  std::unique_ptr<EpgCache> mpEpgCache; // received SPI (EPG) objects of all ensembles
   QScopedPointer<EpgViewer> mpEpgViewer;
   QScopedPointer<ServiceListHandler> mpServiceListHandler;
   std::unique_ptr<LogoCache> mpLogoCache; // station logos of all services (received via SPI)
@@ -423,6 +425,7 @@ private:
   void _initialize_tii_manager();
   void _initialize_epg();
   void _start_epg_services();
+  void _load_epg_cache();
   void _initialize_version_and_copyright_info();
   void _show_copyright_window();
   void _initialize_and_start_timers();
