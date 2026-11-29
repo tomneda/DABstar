@@ -88,7 +88,7 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   connect(ui->cbShowELValidSignals, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
   connect(ui->cbShowELNoSignals, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
   connect(ui->ledFilterInList, &QLineEdit::textChanged, this, &EnsembleList::_slot_handle_filter_text_changed);
-  connect(ui->btnToggleFavorite, &QPushButton::clicked, this, &EnsembleList::_slot_handle_favorite_button);
+  connect(ui->btnTargetEntry, &QPushButton::clicked, this, &EnsembleList::_slot_handle_target_entry_button);
   connect(ui->ledNote, &QLineEdit::textEdited, this, &EnsembleList::_slot_handle_note_changed); // only user edits (also the clear button), not setText()
   connect(ui->ledNote, &QLineEdit::editingFinished, this, &EnsembleList::_flush_note);
   connect(&mNoteSaveTimer, &QTimer::timeout, this, &EnsembleList::_flush_note);
@@ -97,8 +97,11 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
 
   mNoteSaveTimer.setSingleShot(true);
   mNoteSaveTimer.setInterval(cNoteSaveDelayMs);
-  ui->btnToggleFavorite->setStyleSheet(get_bg_style_sheet(0x6464FF, fg));
-  _set_favorite_button_style();
+  // same style as the target button above the service list
+  ui->btnTargetEntry->setStyleSheet(QSL("QPushButton { background-color: #2a2e36; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
+                                        "QPushButton:hover { border-color: #6c9bd2; }"));
+  ui->btnTargetEntry->setFocusPolicy(Qt::NoFocus);
+  ui->btnTargetEntry->setIconSize(QSize(14, 14));
   ui->containerUserData->setEnabled(false); // until an entry is selected
 
   Settings::EnsembleList::cbShowELNoSignals.register_widget_and_update_ui_from_setting(ui->cbShowELNoSignals, 2);
@@ -839,13 +842,6 @@ void EnsembleList::_slot_handle_table_click(const QModelIndex& index)
   _signal_fid_or_ch_from_table_index(index.row());
 }
 
-void EnsembleList::_set_favorite_button_style() const
-{
-  ui->btnToggleFavorite->setIcon(QIcon(mCurFavState ? ":res/icons/starfilled24.png" : ":res/icons/starempty24.png"));
-  ui->btnToggleFavorite->setIconSize(QSize(24, 24));
-  ui->btnToggleFavorite->setFixedSize(QSize(32, 32));
-}
-
 void EnsembleList::_flush_note()
 {
   mNoteSaveTimer.stop();
@@ -865,34 +861,20 @@ void EnsembleList::_slot_handle_note_changed()
   mNoteSaveTimer.start(); // restarts the timer, so the note is stored after typing stops
 }
 
-void EnsembleList::_slot_handle_favorite_button()
+void EnsembleList::_slot_handle_target_entry_button() const
 {
-  if (!mUserDataKey.is_valid())
-  {
-    return;
-  }
-
-  _flush_note();
-  mCurFavState = !mCurFavState;
-  _set_favorite_button_style();
-  mpDbHandler->set_favorite(mUserDataKey, mCurFavState);
+  mpDbHandler->jump_entries(0); // scroll the current entry to the center of the list
 }
 
 void EnsembleList::_slot_favorite_clicked_in_list(const EnsembleListDB::SUserDataKey& iKey, const bool iNewIsFav)
 {
-  if (mIsScanning) // like the favorite button, which is disabled while scanning
+  if (mIsScanning) // like the note, which is disabled while scanning
   {
     return;
   }
 
   _flush_note();
   mpDbHandler->set_favorite(iKey, iNewIsFav, true);
-
-  if (iKey == mUserDataKey) // keep the favorite button of the current entry in sync
-  {
-    mCurFavState = iNewIsFav;
-    _set_favorite_button_style();
-  }
 }
 
 void EnsembleList::_slot_current_entry_changed(const EnsembleListDB::SUserDataKey& iKey)
@@ -905,8 +887,6 @@ void EnsembleList::_slot_current_entry_changed(const EnsembleListDB::SUserDataKe
   ui->ledNote->setText(userData.note); // no QSignalBlocker here, it would suppress the update of the clear button visibility
   ui->ledNote->setCursorPosition(0);
 
-  mCurFavState = userData.isFav;
-  _set_favorite_button_style();
   ui->containerUserData->setEnabled(!mIsScanning && iKey.is_valid());
 }
 

@@ -35,13 +35,6 @@
          <number>0</number>
         </property>
         <item>
-         <widget class="QPushButton" name="btnToggleFavorite">
-          <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Toggle the current ensemble entry as a favourite&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The favourite state is shown in the first column of the list.&lt;/p&gt;&lt;p&gt;The favourites and notes are stored separately and are kept when the database is reset or the entries are rescanned.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-          </property>
-         </widget>
-        </item>
-        <item>
          <widget class="QLabel" name="lblNote">
           <property name="text">
            <string>Note:</string>
@@ -176,6 +169,17 @@
         </property>
         <property name="placeholderText">
          <string>Filter entries...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnTargetEntry">
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Scroll the ensemble list to show the current entry in the center&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resources.qrc">
+          <normaloff>:/res/icons/target.svg</normaloff>:/res/icons/target.svg</iconset>
         </property>
        </widget>
       </item>
@@ -410,6 +414,8 @@
    </item>
   </layout>
  </widget>
- <resources/>
+ <resources>
+  <include location="../../../resources.qrc"/>
+ </resources>
  <connections/>
 </ui>

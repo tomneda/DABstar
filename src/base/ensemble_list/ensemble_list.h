@@ -89,8 +89,7 @@ private:
   EnsembleListDB::SDataFilter mDataFilter{};
   QString mFIdOrChClickOnList; // FId/channel clicked without known SId, waits for the first SId to replay (not empty if active)
   bool mIsDeviceAvailable = false;
-  EnsembleListDB::SUserDataKey mUserDataKey; // key of the entry whose favorite state and note are shown (invalid if none)
-  bool mCurFavState = false;
+  EnsembleListDB::SUserDataKey mUserDataKey; // key of the entry whose note is shown (invalid if none)
   bool mNoteChanged = false; // the note was edited but not stored yet
   QTimer mNoteSaveTimer;
 
@@ -113,7 +112,6 @@ private:
   void _update_scan_button_state() const;
   void _stop_scan_process();
   void _flush_note();
-  void _set_favorite_button_style() const;
   static void _setup_filter_chip(QCheckBox* ipCheckBox, const QColor& iCheckedColor, const QColor& iBorderColor);
 
 public slots:
@@ -131,7 +129,7 @@ private slots:
   void _slot_handle_filter_text_changed(const QString& iText);
   void _slot_handle_show_current_fid_or_ch_only(int iState);
   void _slot_handle_table_click(const QModelIndex& index);
-  void _slot_handle_favorite_button();
+  void _slot_handle_target_entry_button() const;
   void _slot_favorite_clicked_in_list(const EnsembleListDB::SUserDataKey& iKey, bool iNewIsFav);
   void _slot_handle_note_changed();
   void _slot_current_entry_changed(const EnsembleListDB::SUserDataKey& iKey);
