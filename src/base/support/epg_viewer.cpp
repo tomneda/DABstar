@@ -284,15 +284,18 @@ void EpgViewer::_update_day_bar()
     mpDayBar->removeTab(0);
   }
 
+  // "Today" and "Tomorrow" refer to the system time, as the ensemble time of an older recording is not the current day
+  const QDate systemToday = _to_display_time(QDateTime::currentDateTimeUtc()).date();
+
   for (usize i = 0; i < mDays.size(); ++i)
   {
     const QDate& day = mDays[i];
     QString text = QLocale().toString(day, "ddd dd.MM.");
-    if (day == today)
+    if (day == systemToday)
     {
       text = "Today";
     }
-    else if (day == today.addDays(1))
+    else if (day == systemToday.addDays(1))
     {
       text = "Tomorrow";
     }
