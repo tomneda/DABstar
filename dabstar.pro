@@ -318,6 +318,7 @@ HEADERS += \
     src/base/support/traffic_light.h \
     src/base/support/wav_writer.h \
     src/base/support/window_visibility_watcher.h \
+    src/base/support/file_drop_filter.h \
     src/base/support/tii_library/tii_codes.h \
     src/base/support/viterbi_spiral/viterbi_spiral.h \
     src/base/update/appversion.h \
@@ -460,6 +461,7 @@ SOURCES += \
     src/base/support/traffic_light.cpp \
     src/base/support/wav_writer.cpp \
     src/base/support/window_visibility_watcher.cpp \
+    src/base/support/file_drop_filter.cpp \
     src/base/support/tii_library/tii_codes.cpp \
     src/base/support/viterbi_spiral/viterbi_spiral.cpp \
     src/base/update/updatechecker.cpp \

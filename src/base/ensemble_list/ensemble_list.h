@@ -65,6 +65,7 @@ public:
   void init_after_connect();
   void set_show_current_fid_or_ch_only(bool iShowOnly); // like the check box, e.g. from the filter chips of the service list
   void set_device_available(bool iIsAvailable); // only relevant in device mode, the auto scan is possible only with a selected device
+  bool add_paths_and_play_first(const QStringList& iPaths); // file mode only, files like "Add a single file and play...", folders like "Add files in path", returns true if a file is played
 
 private:
   static constexpr u32 cBgColorAutoScanInactive = 0x4858C8;
@@ -101,6 +102,7 @@ private:
   void _setup_ui_regarding_list_mode() const;
   void _setup_ui_regarding_scan_mode(bool iScanMode) const;
   QString _add_file_to_file_scan_list(const QString& iFileName, i64 iMinFileSizeSample, i64 iMinFileSizeEti) const;
+  QString _add_files_in_folder(const QString& iPath) const; // recursive, returns the FId of the first valid file
   void _signal_fid_or_ch_from_table_index(i32 iRowIdx, u32 iSId = 0);
   void _add_channel_entries_to_db() const;
   QString _get_fid_or_ch_from_table_index(i32 iRowIdx) const;
@@ -142,6 +144,7 @@ signals:
   void signal_delete_unused_fid_or_ch(QStringList oFIds);
   void signal_entries_deleted(); // the services of deleted entries are deleted automatically, too
   void signal_show_current_fid_or_ch_only(bool oShow);
+  void signal_paths_dropped(const QStringList& oPaths); // local files or folders were dragged onto the ensemble list window
 };
 
  // Q_DECLARE_METATYPE(FilePlayer::SScanResult)

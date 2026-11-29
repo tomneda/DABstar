@@ -19,6 +19,7 @@
 #include "band_handler.h"
 #include "gui_helpers.h"
 #include "window_visibility_watcher.h"
+#include "file_drop_filter.h"
 #include "qt_compat.h"
 #include "openfiledialog.h"
 #include <QDir>
@@ -76,6 +77,8 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
       Settings::EnsembleList::varUiVisible.write(visible);
     }
   });
+  const auto* const pFileDropFilter = new FileDropFilter(&mFrame);
+  connect(pFileDropFilter, &FileDropFilter::signal_paths_dropped, this, &EnsembleList::signal_paths_dropped);
   connect(ui->btnResetDataBase, &QPushButton::clicked, this, &EnsembleList::_slot_handle_reset_data_base_button);
   connect(ui->btnRemoveFilesWithoutSignal, &QPushButton::clicked, this, &EnsembleList::_slot_handle_remove_invalid_entries_button);
   connect(ui->btnPathToScan, &QPushButton::clicked, this, &EnsembleList::_slot_handle_path_with_files_to_add_button);
@@ -660,36 +663,45 @@ void EnsembleList::_slot_handle_path_with_files_to_add_button()
 
 void EnsembleList::_slot_handle_add_files_in_path()
 {
-  const QString startPath = ui->ledPathToScan->text();
+  (void)_add_files_in_folder(ui->ledPathToScan->text());
+}
 
-  // check if startPath exists
-  const QFileInfo fileInfo(startPath);
+QString EnsembleList::_add_files_in_folder(const QString& iPath) const
+{
+  // check if iPath exists
+  const QFileInfo fileInfo(iPath);
   if (!fileInfo.exists() || !fileInfo.isDir())
   {
-    _log_to_result_display(ELogType::ERROR2, QSL("Path '%1' does not exist or is not a directory").arg(startPath));
-    return;
+    _log_to_result_display(ELogType::ERROR2, QSL("Path '%1' does not exist or is not a directory").arg(iPath));
+    return {};
   }
 
-  QDirIterator it(startPath, QDir::Files, QDirIterator::Subdirectories);
+  QDirIterator it(iPath, QDir::Files, QDirIterator::Subdirectories);
 
   const i64 minFileSizeSample = std::max((i64)ui->sbMinFileSizeMB->value() * 1024 * 1024, cMinFileSize);
   const i64 minFileSizeEti = std::max((i64)ui->sbMinFileSizeEtiMB->value() * 1024 * 1024, cMinFileSize);
   i32 fileCount = 0;
+  QString firstFId;
 
-  _log_to_result_display(ELogType::INFOACK, QSL("Adding files to list (may take a while) ..."));
+  _log_to_result_display(ELogType::INFOACK, QSL("Adding files of '%1' to list (may take a while) ...").arg(QDir::toNativeSeparators(iPath)));
 
   while (it.hasNext())
   {
     const QString filePath = it.next();
-    (void)_add_file_to_file_scan_list(filePath, minFileSizeSample, minFileSizeEti);
+    const QString fId = _add_file_to_file_scan_list(filePath, minFileSizeSample, minFileSizeEti);
+    if (firstFId.isEmpty())
+    {
+      firstFId = fId;
+    }
     constexpr i32 cMaxFileCount = 10000; // plausibility check to not throttle the system
     if (fileCount++ > cMaxFileCount)
     {
       _log_to_result_display(ELogType::ERROR2, QSL("File folder contains more than %1 files. Is the correct base directory chosen?").arg(cMaxFileCount));
-      return;
+      return firstFId;
     }
   }
   _log_to_result_display(ELogType::INFOACK, QSL("Added %1 files to list").arg(fileCount));
+  return firstFId;
 }
 
 void EnsembleList::_slot_handle_add_single_file()
@@ -701,15 +713,41 @@ void EnsembleList::_slot_handle_add_single_file()
 
   if (!selectedFileName.isEmpty())
   {
-    const QString fid = _add_file_to_file_scan_list(selectedFileName, cMinFileSize, cMinFileSize);
+    (void)add_paths_and_play_first({ selectedFileName });
+  }
+}
 
-    // start the new file immediately
-    if (!fid.isEmpty())
+bool EnsembleList::add_paths_and_play_first(const QStringList& iPaths)
+{
+  assert(mListMode == EListMode::PlayFromFiles);
+
+  if (mIsScanning)
+  {
+    _log_to_result_display(ELogType::WARN, QSL("Files cannot be added while scanning"));
+    return false;
+  }
+
+  QString fidToPlay;
+
+  for (const QString& path : iPaths)
+  {
+    const QString fid = (QFileInfo(path).isDir() ? _add_files_in_folder(path) : _add_file_to_file_scan_list(path, cMinFileSize, cMinFileSize));
+
+    if (fidToPlay.isEmpty())
     {
-      ui->cbShowSLCurChOnly->setChecked(true);
-      slot_select_fid_or_ch(fid, 0); // opens the filter if the new ("Not scanned") entry is hidden
+      fidToPlay = fid;
     }
   }
+
+  if (fidToPlay.isEmpty())
+  {
+    return false;
+  }
+
+  // start the first valid file immediately
+  ui->cbShowSLCurChOnly->setChecked(true);
+  slot_select_fid_or_ch(fidToPlay, 0); // opens the filter if the new ("Not scanned") entry is hidden
+  return true;
 }
 
 void EnsembleList::_update_remove_invalid_files_button_state() const

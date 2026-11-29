@@ -215,6 +215,7 @@ set(${baseLibName}_HDRS
         support/logo_cache.h
         support/indicator_button.h
         support/window_visibility_watcher.h
+        support/file_drop_filter.h
         scopes/iqdisplay.h
         scopes/carrier_display.h
         scopes/audio_display.h
@@ -337,6 +338,7 @@ set(${baseLibName}_SRCS
         support/logo_cache.cpp
         support/indicator_button.cpp
         support/window_visibility_watcher.cpp
+        support/file_drop_filter.cpp
         scopes/iqdisplay.cpp
         scopes/carrier_display.cpp
         scopes/audio_display.cpp

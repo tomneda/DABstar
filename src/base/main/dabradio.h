@@ -431,6 +431,7 @@ private:
   void _show_copyright_window();
   void _initialize_and_start_timers();
   void _initialize_device_selector(SChannelDescriptor& ioChannelDesc) const;
+  void _set_service_list_src(EServiceListSrc iServiceListSrc, bool iPlayPreset);
 
 protected:
   bool eventFilter(QObject* ipObj, QEvent* ipEvent) override;
@@ -538,6 +539,7 @@ private slots:
   void _slot_file_or_channel_to_play(const SIdentInfoEL& iIdentInfo);
   void _slot_start_stop_scan(bool iIsScanning);
   void _slot_service_list_src_change(int iIdClicked);
+  void _slot_handle_dropped_paths(const QStringList& iPaths);
   void _slot_show_current_fid_or_ch_only(bool iShowOnlyCurrentFIdOrCh) const;
 
   // State Updates and Timers
