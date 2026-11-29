@@ -12,10 +12,12 @@
  */
 #include "epg_viewer.h"
 #include "epg_manager.h"
+#include "gui_helpers.h"
 #include "setting_helper.h"
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QListWidget>
+#include <QPainter>
 #include <QSplitter>
 #include <QTabBar>
 #include <QTableWidget>
@@ -199,6 +201,10 @@ void EpgViewer::_update_service_list()
     {
       pItem->setIcon(QIcon(logo.scaled(cLogoSize, cLogoSize, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
     }
+    else // placeholder with the initials (like in the service list) as long as no logo is available
+    {
+      pItem->setIcon(QIcon(_create_logo_placeholder(pItem->text())));
+    }
 
     if (SId == mSelectedSId)
     {
@@ -206,6 +212,19 @@ void EpgViewer::_update_service_list()
       mpServiceList->setCurrentItem(pItem);
     }
   }
+}
+
+QPixmap EpgViewer::_create_logo_placeholder(const QString& iServiceLabel) const
+{
+  const f64 dpr = devicePixelRatioF();
+  QPixmap pixmap(QSize(cLogoSize, cLogoSize) * dpr);
+  pixmap.setDevicePixelRatio(dpr);
+  pixmap.fill(Qt::transparent);
+
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing);
+  draw_logo_placeholder(painter, QRect(0, 0, cLogoSize, cLogoSize), iServiceLabel, mpServiceList->font(), 5);
+  return pixmap;
 }
 
 void EpgViewer::_update_day_bar()

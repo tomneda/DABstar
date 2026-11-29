@@ -15,6 +15,7 @@
 #include "glob_defs.h"
 #include "spi_types.h"
 #include <QDate>
+#include <QPixmap>
 #include <QTimer>
 #include <QWidget>
 #include <vector>
@@ -68,6 +69,7 @@ private:
 
   [[nodiscard]] QDateTime _to_display_time(const QDateTime& iUtc) const;
   void _update_service_list();
+  QPixmap _create_logo_placeholder(const QString& iServiceLabel) const;
   void _update_day_bar();
   void _update_programme_table();
   void _update_highlight();
