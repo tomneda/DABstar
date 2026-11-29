@@ -12,6 +12,7 @@
  */
 
 #include "rs_decoding_meter.h"
+#include "qt_compat.h"
 #include <QPainter>
 #include <QPaintEvent>
 #include <QFontMetrics>
@@ -49,11 +50,11 @@ void RsDecodingMeter::set_values(const i32 iNumCodewords, const i32 iUncorrBefor
     mRateAfterPercent  = 100.0f * (f32)iUncorrAfter  / (f32)iNumCodewords;
   }
 
-  setToolTip(mBaseToolTip + QStringLiteral("<p>Last %1 superframes (%2 RS codewords):<br/>"
-                                           "- uncorrectable codewords after first pass: %3<br/>"
-                                           "- uncorrectable codewords after iterative decoding: %4<br/>"
-                                           "- superframes with errors after first pass: %5<br/>"
-                                           "- of these completely repaired: %6</p>")
+  setToolTip(mBaseToolTip + QSL("<p>Last %1 superframes (%2 RS codewords):<br/>"
+                                "- uncorrectable codewords after first pass: %3<br/>"
+                                "- uncorrectable codewords after iterative decoding: %4<br/>"
+                                "- superframes with errors after first pass: %5<br/>"
+                                "- of these completely repaired: %6</p>")
              .arg(iNumSuperFrames).arg(iNumCodewords).arg(iUncorrBefore).arg(iUncorrAfter).arg(iSfWithErrors).arg(iSfRepaired));
 
   mNoDataTimer.start();
@@ -74,7 +75,7 @@ void RsDecodingMeter::reset()
 QSize RsDecodingMeter::sizeHint() const
 {
   const QFontMetrics fm(font());
-  return { fm.horizontalAdvance(QStringLiteral("IT 88.8 %")) + 8, 2 * fm.height() + 2 };
+  return { fm.horizontalAdvance(QSL("IT 88.8 %")) + 8, 2 * fm.height() + 2 };
 }
 
 QSize RsDecodingMeter::minimumSizeHint() const
@@ -86,13 +87,13 @@ QString RsDecodingMeter::_format_rate(const f32 iRatePercent)
 {
   if (iRatePercent <= 0.0f)
   {
-    return QStringLiteral("0 %");
+    return QSL("0 %");
   }
   if (iRatePercent < 10.0f)
   {
-    return QString::number(iRatePercent, 'f', 1) + QStringLiteral(" %");
+    return QString::number(iRatePercent, 'f', 1) + QSL(" %");
   }
-  return QString::number(iRatePercent, 'f', 0) + QStringLiteral(" %");
+  return QString::number(iRatePercent, 'f', 0) + QSL(" %");
 }
 
 void RsDecodingMeter::_draw_line(QPainter& ioPainter, const QRect& iRect, const QString& iLabel, const QString& iValue, const QColor& iValueColor) const
@@ -118,13 +119,13 @@ void RsDecodingMeter::paintEvent(QPaintEvent* const /*ipEvent*/)
 
   if (!mValid)
   {
-    _draw_line(painter, topRect, QStringLiteral("RS"), QStringLiteral("-"), QColor(cColorNoData));
-    _draw_line(painter, bottomRect, QStringLiteral("IT"), QStringLiteral("-"), QColor(cColorNoData));
+    _draw_line(painter, topRect, QSL("RS"), QSL("-"), QColor(cColorNoData));
+    _draw_line(painter, bottomRect, QSL("IT"), QSL("-"), QColor(cColorNoData));
     return;
   }
 
   const QColor colorBefore(mRateBeforePercent > 0.0f ? cColorWarn : cColorOk);
   const QColor colorAfter(mRateAfterPercent > 0.0f ? cColorError : cColorOk);
-  _draw_line(painter, topRect, QStringLiteral("RS"), _format_rate(mRateBeforePercent), colorBefore);
-  _draw_line(painter, bottomRect, QStringLiteral("IT"), _format_rate(mRateAfterPercent), colorAfter);
+  _draw_line(painter, topRect, QSL("RS"), _format_rate(mRateBeforePercent), colorBefore);
+  _draw_line(painter, bottomRect, QSL("IT"), _format_rate(mRateAfterPercent), colorAfter);
 }

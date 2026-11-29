@@ -12,6 +12,7 @@
  */
 
 #include "loudness_meter.h"
+#include "qt_compat.h"
 #include <QPainter>
 #include <QPaintEvent>
 #include <QFontMetrics>
@@ -30,8 +31,8 @@ void LoudnessMeter::set_values(const f32 iLoudnessLufs, const f32 iCorrelation)
   mLoudnessLufs = iLoudnessLufs;
   mCorrelation = iCorrelation;
 
-  mLoudnessText = _is_loudness_valid() ? QString::number(mLoudnessLufs, 'f', 1) + QStringLiteral(" LUFS")
-                                       : QStringLiteral("- LUFS");
+  mLoudnessText = _is_loudness_valid() ? QString::number(mLoudnessLufs, 'f', 1) + QSL(" LUFS")
+                                       : QSL("- LUFS");
   update();
 }
 
@@ -51,7 +52,7 @@ QSize LoudnessMeter::sizeHint() const
 {
   const QFontMetrics fm(font());
   const QFontMetrics fmScale(_get_scale_font());
-  const i32 width = fm.horizontalAdvance(QStringLiteral("-88.8 LUFS")) + 6;
+  const i32 width = fm.horizontalAdvance(QSL("-88.8 LUFS")) + 6;
   return { width, fm.height() + cBarHeight + fmScale.height() + 2 };
 }
 
@@ -70,7 +71,7 @@ void LoudnessMeter::paintEvent(QPaintEvent* const /*ipEvent*/)
   const QFontMetrics fmScale(scaleFont);
   const i32 scaleH = fmScale.height();
   const i32 barTop = std::max(0, r.height() - scaleH - cBarHeight);
-  const i32 margin = (fmScale.horizontalAdvance(QStringLiteral("+1")) + 1) / 2;
+  const i32 margin = (fmScale.horizontalAdvance(QSL("+1")) + 1) / 2;
   const QRect textRect(r.left(), r.top(), r.width(), barTop);
   const QRect barRect(r.left() + margin, r.top() + barTop, std::max(1, r.width() - 2 * margin), cBarHeight);
 
@@ -117,7 +118,7 @@ void LoudnessMeter::paintEvent(QPaintEvent* const /*ipEvent*/)
     const i32 tw = fmScale.horizontalAdvance(iText);
     painter.drawText(toPixel(iVal) - tw / 2, textY, iText);
   };
-  drawLabel(-1.0f, QStringLiteral("-1"));
-  drawLabel(0.0f, QStringLiteral("0"));
-  drawLabel(1.0f, QStringLiteral("+1"));
+  drawLabel(-1.0f, QSL("-1"));
+  drawLabel(0.0f, QSL("0"));
+  drawLabel(1.0f, QSL("+1"));
 }
