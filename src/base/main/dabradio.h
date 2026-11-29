@@ -245,6 +245,8 @@ private:
 
   static constexpr u32 cRawDumpColor = 0x4A7898;
   static constexpr u32 cEtiDumpColor = 0x9A6A3A;
+  static constexpr u32 cEpgColor = 0xB89028;
+  static constexpr u32 cEpgOutdatedColor = 0xC03030;
 
   // Dump timers
   uint32_t mRawDumpTimer = 0;
@@ -379,7 +381,7 @@ private:
 
   // UI Controls and Styling
   void _set_level_meter_mode(ELevelMeterMode iMode, bool iStoreSetting = true);
-  void _enable_epg_button(const bool iEnable) const;
+  void _update_epg_button() const;
   void _update_epg_received_range_hint() const;
   enum class EMapButtonState { Off, On };
   void _set_map_button(EMapButtonState iMapButtonState) const;

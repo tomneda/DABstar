@@ -14,8 +14,8 @@
 #include "epg_manager.h"
 #include "gui_helpers.h"
 #include "setting_helper.h"
-#include <QHBoxLayout>
 #include <QHeaderView>
+#include <QLabel>
 #include <QListWidget>
 #include <QPainter>
 #include <QSplitter>
@@ -43,6 +43,11 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   setWindowTitle(PRJ_NAME " - EPG");
   setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
   setAttribute(Qt::WA_QuitOnClose, false);
+
+  mpOutdatedHint = new QLabel(this);
+  mpOutdatedHint->setWordWrap(true);
+  mpOutdatedHint->setStyleSheet("QLabel { background-color: #A03030; color: white; padding: 4px; border-radius: 3px; }");
+  mpOutdatedHint->setVisible(false);
 
   mpServiceList = new QListWidget(this);
   mpServiceList->setIconSize(QSize(cLogoSize, cLogoSize));
@@ -87,8 +92,9 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   mpSplitterH->setStretchFactor(1, 1);
   mpSplitterH->setChildrenCollapsible(false);
 
-  auto* const pLayout = new QHBoxLayout(this);
+  auto* const pLayout = new QVBoxLayout(this);
   pLayout->setContentsMargins(4, 4, 4, 4);
+  pLayout->addWidget(mpOutdatedHint);
   pLayout->addWidget(mpSplitterH);
 
   resize(900, 600);
@@ -157,6 +163,7 @@ void EpgViewer::slot_update()
   }
 
   mIsUpdating = true;
+  _update_outdated_hint();
   _update_service_list();
   _update_day_bar();
   _update_programme_table();
@@ -173,9 +180,30 @@ QDateTime EpgViewer::_to_display_time(const QDateTime& iUtc) const
   return iUtc.toTimeZone(QTimeZone::fromSecondsAheadOfUtc(mpEpgManager->get_lto_minutes() * 60));
 }
 
+void EpgViewer::_update_outdated_hint()
+{
+  const EpgManager::EData shownData = (mpEpgManager->has_outdated_data_only() ? EpgManager::EData::Outdated : EpgManager::EData::Current);
+  if (shownData != mShownData)
+  {
+    mShownData = shownData;
+    mSelectedDay = QDate();
+    mScrollToCurrent = true;
+  }
+
+  if (mShownData == EpgManager::EData::Current)
+  {
+    mpOutdatedHint->setVisible(false);
+    return;
+  }
+
+  mpOutdatedHint->setText(QString("No current programme information received, only outdated one (ensemble time %1). It is shown here for information.")
+                            .arg(_to_display_time(mpEpgManager->get_current_time()).toString("ddd dd.MM.yyyy hh:mm")));
+  mpOutdatedHint->setVisible(true);
+}
+
 void EpgViewer::_update_service_list()
 {
-  const std::vector<u32> SIds = mpEpgManager->get_service_ids();
+  const std::vector<u32> SIds = mpEpgManager->get_service_ids(mShownData);
 
   // keep the current selection if possible, else take the first service
   if (std::find(SIds.cbegin(), SIds.cend(), mSelectedSId) == SIds.cend())
@@ -230,7 +258,7 @@ QPixmap EpgViewer::_create_logo_placeholder(const QString& iServiceLabel) const
 
 void EpgViewer::_update_day_bar()
 {
-  mShownProgrammes = mpEpgManager->get_programmes(mSelectedSId);
+  mShownProgrammes = mpEpgManager->get_programmes(mSelectedSId, mShownData);
 
   mDays.clear();
   for (const auto& p : mShownProgrammes)

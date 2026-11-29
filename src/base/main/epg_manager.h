@@ -38,6 +38,12 @@ public:
     std::vector<QString> genres;
   };
 
+  enum class EData
+  {
+    Current, // programmes which are not outdated
+    Outdated // programmes ended longer ago (e.g. of an old recording), kept to be able to show them if no current ones are available
+  };
+
   struct SReceivedRange // of all received programmes, also of the outdated (discarded) ones
   {
     QDateTime firstStartUtc; // invalid if no programme with a time was received
@@ -53,12 +59,13 @@ public:
   void set_current_time(const QDateTime& iUtc, i32 iLtoMinutes);      // time and local time offset of the ensemble (from FIC)
 
   [[nodiscard]] bool has_data() const { return !mProgrammes.empty(); }
+  [[nodiscard]] bool has_outdated_data_only() const { return mProgrammes.empty() && !mOutdatedProgrammes.empty(); }
   [[nodiscard]] bool has_service_information() const { return !mServices.empty(); }
   [[nodiscard]] bool has_logos() const { return !mLogos.empty(); }
-  [[nodiscard]] std::vector<u32> get_service_ids() const; // services with programme data, sorted by label
+  [[nodiscard]] std::vector<u32> get_service_ids(EData iData = EData::Current) const; // services with programme data, sorted by label
   [[nodiscard]] QString get_service_label(u32 iSId) const;
   [[nodiscard]] const SService* get_service(u32 iSId) const;
-  [[nodiscard]] std::vector<Spi::SProgramme> get_programmes(u32 iSId) const; // sorted by start time
+  [[nodiscard]] std::vector<Spi::SProgramme> get_programmes(u32 iSId, EData iData = EData::Current) const; // sorted by start time
   [[nodiscard]] std::optional<Spi::SProgramme> get_current_programme(u32 iSId) const; // the programme running at the current time
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
   [[nodiscard]] QDateTime get_current_time() const; // UTC, of the ensemble if known, else of the system
@@ -67,7 +74,7 @@ public:
 
 signals:
   void signal_epg_changed();             // coalesced, so not each received object triggers an update
-  void signal_epg_available(bool oAvailable);
+  void signal_epg_available(bool oAvailable); // current or (only) outdated programmes are available
 
 private:
   static constexpr i32 cChangeNotifyDelayMs = 500;
@@ -76,7 +83,12 @@ private:
 
   SpiDecoder mDecoder;
   std::map<u32, SService> mServices;                              // SId -> service information
-  std::map<u32, std::map<qint64, Spi::SProgramme>> mProgrammes;   // SId -> (start time in s since epoch -> programme)
+  using TProgrammeMap = std::map<u32, std::map<qint64, Spi::SProgramme>>; // SId -> (start time in s since epoch -> programme)
+  static constexpr usize cMaxOutdatedProgrammes = 10'000;
+
+  TProgrammeMap mProgrammes;
+  TProgrammeMap mOutdatedProgrammes; // the pruned programmes
+  usize mNumOutdatedProgrammes = 0;
   std::map<QString, QByteArray> mLogos;                           // MOT ContentName -> picture data
   std::map<u32, QString> mServiceLabels;                          // SId -> service label from FIC
   QDateTime mCurrentTimeUtc;
@@ -92,6 +104,7 @@ private:
   void _update_received_range(const Spi::SProgramme& iProgramme);
   void _handle_logo(const SMotSpiObject& iObject);
   void _prune_old_programmes();
+  void _store_outdated_programme(u32 iSId, qint64 iStart, Spi::SProgramme&& iProgramme);
   void _notify_change();
   u32 _get_SId_from_name(const QString& iName) const;
   const QByteArray* _find_logo_data(const QString& iUrl) const;

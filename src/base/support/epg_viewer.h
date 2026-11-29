@@ -20,8 +20,10 @@
 #include <QWidget>
 #include <vector>
 
-class EpgManager;
+#include "epg_manager.h"
+
 class QListWidget;
+class QLabel;
 class QListWidgetItem;
 class QSplitter;
 class QTabBar;
@@ -52,6 +54,7 @@ private:
   static constexpr i32 cLogoSize = 32;
 
   const EpgManager* const mpEpgManager;
+  QLabel* mpOutdatedHint = nullptr;
   QListWidget* mpServiceList = nullptr;
   QTabBar* mpDayBar = nullptr;
   QTableWidget* mpProgrammeTable = nullptr;
@@ -66,8 +69,10 @@ private:
   std::vector<Spi::SProgramme> mShownProgrammes;
   bool mScrollToCurrent = true;
   bool mIsUpdating = false;
+  EpgManager::EData mShownData = EpgManager::EData::Current; // the outdated programmes are shown if no current ones are available
 
   [[nodiscard]] QDateTime _to_display_time(const QDateTime& iUtc) const;
+  void _update_outdated_hint();
   void _update_service_list();
   QPixmap _create_logo_placeholder(const QString& iServiceLabel) const;
   void _update_day_bar();

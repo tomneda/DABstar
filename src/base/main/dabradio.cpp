@@ -1455,7 +1455,7 @@ void DabRadio::_initialize_epg()
   mpEpgCache = std::make_unique<EpgCache>(QDir(get_app_cache_dir()).filePath("epg_cache"));
   connect(mpEpgManager.get(), &EpgManager::signal_epg_available, this, [this](const bool iAvailable)
   {
-    _enable_epg_button(iAvailable);
+    _update_epg_button();
 
     // no EPG data (e.g. after an ensemble change) -> close the viewer, it can be reopened with the button when new data arrive
     if (!iAvailable && mpEpgViewer != nullptr && mpEpgViewer->isVisible())

@@ -37,7 +37,7 @@ EpgManager::EpgManager(QObject* const ipParent)
   connect(&mChangeTimer, &QTimer::timeout, this, [this]()
   {
     emit signal_epg_changed();
-    emit signal_epg_available(has_data());
+    emit signal_epg_available(has_data() || has_outdated_data_only());
   });
 }
 
@@ -45,6 +45,8 @@ void EpgManager::clear()
 {
   mServices.clear();
   mProgrammes.clear();
+  mOutdatedProgrammes.clear();
+  mNumOutdatedProgrammes = 0;
   mLogos.clear();
   mServiceLabels.clear();
   mCurrentTimeUtc = QDateTime();
@@ -373,7 +375,8 @@ void EpgManager::_prune_old_programmes()
       const qint64 stop = it->first + std::max(it->second.durationSec, 0);
       if (stop < limit)
       {
-        it = programmeMap.erase(it);
+        auto node = programmeMap.extract(it++);
+        _store_outdated_programme(itSId->first, node.key(), std::move(node.mapped()));
       }
       else
       {
@@ -383,6 +386,29 @@ void EpgManager::_prune_old_programmes()
 
     itSId = (programmeMap.empty() ? mProgrammes.erase(itSId) : std::next(itSId));
   }
+}
+
+void EpgManager::_store_outdated_programme(const u32 iSId, const qint64 iStart, Spi::SProgramme&& iProgramme)
+{
+  auto& programmeMap = mOutdatedProgrammes[iSId];
+
+  if (const auto it = programmeMap.find(iStart); it != programmeMap.end())
+  {
+    it->second = std::move(iProgramme); // received again (the objects are repeated in the carousel)
+    return;
+  }
+
+  if (mNumOutdatedProgrammes >= cMaxOutdatedProgrammes)
+  {
+    if (programmeMap.empty())
+    {
+      mOutdatedProgrammes.erase(iSId);
+    }
+    return;
+  }
+
+  programmeMap.emplace(iStart, std::move(iProgramme));
+  ++mNumOutdatedProgrammes;
 }
 
 void EpgManager::_notify_change()
@@ -405,11 +431,12 @@ u32 EpgManager::_get_SId_from_name(const QString& iName) const
   return 0;
 }
 
-std::vector<u32> EpgManager::get_service_ids() const
+std::vector<u32> EpgManager::get_service_ids(const EData iData) const
 {
+  const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
   std::vector<u32> SIds;
-  SIds.reserve(mProgrammes.size());
-  for (const auto& [SId, programmes] : mProgrammes)
+  SIds.reserve(programmeMap.size());
+  for (const auto& [SId, programmes] : programmeMap)
   {
     SIds.push_back(SId);
   }
@@ -445,11 +472,12 @@ const EpgManager::SService* EpgManager::get_service(const u32 iSId) const
   return (it != mServices.end() ? &it->second : nullptr);
 }
 
-std::vector<Spi::SProgramme> EpgManager::get_programmes(const u32 iSId) const
+std::vector<Spi::SProgramme> EpgManager::get_programmes(const u32 iSId, const EData iData) const
 {
+  const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
   std::vector<Spi::SProgramme> programmes;
 
-  if (const auto it = mProgrammes.find(iSId); it != mProgrammes.end())
+  if (const auto it = programmeMap.find(iSId); it != programmeMap.end())
   {
     programmes.reserve(it->second.size());
     for (const auto& [start, programme] : it->second)

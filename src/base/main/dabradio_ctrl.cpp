@@ -177,7 +177,7 @@ void DabRadio::_stop_services(const bool iStopAlsoGlobServices)
 
   mpEpgMotHandler->show_pause_slide();
   _clean_screen(mStatusInfo);
-  _enable_epg_button(mpEpgManager->has_data()); // the EPG data of the ensemble are still valid
+  _update_epg_button(); // the EPG data of the ensemble are still valid
 }
 
 void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)

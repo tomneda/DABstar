@@ -232,7 +232,7 @@ void DabRadio::_initialize_ui_elements()
   ui->btnOpenSlsFolder->setStyleSheet(get_bg_style_sheet(0xDCB42D));   // gold     — slide (SLS) folder
   ui->btnMap->setStyleSheet(get_bg_style_sheet(0x45bb24));             // green    — transmitter map
   ui->btnToggleMeterMode->setStyleSheet(get_bg_style_sheet(0x5060A0)); // slate blue — meter mode toggle
-  ui->btnEpg->setStyleSheet(get_bg_style_sheet(0xB89028));             // amber    — EPG
+  ui->btnEpg->setStyleSheet(get_bg_style_sheet(cEpgColor));            // amber    — EPG (red if only outdated programmes are available)
   ui->btnJournaline->setStyleSheet(get_bg_style_sheet(0xD86A5A));      // coral    — Journaline
   ui->btnFilePlayPause->setStyleSheet(get_bg_style_sheet(0x3C9C64));   // jade     — file play/pause
   _set_dump_button_emphasized(ui->btnDumpRaw, false, cRawDumpColor);
@@ -600,9 +600,14 @@ void DabRadio::_initialize_ensemble_labels() const
   ui->lblEnsDetails->setFixedWidth(width);
 }
 
-void DabRadio::_enable_epg_button(const bool iEnable) const
+// The EPG button is enabled if programmes are available. It is red if only outdated programmes are available
+// (e.g. of an old recording), the viewer shows them then.
+void DabRadio::_update_epg_button() const
 {
-  ui->btnEpg->setEnabled(iEnable);
+  const bool outdatedOnly = mpEpgManager->has_outdated_data_only();
+  ui->btnEpg->setEnabled(mpEpgManager->has_data() || outdatedOnly);
+  ui->btnEpg->setStyleSheet(get_bg_style_sheet(outdatedOnly ? cEpgOutdatedColor : cEpgColor));
+  ui->btnEpg->setFixedSize(QSize(32, 32));
 }
 
 // Adds the time range of the received programmes to the tooltips of the EPG indicator and button. So it can be seen why
@@ -621,7 +626,7 @@ void DabRadio::_update_epg_received_range_hint() const
                                                     range.lastStopUtc.toOffsetFromUtc(ltoSec).toString(format));
     if (!mpEpgManager->has_data() && range.lastStopUtc < now)
     {
-      hint += QSL("<br><b>All received programmes are outdated</b> (ensemble time %1), so none are shown.").arg(now.toOffsetFromUtc(ltoSec).toString(format));
+      hint += QSL("<br><b>All received programmes are outdated</b> (ensemble time %1).").arg(now.toOffsetFromUtc(ltoSec).toString(format));
     }
   }
 
