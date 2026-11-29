@@ -105,6 +105,7 @@ private:
 public slots:
   void slot_init_paths(); // Called once after construction to load paths from settings
   void slot_handle_slide_saving(bool iSaveSlides); // Connected from configuration checkbox
+  void slot_check_flat_links(bool iChecked); // Connected from configuration checkbox (clicked by user)
   void slot_handle_dl_text_button(); // Connected from btnDlText
 
 private slots:

@@ -26,6 +26,8 @@
 #include <QFileInfo>
 #include <QLabel>
 #include <QLoggingCategory>
+#include <QMessageBox>
+#include <QApplication>
 #include <QPixmap>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -143,6 +145,44 @@ void EpgMotHandler::handle_mot_object(const QByteArray& iResult, const QString& 
 void EpgMotHandler::slot_handle_slide_saving(const bool iSaveSlides)
 {
   mpBtnOpenSlsFolder->setEnabled(iSaveSlides);
+}
+
+void EpgMotHandler::slot_check_flat_links(const bool iChecked)
+{
+  if (!iChecked || mSlsPath.isEmpty())
+  {
+    return;
+  }
+
+  QApplication::setOverrideCursor(Qt::WaitCursor);
+  const std::vector<SlideStore::SPaths> missing = SlideStore::find_missing_flat_links(mSlsPath);
+  QApplication::restoreOverrideCursor();
+
+  if (missing.empty())
+  {
+    return;
+  }
+
+  const QString flatDir = QDir::toNativeSeparators(mSlsPath + "flat_hardlinked/");
+  const QString question = QSL("%1 slide(s) stored in\n%2\nhave no entry in\n%3\n\nCreate the missing entries now?")
+                             .arg(missing.size())
+                             .arg(QDir::toNativeSeparators(mSlsPath + "by_ensemble_service/"), flatDir);
+
+  if (QMessageBox::question(mpConfig, PRJ_NAME, question, QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes) != QMessageBox::Yes)
+  {
+    return;
+  }
+
+  QApplication::setOverrideCursor(Qt::WaitCursor);
+  const i32 created = SlideStore::create_flat_links(missing);
+  QApplication::restoreOverrideCursor();
+
+  qCInfo(sLogEpgMot) << "Created" << created << "of" << missing.size() << "missing entries in" << flatDir;
+
+  if (created != static_cast<i32>(missing.size()))
+  {
+    QMessageBox::warning(mpConfig, PRJ_NAME, QSL("Only %1 of %2 entries could be created in\n%3").arg(created).arg(missing.size()).arg(flatDir));
+  }
 }
 
 void EpgMotHandler::trigger_mot_indicator()

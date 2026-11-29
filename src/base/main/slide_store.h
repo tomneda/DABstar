@@ -14,6 +14,8 @@
 
 #include <QString>
 #include <QByteArray>
+#include <vector>
+#include "glob_data_types.h"
 
 // Slides (SLS) are stored below the SLS folder:
 //   by_ensemble_service/<ensemble>/<service>/<file>  (the file itself)
@@ -39,5 +41,11 @@ enum class EResult
 
 // writes the slide to iPaths.byEnsembleService (if not existing) and, if iCreateFlatLink is set, creates the link in iPaths.flatHardlinked (if not existing)
 [[nodiscard]] EResult store(const SPaths& iPaths, const QByteArray& iData, bool iCreateFlatLink);
+
+// returns the paths of all slides in iSlsPath/by_ensemble_service/ which have no entry in iSlsPath/flat_hardlinked/, iSlsPath must end with '/'
+[[nodiscard]] std::vector<SPaths> find_missing_flat_links(const QString& iSlsPath);
+
+// creates the missing entries in flat_hardlinked/ (hard link, or copy if no hard link is possible), returns the number of created entries
+[[nodiscard]] i32 create_flat_links(const std::vector<SPaths>& iPathsList);
 
 } // namespace SlideStore

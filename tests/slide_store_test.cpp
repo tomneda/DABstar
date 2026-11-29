@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <system_error>
+#include <vector>
 
 namespace
 {
@@ -73,6 +74,29 @@ int main()
   ok &= check("store with missing file written", SlideStore::store(paths, data, true) == SlideStore::EResult::Written);
   ok &= check("missing file rewritten", read_file(paths.byEnsembleService) == data);
   ok &= check("link kept", read_file(paths.flatHardlinked) == data);
+
+  // crosscheck of the flat folder: two slides without flat entry are found and linked
+  const SlideStore::SPaths paths2 = SlideStore::get_paths(slsPath, "DR-Deutschland", "DLF", "DR-Deutschland_DLF_4567ef01.png");
+  const SlideStore::SPaths paths3 = SlideStore::get_paths(slsPath, "SWR-BW-S", "SWR1", "SWR-BW-S_SWR1_89abcdef.jpg");
+  ok &= check("store slide 2", SlideStore::store(paths2, data, false) == SlideStore::EResult::Written);
+  ok &= check("store slide 3", SlideStore::store(paths3, data, false) == SlideStore::EResult::Written);
+
+  const std::vector<SlideStore::SPaths> missing = SlideStore::find_missing_flat_links(slsPath);
+  ok &= check("two missing flat entries", missing.size() == 2);
+  for (const SlideStore::SPaths& m : missing)
+  {
+    ok &= check("missing entry is slide 2 or 3", (m.byEnsembleService == paths2.byEnsembleService && m.flatHardlinked == paths2.flatHardlinked) ||
+                                                 (m.byEnsembleService == paths3.byEnsembleService && m.flatHardlinked == paths3.flatHardlinked));
+  }
+
+  ok &= check("two flat entries created", SlideStore::create_flat_links(missing) == 2);
+  ok &= check("slide 2 flat is hard link", is_same_file(paths2.byEnsembleService, paths2.flatHardlinked));
+  ok &= check("slide 3 flat is hard link", is_same_file(paths3.byEnsembleService, paths3.flatHardlinked));
+  ok &= check("no more missing flat entries", SlideStore::find_missing_flat_links(slsPath).empty());
+  ok &= check("nothing to create again", SlideStore::create_flat_links(missing) == 0);
+
+  // no SLS folder at all gives no missing entries
+  ok &= check("no SLS folder", SlideStore::find_missing_flat_links(tempDir.path() + "/none/").empty());
 
   if (!ok)
   {

@@ -1841,6 +1841,7 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(mpConfig->cbTiiCollisions, &QCheckBox::clicked, mpTiiManager.get(), &TiiManager::slot_handle_tii_collisions);
   connect(mpConfig->sbTiiSubId, &QSpinBox::valueChanged, mpTiiManager.get(), &TiiManager::slot_handle_tii_subid);
   connect(mpConfig->cbSaveSlides, &QCheckBox::toggled, mpEpgMotHandler.get(), &EpgMotHandler::slot_handle_slide_saving);
+  connect(mpConfig->cbSaveSlidesFlatLink, &QCheckBox::clicked, mpEpgMotHandler.get(), &EpgMotHandler::slot_check_flat_links);
   connect(mpConfig->cbSaveEpgXmltv, &QCheckBox::clicked, this, [this](bool)
   {
     mpEpgMotHandler->save_epg_xmltv(*mpEpgManager, mChannelDesc.ecc_byte, (u16)mChannelDesc.Eid); // write the current data directly if switched on
