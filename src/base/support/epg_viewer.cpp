@@ -59,6 +59,7 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   mpProgrammeTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
   mpProgrammeTable->setWordWrap(false);
   mpProgrammeTable->verticalHeader()->hide();
+  mpProgrammeTable->verticalHeader()->setDefaultSectionSize(0); // use minimum possible row height (like in the ensemble list)
   mpProgrammeTable->horizontalHeader()->setSectionResizeMode(ColTime, QHeaderView::ResizeToContents);
   mpProgrammeTable->horizontalHeader()->setSectionResizeMode(ColDuration, QHeaderView::ResizeToContents);
   mpProgrammeTable->horizontalHeader()->setStretchLastSection(true);
