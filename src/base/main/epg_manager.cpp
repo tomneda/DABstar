@@ -12,7 +12,9 @@
  */
 #include "epg_manager.h"
 #include "mot_content_types.h"
+#include "qt_compat.h"
 #include <QLoggingCategory>
+#include <QRegularExpression>
 #include <QTimeZone>
 #include <algorithm>
 #include <limits>
@@ -542,39 +544,90 @@ const QByteArray* EpgManager::_find_logo_data(const QString& iUrl) const
   return nullptr;
 }
 
-QPixmap EpgManager::get_logo(const u32 iSId, const i32 iPreferredSize) const
+EpgManager::SLogoName EpgManager::parse_logo_name(const QString& iContentName)
 {
-  const SService* const pService = get_service(iSId);
+  // the SId (4 or 8 hex digits) is followed by '_' or '-', an optional size "WxH" stands at the end of the name
+  static const QRegularExpression reSId(QSL("^([0-9a-fA-F]{4}|[0-9a-fA-F]{8})[_-]"));
+  static const QRegularExpression reSize(QSL("_(\\d{1,4})x(\\d{1,4})(\\.[^.]*)?$"));
 
-  if (pService == nullptr)
+  SLogoName logoName;
+  const QString name = iContentName.section('/', -1);
+
+  if (const QRegularExpressionMatch m = reSId.match(name); m.hasMatch())
   {
-    return {};
+    logoName.SId = m.captured(1).toUInt(nullptr, 16);
   }
+  if (const QRegularExpressionMatch m = reSize.match(name); m.hasMatch())
+  {
+    logoName.width = (u16)m.captured(1).toUInt();
+    logoName.height = (u16)m.captured(2).toUInt();
+  }
+  return logoName;
+}
 
-  // choose the available logo with the size nearest to the preferred one, square logos are preferred
+i32 EpgManager::_get_logo_score(const u16 iWidth, const u16 iHeight, const i32 iPreferredSize)
+{
+  // the size nearest to the preferred one is the best (lowest score), square logos are preferred
+  const i32 size = std::max<i32>(iWidth, iHeight);
+  i32 score = (size > 0 ? std::abs(size - iPreferredSize) : 10000);
+  if (iWidth != iHeight)
+  {
+    score += 1000;
+  }
+  return score;
+}
+
+// Fallback if the service information gives no logo for the service (e.g. it was not received): many broadcasters
+// name the logos with the SId at the beginning.
+const QByteArray* EpgManager::_find_logo_data_by_name(const u32 iSId, const i32 iPreferredSize) const
+{
   const QByteArray* pBest = nullptr;
   i32 bestScore = std::numeric_limits<i32>::max();
 
-  for (const auto& mm : pService->multimedia)
+  for (const auto& [name, data] : mLogos)
   {
-    const QByteArray* const pData = _find_logo_data(mm.url);
-    if (pData == nullptr)
+    const SLogoName logoName = parse_logo_name(name);
+    if (logoName.SId != iSId)
     {
       continue;
     }
 
-    const i32 size = std::max<i32>(mm.width, mm.height);
-    i32 score = (size > 0 ? std::abs(size - iPreferredSize) : 10000);
-    if (mm.width != mm.height)
-    {
-      score += 1000;
-    }
-
-    if (score < bestScore)
+    if (const i32 score = _get_logo_score(logoName.width, logoName.height, iPreferredSize); score < bestScore)
     {
       bestScore = score;
-      pBest = pData;
+      pBest = &data;
     }
+  }
+  return pBest;
+}
+
+QPixmap EpgManager::get_logo(const u32 iSId, const i32 iPreferredSize) const
+{
+  const QByteArray* pBest = nullptr;
+
+  if (const SService* const pService = get_service(iSId); pService != nullptr)
+  {
+    i32 bestScore = std::numeric_limits<i32>::max();
+
+    for (const auto& mm : pService->multimedia)
+    {
+      const QByteArray* const pData = _find_logo_data(mm.url);
+      if (pData == nullptr)
+      {
+        continue;
+      }
+
+      if (const i32 score = _get_logo_score(mm.width, mm.height, iPreferredSize); score < bestScore)
+      {
+        bestScore = score;
+        pBest = pData;
+      }
+    }
+  }
+
+  if (pBest == nullptr && iSId != 0)
+  {
+    pBest = _find_logo_data_by_name(iSId, iPreferredSize);
   }
 
   QPixmap pixmap;

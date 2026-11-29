@@ -44,6 +44,13 @@ public:
     Outdated // programmes ended longer ago (e.g. of an old recording), kept to be able to show them if no current ones are available
   };
 
+  struct SLogoName // information contained in the ContentName of a logo, e.g. "d210_Dlf_128x128.png" or "d3a5-42e3952cf0fda3eb54ce23b6.png"
+  {
+    u32 SId = 0; // 0 if the name does not start with a SId
+    u16 width = 0; // 0 if not given
+    u16 height = 0;
+  };
+
   struct SReceivedRange // of all received programmes, also of the outdated (discarded) ones
   {
     QDateTime firstStartUtc; // invalid if no programme with a time was received
@@ -68,6 +75,7 @@ public:
   [[nodiscard]] std::vector<Spi::SProgramme> get_programmes(u32 iSId, EData iData = EData::Current) const; // sorted by start time
   [[nodiscard]] std::optional<Spi::SProgramme> get_current_programme(u32 iSId) const; // the programme running at the current time
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
+  [[nodiscard]] static SLogoName parse_logo_name(const QString& iContentName);
   [[nodiscard]] QDateTime get_current_time() const; // UTC, of the ensemble if known, else of the system
   [[nodiscard]] i32 get_lto_minutes() const; // local time offset of the ensemble if known, else of the system
   [[nodiscard]] const SReceivedRange& get_received_range() const { return mReceivedRange; }
@@ -108,4 +116,6 @@ private:
   void _notify_change();
   u32 _get_SId_from_name(const QString& iName) const;
   const QByteArray* _find_logo_data(const QString& iUrl) const;
+  const QByteArray* _find_logo_data_by_name(u32 iSId, i32 iPreferredSize) const;
+  static i32 _get_logo_score(u16 iWidth, u16 iHeight, i32 iPreferredSize);
 };
