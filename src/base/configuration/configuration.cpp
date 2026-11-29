@@ -88,6 +88,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::cbUseUtcTime.register_widget_and_update_ui_from_setting(cbUseUtcTime, 0);
   Settings::Config::cbAlwaysOnTop.register_widget_and_update_ui_from_setting(cbAlwaysOnTop, 0);
   Settings::Config::cbSaveSlides.register_widget_and_update_ui_from_setting(cbSaveSlides, 0);
+  Settings::Config::cbSaveSlidesFlatLink.register_widget_and_update_ui_from_setting(cbSaveSlidesFlatLink, 0);
   Settings::Config::cbSaveMotObjects.register_widget_and_update_ui_from_setting(cbSaveMotObjects, 0);
   Settings::Config::cbSaveEpgXmltv.register_widget_and_update_ui_from_setting(cbSaveEpgXmltv, 0);
   Settings::Config::cbUseDcAvoidance.register_widget_and_update_ui_from_setting(cbUseDcAvoidance, 0);
@@ -109,6 +110,8 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::varSkipFile.define_default_value("");
 
   connect(btnSelectBasePath, &QPushButton::clicked, this, &Configuration::_slot_select_base_path);
+  cbSaveSlidesFlatLink->setEnabled(cbSaveSlides->isChecked());
+  connect(cbSaveSlides, &QCheckBox::toggled, cbSaveSlidesFlatLink, &QCheckBox::setEnabled);
   connect(cbDoDcCorrOnly, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_corr);
   connect(cbDoDcAndIqCorr, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_and_iq_corr);
   connect(ledLatitudeVal, &QLineEdit::editingFinished, this, &Configuration::_slot_coordinate_edited);

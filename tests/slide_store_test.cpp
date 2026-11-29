@@ -46,34 +46,33 @@ int main()
   const SlideStore::SPaths paths = SlideStore::get_paths(slsPath, "DR-Deutschland", "SWR3", fileName);
 
   ok &= check("path by ensemble/service", paths.byEnsembleService == slsPath + "by_ensemble_service/DR-Deutschland/SWR3/" + fileName);
-  ok &= check("path by ensemble", paths.byEnsemble == slsPath + "by_ensemble/DR-Deutschland/" + fileName);
-  ok &= check("path flat", paths.flat == slsPath + "flat/" + fileName);
+  ok &= check("path flat hardlinked", paths.flatHardlinked == slsPath + "flat_hardlinked/" + fileName);
 
   const QByteArray data("slide data");
 
-  // first store writes the file and creates the two other views
-  ok &= check("first store written", SlideStore::store(paths, data) == SlideStore::EResult::Written);
+  // store without flat link writes only the file itself
+  ok &= check("store without link written", SlideStore::store(paths, data, false) == SlideStore::EResult::Written);
   ok &= check("content by ensemble/service", read_file(paths.byEnsembleService) == data);
-  ok &= check("content by ensemble", read_file(paths.byEnsemble) == data);
-  ok &= check("content flat", read_file(paths.flat) == data);
+  ok &= check("no flat link", !QFile::exists(paths.flatHardlinked));
+  ok &= check("no by_ensemble folder", !QFileInfo::exists(slsPath + "by_ensemble"));
 
-  // on file systems with hard link support (the temp folder normally) all views are the same file
-  ok &= check("by ensemble is hard link", is_same_file(paths.byEnsembleService, paths.byEnsemble));
-  ok &= check("flat is hard link", is_same_file(paths.byEnsembleService, paths.flat));
+  // store with flat link does not write again but creates the link
+  ok &= check("store with link already stored", SlideStore::store(paths, data, true) == SlideStore::EResult::AlreadyStored);
+  ok &= check("content flat hardlinked", read_file(paths.flatHardlinked) == data);
 
-  // second store does not write again
-  ok &= check("second store already stored", SlideStore::store(paths, data) == SlideStore::EResult::AlreadyStored);
+  // on file systems with hard link support (the temp folder normally) both entries are the same file
+  ok &= check("flat is hard link", is_same_file(paths.byEnsembleService, paths.flatHardlinked));
 
-  // a missing view is created again
-  QFile::remove(paths.flat);
-  ok &= check("store with missing view already stored", SlideStore::store(paths, data) == SlideStore::EResult::AlreadyStored);
-  ok &= check("missing view recreated", read_file(paths.flat) == data);
+  // a missing link is created again
+  QFile::remove(paths.flatHardlinked);
+  ok &= check("store with missing link already stored", SlideStore::store(paths, data, true) == SlideStore::EResult::AlreadyStored);
+  ok &= check("missing link recreated", read_file(paths.flatHardlinked) == data);
 
-  // a missing slide file is written again, existing views are kept
+  // a missing slide file is written again, the existing link is kept
   QFile::remove(paths.byEnsembleService);
-  ok &= check("store with missing file written", SlideStore::store(paths, data) == SlideStore::EResult::Written);
+  ok &= check("store with missing file written", SlideStore::store(paths, data, true) == SlideStore::EResult::Written);
   ok &= check("missing file rewritten", read_file(paths.byEnsembleService) == data);
-  ok &= check("view kept", read_file(paths.byEnsemble) == data);
+  ok &= check("link kept", read_file(paths.flatHardlinked) == data);
 
   if (!ok)
   {

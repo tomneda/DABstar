@@ -86,12 +86,11 @@ SPaths get_paths(const QString& iSlsPath, const QString& iEnsembleDir, const QSt
 {
   SPaths paths;
   paths.byEnsembleService = iSlsPath + "by_ensemble_service/" + iEnsembleDir + "/" + iServiceDir + "/" + iFileName;
-  paths.byEnsemble = iSlsPath + "by_ensemble/" + iEnsembleDir + "/" + iFileName;
-  paths.flat = iSlsPath + "flat/" + iFileName;
+  paths.flatHardlinked = iSlsPath + "flat_hardlinked/" + iFileName;
   return paths;
 }
 
-EResult store(const SPaths& iPaths, const QByteArray& iData)
+EResult store(const SPaths& iPaths, const QByteArray& iData, const bool iCreateFlatLink)
 {
   EResult result = EResult::AlreadyStored;
 
@@ -104,8 +103,10 @@ EResult store(const SPaths& iPaths, const QByteArray& iData)
     result = EResult::Written;
   }
 
-  create_link_or_copy(iPaths.byEnsembleService, iPaths.byEnsemble);
-  create_link_or_copy(iPaths.byEnsembleService, iPaths.flat);
+  if (iCreateFlatLink)
+  {
+    create_link_or_copy(iPaths.byEnsembleService, iPaths.flatHardlinked);
+  }
 
   return result;
 }

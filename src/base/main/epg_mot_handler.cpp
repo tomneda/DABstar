@@ -307,7 +307,7 @@ void EpgMotHandler::_show_mot_image(const QByteArray& iData, const i32 iContentT
                                                            _generate_unique_file_name_from_hash(type, iData));
     const QString pict = QDir::toNativeSeparators(paths.byEnsembleService);
 
-    switch (SlideStore::store(paths, iData))
+    switch (SlideStore::store(paths, iData, mpConfig->cbSaveSlidesFlatLink->isChecked()))
     {
     case SlideStore::EResult::Written:
       qCInfo(sLogEpgMot) << "Write picture to" << pict;

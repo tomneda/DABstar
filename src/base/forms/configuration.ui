@@ -339,10 +339,20 @@
           <item>
            <widget class="QCheckBox" name="cbSaveSlides">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the slides (SLS) in SLS/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Each slide is stored in three views with the same file name &amp;lt;ensemble&amp;gt;_&amp;lt;service&amp;gt;_&amp;lt;hash&amp;gt;:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;SLS/by_ensemble_service/&amp;lt;ensemble&amp;gt;/&amp;lt;service&amp;gt;/&lt;/li&gt;&lt;li&gt;SLS/by_ensemble/&amp;lt;ensemble&amp;gt;/&lt;/li&gt;&lt;li&gt;SLS/flat/&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;The last two views are hard links to the first one, so the data are stored only once. If the file system does not support hard links (e.g. FAT32, exFAT), copies are made.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the slides (SLS) in SLS/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Each slide is stored once with the file name &amp;lt;ensemble&amp;gt;_&amp;lt;service&amp;gt;_&amp;lt;hash&amp;gt; in SLS/by_ensemble_service/&amp;lt;ensemble&amp;gt;/&amp;lt;service&amp;gt;/.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Save slides (SLS)</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="cbSaveSlidesFlatLink">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Additionally link the slides in SLS/flat_hardlinked/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated.&lt;/p&gt;&lt;p&gt;All slides of all ensembles and services are additionally shown in one folder SLS/flat_hardlinked/. The entries there are hard links to the files in SLS/by_ensemble_service/, so the picture data are stored only once on the disk, even if a file manager shows the file in both folders. Deleting a file in one folder does not delete it in the other folder.&lt;/p&gt;&lt;p&gt;If the file system does not support hard links (e.g. FAT32, exFAT), copies are made instead, which need additional disk space.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Additionally link slides in SLS/flat_hardlinked/</string>
             </property>
            </widget>
           </item>
