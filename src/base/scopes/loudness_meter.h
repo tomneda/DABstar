@@ -14,9 +14,11 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include "audio_leveler.h"
 #include <QWidget>
 
 // Compact display showing the short-term loudness in LUFS (top) and a stereo correlation bar from -1 to +1 (bottom).
+// With active automatic volume leveling the top shows the applied leveling gain in LU instead of the loudness.
 //
 // Usage in Qt Designer: promoted widget, base class QWidget, header "loudness_meter.h"
 
@@ -28,7 +30,8 @@ public:
   explicit LoudnessMeter(QWidget* ipParent = nullptr);
 
   // Values outside the valid range (e.g. LoudnessAnalyzer::cLoudnessInvalid / cCorrelationInvalid) show "no value".
-  void set_values(f32 iLoudnessLufs, f32 iCorrelation);
+  // iLevelingGainDb == AudioLeveler::cGainInvalid shows the loudness, otherwise the leveling gain.
+  void set_values(f32 iLoudnessLufs, f32 iCorrelation, f32 iLevelingGainDb = AudioLeveler::cGainInvalid);
   void reset();
 
   [[nodiscard]] QSize sizeHint() const override;
@@ -43,9 +46,11 @@ private:
 
   f32 mLoudnessLufs = -100.0f;
   f32 mCorrelation = -10.0f;
+  f32 mLevelingGainDb = AudioLeveler::cGainInvalid;
   QString mLoudnessText;
 
   [[nodiscard]] bool _is_loudness_valid() const { return mLoudnessLufs >= cMinLoudnessLufs; }
+  [[nodiscard]] bool _is_leveling_active() const { return mLevelingGainDb > AudioLeveler::cGainInvalid + 1.0f; }
   [[nodiscard]] bool _is_correlation_valid() const { return mCorrelation >= -1.0f && mCorrelation <= 1.0f; }
   [[nodiscard]] QFont _get_scale_font() const;
 };

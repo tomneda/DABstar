@@ -91,6 +91,10 @@ add_executable(loudness_analyzer_test loudness_analyzer_test.cpp ${PROJECT_SOURC
 target_include_directories(loudness_analyzer_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME loudness_analyzer_test COMMAND loudness_analyzer_test)
 
+add_executable(audio_leveler_test audio_leveler_test.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/audio_leveler.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/loudness_analyzer.cpp)
+target_include_directories(audio_leveler_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
+add_test(NAME audio_leveler_test COMMAND audio_leveler_test)
+
 add_executable(epg_manager_test epg_manager_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_manager.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp)
 target_include_directories(epg_manager_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common ${PROJECT_SOURCE_DIR}/src/base)
 target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets)

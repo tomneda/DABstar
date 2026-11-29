@@ -129,6 +129,11 @@ void AudioOutputQt::slot_set_peak_level_delay(const i32 iDelaySteps)
   mpIoDevice->set_peak_level_delay(iDelaySteps);
 }
 
+void AudioOutputQt::slot_set_audio_leveler_params(const SAudioLevelerParams& iParams)
+{
+  mpIoDevice->set_audio_leveler_params(iParams);
+}
+
 void AudioOutputQt::slot_set_test_tone(bool iActive)
 {
   mpIoDevice->set_test_tone(iActive);

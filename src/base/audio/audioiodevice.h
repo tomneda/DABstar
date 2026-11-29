@@ -17,7 +17,9 @@
 #include "ringbuffer.h"
 #include "delay_line.h"
 #include "loudness_analyzer.h"
+#include "audio_leveler.h"
 #include <QTimer>
+#include <mutex>
 #include <span>
 #include <QIODevice>
 
@@ -37,6 +39,7 @@ public:
   void set_mute_state(bool iMuteActive);
   void set_test_tone(bool iActive);
   void set_peak_level_delay(i32 iDelaySteps);
+  void set_audio_leveler_params(const SAudioLevelerParams& iParams);
   bool is_muted() const { return mPlaybackState == EPlaybackState::Muted; }
 
 protected:
@@ -68,12 +71,13 @@ private:
 
   union SStereoPeakLevel
   {
-    std::array<f32, 6> buffer;
-    struct { f32 peakLeft, peakRight, rmsLeft, rmsRight, loudness, correlation; };
+    std::array<f32, 7> buffer;
+    struct { f32 peakLeft, peakRight, rmsLeft, rmsRight, loudness, correlation, levelingGainDb; };
     // MSVC causes error C2926: a default member initializer is not allowed
     // so we initialize in the constructor (see issue https://github.com/tomneda/DABstar/issues/126)
     SStereoPeakLevel() : peakLeft(-40.0f), peakRight(-40.0f), rmsLeft(-40.0f), rmsRight(-40.0f),
-                         loudness(LoudnessAnalyzer::cLoudnessInvalid), correlation(LoudnessAnalyzer::cCorrelationInvalid) {}
+                         loudness(LoudnessAnalyzer::cLoudnessInvalid), correlation(LoudnessAnalyzer::cCorrelationInvalid),
+                         levelingGainDb(AudioLeveler::cGainInvalid) {}
   };
 
   DelayLine<SStereoPeakLevel> mDelayLine{SStereoPeakLevel()};
@@ -87,6 +91,12 @@ private:
   f32 mRmsAlpha = 1;
   LoudnessAnalyzer mLoudnessAnalyzer;
 
+  // automatic volume leveling, parameters are handed over from another thread
+  AudioLeveler mAudioLeveler;
+  std::mutex mLevelerParamsMutex;
+  SAudioLevelerParams mPendingLevelerParams{};
+  std::atomic<bool> mLevelerParamsChanged = false;
+
   QTimer* mpTimerPeakLevel = nullptr;
 
   TestTone mTestTone{};
@@ -95,12 +105,13 @@ private:
   void _fade_in_audio_samples(const std::span<i16>& ioData) const; // interleaved stereo samples
   void _fade_out_audio_samples(const std::span<i16>& ioData) const; // interleaved stereo samples
   void _eval_peak_audio_level(const std::span<const i16>& iData);
+  void _apply_leveling(const std::span<i16>& ioData);
 
 private slots:
   void _slot_timer_level_meter();
 
 signals:
   void signal_show_audio_peak_level(f32 iPeakLeftDb, f32 iPeakRightDb, f32 iRmsLeftDb, f32 iRmsRightDb) const;
-  void signal_show_audio_loudness(f32 iLoudnessLufs, f32 iCorrelation) const;
+  void signal_show_audio_loudness(f32 iLoudnessLufs, f32 iCorrelation, f32 iLevelingGainDb) const;
   void signal_audio_data_available(i32 iNumSamples, i32 iSampleRate);
 };

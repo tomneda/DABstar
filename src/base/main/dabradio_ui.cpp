@@ -261,6 +261,7 @@ void DabRadio::_initialize_ui_elements()
 
   const auto levelMeterMode = static_cast<ELevelMeterMode>(Settings::Main::varLevelMeterMode.read().toUInt());
   _set_level_meter_mode(levelMeterMode);
+  _slot_update_audio_leveling_button(mpConfig->cbAudioLeveling->isChecked());
 
   _initialize_clock_label();
   _initialize_ensemble_labels();
@@ -756,6 +757,7 @@ void DabRadio::_slot_set_static_button_style()
   ui->btnFilePlayPause->setIconSize(QSize(24, 24));
   ui->btnFilePlayPause->setFixedSize(QSize(32, 32));
   ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));
+  ui->btnAudioLeveling->setFixedSize(QSize(14, 32));
   ui->btnDumpRaw->setFixedSize(QSize(32, 32));
   ui->btnDumpEti->setFixedSize(QSize(32, 32));
   ui->btnDumpFrame->setFixedSize(QSize(32, 32));
@@ -770,6 +772,19 @@ void DabRadio::_slot_toggle_level_meter_mode()
   const ELevelMeterMode newMode = (mLevelMeterMode == ELevelMeterMode::AudioLevel) ?
                                   ELevelMeterMode::SnrMer : ELevelMeterMode::AudioLevel;
   _set_level_meter_mode(newMode);
+}
+
+void DabRadio::_slot_handle_audio_leveling_button()
+{
+  // the configuration checkbox is the master (stores the setting and updates the audio leveler and this button)
+  mpConfig->cbAudioLeveling->setChecked(!mpConfig->cbAudioLeveling->isChecked());
+}
+
+void DabRadio::_slot_update_audio_leveling_button(const bool iEnabled)
+{
+  static const QString sCompactBtnStyle = QSL("QPushButton { padding: 0px; margin: 0px; }"); // needed to show the letter in the button
+  ui->btnAudioLeveling->setStyleSheet(get_bg_style_sheet(iEnabled ? 0x30A0C0 : 0x606060) + sCompactBtnStyle); // cyan (like the leveling gain display) or gray
+  ui->btnAudioLeveling->setFixedSize(QSize(14, 32));
 }
 
 void DabRadio::_set_level_meter_mode(const ELevelMeterMode iMode, const bool iStoreSetting /*= true*/)

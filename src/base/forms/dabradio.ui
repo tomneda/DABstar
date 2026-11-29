@@ -1641,6 +1641,43 @@
          </layout>
         </item>
         <item>
+         <widget class="QPushButton" name="btnAudioLeveling">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>14</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>14</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>7</pointsize>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="focusPolicy">
+           <enum>Qt::FocusPolicy::NoFocus</enum>
+          </property>
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the automatic volume leveling on or off&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Same as the switch &amp;quot;Automatic volume leveling&amp;quot; in the configuration. The leveling parameters are set there.&lt;/p&gt;&lt;p&gt;Cyan: leveling on&lt;br/&gt;Gray: leveling off&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+          <property name="text">
+           <string>L</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="LoudnessMeter" name="loudnessMeter" native="true">
           <property name="minimumSize">
            <size>
@@ -1660,7 +1697,7 @@
            </font>
           </property>
           <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Short-term loudness and stereo correlation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Top: short-term loudness (3 s window, K-weighted) in LUFS according to EBU R128 / ITU-R BS.1770.&lt;/p&gt;&lt;p&gt;Bottom: stereo correlation of the left and right channel:&lt;br/&gt;- +1: mono (identical channels)&lt;br/&gt;- 0 to +1: normal stereo&lt;br/&gt;- 0: unrelated channels (very wide stereo)&lt;br/&gt;- below 0: phase problems (channels cancel out in mono)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Short-term loudness and stereo correlation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Top: short-term loudness (3 s window, K-weighted) in LUFS according to EBU R128 / ITU-R BS.1770.&lt;/p&gt;&lt;p&gt;With automatic volume leveling switched on (configuration), the top shows instead the gain currently applied by the leveler in &amp;#916;LU (shown in cyan): positive values boost a too quiet service, negative values attenuate a too loud one.&lt;/p&gt;&lt;p&gt;Bottom: stereo correlation of the left and right channel:&lt;br/&gt;- +1: mono (identical channels)&lt;br/&gt;- 0 to +1: normal stereo&lt;br/&gt;- 0: unrelated channels (very wide stereo)&lt;br/&gt;- below 0: phase problems (channels cancel out in mono)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
          </widget>
         </item>

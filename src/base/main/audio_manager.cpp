@@ -67,6 +67,7 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
   mAudioOutputThread->start(QThread::HighPriority);
 
   slot_update_peak_level_delay(); // write startup value
+  slot_update_audio_leveler_params(); // write startup values
 
   slot_load_audio_device_list(mpAudioPipeline->get_audio_output()->get_audio_device_list());
   mpConfig->cmbSoundOutput->show();
@@ -83,6 +84,11 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
 
   // connect after first slot_update_peak_level_delay() call to inhibit redundant call
   connect(mpConfig->sbPeakLevelDelay, &QSpinBox::valueChanged, this, &AudioManager::slot_update_peak_level_delay);
+  connect(mpConfig->cbAudioLeveling, &QCheckBox::toggled, this, &AudioManager::slot_update_audio_leveler_params);
+  connect(mpConfig->sbLevelingTarget, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
+  connect(mpConfig->sbLevelingMaxBoost, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
+  connect(mpConfig->sbLevelingMaxCut, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
+  connect(mpConfig->sbLevelingAdaptTime, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
 
   Settings::Main::sliderVolume.register_widget_and_update_ui_from_setting(mpSliderVolume, 100);
 }
@@ -247,10 +253,10 @@ void AudioManager::slot_show_audio_peak_level(const f32 iPeakLeftDb, const f32 i
   _update_level_meter(mpLevelMeterRight, iPeakRightDb, iRmsRightDb);
 }
 
-void AudioManager::slot_show_audio_loudness(const f32 iLoudnessLufs, const f32 iCorrelation) const
+void AudioManager::slot_show_audio_loudness(const f32 iLoudnessLufs, const f32 iCorrelation, const f32 iLevelingGainDb) const
 {
   // shown independently of the level meter mode (audio level or SNR/MER)
-  mpLoudnessMeter->set_values(iLoudnessLufs, iCorrelation);
+  mpLoudnessMeter->set_values(iLoudnessLufs, iCorrelation, iLevelingGainDb);
 }
 
 void AudioManager::slot_load_audio_device_list(const QList<QAudioDevice>& iDeviceList) const
@@ -294,6 +300,17 @@ void AudioManager::slot_update_peak_level_delay(i32 /*iDelaySteps = -1*/)
 {
   const i32 val = mpConfig->sbPeakLevelDelay->value();
   QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_peak_level_delay, Qt::QueuedConnection, val);
+}
+
+void AudioManager::slot_update_audio_leveler_params()
+{
+  SAudioLevelerParams params;
+  params.enabled    = mpConfig->cbAudioLeveling->isChecked();
+  params.targetLufs = (f32)mpConfig->sbLevelingTarget->value();
+  params.maxBoostDb = (f32)mpConfig->sbLevelingMaxBoost->value();
+  params.maxCutDb   = (f32)mpConfig->sbLevelingMaxCut->value();
+  params.adaptTimeS = (f32)mpConfig->sbLevelingAdaptTime->value();
+  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_audio_leveler_params, Qt::QueuedConnection, params);
 }
 
 void AudioManager::slot_handle_audio_dump_button()

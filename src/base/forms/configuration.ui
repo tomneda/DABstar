@@ -81,6 +81,124 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QCheckBox" name="cbAudioLeveling">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatic volume leveling&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the loudness of the audio is measured (short-term loudness in LUFS according to EBU R128) and the volume is slowly adapted to the target loudness. Too loud services are attenuated, too quiet services are boosted. A peak limiter avoids clipping of boosted audio.&lt;/p&gt;&lt;p&gt;The gain is held during silence and speech pauses, so quiet passages are not pumped up.&lt;/p&gt;&lt;p&gt;The level meter shows the leveled audio.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Automatic volume leveling</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QGridLayout" name="gl_audioLeveling">
+            <item row="0" column="0">
+             <widget class="QLabel" name="lblLevelingTarget">
+              <property name="text">
+               <string>Target loudness:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QSpinBox" name="sbLevelingTarget">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Target loudness of the leveled audio&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Higher values (e.g. -14 LUFS, a common streaming level) are louder but need more boost for quiet services, so the peak limiter works more often. Lower values (e.g. -23 LUFS, the EBU R128 broadcast reference) leave more headroom.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="suffix">
+               <string> LUFS</string>
+              </property>
+              <property name="minimum">
+               <number>-30</number>
+              </property>
+              <property name="maximum">
+               <number>-10</number>
+              </property>
+              <property name="value">
+               <number>-14</number>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QLabel" name="lblLevelingMaxBoost">
+              <property name="text">
+               <string>Max. boost:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QSpinBox" name="sbLevelingMaxBoost">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum gain for too quiet services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a quiet service is amplified. Set to 0 dB to only attenuate too loud services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="suffix">
+               <string> dB</string>
+              </property>
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>20</number>
+              </property>
+              <property name="value">
+               <number>10</number>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="0">
+             <widget class="QLabel" name="lblLevelingMaxCut">
+              <property name="text">
+               <string>Max. attenuation:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="2" column="1">
+             <widget class="QSpinBox" name="sbLevelingMaxCut">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum attenuation for too loud services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a loud service is attenuated. Set to 0 dB to only boost too quiet services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="suffix">
+               <string> dB</string>
+              </property>
+              <property name="minimum">
+               <number>0</number>
+              </property>
+              <property name="maximum">
+               <number>30</number>
+              </property>
+              <property name="value">
+               <number>15</number>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="0">
+             <widget class="QLabel" name="lblLevelingAdaptTime">
+              <property name="text">
+               <string>Reaction time:</string>
+              </property>
+             </widget>
+            </item>
+            <item row="3" column="1">
+             <widget class="QSpinBox" name="sbLevelingAdaptTime">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Time constant of the volume adaption&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Small values follow loudness changes faster but may cause audible pumping. Large values keep the dynamics within a program better. Reducing the volume is done three times faster than raising it. After a service change the volume is adapted quickly within the first seconds.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="suffix">
+               <string> s</string>
+              </property>
+              <property name="minimum">
+               <number>1</number>
+              </property>
+              <property name="maximum">
+               <number>30</number>
+              </property>
+              <property name="value">
+               <number>5</number>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
          </layout>
         </widget>
        </item>

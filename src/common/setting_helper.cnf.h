@@ -90,6 +90,11 @@ CATEGORY_BEGIN_NEW_NAME(Config, "Configuration")  // provide the name "Configura
   DEFINE_WIDGET(Config, cbCheckForUpdates)
   DEFINE_WIDGET(Config, sbUpdateCheckDays)
   DEFINE_WIDGET(Config, sbPeakLevelDelay)
+  DEFINE_WIDGET(Config, cbAudioLeveling)
+  DEFINE_WIDGET(Config, sbLevelingTarget)
+  DEFINE_WIDGET(Config, sbLevelingMaxBoost)
+  DEFINE_WIDGET(Config, sbLevelingMaxCut)
+  DEFINE_WIDGET(Config, sbLevelingAdaptTime)
 CATEGORY_END(Config)
 
 CATEGORY_BEGIN(SpectrumViewer)

@@ -68,7 +68,14 @@ void LoudnessAnalyzer::reset()
   mSmoothLR = 0.0;
   mCorrelationInitialized = false;
   mShortTermLoudness = cLoudnessInvalid;
+  mMomentaryLoudness = cLoudnessInvalid;
   mCorrelation = cCorrelationInvalid;
+}
+
+f32 LoudnessAnalyzer::_mean_square_to_loudness(const f64 iMeanSq)
+{
+  const f32 loudness = (iMeanSq > 0.0 ? (f32)(-0.691 + 10.0 * std::log10(iMeanSq)) : cLoudnessInvalid);
+  return (loudness >= cAbsoluteGateLufs ? loudness : cLoudnessInvalid);
 }
 
 f64 LoudnessAnalyzer::_apply_biquad(const SBiquad& iCoef, SBiquadState& ioState, const f64 iX)
@@ -119,9 +126,16 @@ void LoudnessAnalyzer::_finish_block()
   {
     sumMeanSq += mBlockMeanSq[i];
   }
-  const f64 meanSq = sumMeanSq / (f64)mNumBlocksFilled;
-  const f32 loudness = (meanSq > 0.0 ? (f32)(-0.691 + 10.0 * std::log10(meanSq)) : cLoudnessInvalid);
-  mShortTermLoudness = (loudness >= cAbsoluteGateLufs ? loudness : cLoudnessInvalid);
+  mShortTermLoudness = _mean_square_to_loudness(sumMeanSq / (f64)mNumBlocksFilled);
+
+  // momentary loudness (the newest blocks before the write index)
+  const i32 numMomentaryBlocks = std::min(mNumBlocksFilled, cNumMomentaryBlocks);
+  f64 sumMomentaryMeanSq = 0.0;
+  for (i32 i = 1; i <= numMomentaryBlocks; ++i)
+  {
+    sumMomentaryMeanSq += mBlockMeanSq[(mBlockWriteIdx - i + cNumShortTermBlocks) % cNumShortTermBlocks];
+  }
+  mMomentaryLoudness = _mean_square_to_loudness(sumMomentaryMeanSq / (f64)numMomentaryBlocks);
 
   // stereo correlation
   const f64 ll = mBlockSumLL / n;
@@ -161,6 +175,11 @@ void LoudnessAnalyzer::_finish_block()
 f32 LoudnessAnalyzer::get_short_term_loudness() const
 {
   return mShortTermLoudness;
+}
+
+f32 LoudnessAnalyzer::get_momentary_loudness() const
+{
+  return mMomentaryLoudness;
 }
 
 f32 LoudnessAnalyzer::get_correlation() const

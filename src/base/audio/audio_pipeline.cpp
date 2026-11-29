@@ -400,3 +400,9 @@ void AudioPipeline::slot_set_peak_level_delay(const i32 iDelaySteps)
   assert(mpAudioOutput != nullptr);
   mpAudioOutput->slot_set_peak_level_delay(iDelaySteps);
 }
+
+void AudioPipeline::slot_set_audio_leveler_params(const SAudioLevelerParams& iParams)
+{
+  assert(mpAudioOutput != nullptr);
+  mpAudioOutput->slot_set_audio_leveler_params(iParams);
+}

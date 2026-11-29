@@ -32,6 +32,7 @@ void AudioIODevice::set_buffer(SAudioFifo* const iBuffer)
   mPeakLevelSampleCntBothChannels = iBuffer->sampleRate / cNumPeakLevelPerSecond; // 20 "peaks" per second
   mRmsAlpha = 5.0f / (f32)iBuffer->sampleRate;
   mLoudnessAnalyzer.set_sample_rate(iBuffer->sampleRate);
+  mAudioLeveler.set_sample_rate((i32)iBuffer->sampleRate); // also resets the leveler (e.g. on service change)
   mTestTone.set_sample_rate(mSampleRateKHz);
 }
 
@@ -142,6 +143,7 @@ qint64 AudioIODevice::readData(char* const opDataBytes, const qint64 iMaxWantedB
 
       // at this point we have enough sample to unmute and there is no request => preparing data
       rb->get_data_from_ring_buffer(opDataSamplesBothChannels, maxWantedSamplesBothChannels);
+      _apply_leveling(outSamplesBothChannels);
 
       // unmute request
       muteRequest = false;
@@ -177,6 +179,7 @@ qint64 AudioIODevice::readData(char* const opDataBytes, const qint64 iMaxWantedB
       }
 
       rb->get_data_from_ring_buffer(opDataSamplesBothChannels, availableSamplesBothChannels); // take what we have ...
+      _apply_leveling(outSamplesBothChannels.first(availableSamplesBothChannels));
       memset(opDataSamplesBothChannels + availableSamplesBothChannels, 0, maxWantedBytesBothChannels - (availableSamplesBothChannels * sizeof(i16))); // ... and set rest of the samples to be 0
 
       maxWantedSamplesStereoPairForFading = availableSamplesBothChannels / 2 /*channels*/;
@@ -188,6 +191,7 @@ qint64 AudioIODevice::readData(char* const opDataBytes, const qint64 iMaxWantedB
     {
       // enough sample available -> reading samples -> this is the normal running operation
       rb->get_data_from_ring_buffer(opDataSamplesBothChannels, maxWantedSamplesBothChannels);
+      _apply_leveling(outSamplesBothChannels);
 
       if (!muteRequest)
       {
@@ -253,6 +257,24 @@ void AudioIODevice::set_peak_level_delay(const i32 iDelaySteps)
   mDelayLine.set_delay_steps(iDelaySteps);
 }
 
+void AudioIODevice::set_audio_leveler_params(const SAudioLevelerParams& iParams)
+{
+  const std::lock_guard lock(mLevelerParamsMutex);
+  mPendingLevelerParams = iParams;
+  mLevelerParamsChanged = true;
+}
+
+void AudioIODevice::_apply_leveling(const std::span<i16>& ioData)
+{
+  if (mLevelerParamsChanged.exchange(false))
+  {
+    const std::lock_guard lock(mLevelerParamsMutex);
+    mAudioLeveler.set_params(mPendingLevelerParams);
+  }
+
+  mAudioLeveler.process(ioData);
+}
+
 void AudioIODevice::_eval_peak_audio_level(const std::span<const i16>& iData)
 {
   const i32 iNumSamples = (i32)iData.size();
@@ -288,6 +310,7 @@ void AudioIODevice::_eval_peak_audio_level(const std::span<const i16>& iData)
       spl.rmsRight  = (mMeanSqRight  > 0 ? 10.0f * std::log10(mMeanSqRight) - cOffs_dB : -40.0f);
       spl.loudness    = mLoudnessAnalyzer.get_short_term_loudness();
       spl.correlation = mLoudnessAnalyzer.get_correlation();
+      spl.levelingGainDb = mAudioLeveler.get_display_gain_db();
 
       // Peak-level packets are produced every 1 / cNumPeakLevelPerSecond.
       // Since the ring buffer is more than twice that interval, use this small buffer to read each packet back at a constant rate.
@@ -340,6 +363,6 @@ void AudioIODevice::_slot_timer_level_meter()
   const SStereoPeakLevel delayed = mDelayLine.get_set_value(mLastSpl);
   // qDebug() << "emit signal_show_audio_peak_level";
   emit signal_show_audio_peak_level(delayed.peakLeft, delayed.peakRight, delayed.rmsLeft, delayed.rmsRight);
-  emit signal_show_audio_loudness(delayed.loudness, delayed.correlation);
+  emit signal_show_audio_loudness(delayed.loudness, delayed.correlation, delayed.levelingGainDb);
 }
 

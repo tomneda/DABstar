@@ -102,6 +102,11 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::cbCheckForUpdates.register_widget_and_update_ui_from_setting(cbCheckForUpdates, 2);
   Settings::Config::sbUpdateCheckDays.register_widget_and_update_ui_from_setting(sbUpdateCheckDays, 1);
   Settings::Config::sbPeakLevelDelay.register_widget_and_update_ui_from_setting(sbPeakLevelDelay, 4);
+  Settings::Config::cbAudioLeveling.register_widget_and_update_ui_from_setting(cbAudioLeveling, 0);
+  Settings::Config::sbLevelingTarget.register_widget_and_update_ui_from_setting(sbLevelingTarget, -14);
+  Settings::Config::sbLevelingMaxBoost.register_widget_and_update_ui_from_setting(sbLevelingMaxBoost, 10);
+  Settings::Config::sbLevelingMaxCut.register_widget_and_update_ui_from_setting(sbLevelingMaxCut, 15);
+  Settings::Config::sbLevelingAdaptTime.register_widget_and_update_ui_from_setting(sbLevelingAdaptTime, 5);
 
   const QString defaultBasePath = QDir(QDir::homePath()).filePath(PRJ_NAME"7") + "/";  // as the file structure with v7 has changed, add a "7" to the default path
   Settings::Config::varDataBasePath7.define_default_value(defaultBasePath);
@@ -112,6 +117,8 @@ Configuration::Configuration(DabRadio* ipRI) :
   connect(btnSelectBasePath, &QPushButton::clicked, this, &Configuration::_slot_select_base_path);
   cbSaveSlidesFlatLink->setEnabled(cbSaveSlides->isChecked());
   connect(cbSaveSlides, &QCheckBox::toggled, cbSaveSlidesFlatLink, &QCheckBox::setEnabled);
+  _slot_update_audio_leveling_enabled(cbAudioLeveling->isChecked());
+  connect(cbAudioLeveling, &QCheckBox::toggled, this, &Configuration::_slot_update_audio_leveling_enabled);
   connect(cbDoDcCorrOnly, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_corr);
   connect(cbDoDcAndIqCorr, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_and_iq_corr);
   connect(ledLatitudeVal, &QLineEdit::editingFinished, this, &Configuration::_slot_coordinate_edited);
@@ -135,6 +142,15 @@ Configuration::Configuration(DabRadio* ipRI) :
 void Configuration::save_position_and_config()
 {
   Settings::Config::posAndSize.write_widget_geometry(this);
+}
+
+void Configuration::_slot_update_audio_leveling_enabled(const bool iEnabled)
+{
+  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblLevelingTarget, sbLevelingTarget, lblLevelingMaxBoost, sbLevelingMaxBoost,
+                                                           lblLevelingMaxCut, sbLevelingMaxCut, lblLevelingAdaptTime, sbLevelingAdaptTime })
+  {
+    pW->setEnabled(iEnabled);
+  }
 }
 
 void Configuration::_slot_handle_dc_corr(const bool iChecked)

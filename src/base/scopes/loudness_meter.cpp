@@ -26,19 +26,35 @@ LoudnessMeter::LoudnessMeter(QWidget* const ipParent)
   reset();
 }
 
-void LoudnessMeter::set_values(const f32 iLoudnessLufs, const f32 iCorrelation)
+namespace
+{
+const QString cDeltaLuUnit = QSL(" ") + QChar(0x0394) + QSL("LU");
+}
+
+void LoudnessMeter::set_values(const f32 iLoudnessLufs, const f32 iCorrelation, const f32 iLevelingGainDb /*= AudioLeveler::cGainInvalid*/)
 {
   mLoudnessLufs = iLoudnessLufs;
   mCorrelation = iCorrelation;
+  mLevelingGainDb = iLevelingGainDb;
 
-  mLoudnessText = _is_loudness_valid() ? QString::number(mLoudnessLufs, 'f', 1) + QSL(" LUFS")
-                                       : QSL("- LUFS");
+  if (_is_leveling_active())
+  {
+    // use a real minus sign (U+2212) as the hyphen-minus is hardly distinguishable from the plus sign in small fonts
+    const f32 roundedGainDb = std::round(mLevelingGainDb * 10.0f) / 10.0f;
+    const QString sign = roundedGainDb > 0.0f ? QSL("+") : (roundedGainDb < 0.0f ? QString(QChar(0x2212)) : QString());
+    mLoudnessText = sign + QString::number(std::abs(roundedGainDb), 'f', 1) + cDeltaLuUnit;
+  }
+  else
+  {
+    mLoudnessText = _is_loudness_valid() ? QString::number(mLoudnessLufs, 'f', 1) + QSL(" LUFS")
+                                         : QSL("- LUFS");
+  }
   update();
 }
 
 void LoudnessMeter::reset()
 {
-  set_values(-100.0f, -10.0f);
+  set_values(-100.0f, -10.0f, AudioLeveler::cGainInvalid);
 }
 
 QFont LoudnessMeter::_get_scale_font() const
@@ -52,7 +68,10 @@ QSize LoudnessMeter::sizeHint() const
 {
   const QFontMetrics fm(font());
   const QFontMetrics fmScale(_get_scale_font());
-  const i32 width = fm.horizontalAdvance(QSL("-88.8 LUFS")) + 6;
+  QFont boldFont = font();
+  boldFont.setBold(true);
+  const QFontMetrics fmBold(boldFont);
+  const i32 width = std::max(fm.horizontalAdvance(QSL("-88.8 LUFS")), fmBold.horizontalAdvance(QString(QChar(0x2212)) + QSL("88.8") + cDeltaLuUnit)) + 6;
   return { width, fm.height() + cBarHeight + fmScale.height() + 2 };
 }
 
@@ -75,9 +94,11 @@ void LoudnessMeter::paintEvent(QPaintEvent* const /*ipEvent*/)
   const QRect textRect(r.left(), r.top(), r.width(), barTop);
   const QRect barRect(r.left() + margin, r.top() + barTop, std::max(1, r.width() - 2 * margin), cBarHeight);
 
-  // loudness text
-  painter.setFont(font());
-  painter.setPen(_is_loudness_valid() ? QColor(0xDDCC00) : QColor(0x707070));
+  // loudness text (the leveling gain in bold, so the sign is better readable)
+  QFont textFont = font();
+  textFont.setBold(_is_leveling_active());
+  painter.setFont(textFont);
+  painter.setPen(_is_leveling_active() ? QColor(0x40C0E0) : (_is_loudness_valid() ? QColor(0xDDCC00) : QColor(0x707070)));
   painter.drawText(textRect, Qt::AlignCenter, mLoudnessText);
 
   // correlation bar background

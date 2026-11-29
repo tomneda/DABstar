@@ -16,6 +16,7 @@
 #include "ringbuffer.h"
 #include "wav_writer.h"
 #include "audiofifo.h"
+#include "audio_leveler.h"
 #include <QObject>
 #include <QAudioDevice>
 #include <QString>
@@ -67,11 +68,12 @@ public slots:
   void slot_set_test_tone(bool iActive);
   void slot_set_audio_device(const QByteArray& iDeviceId);
   void slot_set_peak_level_delay(i32 iDelaySteps);
+  void slot_set_audio_leveler_params(const SAudioLevelerParams& iParams);
 
 signals:
   void signal_audio_devices_list(const QList<QAudioDevice>& iDeviceList);
   void signal_show_audio_peak_level(f32 iPeakLeftDb, f32 iPeakRightDb, f32 iRmsLeftDb, f32 iRmsRightDb);
-  void signal_show_audio_loudness(f32 iLoudnessLufs, f32 iCorrelation);
+  void signal_show_audio_loudness(f32 iLoudnessLufs, f32 iCorrelation, f32 iLevelingGainDb);
   void signal_audio_data_available(i32 numSamples, i32 sampleRate);
   void signal_audio_buffer_filled_state(i32 percent, i32 qualFillState, i32 corrDir);
   void signal_output_sample_rate(u32 kSps);

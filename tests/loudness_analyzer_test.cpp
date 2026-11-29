@@ -76,6 +76,21 @@ int main()
     ok &= check("loudness chunked", analyzer.get_short_term_loudness(), -23.0f, 0.1f);
   }
 
+  // momentary loudness (400 ms) follows a level step faster than the short-term loudness (3 s)
+  {
+    LoudnessAnalyzer analyzer;
+    analyzer.set_sample_rate(48000);
+    analyzer.process(make_stereo_sine(48000, 1000.0, -23.0, 5.0));
+    ok &= check("momentary loudness", analyzer.get_momentary_loudness(), -23.0f, 0.1f);
+    analyzer.process(make_stereo_sine(48000, 1000.0, -33.0, 0.5));
+    ok &= check("momentary loudness after step", analyzer.get_momentary_loudness(), -33.0f, 0.1f);
+    if (analyzer.get_short_term_loudness() < -26.0f)
+    {
+      std::fprintf(stderr, "short-term loudness follows the step too fast: %.4f\n", analyzer.get_short_term_loudness());
+      ok = false;
+    }
+  }
+
   // silence: no loudness, no correlation
   {
     LoudnessAnalyzer analyzer;

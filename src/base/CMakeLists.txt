@@ -188,6 +188,7 @@ set(${baseLibName}_HDRS
         audio/audiooutput_if.h
         audio/audioiodevice.h
         audio/loudness_analyzer.h
+        audio/audio_leveler.h
         audio/test_tone.h
         audio/audiooutputqt.h
         audio/audio_pipeline.h
@@ -311,6 +312,7 @@ set(${baseLibName}_SRCS
         backend/data/packet_assembler.cpp
         audio/audioiodevice.cpp
         audio/loudness_analyzer.cpp
+        audio/audio_leveler.cpp
         audio/test_tone.cpp
         audio/audiooutputqt.cpp
         audio/audio_pipeline.cpp

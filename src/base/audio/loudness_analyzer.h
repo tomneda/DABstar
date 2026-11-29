@@ -18,6 +18,7 @@
 
 // Evaluates on interleaved stereo i16 samples:
 // - the short-term loudness (3 s window) in LUFS according to ITU-R BS.1770 / EBU R128 (K-weighted, ungated)
+// - the momentary loudness (400 ms window) in LUFS
 // - the stereo correlation (phase) coefficient in the range [-1..+1]
 class LoudnessAnalyzer
 {
@@ -30,11 +31,13 @@ public:
   void process(const std::span<const i16>& iData); // interleaved stereo samples (L, R, L, R, ...)
 
   [[nodiscard]] f32 get_short_term_loudness() const;
+  [[nodiscard]] f32 get_momentary_loudness() const;
   [[nodiscard]] f32 get_correlation() const;
 
 private:
   static constexpr i32 cNumBlocksPerSecond = 10;      // 100 ms blocks
   static constexpr i32 cNumShortTermBlocks = 30;      // 3 s short-term window
+  static constexpr i32 cNumMomentaryBlocks = 4;       // 400 ms momentary window
   static constexpr f32 cAbsoluteGateLufs   = -70.0f;  // below this value the loudness is shown as invalid
   static constexpr f64 cCorrelationAlpha   = 0.3;     // smoothing per 100 ms block (time constant ~300 ms)
   static constexpr f64 cCorrelationMinPow  = 1.0e-7;  // about -70 dBFS (normalized power), below no correlation is shown
@@ -71,8 +74,10 @@ private:
   bool mCorrelationInitialized = false;
 
   f32 mShortTermLoudness = cLoudnessInvalid;
+  f32 mMomentaryLoudness = cLoudnessInvalid;
   f32 mCorrelation = cCorrelationInvalid;
 
+  static f32 _mean_square_to_loudness(f64 iMeanSq);
   static f64 _apply_biquad(const SBiquad& iCoef, SBiquadState& ioState, f64 iX);
   void _finish_block();
 };
