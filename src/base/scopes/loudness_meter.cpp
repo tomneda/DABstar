@@ -80,19 +80,12 @@ void LoudnessMeter::paintEvent(QPaintEvent* const /*ipEvent*/)
   painter.setPen(_is_loudness_valid() ? QColor(0xDDCC00) : QColor(0x707070));
   painter.drawText(textRect, Qt::AlignCenter, mLoudnessText);
 
-  // correlation bar background with grid lines at -1, -0.5, 0, +0.5, +1
+  // correlation bar background
   painter.fillRect(barRect, QColor(0x202020));
   const auto toPixel = [&barRect](const f32 iVal) -> i32
   {
     return barRect.left() + (i32)std::lround((iVal + 1.0f) * 0.5f * (f32)(barRect.width() - 1));
   };
-
-  painter.setPen(QColor(0x505050));
-  for (const f32 tick : { -0.5f, 0.5f })
-  {
-    const i32 px = toPixel(tick);
-    painter.drawLine(px, barRect.top(), px, barRect.bottom());
-  }
 
   if (_is_correlation_valid())
   {
