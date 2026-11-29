@@ -141,7 +141,7 @@ void Backend::_process_segment(const i16* iData)
 {
   if(!driver_exist)
   {
-    fprintf(stderr, "SetFrameRedecoder in backend\n");
+    qDebug() << "SetFrameRedecoder in backend";
     driver.setFrameRedecoder(this);
     driver_exist = true;
   }

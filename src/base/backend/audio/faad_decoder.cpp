@@ -92,7 +92,7 @@ bool FaadDecoder::_initialize(const SStreamParms* iSP)
 
   if (core_ch_config == -1)
   {
-    printf("Unrecognized mpeg surround config (ignored): %d\n", iSP->mpegSurround);
+    qWarning() << "Unrecognized mpeg surround config (ignored):" << iSP->mpegSurround;
     return false;
   }
 
@@ -106,7 +106,7 @@ bool FaadDecoder::_initialize(const SStreamParms* iSP)
   if (init_result != 0)
   {
     /*      If some error initializing occured, skip the file */
-    printf("Error initializing decoder library: %s\n", NeAACDecGetErrorMessage(-init_result));
+    qWarning() << "Error initializing decoder library:" << NeAACDecGetErrorMessage(-init_result);
     NeAACDecClose(mAacHandle);
     return false;
   }
@@ -185,7 +185,7 @@ i16 FaadDecoder::convert_mp4_to_pcm(const SStreamParms* const iSP, const std::sp
   }
   else
   {
-    fprintf(stderr, "Cannot handle these channels\n");
+    qWarning() << "Cannot handle these channels";
   }
 
   // A good frame ended any concealment run.

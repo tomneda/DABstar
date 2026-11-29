@@ -225,7 +225,7 @@ void MotHandler::add_MSC_data_group(const std::vector<u8>& msc)
     }
     break;
 
-  default: fprintf(stdout, "mot groupType %d\n", groupType);
+  default: qCWarning(sLogMotHandler) << "mot groupType" << groupType;
     return;
   }
 }

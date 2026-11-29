@@ -1,9 +1,9 @@
-#include	<iostream>
 #include	"eti_generator.h"
 #include	"eep_protection.h"
 #include	"uep_protection.h"
 #include	"crc.h"
 #include	<memory>
+#include	<QDebug>
 
 
 i16 cif_In[55296];
@@ -386,7 +386,7 @@ void EtiGenerator::_process_sub_channel(i32 /*nr*/, parameter* p, Protection* pr
   std::unique_ptr<u8[]> outVector{ new u8[24 * p->bitRate] };
   if (!outVector)
   {
-    std::cerr << "process_subCh - alloc fail";
+    qWarning() << "process_subCh - alloc fail";
     return;
   }
 

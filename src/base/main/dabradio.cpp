@@ -324,7 +324,7 @@ void DabRadio::_slot_terminate_process()
   mpConfig->save_position_and_config();
 
 #ifdef  DATA_STREAMER
-  fprintf (stdout, "going to close the dataStreamer\n");
+  qInfo() << "going to close the dataStreamer";
   delete        dataStreamer;
 #endif
 

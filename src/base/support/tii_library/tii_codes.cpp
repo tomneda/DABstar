@@ -79,25 +79,25 @@ bool TiiHandler::_load_library()
 
       if (mpTiiLibHandler != nullptr)
       {
-        fprintf(stdout, "Opening '%s' and initialization was successful\n", libFile);
+        qInfo().nospace() << "Opening '" << libFile << "' and initialization was successful";
         delete (mphandle);
         return true;
       }
       else
       {
-        fprintf(stderr, "Opening '%s' and initialization failed\n", libFile);
+        qWarning().nospace() << "Opening '" << libFile << "' and initialization failed";
       }
     }
     else
     {
       mpTiiLibHandler = nullptr;
-      fprintf(stderr, "Failed to open functions in library %s\n", libFile);
+      qWarning() << "Failed to open functions in library" << libFile;
     }
     delete (mphandle);
   }
   else
   {
-    fprintf(stderr, "Failed to load library %s\n", libFile);
+    qWarning() << "Failed to load library" << libFile;
   }
   return false;
 }
@@ -462,7 +462,7 @@ bool TiiHandler::_load_dyn_library_functions()
 
   if (mpFn_init_tii == nullptr)
   {
-    fprintf(stderr, "init_tii_L not loaded\n");
+    qWarning() << "init_tii_L not loaded";
     return false;
   }
 
@@ -470,7 +470,7 @@ bool TiiHandler::_load_dyn_library_functions()
 
   if (mpFn_close_tii == nullptr)
   {
-    fprintf(stderr, "close_tii_L not loaded\n");
+    qWarning() << "close_tii_L not loaded";
     return false;
   }
 
@@ -478,7 +478,7 @@ bool TiiHandler::_load_dyn_library_functions()
 
   if (mpFn_loadTable == nullptr)
   {
-    fprintf(stderr, "loadTable_L not loaded\n");
+    qWarning() << "loadTable_L not loaded";
     return false;
   }
 

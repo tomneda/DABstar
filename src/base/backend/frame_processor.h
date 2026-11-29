@@ -31,7 +31,7 @@
 
 #include "glob_data_types.h"
 #include <vector>
-#include <cstdio>
+#include <QDebug>
 
 // Decodes one of the last logical frames of a subchannel again, with
 // known bytes (iterative DAB+ decoding: the bytes of the correct
@@ -56,7 +56,7 @@ public:
 
   virtual void add_to_frame(const std::vector<u8>&)
   {
-    fprintf(stderr, "missing overridden method in FrameProcessor\n");
+    qWarning() << "missing overridden method in FrameProcessor";
   }
 
   // For decoders that can use it (DAB+)

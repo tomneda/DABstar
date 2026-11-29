@@ -46,8 +46,12 @@
 #include "bit_writer.h"
 #include "setting_helper.h"
 #include <cstring>
+#include <QLoggingCategory>
 
 // #define SHOW_ERROR_STATISTICS
+
+// Q_LOGGING_CATEGORY(sLogMp4Processor, "Mp4Processor", QtDebugMsg)
+Q_LOGGING_CATEGORY(sLogMp4Processor, "Mp4Processor", QtInfoMsg)
 
 // Iterative decoding: passes of Viterbi and RS decoding per superframe
 static const i32 max_redecode_passes = 3;
@@ -164,7 +168,7 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
 
     if(sync_frames == 0)
     {
-      fprintf(stderr, "SuperframeFilter: Superframe sync started...\n");
+      qCInfo(sLogMp4Processor) << "SuperframeFilter: Superframe sync started...";
     }
     sync_frames++;
     return;
@@ -172,7 +176,7 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
 
   if(sync_frames)
   {
-    fprintf(stderr, "SuperframeFilter: Superframe sync succeeded after %d frame(s)\n", sync_frames);
+    qCInfo(sLogMp4Processor).nospace() << "SuperframeFilter: Superframe sync succeeded after " << sync_frames << " frame(s)";
     sync_frames = 0;
   }
 
@@ -194,8 +198,9 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
 #ifdef SHOW_ERROR_STATISTICS
     const i32 SumRsFrames = mSumFrameCount * mRsDims / 5;
     const i32 SumCrcBlocks = mSumFrameCount * mNumAUs / 5;
-    fprintf(stderr, "Frames=%d, Resyncs=%d, FC Errors=%d, FC Corr=%d, RS Errors=%d, RS Corr=%d, CRC Blocks=%d, CRC Errors=%d, CRC ok=%d\n",
-            SumRsFrames, mSumFrameErrors, mSumFcErrors, mSumFcCorrections, mSumRsErrors, mSumCorrections, SumCrcBlocks, mSumCrcErrors, mSum_good_crcs);
+    qCInfo(sLogMp4Processor).nospace() << "Frames=" << SumRsFrames << ", Resyncs=" << mSumFrameErrors << ", FC Errors=" << mSumFcErrors
+                                       << ", FC Corr=" << mSumFcCorrections << ", RS Errors=" << mSumRsErrors << ", RS Corr=" << mSumCorrections
+                                       << ", CRC Blocks=" << SumCrcBlocks << ", CRC Errors=" << mSumCrcErrors << ", CRC ok=" << mSum_good_crcs;
 #endif
   }
   _process_super_frame();
@@ -349,7 +354,7 @@ void Mp4Processor::_process_super_frame()
     // Just a sanity check
     if (aacFrameLen > cAacCoreFrameBytes || aacFrameLen < 0)
     {
-      qWarning() << "Invalid aacFrameLen =" << aacFrameLen;
+      qCWarning(sLogMp4Processor) << "Invalid aacFrameLen =" << aacFrameLen;
       mAacErrors++;
       // Conceal this AU and continue rather than abandoning all remaining AUs.
       if (concealDropouts) mpAacDecoder->conceal_lost_frame(numConcealSamples);
@@ -394,7 +399,7 @@ void Mp4Processor::_process_super_frame()
 
       if (aacErr <= 0)
       {
-        qWarning() << "AAC decoding error: " << aacErr;
+        qCWarning(sLogMp4Processor) << "AAC decoding error: " << aacErr;
         mAacErrors++;
         // The AAC decoder produced no PCM; conceal the gap to avoid a buffer hole.
         if (concealDropouts) mpAacDecoder->conceal_lost_frame(numConcealSamples);
@@ -501,7 +506,7 @@ void Mp4Processor::Redecode(i32& corrected_errors, i32& uncorr_errors)
 
     _process_reed_solomon_frame(mFrameByteVec.data(), 0, corrected_errors, uncorr_errors, &codeword_ok);
 #ifdef SHOW_ERROR_STATISTICS
-    fprintf(stderr, "Redecode: pass=%d, len=%d, RS Errors=%d, RS Corr=%d\n", pass, sf_len, uncorr_errors, corrected_errors);
+    qCInfo(sLogMp4Processor).nospace() << "Redecode: pass=" << pass << ", len=" << sf_len << ", RS Errors=" << uncorr_errors << ", RS Corr=" << corrected_errors;
 #endif
 
     const i32 correct = std::count(codeword_ok.begin(), codeword_ok.end(), true);

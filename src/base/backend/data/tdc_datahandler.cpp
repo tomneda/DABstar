@@ -137,7 +137,7 @@ i32 tdc_dataHandler::handleFrame_type_0(u8* data, i32 offset, i32 length)
   }
   if (!check_crc_bytes(buffer))
   {
-    fprintf(stdout, "crc check failed\n");
+    qWarning() << "crc check failed";
   }
 #if 0
   fprintf (stdout, "nrServices %d, SID-A %d SID-B %d SID-C %d\n",

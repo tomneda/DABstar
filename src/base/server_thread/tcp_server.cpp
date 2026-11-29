@@ -27,6 +27,9 @@
 #include	<ringbuffer.h>
 #include	<arpa/inet.h>
 #include	"tcp_server.h"
+#include	<cerrno>
+#include	<cstring>
+#include	<QDebug>
 
 	tcpServer::tcpServer (i32 port) {
 	   buffer	= new RingBuffer<u8> (32 * 32768);
@@ -71,10 +74,10 @@ void	tcpServer::run (i32 port) {
 //	Create socket
 	socketDesc = socket (AF_INET , SOCK_STREAM , 0);
 	if (socketDesc == -1) {
-	   fprintf (stderr, "Could not create socket");
+	   qWarning() << "Could not create socket";
 	   return;
 	}
-	fprintf (stderr, "Socket created");
+	qInfo() << "Socket created";
 	running. store (true);
 //	Prepare the sockaddr_in structure
 	server.sin_family = AF_INET;
@@ -85,11 +88,11 @@ void	tcpServer::run (i32 port) {
 	if (bind (socketDesc,
 	          (struct sockaddr*)&server , sizeof(server)) < 0) {
 //	print the error message
-	   perror ("bind failed. Error");
+	   qWarning() << "bind failed. Error:" << strerror (errno);
 	   return;
 	}
 	
-	fprintf (stderr, "I am now accepting connections ...\n");
+	qInfo() << "I am now accepting connections ...";
 //	Listen
 	listen (socketDesc , 3);
 	while (running) {
@@ -101,10 +104,10 @@ void	tcpServer::run (i32 port) {
 	                         (struct sockaddr*)&client,
 	                         (socklen_t*)&c);
 	   if (client_sock < 0) {
-	      perror("accept failed");
+	      qWarning() << "accept failed:" << strerror (errno);
 	      return;
 	   }
-	   fprintf (stderr, "Connection accepted");
+	   qInfo() << "Connection accepted";
 	   connected = true;
 	   try {
 	      u8	localBuffer [BUF_SIZE];
@@ -127,5 +130,5 @@ void	tcpServer::run (i32 port) {
 	// Close the socket before we finish 
 	if (socketDesc != -1)
 	   close (socketDesc);	
-	fprintf (stderr, "socket is closed now\n");
+	qInfo() << "socket is closed now";
 }

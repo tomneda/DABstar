@@ -163,7 +163,7 @@ BandHandler::BandHandler(const QString& a_band, QSettings* s)
     {
       continue;
     }
-    fprintf(stderr, "adding %s %d\n", channelName, freq);
+    qInfo() << "adding" << channelName << freq;
     alternatives[filler].channel = QString(channelName);
     alternatives[filler].fKHz = freq;
     alternatives[filler].skip = false;

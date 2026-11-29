@@ -157,7 +157,7 @@ i16 FdkAAC::convert_mp4_to_pcm(const SStreamParms* const iSP, const std::span<co
   }
   else
   {
-    fprintf(stderr, "Cannot handle these channels\n");
+    qWarning() << "Cannot handle these channels";
   }
 
   mLastAudioBufferFillSize = audioBufferFillSize;
