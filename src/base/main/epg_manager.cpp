@@ -122,7 +122,7 @@ void EpgManager::handle_spi_object(const SMotSpiObject& iObject)
   if (iObject.isCompressed)
   {
     // only "Advanced" profile objects can be compressed (ETSI TS 102 371, 6.4.4), the "Basic" ones contain the main data
-    qCDebug(sLogEpgManager) << "Compressed SPI object" << iObject.contentName << "is not supported and ignored";
+    qCWarning(sLogEpgManager) << "Compressed SPI object" << iObject.contentName << "is not supported and ignored";
     return;
   }
 
