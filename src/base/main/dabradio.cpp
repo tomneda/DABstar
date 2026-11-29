@@ -1474,6 +1474,7 @@ void DabRadio::_initialize_epg()
     _set_status_info_available(spiData[(usize)Spi::EContentKind::ProgrammeInformation], mpEpgManager->has_data());
     _set_status_info_available(spiData[(usize)Spi::EContentKind::ServiceInformation], mpEpgManager->has_service_information());
     _set_status_info_available(spiData[(usize)Spi::EContentKind::Logo], mpEpgManager->has_logos());
+    _update_epg_received_range_hint();
 
     if (mpEpgViewer != nullptr && mpEpgViewer->isVisible())
     {

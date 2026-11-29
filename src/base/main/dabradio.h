@@ -289,6 +289,8 @@ private:
   StatusInfo mStatusInfo{};
   QString mEnsChannelInfo; // channel and frequency (or file) shown in the ensemble header
   QString mEnsCountryName; // country shown in the ensemble header
+  QString mEpgLabelToolTip;  // base tooltips of the EPG indicator and button, the received time range of the programmes is added
+  QString mEpgButtonToolTip;
   i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
   SChannelDescriptor mChannelDesc{mIsFileMode};
   SDabService mCurPrimaryAudioService{};
@@ -378,6 +380,7 @@ private:
   // UI Controls and Styling
   void _set_level_meter_mode(ELevelMeterMode iMode, bool iStoreSetting = true);
   void _enable_epg_button(const bool iEnable) const;
+  void _update_epg_received_range_hint() const;
   enum class EMapButtonState { Off, On };
   void _set_map_button(EMapButtonState iMapButtonState) const;
   void _set_clock_text(const QString& iText = QString());

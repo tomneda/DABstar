@@ -38,6 +38,12 @@ public:
     std::vector<QString> genres;
   };
 
+  struct SReceivedRange // of all received programmes, also of the outdated (discarded) ones
+  {
+    QDateTime firstStartUtc; // invalid if no programme with a time was received
+    QDateTime lastStopUtc;
+  };
+
   explicit EpgManager(QObject* ipParent = nullptr);
   ~EpgManager() override = default;
 
@@ -57,6 +63,7 @@ public:
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
   [[nodiscard]] QDateTime get_current_time() const; // UTC, of the ensemble if known, else of the system
   [[nodiscard]] i32 get_lto_minutes() const; // local time offset of the ensemble if known, else of the system
+  [[nodiscard]] const SReceivedRange& get_received_range() const { return mReceivedRange; }
 
 signals:
   void signal_epg_changed();             // coalesced, so not each received object triggers an update
@@ -75,12 +82,14 @@ private:
   QDateTime mCurrentTimeUtc;
   i32 mLtoMinutes = 0;
   bool mHasEnsembleTime = false;
+  SReceivedRange mReceivedRange;
   QTimer mChangeTimer;
 
   void _handle_service_information(const Spi::SServiceInformation& iSI);
   void _handle_schedule(const Spi::SSchedule& iSchedule, const SMotSpiObject& iObject, bool iIsAdvanced);
   void _merge_advanced_programme(std::map<qint64, Spi::SProgramme>& ioProgrammes, const Spi::SProgramme& iProgramme) const;
   static void _fill_missing_fields(Spi::SProgramme& ioProgramme, const Spi::SProgramme& iOther);
+  void _update_received_range(const Spi::SProgramme& iProgramme);
   void _handle_logo(const SMotSpiObject& iObject);
   void _prune_old_programmes();
   void _notify_change();

@@ -50,6 +50,7 @@ void EpgManager::clear()
   mCurrentTimeUtc = QDateTime();
   mLtoMinutes = 0;
   mHasEnsembleTime = false;
+  mReceivedRange = SReceivedRange();
   mChangeTimer.stop();
   emit signal_epg_changed();
   emit signal_epg_available(false);
@@ -195,6 +196,8 @@ void EpgManager::_handle_schedule(const Spi::SSchedule& iSchedule, const SMotSpi
       continue;
     }
 
+    _update_received_range(programme);
+
     if (scheduleSId != 0)
     {
       programmesOfSId[scheduleSId].push_back(&programme);
@@ -315,6 +318,25 @@ void EpgManager::_fill_missing_fields(Spi::SProgramme& ioProgramme, const Spi::S
   if (ioProgramme.genres.empty())             { ioProgramme.genres = iOther.genres; }
   if (ioProgramme.multimedia.empty())         { ioProgramme.multimedia = iOther.multimedia; }
   if (ioProgramme.durationSec < 0)            { ioProgramme.durationSec = iOther.durationSec; }
+}
+
+void EpgManager::_update_received_range(const Spi::SProgramme& iProgramme)
+{
+  if (!iProgramme.startTime.isValid())
+  {
+    return;
+  }
+
+  const QDateTime stop = (iProgramme.stop_time().isValid() ? iProgramme.stop_time() : iProgramme.startTime);
+
+  if (!mReceivedRange.firstStartUtc.isValid() || iProgramme.startTime < mReceivedRange.firstStartUtc)
+  {
+    mReceivedRange.firstStartUtc = iProgramme.startTime;
+  }
+  if (!mReceivedRange.lastStopUtc.isValid() || stop > mReceivedRange.lastStopUtc)
+  {
+    mReceivedRange.lastStopUtc = stop;
+  }
 }
 
 void EpgManager::_handle_logo(const SMotSpiObject& iObject)
