@@ -73,6 +73,7 @@ private:
 
   static constexpr i64 cMinFileSize = 4LL * 1024LL * 1024LL;
   static constexpr i32 cNoteSaveDelayMs = 500;
+  static constexpr i32 cNoteMaxLength = 128; // max. number of characters of the user note (the ensemble list shows less, see EnsembleListFilterProxy::cNoteMaxDisplayChars)
 
   Ui_ensembleList* const ui;
   QFrame mFrame;

@@ -24,7 +24,7 @@ class EnsembleListFilterProxy final : public QSortFilterProxyModel
 public:
   using QSortFilterProxyModel::QSortFilterProxyModel;
 
-  static constexpr i32 cNoteMaxDisplayChars = 20;
+  static constexpr i32 cNoteMaxDisplayChars = 16;
 
   void set_filter_text(const QString& iText)
   {

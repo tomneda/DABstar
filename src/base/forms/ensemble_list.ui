@@ -46,9 +46,6 @@
           <property name="toolTip">
            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Personal note for the current ensemble entry&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The note is saved automatically. The list shows only the beginning of the note, the text filter also matches the rest of it.&lt;/p&gt;&lt;p&gt;The favourites and notes are stored separately and are kept when the database is reset or the entries are rescanned.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
-          <property name="placeholderText">
-           <string>Personal note for the current entry…</string>
-          </property>
           <property name="clearButtonEnabled">
            <bool>true</bool>
           </property>

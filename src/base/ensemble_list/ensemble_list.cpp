@@ -97,6 +97,8 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
 
   mNoteSaveTimer.setSingleShot(true);
   mNoteSaveTimer.setInterval(cNoteSaveDelayMs);
+  ui->ledNote->setMaxLength(cNoteMaxLength);
+  ui->ledNote->setPlaceholderText(QSL("Personal note for the current entry (max. %1 characters)…").arg(cNoteMaxLength));
   // same style as the target button above the service list
   ui->btnTargetEntry->setStyleSheet(QSL("QPushButton { background-color: #2a2e36; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
                                         "QPushButton:hover { border-color: #6c9bd2; }"));
