@@ -367,9 +367,7 @@ void DabRadio::_initialize_status_info()
 
   // SPI (EPG) data of the ensemble, the color of the EPG button
   auto& spiData = mStatusInfo.SpiData;
-  mEpgLabelToolTip = QSL("<b>EPG (Electronic Programme Guide)</b><br>programme information of the ensemble (SPI)<br>steady: programme information received<br>flickering: programme information is received");
-  mEpgButtonToolTip = ui->btnEpg->toolTip();
-  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  mEpgLabelToolTip), 1, 1);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  "<b>EPG (Electronic Programme Guide)</b><br>programme information of the ensemble (SPI)<br>steady: programme information received<br>flickering: programme information is received"), 1, 1);
   pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "<b>SI (Service Information)</b><br>service information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received"), 2, 0);
   pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "<b>LOGO</b><br>station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received"), 2, 1);
 
@@ -608,47 +606,6 @@ void DabRadio::_update_epg_button() const
   ui->btnEpg->setEnabled(mpEpgManager->has_data() || outdatedOnly);
   ui->btnEpg->setStyleSheet(get_bg_style_sheet(outdatedOnly ? cEpgOutdatedColor : cEpgColor));
   ui->btnEpg->setFixedSize(QSize(32, 32));
-}
-
-// Adds the time range of the received programmes to the tooltips of the EPG indicator and button. So it can be seen why
-// no programmes are shown, if all of them are outdated (e.g. with an old recording).
-void DabRadio::_update_epg_received_range_hint() const
-{
-  QString hint;
-  const EpgManager::SReceivedRange& range = mpEpgManager->get_received_range();
-
-  if (range.firstStartUtc.isValid())
-  {
-    const i32 ltoSec = mpEpgManager->get_lto_minutes() * 60;
-    const QString format = QSL("ddd dd.MM.yyyy HH:mm");
-    const QDateTime now = mpEpgManager->get_current_time();
-    hint = QSL("Received programmes: %1 - %2").arg(range.firstStartUtc.toOffsetFromUtc(ltoSec).toString(format),
-                                                    range.lastStopUtc.toOffsetFromUtc(ltoSec).toString(format));
-    if (!mpEpgManager->has_data() && range.lastStopUtc < now)
-    {
-      hint += QSL("<br><b>All received programmes are outdated</b> (ensemble time %1).").arg(now.toOffsetFromUtc(ltoSec).toString(format));
-    }
-  }
-
-  QLabel* const pLbl = mStatusInfo.SpiData[(usize)Spi::EContentKind::ProgrammeInformation].pLbl;
-  if (hint.isEmpty())
-  {
-    pLbl->setToolTip(mEpgLabelToolTip);
-    ui->btnEpg->setToolTip(mEpgButtonToolTip);
-    return;
-  }
-
-  pLbl->setToolTip(mEpgLabelToolTip + QSL("<br><br>") + hint);
-  QString buttonToolTip = mEpgButtonToolTip;
-  if (buttonToolTip.contains(QSL("</body>")))
-  {
-    buttonToolTip.replace(QSL("</body>"), QSL("<p>") + hint + QSL("</p></body>"));
-  }
-  else
-  {
-    buttonToolTip += QSL("<br><br>") + hint;
-  }
-  ui->btnEpg->setToolTip(buttonToolTip);
 }
 
 void DabRadio::_adapt_gui_for_device_or_file_play(const bool iPlayingDevice) const
@@ -1406,15 +1363,14 @@ void DabRadio::slot_show_rs_errors(const i32 iRsErrors) const
 }
 
 // called from the MP4 decoder
-void DabRadio::slot_show_iterative_decoding(const i32 iNumCodewords, const i32 iUncorrBefore, const i32 iUncorrAfter,
-                                            const i32 iNumSuperFrames, const i32 iSfWithErrors, const i32 iSfRepaired) const
+void DabRadio::slot_show_iterative_decoding(const i32 iNumCodewords, const i32 iUncorrBefore, const i32 iUncorrAfter) const
 {
   if (!mIsChannelRunning)
   {
     return;
   }
 
-  ui->rsDecodingMeter->set_values(iNumCodewords, iUncorrBefore, iUncorrAfter, iNumSuperFrames, iSfWithErrors, iSfRepaired);
+  ui->rsDecodingMeter->set_values(iNumCodewords, iUncorrBefore, iUncorrAfter);
 }
 
 // called from the DAB processor

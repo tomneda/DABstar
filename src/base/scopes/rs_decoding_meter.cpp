@@ -37,27 +37,14 @@ RsDecodingMeter::RsDecodingMeter(QWidget* const ipParent)
   connect(&mNoDataTimer, &QTimer::timeout, this, &RsDecodingMeter::reset);
 }
 
-void RsDecodingMeter::set_values(const i32 iNumCodewords, const i32 iUncorrBefore, const i32 iUncorrAfter,
-                                 const i32 iNumSuperFrames, const i32 iSfWithErrors, const i32 iSfRepaired)
+void RsDecodingMeter::set_values(const i32 iNumCodewords, const i32 iUncorrBefore, const i32 iUncorrAfter)
 {
-  if (mBaseToolTip.isEmpty())
-  {
-    mBaseToolTip = toolTip(); // the static part of the tooltip given in the designer
-  }
-
   mValid = (iNumCodewords > 0);
   if (mValid)
   {
     mRateBeforePercent = 100.0f * (f32)iUncorrBefore / (f32)iNumCodewords;
     mRateAfterPercent  = 100.0f * (f32)iUncorrAfter  / (f32)iNumCodewords;
   }
-
-  setToolTip(mBaseToolTip + QSL("<p>Last %1 superframes (%2 RS codewords):<br/>"
-                                "- uncorrectable codewords after first pass: %3<br/>"
-                                "- uncorrectable codewords after iterative decoding: %4<br/>"
-                                "- superframes with errors after first pass: %5<br/>"
-                                "- of these completely repaired: %6</p>")
-             .arg(iNumSuperFrames).arg(iNumCodewords).arg(iUncorrBefore).arg(iUncorrAfter).arg(iSfWithErrors).arg(iSfRepaired));
 
   mNoDataTimer.start();
   update();
@@ -67,10 +54,6 @@ void RsDecodingMeter::reset()
 {
   mNoDataTimer.stop();
   mValid = false;
-  if (!mBaseToolTip.isEmpty())
-  {
-    setToolTip(mBaseToolTip);
-  }
   update();
 }
 

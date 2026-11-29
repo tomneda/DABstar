@@ -291,8 +291,6 @@ private:
   StatusInfo mStatusInfo{};
   QString mEnsChannelInfo; // channel and frequency (or file) shown in the ensemble header
   QString mEnsCountryName; // country shown in the ensemble header
-  QString mEpgLabelToolTip;  // base tooltips of the EPG indicator and button, the received time range of the programmes is added
-  QString mEpgButtonToolTip;
   i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
   SChannelDescriptor mChannelDesc{mIsFileMode};
   SDabService mCurPrimaryAudioService{};
@@ -382,7 +380,6 @@ private:
   // UI Controls and Styling
   void _set_level_meter_mode(ELevelMeterMode iMode, bool iStoreSetting = true);
   void _update_epg_button() const;
-  void _update_epg_received_range_hint() const;
   enum class EMapButtonState { Off, On };
   void _set_map_button(EMapButtonState iMapButtonState) const;
   void _set_clock_text(const QString& iText = QString());
@@ -452,7 +449,7 @@ public slots:
   void slot_show_fic_status(i32 iSuccessPercent, f32 iBER) const;
   void slot_show_rs_corrections(i32 iRsError, i32 iCrcError);
   void slot_show_rs_errors(i32 iRsErrors) const;
-  void slot_show_iterative_decoding(i32 iNumCodewords, i32 iUncorrBefore, i32 iUncorrAfter, i32 iNumSuperFrames, i32 iSfWithErrors, i32 iSfRepaired) const;
+  void slot_show_iterative_decoding(i32 iNumCodewords, i32 iUncorrBefore, i32 iUncorrAfter) const;
   void slot_show_audio_buffer_filled_state(i32 iPercent, i32 iQualFillState, i32 iCorrDir) const;
 
   // Signal Quality and Measurements

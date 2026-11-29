@@ -520,23 +520,11 @@ void Mp4Processor::_update_iterative_decoding_statistics(const i32 iUncorrBefore
   mIterStatUncorrBefore += iUncorrBefore;
   mIterStatUncorrAfter += iUncorrAfter;
 
-  if (iUncorrBefore > 0)
-  {
-    mIterStatSfWithErrors++;
-    if (iUncorrAfter == 0)
-    {
-      mIterStatSfRepaired++;
-    }
-  }
-
   if (++mIterStatSuperFrames >= cNumIterStatSuperFrames)
   {
-    emit signal_show_iterative_decoding(mIterStatSuperFrames * mRsDims, mIterStatUncorrBefore, mIterStatUncorrAfter,
-                                        mIterStatSuperFrames, mIterStatSfWithErrors, mIterStatSfRepaired);
+    emit signal_show_iterative_decoding(mIterStatSuperFrames * mRsDims, mIterStatUncorrBefore, mIterStatUncorrAfter);
     mIterStatSuperFrames = 0;
     mIterStatUncorrBefore = 0;
     mIterStatUncorrAfter = 0;
-    mIterStatSfWithErrors = 0;
-    mIterStatSfRepaired = 0;
   }
 }

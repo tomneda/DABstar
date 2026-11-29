@@ -30,7 +30,7 @@ class RsDecodingMeter : public QWidget
 public:
   explicit RsDecodingMeter(QWidget* ipParent = nullptr);
 
-  void set_values(i32 iNumCodewords, i32 iUncorrBefore, i32 iUncorrAfter, i32 iNumSuperFrames, i32 iSfWithErrors, i32 iSfRepaired);
+  void set_values(i32 iNumCodewords, i32 iUncorrBefore, i32 iUncorrAfter);
   void reset();
 
   [[nodiscard]] QSize sizeHint() const override;
@@ -42,7 +42,6 @@ protected:
 private:
   static constexpr i32 cNoDataTimeoutMs = 5000; // values are sent about each 3 s, show "no data" if nothing comes anymore
 
-  QString mBaseToolTip;
   QTimer mNoDataTimer;
   bool mValid = false;
   f32 mRateBeforePercent = 0.0f;
