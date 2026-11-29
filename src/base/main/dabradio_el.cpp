@@ -32,6 +32,12 @@ void DabRadio::_slot_file_or_channel_to_play(const SIdentInfoEL& iIdentInfo)
 
   const bool fIdOrChHasChanged = mChannelDesc.set_ident_info(iIdentInfo);
 
+  // with the current channel filter active, a filter text matching only services of the previous ensemble would leave the service list empty
+  if (fIdOrChHasChanged && !mIsScanning && ui->btnFilterChannel->isChecked())
+  {
+    ui->ledFilterInServiceList->clear(); // this calls immediately the filter text update
+  }
+
   if (mIsScanning)
   {
     // renew only the service list entries of the currently scanned channel/file (favorites are restored after the scan)
