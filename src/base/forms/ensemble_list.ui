@@ -120,7 +120,7 @@
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Remove entries detected as 'No signal' during scanning&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Removes file list entries that contain no valid sample data.&lt;/p&gt;&lt;p&gt;Activate the &amp;quot;No signal&amp;quot; filter to enable this button. Only the highlighted (reddish) rows will be removed.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="text">
-         <string>Remove 'No signals' files</string>
+         <string>Remove 'No signals'</string>
         </property>
        </widget>
       </item>
@@ -146,52 +146,6 @@
          </size>
         </property>
        </spacer>
-      </item>
-      <item>
-       <widget class="QLineEdit" name="ledFilterInList">
-        <property name="minimumSize">
-         <size>
-          <width>120</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>220</width>
-          <height>16777215</height>
-         </size>
-        </property>
-        <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Filter list by text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows only entries containing the entered text in any column (case-insensitive), including the full text of the notes.&lt;/p&gt;&lt;p&gt;This text filter works in addition to the filter buttons on the right.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-        </property>
-        <property name="clearButtonEnabled">
-         <bool>true</bool>
-        </property>
-        <property name="placeholderText">
-         <string>Filter entries...</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="btnTargetEntry">
-        <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Scroll the ensemble list to show the current entry in the center&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-        </property>
-        <property name="icon">
-         <iconset resource="../../../resources.qrc">
-          <normaloff>:/res/icons/target.svg</normaloff>:/res/icons/target.svg</iconset>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="Line" name="line_5">
-        <property name="styleSheet">
-         <string notr="true">background-color: #333333;</string>
-        </property>
-        <property name="orientation">
-         <enum>Qt::Orientation::Vertical</enum>
-        </property>
-       </widget>
       </item>
       <item>
        <widget class="QLabel" name="lblShowInList">
@@ -234,12 +188,48 @@
        </widget>
       </item>
       <item>
-       <widget class="Line" name="line_4">
+       <widget class="Line" name="line_5">
         <property name="styleSheet">
          <string notr="true">background-color: #333333;</string>
         </property>
         <property name="orientation">
          <enum>Qt::Orientation::Vertical</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="ledFilterInList">
+        <property name="minimumSize">
+         <size>
+          <width>120</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>220</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Filter list by text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows only entries containing the entered text in any column (case-insensitive), including the full text of the notes.&lt;/p&gt;&lt;p&gt;This text filter works in addition to the filter buttons on the left.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <property name="clearButtonEnabled">
+         <bool>true</bool>
+        </property>
+        <property name="placeholderText">
+         <string>Filter entries...</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnTargetEntry">
+        <property name="toolTip">
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Scroll the ensemble list to show the current entry in the center&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        </property>
+        <property name="icon">
+         <iconset resource="../../../resources.qrc">
+          <normaloff>:/res/icons/target.svg</normaloff>:/res/icons/target.svg</iconset>
         </property>
        </widget>
       </item>
