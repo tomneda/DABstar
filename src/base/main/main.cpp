@@ -102,7 +102,7 @@ i32 main(i32 argc, char** argv)
 
   const QString initFileName02 = QDir::toNativeSeparators(configPath +  QSL("settings02.ini"));
   const QString initFileName03 = QDir::toNativeSeparators(configPath +  QSL("settings03.ini"));
-  const QString dbFileName = QDir::toNativeSeparators(configPath + QSL("dabstar06.db"));
+  const QString dbFileName = QDir::toNativeSeparators(configPath + QSL("dabstar07.db"));
   const QString fftwWisdomFileName = QDir::toNativeSeparators(configPath + QSL("fftwf_wisdom.txt"));
 
   // Default values
