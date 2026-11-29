@@ -89,11 +89,26 @@ int main()
                                                  (m.byEnsembleService == paths3.byEnsembleService && m.flatHardlinked == paths3.flatHardlinked));
   }
 
-  ok &= check("two flat entries created", SlideStore::create_flat_links(missing) == 2);
+  ok &= check("two flat entries exist", SlideStore::create_flat_links(missing) == 2);
   ok &= check("slide 2 flat is hard link", is_same_file(paths2.byEnsembleService, paths2.flatHardlinked));
   ok &= check("slide 3 flat is hard link", is_same_file(paths3.byEnsembleService, paths3.flatHardlinked));
   ok &= check("no more missing flat entries", SlideStore::find_missing_flat_links(slsPath).empty());
-  ok &= check("nothing to create again", SlideStore::create_flat_links(missing) == 0);
+  ok &= check("already existing entries are counted", SlideStore::create_flat_links(missing) == 2);
+
+  // an entry created meanwhile by someone else (e.g. a newly received slide) is counted as well
+  QFile::remove(paths3.flatHardlinked);
+  const std::vector<SlideStore::SPaths> missing3 = SlideStore::find_missing_flat_links(slsPath);
+  ok &= check("one missing flat entry", missing3.size() == 1);
+  ok &= check("entry created meanwhile", SlideStore::store(paths3, data, true) == SlideStore::EResult::AlreadyStored);
+  ok &= check("entry created meanwhile is counted", SlideStore::create_flat_links(missing3) == 1);
+
+  // the same file name in two service folders gives one flat entry, both are counted
+  const SlideStore::SPaths pathsDup = SlideStore::get_paths(slsPath, "DR-Deutschland", "DLF-Copy", "DR-Deutschland_DLF_4567ef01.png");
+  ok &= check("store duplicate name", SlideStore::store(pathsDup, data, false) == SlideStore::EResult::Written);
+  QFile::remove(paths2.flatHardlinked);
+  const std::vector<SlideStore::SPaths> missingDup = SlideStore::find_missing_flat_links(slsPath);
+  ok &= check("duplicate name found twice", missingDup.size() == 2);
+  ok &= check("duplicate name counted twice", SlideStore::create_flat_links(missingDup) == 2);
 
   // no SLS folder at all gives no missing entries
   ok &= check("no SLS folder", SlideStore::find_missing_flat_links(tempDir.path() + "/none/").empty());

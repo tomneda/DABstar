@@ -174,14 +174,14 @@ void EpgMotHandler::slot_check_flat_links(const bool iChecked)
   }
 
   QApplication::setOverrideCursor(Qt::WaitCursor);
-  const i32 created = SlideStore::create_flat_links(missing);
+  const i32 existing = SlideStore::create_flat_links(missing);
   QApplication::restoreOverrideCursor();
 
-  qCInfo(sLogEpgMot) << "Created" << created << "of" << missing.size() << "missing entries in" << flatDir;
+  qCInfo(sLogEpgMot) << existing << "of" << missing.size() << "missing entries are now available in" << flatDir;
 
-  if (created != static_cast<i32>(missing.size()))
+  if (existing != static_cast<i32>(missing.size()))
   {
-    QMessageBox::warning(mpConfig, PRJ_NAME, QSL("Only %1 of %2 entries could be created in\n%3").arg(created).arg(missing.size()).arg(flatDir));
+    QMessageBox::warning(mpConfig, PRJ_NAME, QSL("Only %1 of %2 entries could be created in\n%3").arg(existing).arg(missing.size()).arg(flatDir));
   }
 }
 

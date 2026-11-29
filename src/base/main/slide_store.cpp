@@ -140,16 +140,16 @@ std::vector<SPaths> find_missing_flat_links(const QString& iSlsPath)
 
 i32 create_flat_links(const std::vector<SPaths>& iPathsList)
 {
-  i32 created = 0;
+  i32 existing = 0;
 
   for (const SPaths& paths : iPathsList)
   {
-    if (!QFile::exists(paths.flatHardlinked) && create_link_or_copy(paths.byEnsembleService, paths.flatHardlinked))
+    if (create_link_or_copy(paths.byEnsembleService, paths.flatHardlinked))
     {
-      ++created;
+      ++existing;
     }
   }
-  return created;
+  return existing;
 }
 
 } // namespace SlideStore

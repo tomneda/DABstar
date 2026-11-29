@@ -45,7 +45,8 @@ enum class EResult
 // returns the paths of all slides in iSlsPath/by_ensemble_service/ which have no entry in iSlsPath/flat_hardlinked/, iSlsPath must end with '/'
 [[nodiscard]] std::vector<SPaths> find_missing_flat_links(const QString& iSlsPath);
 
-// creates the missing entries in flat_hardlinked/ (hard link, or copy if no hard link is possible), returns the number of created entries
+// creates the missing entries in flat_hardlinked/ (hard link, or copy if no hard link is possible), returns the number of entries
+// existing afterwards (also entries which were created meanwhile by someone else)
 [[nodiscard]] i32 create_flat_links(const std::vector<SPaths>& iPathsList);
 
 } // namespace SlideStore
