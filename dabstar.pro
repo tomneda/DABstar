@@ -282,6 +282,7 @@ HEADERS += \
     src/base/scopes/iqdisplay.h \
     src/base/scopes/level_meter.h \
     src/base/scopes/loudness_meter.h \
+    src/base/scopes/rs_decoding_meter.h \
     src/base/scopes/plot_widget.h \
     src/base/database/dab_database.h \
     src/base/service_list/service_db.h \
@@ -427,6 +428,7 @@ SOURCES += \
     src/base/scopes/iqdisplay.cpp \
     src/base/scopes/level_meter.cpp \
     src/base/scopes/loudness_meter.cpp \
+    src/base/scopes/rs_decoding_meter.cpp \
     src/base/scopes/plot_widget.cpp \
     src/base/database/dab_database.cpp \
     src/base/service_list/service_db.cpp \

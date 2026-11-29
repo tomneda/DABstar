@@ -76,6 +76,7 @@ Mp4Processor::Mp4Processor(DabRadio* iRI, const i16 iBitRate, RingBuffer<i16>* c
   }
   connect(this, &Mp4Processor::signal_show_rs_corrections, iRI, &DabRadio::slot_show_rs_corrections);
   connect(this, &Mp4Processor::signal_show_rs_errors, iRI, &DabRadio::slot_show_rs_errors);
+  connect(this, &Mp4Processor::signal_show_iterative_decoding, iRI, &DabRadio::slot_show_iterative_decoding);
 
 #ifdef  __WITH_FDK_AAC__
   mpAacDecoder = std::make_unique<FdkAAC>(iRI, iopAudioBuffer);
@@ -136,6 +137,7 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
   }
 
   _process_reed_solomon_frame(mFrameByteVec.data(), mBlockFillIndex * numBytes, corrected_errors, uncorr_errors, &codeword_ok);
+  const i32 uncorrErrorsBeforeRedecode = uncorr_errors;
 
   // A superframe starts 5 frames after the last correct one (or a
   // multiple of 5: a broken one is followed by 4 shifted attempts)
@@ -157,6 +159,7 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
         mSumFcErrors++;
         mSumCorrections += corrected_errors;
         mSumRsErrors += uncorr_errors;
+        _update_iterative_decoding_statistics(uncorrErrorsBeforeRedecode, uncorr_errors);
       }
 
     if(sync_frames == 0)
@@ -185,6 +188,7 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
 
   mSumCorrections += corrected_errors;
   mSumRsErrors += uncorr_errors;
+  _update_iterative_decoding_statistics(uncorrErrorsBeforeRedecode, uncorr_errors);
   if (corrected_errors || uncorr_errors)
   {
 #ifdef SHOW_ERROR_STATISTICS
@@ -503,5 +507,31 @@ void Mp4Processor::Redecode(i32& corrected_errors, i32& uncorr_errors)
     const i32 correct = std::count(codeword_ok.begin(), codeword_ok.end(), true);
     if(!uncorr_errors || correct <= correct_before)
       return;
+  }
+}
+
+void Mp4Processor::_update_iterative_decoding_statistics(const i32 iUncorrBefore, const i32 iUncorrAfter)
+{
+  mIterStatUncorrBefore += iUncorrBefore;
+  mIterStatUncorrAfter += iUncorrAfter;
+
+  if (iUncorrBefore > 0)
+  {
+    mIterStatSfWithErrors++;
+    if (iUncorrAfter == 0)
+    {
+      mIterStatSfRepaired++;
+    }
+  }
+
+  if (++mIterStatSuperFrames >= cNumIterStatSuperFrames)
+  {
+    emit signal_show_iterative_decoding(mIterStatSuperFrames * mRsDims, mIterStatUncorrBefore, mIterStatUncorrAfter,
+                                        mIterStatSuperFrames, mIterStatSfWithErrors, mIterStatSfRepaired);
+    mIterStatSuperFrames = 0;
+    mIterStatUncorrBefore = 0;
+    mIterStatUncorrAfter = 0;
+    mIterStatSfWithErrors = 0;
+    mIterStatSfRepaired = 0;
   }
 }

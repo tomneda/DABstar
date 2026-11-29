@@ -1335,9 +1335,9 @@
        <number>4</number>
       </property>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,3,0">
+       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,0,3,0,0">
         <property name="spacing">
-         <number>0</number>
+         <number>6</number>
         </property>
         <item>
          <layout class="QGridLayout" name="horizontalLayout_TrafficLights">
@@ -1455,12 +1455,36 @@
          </layout>
         </item>
         <item>
+         <widget class="RsDecodingMeter" name="rsDecodingMeter" native="true">
+          <property name="minimumSize">
+           <size>
+            <width>50</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>50</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>7</pointsize>
+           </font>
+          </property>
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;DAB+ Reed-Solomon codeword error rate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;- RS: uncorrectable RS codewords after the first Viterbi decoding&lt;br/&gt;- IT: uncorrectable RS codewords remaining after the iterative decoding&lt;/p&gt;&lt;p&gt;With iterative decoding, a superframe with uncorrectable RS codewords is decoded again by the Viterbi decoder, using the bytes of the correct codewords as known bits. This makes more codewords correctable. The difference between RS and IT shows the gain of the iterative decoding.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <layout class="QVBoxLayout" name="verticalLayout_7">
           <property name="spacing">
            <number>1</number>
           </property>
           <property name="leftMargin">
-           <number>6</number>
+           <number>0</number>
           </property>
           <property name="topMargin">
            <number>0</number>
@@ -1700,7 +1724,7 @@
         </property>
         <property name="minimumSize">
          <size>
-          <width>140</width>
+          <width>100</width>
           <height>0</height>
          </size>
         </property>
@@ -1891,6 +1915,11 @@
    <class>LevelMeter</class>
    <extends>QWidget</extends>
    <header>level_meter.h</header>
+  </customwidget>
+  <customwidget>
+   <class>RsDecodingMeter</class>
+   <extends>QWidget</extends>
+   <header>rs_decoding_meter.h</header>
   </customwidget>
   <customwidget>
    <class>LoudnessMeter</class>

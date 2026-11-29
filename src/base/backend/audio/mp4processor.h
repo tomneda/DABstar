@@ -108,6 +108,15 @@ private:
   std::vector<u8> known_bytes;
   void Redecode(i32& total_corr_count, i32& uncorr_errors);
 
+  // statistics of the iterative decoding for the GUI, collected over cNumIterStatSuperFrames superframes
+  static constexpr i32 cNumIterStatSuperFrames = 25; // about 3 s
+  i32 mIterStatSuperFrames = 0;
+  i32 mIterStatUncorrBefore = 0;   // uncorrectable RS codewords after the first Viterbi pass
+  i32 mIterStatUncorrAfter = 0;    // uncorrectable RS codewords after the iterative decoding
+  i32 mIterStatSfWithErrors = 0;   // superframes with uncorrectable RS codewords after the first Viterbi pass
+  i32 mIterStatSfRepaired = 0;     // ... of these, superframes completely repaired by the iterative decoding
+  void _update_iterative_decoding_statistics(i32 iUncorrBefore, i32 iUncorrAfter);
+
 #ifdef  __WITH_FDK_AAC__
   std::unique_ptr<FdkAAC> mpAacDecoder;
 #else
@@ -126,4 +135,5 @@ signals:
   void signal_is_stereo(bool);
   void signal_new_aac_frame();
   void signal_show_rs_corrections(i32, i32);
+  void signal_show_iterative_decoding(i32 iNumCodewords, i32 iUncorrBefore, i32 iUncorrAfter, i32 iNumSuperFrames, i32 iSfWithErrors, i32 iSfRepaired);
 };

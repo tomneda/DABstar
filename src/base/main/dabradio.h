@@ -447,6 +447,7 @@ public slots:
   void slot_show_fic_status(i32 iSuccessPercent, f32 iBER) const;
   void slot_show_rs_corrections(i32 iRsError, i32 iCrcError);
   void slot_show_rs_errors(i32 iRsErrors) const;
+  void slot_show_iterative_decoding(i32 iNumCodewords, i32 iUncorrBefore, i32 iUncorrAfter, i32 iNumSuperFrames, i32 iSfWithErrors, i32 iSfRepaired) const;
   void slot_show_audio_buffer_filled_state(i32 iPercent, i32 iQualFillState, i32 iCorrDir) const;
 
   // Signal Quality and Measurements

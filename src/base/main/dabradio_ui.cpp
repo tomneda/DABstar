@@ -542,6 +542,7 @@ void DabRadio::_cleanup_ui() const
     ui->levelMeterRight->set_value(-100.0f);
   }
   ui->loudnessMeter->reset();
+  ui->rsDecodingMeter->reset();
 }
 
 void DabRadio::_set_clock_text(const QString& iText /*= QString()*/)
@@ -1354,6 +1355,18 @@ void DabRadio::slot_show_rs_errors(const i32 iRsErrors) const
   {
     mpTechDataWidget->slot_show_rs_errors(iRsErrors);
   }
+}
+
+// called from the MP4 decoder
+void DabRadio::slot_show_iterative_decoding(const i32 iNumCodewords, const i32 iUncorrBefore, const i32 iUncorrAfter,
+                                            const i32 iNumSuperFrames, const i32 iSfWithErrors, const i32 iSfRepaired) const
+{
+  if (!mIsChannelRunning)
+  {
+    return;
+  }
+
+  ui->rsDecodingMeter->set_values(iNumCodewords, iUncorrBefore, iUncorrAfter, iNumSuperFrames, iSfWithErrors, iSfRepaired);
 }
 
 // called from the DAB processor

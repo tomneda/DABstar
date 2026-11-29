@@ -221,6 +221,7 @@ set(${baseLibName}_HDRS
         scopes/plot_widget.h
         scopes/level_meter.h
         scopes/loudness_meter.h
+        scopes/rs_decoding_meter.h
         spectrum_viewer/spectrum_viewer.h
         spectrum_viewer/cir_viewer.h
         spectrum_viewer/spectrum_scope.h
@@ -342,6 +343,7 @@ set(${baseLibName}_SRCS
         scopes/plot_widget.cpp
         scopes/level_meter.cpp
         scopes/loudness_meter.cpp
+        scopes/rs_decoding_meter.cpp
         spectrum_viewer/spectrum_viewer.cpp
         spectrum_viewer/spectrum_scope.cpp
         spectrum_viewer/waterfall_scope.cpp
