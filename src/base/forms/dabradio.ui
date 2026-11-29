@@ -1335,7 +1335,7 @@
        <number>4</number>
       </property>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,0,3,0,0">
+       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,0,0,3,0">
         <property name="spacing">
          <number>6</number>
         </property>
@@ -1475,6 +1475,43 @@
           </property>
           <property name="toolTip">
            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;DAB+ Reed-Solomon codeword error rate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;- RS: uncorrectable RS codewords after the first Viterbi decoding&lt;br/&gt;- IT: uncorrectable RS codewords remaining after the iterative decoding&lt;/p&gt;&lt;p&gt;With iterative decoding, a superframe with uncorrectable RS codewords is decoded again by the Viterbi decoder, using the bytes of the correct codewords as known bits. This makes more codewords correctable. The difference between RS and IT shows the gain of the iterative decoding.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnToggleMeterMode">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>14</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>14</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>7</pointsize>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="focusPolicy">
+           <enum>Qt::FocusPolicy::NoFocus</enum>
+          </property>
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the level meter display&lt;/span&gt;&lt;/p&gt;&lt;p&gt;A: Audio Level (L/R)&lt;br/&gt;Q: RF Signal Quality (SNR/MER)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+          <property name="text">
+           <string>M</string>
           </property>
          </widget>
         </item>
@@ -1624,43 +1661,6 @@
           </property>
           <property name="toolTip">
            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Short-term loudness and stereo correlation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Top: short-term loudness (3 s window, K-weighted) in LUFS according to EBU R128 / ITU-R BS.1770.&lt;/p&gt;&lt;p&gt;Bottom: stereo correlation of the left and right channel:&lt;br/&gt;- +1: mono (identical channels)&lt;br/&gt;- 0 to +1: normal stereo&lt;br/&gt;- 0: unrelated channels (very wide stereo)&lt;br/&gt;- below 0: phase problems (channels cancel out in mono)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="btnToggleMeterMode">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-            <horstretch>0</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
-          </property>
-          <property name="minimumSize">
-           <size>
-            <width>14</width>
-            <height>32</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>14</width>
-            <height>32</height>
-           </size>
-          </property>
-          <property name="font">
-           <font>
-            <pointsize>7</pointsize>
-            <bold>true</bold>
-           </font>
-          </property>
-          <property name="focusPolicy">
-           <enum>Qt::FocusPolicy::NoFocus</enum>
-          </property>
-          <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the level meter display&lt;/span&gt;&lt;/p&gt;&lt;p&gt;A: Audio Level (L/R)&lt;br/&gt;Q: RF Signal Quality (SNR/MER)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-          </property>
-          <property name="text">
-           <string>M</string>
           </property>
          </widget>
         </item>
