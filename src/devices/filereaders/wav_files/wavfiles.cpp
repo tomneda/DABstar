@@ -30,6 +30,7 @@
  */
 #include "wavfiles.h"
 #include "openfiledialog.h"
+#include "path_elider.h"
 #include "setting_helper.h"
 #include <cstdio>
 #include <cstdlib>
@@ -92,7 +93,7 @@ WavFileHandler::WavFileHandler(const QString& iFilename)
   }
 
   lblSampleRate->setText(QString::number(mSampleRate));
-  lblFileName->setText(iFilename);
+  lblFileName->set_full_text(to_display_path(iFilename));
   const i64 fileLength = sf_seek(mpFile, 0, SEEK_END);
   sf_seek(mpFile, 0, SEEK_SET);
   mFileDuration_s = (f32)fileLength / (f32)mSampleRate;

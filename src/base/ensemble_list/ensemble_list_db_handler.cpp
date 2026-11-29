@@ -13,6 +13,9 @@
 
 #include "setting_helper.h"
 #include "ensemble_list_db_handler.h"
+#include "path_elider.h"
+#include <QApplication>
+#include <QStyle>
 #include <QEvent>
 #include <QMouseEvent>
 #include <QHelpEvent>
@@ -67,11 +70,28 @@ void CustomItemDelegate2::paint(QPainter* painter, const QStyleOptionViewItem& o
   }
 
   QStyleOptionViewItem opt = option;
+  if (index.column() == mPathColIdx)
+  {
+    initStyleOption(&opt, index); // QStyledItemDelegate::paint() would overwrite the elided text, so paint it here
+  }
   if (isLiveFile) // paint the currently played file in bold gold
   {
     opt.font.setBold(true);
     opt.palette.setColor(QPalette::Text, QColor(0xff, 0xd2, 0x4a));
   }
+
+  if (index.column() == mPathColIdx)
+  {
+    // replace folder names in the middle of a long path with "…", so the end of the path (the most specific part) stays visible
+    const QWidget* const pWidget = opt.widget;
+    QStyle* const pStyle = (pWidget != nullptr ? pWidget->style() : QApplication::style());
+    const QRect textRect = pStyle->subElementRect(QStyle::SE_ItemViewItemText, &opt, pWidget);
+    const i32 textMargin = pStyle->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, pWidget) + 1; // as used by the style
+    opt.text = elide_path(to_display_path(opt.text), QFontMetrics(opt.font), textRect.width() - 2 * textMargin);
+    pStyle->drawControl(QStyle::CE_ItemViewItem, &opt, painter, pWidget);
+    return;
+  }
+
   QStyledItemDelegate::paint(painter, opt, index);
 }
 
@@ -295,6 +315,7 @@ void EnsembleListDbHandler::_fill_table_view_from_db()
   // the hidden scan level column and the favorite column (shown as star) should not be considered by the filter text
   mProxyModel.set_ignored_columns({ _get_scan_level_col_idx(), EnsembleListDB::CI_Fav });
   mProxyModel.set_note_column(_get_note_col_idx());
+  mCustomItemDelegate.set_path_col_idx(mEnsembleListDb.get_data_mode() == EnsembleListDB::EDataMode::Files ? EnsembleListDB::CI_FPath : -1);
 
   QHeaderView* const header = mpTableView->horizontalHeader();
   header->setSectionResizeMode(QHeaderView::ResizeToContents);

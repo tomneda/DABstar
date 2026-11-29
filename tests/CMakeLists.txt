@@ -56,10 +56,15 @@ target_include_directories(logo_initials_test PRIVATE ${PROJECT_SOURCE_DIR}/src/
 target_link_libraries(logo_initials_test PRIVATE Qt6::Gui)
 add_test(NAME logo_initials_test COMMAND logo_initials_test)
 
-add_executable(elided_label_test elided_label_test.cpp ${PROJECT_SOURCE_DIR}/src/base/support/elided_label.cpp)
-target_include_directories(elided_label_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+add_executable(elided_label_test elided_label_test.cpp ${PROJECT_SOURCE_DIR}/src/common/elided_label.cpp ${PROJECT_SOURCE_DIR}/src/common/path_elider.cpp)
+target_include_directories(elided_label_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(elided_label_test PRIVATE Qt6::Widgets)
 add_test(NAME elided_label_test COMMAND elided_label_test)
+
+add_executable(path_elider_test path_elider_test.cpp ${PROJECT_SOURCE_DIR}/src/common/path_elider.cpp)
+target_include_directories(path_elider_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(path_elider_test PRIVATE Qt6::Gui)
+add_test(NAME path_elider_test COMMAND path_elider_test)
 
 add_executable(epg_cache_test epg_cache_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_cache.cpp)
 target_include_directories(epg_cache_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/common)

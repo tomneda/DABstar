@@ -35,6 +35,7 @@
 #include "rawfiles.h"
 #include "raw_reader.h"
 #include "openfiledialog.h"
+#include "path_elider.h"
 #include "setting_helper.h"
 #include <cstdio>
 #include <cstdlib>
@@ -66,7 +67,7 @@ RawFileHandler::RawFileHandler(const QString& iFilename)
   }
 
   lblSampleRate->setText(QString::number(INPUT_RATE));
-  lblFileName->setText(iFilename);
+  lblFileName->set_full_text(to_display_path(iFilename));
   fseek(mpFile, 0, SEEK_END);
   const i64 fileLength = ftell(mpFile); // 2 * 1Byte per sample
   fseek(mpFile, 0, SEEK_SET);

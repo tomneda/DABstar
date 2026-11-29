@@ -1809,7 +1809,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="lblFileName">
+       <widget class="ElidedLabel" name="lblFileName">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
           <horstretch>0</horstretch>

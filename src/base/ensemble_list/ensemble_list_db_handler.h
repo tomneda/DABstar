@@ -33,6 +33,7 @@ class CustomItemDelegate2 final: public QStyledItemDelegate
 public:
   void set_current_fid_or_ch(const QString& iFIdOrCh, const i32 iFIdOrChColIdx) { mCurFIdOrCh = iFIdOrCh; mCurFIdOrChColIdx = iFIdOrChColIdx; }
   void set_current_scan_level(const i32 iScanLevelIdx) { mCurScanLevelIdx = iScanLevelIdx; }
+  void set_path_col_idx(const i32 iPathColIdx) { mPathColIdx = iPathColIdx; } // -1 if there is no path column
 
 protected:
   void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
@@ -46,6 +47,7 @@ private:
   QString mCurFIdOrCh;
   i32 mCurFIdOrChColIdx = 0;
   i32 mCurScanLevelIdx = 0;
+  i32 mPathColIdx = -1;
 
 signals:
   void signal_selection_changed(const QString& oFIdOrCh);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "elided_label.h"
 #include <QLabel>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -8,7 +9,7 @@ class FileReaderWidget
 {
 public:
   QLabel* lblTitle = nullptr;
-  QLabel* lblFileName = nullptr;
+  ElidedLabel* lblFileName = nullptr;
   QLabel* lblSampleRateText = nullptr;
   QLabel* lblSampleRate = nullptr;
   QLabel* lblFormatText = nullptr;
@@ -22,8 +23,8 @@ public:
     qw->setWindowTitle(iWindowTitle);
 
     lblTitle = new QLabel("Playing pre-recorded file");
-    lblFileName = new QLabel();
-    lblFileName->setWordWrap(true);
+    lblFileName = new ElidedLabel();
+    lblFileName->set_elide_mode(ElidedLabel::EElideMode::Path); // folder names in the middle of a long path are replaced with "…"
     lblSampleRateText = new QLabel("Sample Rate [Sps]:");
     lblSampleRate = new QLabel("0");
     lblSampleRate->setStyleSheet("font-weight: bold;");

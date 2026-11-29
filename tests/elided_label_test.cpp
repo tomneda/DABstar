@@ -50,6 +50,21 @@ int main(int argc, char* argv[])
   label.set_full_text(QString());
   ok &= check("empty text", label.text().isEmpty());
 
+  // path mode: folder names in the middle are replaced, the root and the file name are kept
+  const QString path = QStringLiteral("/mnt/data/dab/recordings/2025/munich/file.raw");
+  const QString pathShort = QStringLiteral("/") + QChar(0x2026) + QStringLiteral("/file.raw");
+  ElidedLabel pathLabel;
+  pathLabel.set_elide_mode(ElidedLabel::EElideMode::Path);
+  pathLabel.set_full_text(path);
+  ok &= check("path minimum size hint is small", pathLabel.minimumSizeHint().width() < pathLabel.fontMetrics().horizontalAdvance(path));
+  ok &= check("path size hint covers short path", pathLabel.sizeHint().width() >= pathLabel.fontMetrics().horizontalAdvance(QStringLiteral("/mnt/a.raw")));
+  pathLabel.resize(pathLabel.fontMetrics().horizontalAdvance(pathShort) + 20, 20); // +20: more than the label margins
+  pathLabel.show();
+  ok &= check("path is elided in the middle", pathLabel.text() == pathShort);
+  ok &= check("path full text is kept", pathLabel.get_full_text() == path);
+  pathLabel.resize(pathLabel.fontMetrics().horizontalAdvance(path) + 20, 20);
+  ok &= check("path is shown completely after enlarging", pathLabel.text() == path);
+
   if (!ok)
   {
     return 1;

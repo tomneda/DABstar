@@ -31,6 +31,7 @@
 
 #include "xml_filereader.h"
 #include "openfiledialog.h"
+#include "path_elider.h"
 #include "setting_helper.h"
 
 #include <cstdio>
@@ -67,7 +68,8 @@ XmlFileReader::XmlFileReader(const QString& iFilename)
   }
 
   bool ok = false;
-  filenameLabel->setText(iFilename);
+  filenameLabel->set_elide_mode(ElidedLabel::EElideMode::Path); // folder names in the middle of a long path are replaced with "…"
+  filenameLabel->set_full_text(to_display_path(iFilename));
   theDescriptor = new XmlDescriptor(theFile, &ok);
   if (!ok)
   {

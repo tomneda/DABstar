@@ -22,6 +22,7 @@
 #include "mot_slide_progress.h"
 #include "window_visibility_watcher.h"
 #include "qt_compat.h"
+#include "path_elider.h"
 #include <QDialog>
 #include <QTextBrowser>
 #include <QVBoxLayout>
@@ -1520,6 +1521,7 @@ static QString format_play_time(const f32 iTime_s)
 
 void DabRadio::_initialize_file_player_bar()
 {
+  ui->lblFileName->set_elide_mode(ElidedLabel::EElideMode::Path);
   ui->sliderFilePos->setFixedHeight(31);
   ui->sliderFilePos->setStyleSheet("QSlider::handle:horizontal { width:  16px; margin-top: -9px;  margin-bottom: -9px; border-radius: 5px; }");
   auto* const pSliderStyle = new FileSliderStyle;
@@ -1535,9 +1537,10 @@ void DabRadio::_initialize_file_player_bar()
 // called after a new file reader was created
 void DabRadio::_setup_file_player_bar(const QString& iFileName)
 {
-  // the label does not widen the window (size policy "Ignored"), so a long name is clipped and the full path is in the tooltip
-  ui->lblFileName->setText(QDir::toNativeSeparators(iFileName));
-  ui->lblFileName->setToolTip(ui->lblFileName->text());
+  // the label does not widen the window (size policy "Ignored"), so folder names in the middle of a long path are
+  // replaced with "…" and the full path is in the tooltip
+  ui->lblFileName->set_full_text(to_display_path(iFileName));
+  ui->lblFileName->setToolTip(QDir::toNativeSeparators(iFileName));
 
   mFileTotalTimeText = format_play_time(mpInputDevice->get_file_duration_s());
   mFileSliderMovementPos = -1;

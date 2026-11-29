@@ -336,7 +336,7 @@ QAbstractItemModel* EnsembleListDB::create_model()
   if (mDataMode == EDataMode::Files)
   {
     cols << sTeDateUtc         + " AS 'Date\n(UTC)'";
-    cols << sTeFilePath        + " AS 'FilePath'";
+    cols << sTeFilePath        + " AS 'FilePath'"; // see CI_FPath
   }
 
   QStringList scanLevelConditions;

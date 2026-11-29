@@ -14,6 +14,7 @@
 #include "etifiles.h"
 #include "eti_reader.h"
 #include "openfiledialog.h"
+#include "path_elider.h"
 #include "setting_helper.h"
 #include <stdexcept>
 
@@ -40,7 +41,7 @@ EtiFileHandler::EtiFileHandler(const QString& iFilename)
 
   lblTitle->setText("Playing pre-recorded ETI file");
   lblSampleRateText->setText("Frames:");
-  lblFileName->setText(iFilename);
+  lblFileName->set_full_text(to_display_path(iFilename));
   fseek(mpFile, 0, SEEK_END);
   const i64 fileLength = ftell(mpFile);
   fseek(mpFile, 0, SEEK_SET);

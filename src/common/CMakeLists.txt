@@ -7,6 +7,8 @@ set(${commonLibName}_SRCS
         openfiledialog.cpp
         xml_filewriter.cpp
         setting_helper.cpp
+        elided_label.cpp
+        path_elider.cpp
         device_notifier_if.h
         eti_source_if.h
 )
