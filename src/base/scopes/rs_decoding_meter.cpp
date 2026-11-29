@@ -16,6 +16,8 @@
 #include <QPainter>
 #include <QPaintEvent>
 #include <QFontMetrics>
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -75,7 +77,7 @@ void RsDecodingMeter::reset()
 QSize RsDecodingMeter::sizeHint() const
 {
   const QFontMetrics fm(font());
-  return { fm.horizontalAdvance(QSL("IT 88.8 %")) + 8, 2 * fm.height() + 2 };
+  return { fm.horizontalAdvance(QSL("IT 100 %")) + 8, 2 * fm.height() + 2 };
 }
 
 QSize RsDecodingMeter::minimumSizeHint() const
@@ -89,11 +91,9 @@ QString RsDecodingMeter::_format_rate(const f32 iRatePercent)
   {
     return QSL("0 %");
   }
-  if (iRatePercent < 10.0f)
-  {
-    return QString::number(iRatePercent, 'f', 1) + QSL(" %");
-  }
-  return QString::number(iRatePercent, 'f', 0) + QSL(" %");
+  // show only full percent, but never show "0 %" if there are errors
+  const i32 ratePercent = std::max(1, (i32)std::lround(iRatePercent));
+  return QString::number(ratePercent) + QSL(" %");
 }
 
 void RsDecodingMeter::_draw_line(QPainter& ioPainter, const QRect& iRect, const QString& iLabel, const QString& iValue, const QColor& iValueColor) const
