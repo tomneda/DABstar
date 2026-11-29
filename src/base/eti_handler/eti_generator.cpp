@@ -2,6 +2,7 @@
 #include	"eep_protection.h"
 #include	"uep_protection.h"
 #include	"crc.h"
+#include	"openfiledialog.h"
 #include	<memory>
 #include	<QDebug>
 
@@ -415,7 +416,7 @@ bool EtiGenerator::start_eti_generator(const QString& f)
 {
   reset();
   std::lock_guard lock(mMutex);
-  etiFile = fopen(f.toUtf8().data(), "wb");
+  etiFile = OpenFileDialog::open_file(f, "wb");
   return etiFile != nullptr;
 }
 

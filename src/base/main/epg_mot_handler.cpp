@@ -203,7 +203,7 @@ void EpgMotHandler::slot_handle_dl_text_button()
   }
 
   const QString fileName = mpOpenFileDialog->get_dl_text_file_name();
-  mpDlTextFile = fopen(fileName.toUtf8().data(), "w+");
+  mpDlTextFile = OpenFileDialog::open_file(fileName, "w+");
 
   if (mpDlTextFile == nullptr)
   {
@@ -268,7 +268,7 @@ void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc,
   const QString fileName = ensembleName + "_"
                          + (isFile ? mCurFIdOrChDescr : QSL("%1_%2").arg(iEcc, 2, 16, QChar('0')).arg(iEId, 4, 16, QChar('0')))
                          + ".xml";
-  const QString path = QDir::toNativeSeparators(mXmltvPath + fileName);
+  const QString path = mXmltvPath + fileName; // keep '/' for file operations, native separators only for output
 
   if (path == mXmltvPathLast && hash == mXmltvHashLast)
   {
@@ -280,11 +280,11 @@ void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc,
 
   if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
   {
-    qCCritical(sLogEpgMot, "save_epg_xmltv(): cannot write file %s", path.toUtf8().data());
+    qCCritical(sLogEpgMot, "save_epg_xmltv(): cannot write file %s", QDir::toNativeSeparators(path).toUtf8().data());
     return;
   }
 
-  qCDebug(sLogEpgMot, "save_epg_xmltv(): written file %s", path.toUtf8().data());
+  qCDebug(sLogEpgMot, "save_epg_xmltv(): written file %s", QDir::toNativeSeparators(path).toUtf8().data());
   mXmltvPathLast = path;
   mXmltvHashLast = hash;
 }
@@ -299,23 +299,23 @@ void EpgMotHandler::_save_mot_file(const QByteArray& iData, const i32 iContentTy
     return;
   }
 
-  const QString path = QDir::toNativeSeparators(mMotPath + _generate_unique_file_name_from_hash(get_mot_file_extension(iData, iContentType), iData));
+  const QString path = mMotPath + _generate_unique_file_name_from_hash(get_mot_file_extension(iData, iContentType), iData); // keep '/' for file operations
   _create_directory(path, true);
 
   if (QFile::exists(path))
   {
-    qCDebug(sLogEpgMot, "_save_mot_file(): file %s already exists", path.toUtf8().data());
+    qCDebug(sLogEpgMot, "_save_mot_file(): file %s already exists", QDir::toNativeSeparators(path).toUtf8().data());
     return;
   }
 
   QFile file(path);
   if (!file.open(QIODevice::WriteOnly))
   {
-    qCCritical(sLogEpgMot, "_save_mot_file(): cannot write file %s", path.toUtf8().data());
+    qCCritical(sLogEpgMot, "_save_mot_file(): cannot write file %s", QDir::toNativeSeparators(path).toUtf8().data());
     return;
   }
 
-  qCDebug(sLogEpgMot, "_save_mot_file(): going to write MOT file %s", path.toUtf8().data());
+  qCDebug(sLogEpgMot, "_save_mot_file(): going to write MOT file %s", QDir::toNativeSeparators(path).toUtf8().data());
   file.write(iData);
 }
 
@@ -412,7 +412,8 @@ QString EpgMotHandler::_check_and_create_dir(const QString& iPath) const
 
 void EpgMotHandler::_create_directory(const QString& iDirOrPath, const bool iContainsFileName) const
 {
-  const QString temp = iContainsFileName ? iDirOrPath.left(iDirOrPath.lastIndexOf(QChar('/'))) : iDirOrPath;
+  // QFileInfo handles both '/' and '\\' (Windows) as separator
+  const QString temp = iContainsFileName ? QFileInfo(iDirOrPath).absolutePath() : iDirOrPath;
 
   if (!QDir(temp).exists())
   {

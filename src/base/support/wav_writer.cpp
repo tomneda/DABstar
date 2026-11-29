@@ -36,6 +36,7 @@
 //	PCM format
 //
 #include "wav_writer.h"
+#include "openfiledialog.h"
 
 bool WavWriter::init(const QString& fileName, const u32 iSampleRate, const u16 iNumChannels)
 {
@@ -46,7 +47,7 @@ bool WavWriter::init(const QString& fileName, const u32 iSampleRate, const u16 i
 
   std::lock_guard lock(mMutex);
   mIsValid = false;
-  mFilePointer = fopen(fileName.toUtf8().data(), "wb");
+  mFilePointer = OpenFileDialog::open_file(fileName, "wb");
   if (mFilePointer == nullptr)
     return false;
 

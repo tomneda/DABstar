@@ -45,15 +45,13 @@ OpenFileDialog::OpenFileDialog(QSettings* ipSetting) :
 
 FILE* OpenFileDialog::open_file(const QString& iFileName, const QString& iFileMode)
 {
-  FILE* pF = fopen(iFileName.toUtf8().data(), iFileMode.toUtf8().data());
 #ifdef _WIN32
-  if (pF == nullptr)
-  {
-    // "umlauts" in Windows need that
-    pF = _wfopen(reinterpret_cast<const wchar_t*>(iFileName.utf16()), reinterpret_cast<const wchar_t*>(iFileMode.utf16()));
-  }
+  // fopen() interprets the name in the ANSI code page, so non-ASCII names ("umlauts") need the wide char version.
+  // Do not try fopen() first: in write mode it would create a file with a garbled name instead of failing.
+  return _wfopen(reinterpret_cast<const wchar_t*>(iFileName.utf16()), reinterpret_cast<const wchar_t*>(iFileMode.utf16()));
+#else
+  return fopen(iFileName.toUtf8().data(), iFileMode.toUtf8().data());
 #endif
-  return pF;
 }
 
 SNDFILE* OpenFileDialog::open_snd_file(const QString& iFileName, i32 iMode, SF_INFO* opSfInfo)
