@@ -178,11 +178,13 @@ HEADERS += \
     src/common/device_handler_if.h \
     src/common/device_selector_if.h \
     src/common/device_notifier_if.h \
+    src/common/elided_label.h \
     src/common/eti_source_if.h \
     src/common/fir_filters.h \
     src/common/glob_data_types.h \
     src/common/glob_defs.h \
     src/common/openfiledialog.h \
+    src/common/path_elider.h \
     src/common/qt_compat.h \
     src/common/ringbuffer.h \
     src/common/setting_helper.cnf.h \
@@ -301,7 +303,6 @@ HEADERS += \
     src/base/support/copyright_info.h \
     src/base/support/dab_tables.h \
     src/base/support/dl_cache.h \
-    src/base/support/elided_label.h \
     src/base/support/gui_helpers.h \
     src/base/support/indicator_button.h \
     src/base/support/itu_regions.h \
@@ -344,8 +345,10 @@ HEADERS += \
 
 # --- src/common ---
 SOURCES += \
+    src/common/elided_label.cpp \
     src/common/fir_filters.cpp \
     src/common/openfiledialog.cpp \
+    src/common/path_elider.cpp \
     src/common/setting_helper.cpp \
     src/common/xml_filewriter.cpp
 
@@ -448,7 +451,6 @@ SOURCES += \
     src/base/support/copyright_info.cpp \
     src/base/support/dab_tables.cpp \
     src/base/support/dl_cache.cpp \
-    src/base/support/elided_label.cpp \
     src/base/support/gui_helpers.cpp \
     src/base/support/indicator_button.cpp \
     src/base/support/itu_regions.cpp \
