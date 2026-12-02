@@ -64,14 +64,20 @@ QFont LoudnessMeter::_get_scale_font() const
   return f;
 }
 
+QFont LoudnessMeter::_get_value_font() const
+{
+  // a common weight for the loudness and the leveling gain, so both texts have the same size
+  // (regular is too thin for the sign of the gain, bold makes the gain look larger than the loudness)
+  QFont f = font();
+  f.setWeight(QFont::DemiBold);
+  return f;
+}
+
 QSize LoudnessMeter::sizeHint() const
 {
-  const QFontMetrics fm(font());
+  const QFontMetrics fm(_get_value_font());
   const QFontMetrics fmScale(_get_scale_font());
-  QFont boldFont = font();
-  boldFont.setBold(true);
-  const QFontMetrics fmBold(boldFont);
-  const i32 width = std::max(fm.horizontalAdvance(QSL("-88.8 LUFS")), fmBold.horizontalAdvance(QString(QChar(0x2212)) + QSL("88.8") + cDeltaLuUnit)) + 6;
+  const i32 width = std::max(fm.horizontalAdvance(QSL("-88.8 LUFS")), fm.horizontalAdvance(QString(QChar(0x2212)) + QSL("88.8") + cDeltaLuUnit)) + 6;
   return { width, fm.height() + cBarHeight + fmScale.height() + 2 };
 }
 
@@ -94,10 +100,8 @@ void LoudnessMeter::paintEvent(QPaintEvent* const /*ipEvent*/)
   const QRect textRect(r.left(), r.top(), r.width(), barTop);
   const QRect barRect(r.left() + margin, r.top() + barTop, std::max(1, r.width() - 2 * margin), cBarHeight);
 
-  // loudness text (the leveling gain in bold, so the sign is better readable)
-  QFont textFont = font();
-  textFont.setBold(_is_leveling_active());
-  painter.setFont(textFont);
+  // loudness text or leveling gain
+  painter.setFont(_get_value_font());
   painter.setPen(_is_leveling_active() ? QColor(0x40C0E0) : (_is_loudness_valid() ? QColor(0xDDCC00) : QColor(0x707070)));
   painter.drawText(textRect, Qt::AlignCenter, mLoudnessText);
 

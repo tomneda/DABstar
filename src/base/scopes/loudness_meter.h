@@ -53,4 +53,5 @@ private:
   [[nodiscard]] bool _is_leveling_active() const { return mLevelingGainDb > AudioLeveler::cGainInvalid + 1.0f; }
   [[nodiscard]] bool _is_correlation_valid() const { return mCorrelation >= -1.0f && mCorrelation <= 1.0f; }
   [[nodiscard]] QFont _get_scale_font() const;
+  [[nodiscard]] QFont _get_value_font() const;
 };

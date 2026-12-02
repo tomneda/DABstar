@@ -74,6 +74,8 @@ void LoudnessAnalyzer::reset()
 
 f32 LoudnessAnalyzer::_mean_square_to_loudness(const f64 iMeanSq)
 {
+  // ITU-R BS.1770: L = -0.691 + 10 * log10(sum of the channel mean squares) LUFS
+  // the -0.691 dB compensates the gain of the K-weighting filter at 1 kHz, so a stereo 1 kHz sine with x dBFS shows x LUFS
   const f32 loudness = (iMeanSq > 0.0 ? (f32)(-0.691 + 10.0 * std::log10(iMeanSq)) : cLoudnessInvalid);
   return (loudness >= cAbsoluteGateLufs ? loudness : cLoudnessInvalid);
 }
