@@ -94,6 +94,7 @@ public:
     nrTransmitters = 0;
     Eid = 0;
     itu_code_decoded = false;
+    ecc_byte = 0;
     fibDataSentToEL = false;
     snrLast = 0.0f;
     merLast = 0.0f;

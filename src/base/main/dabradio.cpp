@@ -983,6 +983,14 @@ void DabRadio::_update_scan_statistics(const QString& iFIdOrCh, const SServiceId
 
 void DabRadio::_check_for_itu_code()
 {
+  if (mpDabProcessor == nullptr)
+  {
+    return;
+  }
+
+  // always fetch the ECC of the current ensemble, a stored value could still belong to the previous channel
+  mChannelDesc.ecc_byte = mpDabProcessor->get_fib_decoder()->get_ecc();
+
   if (mChannelDesc.ecc_byte != 0 && mChannelDesc.Eid != 0)
   {
     mChannelDesc.itu_code_decoded = true;
@@ -1012,7 +1020,6 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
 
   if (!mChannelDesc.itu_code_decoded)
   {
-    mChannelDesc.ecc_byte = mpDabProcessor->get_fib_decoder()->get_ecc();
     _check_for_itu_code();
   }
 
