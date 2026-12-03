@@ -99,6 +99,21 @@ void DabRadio::_slot_start_stop_scan(const bool iIsScanning)
   else if (!iIsScanning && mIsScanning)
   {
     _stop_scanning(mChannelDesc);
+
+    // do not keep the last scanned file/channel running, play again the file/channel and service from before the scan (the presets are not written while scanning)
+    const QString fIdOrCh = (mIsFileMode ? Settings::Main::varPresetFId : Settings::Main::varPresetCh).read().toString();
+    const u32 sIdNext = (mIsFileMode ? Settings::Main::varPresetFSId : Settings::Main::varPresetCSId).read().toUInt();
+    const bool isPresetValid = !fIdOrCh.isEmpty() && fIdOrCh != "0"; // is empty if nothing was played before
+
+    // in device mode, the scan is also stopped if there is no device, so do not try to tune then (in file mode a new file reader is created)
+    if (isPresetValid && (mIsFileMode || mpInputDevice != nullptr))
+    {
+      emit signal_fid_or_ch_selected(fIdOrCh, sIdNext);
+    }
+    else if (mIsFileMode)
+    {
+      _set_file_paused(true);
+    }
   }
 }
 
