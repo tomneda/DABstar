@@ -77,25 +77,53 @@ void _calc_disabled_bg_colors(QColor& oBgDisabled1, QColor& oBgDisabled2)
   oBgDisabled1 = QColor(0x48, 0x4c, 0x54);
   oBgDisabled2 = QColor(0x32, 0x36, 0x3c);
 }
+
+std::string _get_disabled_gradient()
+{
+  QColor bgDisabled1, bgDisabled2;
+  _calc_disabled_bg_colors(bgDisabled1, bgDisabled2);
+  return "qlineargradient(x1:1, y1:0, x2:1, y2:1, stop:0 " + bgDisabled1.name().toStdString() + ", stop:1 " + bgDisabled2.name().toStdString() + ")";
 }
 
-QString get_bg_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor /*= "black"*/, const f32 iRefLuminance /*= 0.60f*/)
+QString _build_bg_style_sheet(const std::string& iBgGradient, const QColor& iFgBaseColor)
 {
-  QColor bgBaseColor1, bgBaseColor2, bgDisabled1, bgDisabled2;
-
-  _calc_adjusted_bg_colors(bgBaseColor1, bgBaseColor2, iBgBaseColor, iRefLuminance);
-  _calc_disabled_bg_colors(bgDisabled1, bgDisabled2);
-
-  const std::string grad    = "qlineargradient(x1:1, y1:0, x2:1, y2:1, stop:0 " + bgBaseColor1.name().toStdString() + ", stop:1 " + bgBaseColor2.name().toStdString() + ")";
-  const std::string gradDis = "qlineargradient(x1:1, y1:0, x2:1, y2:1, stop:0 " + bgDisabled1.name().toStdString() + ", stop:1 " + bgDisabled2.name().toStdString() + ")";
-
   std::stringstream ts; // QTextStream did not work well here?!
-  ts << "QWidget { background-color: " << grad << "; color: " << iFgBaseColor.name().toStdString() << "; } "
-     << "QWidget:disabled { background-color: " << gradDis << "; color: #787878; } "
+  ts << "QWidget { background-color: " << iBgGradient << "; color: " << iFgBaseColor.name().toStdString() << "; } "
+     << "QWidget:disabled { background-color: " << _get_disabled_gradient() << "; color: #787878; } "
      << "QToolTip { color: black; background-color: #ffffdc; border: 1px solid black; }"; // add original tooltip color again (works unfortunately only here, not global)
   // qDebug() <<  "*** Style sheet:" << ts.str().c_str();
 
   return { ts.str().c_str() };
+}
+}
+
+QString get_bg_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor /*= "black"*/, const f32 iRefLuminance /*= 0.60f*/)
+{
+  QColor bgBaseColor1, bgBaseColor2;
+  _calc_adjusted_bg_colors(bgBaseColor1, bgBaseColor2, iBgBaseColor, iRefLuminance);
+
+  const std::string grad = "qlineargradient(x1:1, y1:0, x2:1, y2:1, stop:0 " + bgBaseColor1.name().toStdString() + ", stop:1 " + bgBaseColor2.name().toStdString() + ")";
+
+  return _build_bg_style_sheet(grad, iFgBaseColor);
+}
+
+QString get_progress_bg_style_sheet(const QColor& iBgBaseColor, const f32 iProgress, const QColor& iFgBaseColor /*= Qt::white*/, const f32 iRefLuminance /*= 0.55f*/)
+{
+  QColor bgBaseColor1, bgBaseColor2;
+  _calc_adjusted_bg_colors(bgBaseColor1, bgBaseColor2, iBgBaseColor, iRefLuminance);
+
+  // horizontal gradient with a hard edge at the progress position: the done part uses the bright, the remaining part the dark color
+  constexpr f32 cEdgeWidth = 0.001f;
+  const f32 edge1 = std::clamp(iProgress, 0.0f, 1.0f - cEdgeWidth);
+  const f32 edge2 = edge1 + cEdgeWidth;
+  const std::string colDone = bgBaseColor1.name().toStdString();
+  const std::string colRest = bgBaseColor2.name().toStdString();
+
+  std::stringstream gs;
+  gs << "qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 " << colDone << ", stop:" << edge1 << " " << colDone
+     << ", stop:" << edge2 << " " << colRest << ", stop:1 " << colRest << ")";
+
+  return _build_bg_style_sheet(gs.str(), iFgBaseColor);
 }
 
 QString get_active_dump_style_sheet()

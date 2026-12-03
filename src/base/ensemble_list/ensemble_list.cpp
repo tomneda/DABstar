@@ -45,13 +45,15 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   Settings::EnsembleList::ledPathToScan.register_widget_and_update_ui_from_setting(ui->ledPathToScan, QDir::homePath());
 
   ui->teScanResult->setAcceptRichText(true);
-  ui->progScan->setValue(0);
-  ui->progScan->setStyleSheet("color: #bbb");
 
   _setup_ui_regarding_list_mode();
 
   const QColor fg("white");
   ui->btnScanStart->setStyleSheet(get_bg_style_sheet(cBgColorAutoScanInactive, fg));
+  // reserve the width of the longest text shown while scanning, so the button does not change its size while the progress counts up
+  ui->btnScanStart->setText(QSL("Stop scan 100%"));
+  ui->btnScanStart->setMinimumWidth(ui->btnScanStart->sizeHint().width());
+  ui->btnScanStart->setText(QSL("Auto scan"));
   ui->btnResetDataBase->setStyleSheet(get_bg_style_sheet(cBgColorBtnResetDataBase, fg));
   ui->btnPathToScan->setStyleSheet(get_bg_style_sheet(0x4A7898, fg));
   ui->btnAddFilesInPath->setStyleSheet(get_bg_style_sheet(0x408870, fg));
@@ -445,7 +447,7 @@ void EnsembleList::slot_decoded_data_status(const SScanResultEL& iResult)
   {
     assert(iResult.nrPackets > 0);
     assert(iResult.curPacketIdx < iResult.nrPackets);
-    ui->progScan->setValue((iResult.curPacketIdx + 1) * 1000 / iResult.nrPackets);
+    _show_scan_progress_in_button((iResult.curPacketIdx + 1) * 100 / iResult.nrPackets);
   }
 
   const EnsembleListDB::SDbEntryData& ed = static_cast<const EnsembleListDB::SDbEntryData&>(iResult);
@@ -546,7 +548,7 @@ void EnsembleList::_stop_scan_process()
 
   mIndentGlobal = 0;
   mIsScanning = false;
-  ui->progScan->setValue(0);
+  mScanPercentLast = -1;
   ui->btnScanStart->setText("Auto scan");
   ui->btnScanStart->setStyleSheet(get_bg_style_sheet(cBgColorAutoScanInactive, Qt::white));
   ui->cbShowELNoSignals->setEnabled(true);
@@ -561,6 +563,18 @@ void EnsembleList::_stop_scan_process()
   mpDbHandler->set_sorting_to_FId_or_Ch(true); // restore storting to point before scan
 
   emit signal_start_stop_scan(false);
+}
+
+void EnsembleList::_show_scan_progress_in_button(const i32 iPercent)
+{
+  if (iPercent == mScanPercentLast)
+  {
+    return; // avoid needless style sheet updates
+  }
+
+  mScanPercentLast = iPercent;
+  ui->btnScanStart->setText(QSL("Stop scan %1%").arg(iPercent));
+  ui->btnScanStart->setStyleSheet(get_progress_bg_style_sheet(cBgColorAutoScanActive, (f32)iPercent / 100.0f, Qt::white));
 }
 
 void EnsembleList::_slot_handle_scan_button()
@@ -584,8 +598,8 @@ void EnsembleList::_slot_handle_scan_button()
   mIsScanning = true;
 
   _setup_ui_regarding_scan_mode(true);
-  ui->btnScanStart->setText("Stop scan");
-  ui->btnScanStart->setStyleSheet(get_bg_style_sheet(cBgColorAutoScanActive, Qt::white));
+  mScanPercentLast = -1;
+  _show_scan_progress_in_button(0);
 
   mpDbHandler->set_selector(""); // deselect current marked row
   mpDbHandler->set_sorting_to_FId_or_Ch(false); // needed as DB content may change while scan, so sorting could be changed while scan

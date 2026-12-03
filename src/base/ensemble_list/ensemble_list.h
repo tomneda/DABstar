@@ -84,6 +84,7 @@ private:
   i32 mCountScanFailed = 0;
   i32 mIndentGlobal = 0;
   i32 mCurrScanIdx = 0;
+  i32 mScanPercentLast = -1; // last shown scan progress in the scan button (-1 if not shown yet)
   QVector<SIdentInfoEL> mIdentInfoListForScan;
   std::atomic<bool> mIsScanning = false;
   QString mFIdOrChLast;
@@ -114,6 +115,7 @@ private:
   void _update_remove_invalid_files_button_state() const;
   void _update_scan_button_state() const;
   void _stop_scan_process();
+  void _show_scan_progress_in_button(i32 iPercent);
   void _flush_note();
   static void _setup_filter_chip(QCheckBox* ipCheckBox, const QColor& iCheckedColor, const QColor& iBorderColor);
 
