@@ -51,6 +51,7 @@
 #endif
 #include <array>
 #include <memory>
+#include <optional>
 #include <QStringList>
 #include <QVector>
 #include <QByteArray>
@@ -371,7 +372,8 @@ private:
   void _store_received_logos() const;
   void _update_now_playing() const; // logo and current EPG programme of the "now playing" card
   [[nodiscard]] QString _get_current_programme_text(u32 iSId) const;
-  void _display_service_label(const QString& iServiceLabel) const;
+  void _display_service_label(const QString& iServiceLabel, u32 iSId) const;
+  void _display_ensemble_name(const QString& iEnsName, std::optional<u32> iEId) const;
   void _write_warning_message(const QString& iMsg) const;
   static TrafficLight::EStage _fic_to_traffic_light_stage(i32 iSuccessPercent);
   static TrafficLight::EStage _rs_crc_to_traffic_light_stage(bool iRsError, bool iCrcError);

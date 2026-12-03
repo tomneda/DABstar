@@ -278,7 +278,7 @@ void DabRadio::_stop_channel()
     mpMapViewer->reset();
   }
 
-  ui->lblEnsName->set_full_text("");
+  _display_ensemble_name("", std::nullopt);
   mEnsChannelInfo.clear();
   mEnsCountryName.clear();
   _show_ensemble_details();

@@ -656,7 +656,7 @@ void DabRadio::slot_handle_fib_content_selector(const u32 iSId)
   }
 }
 
-void DabRadio::_display_service_label(const QString& iServiceLabel) const
+void DabRadio::_display_service_label(const QString& iServiceLabel, const u32 iSId) const
 {
   QFont font = ui->lblServiceName->font();
   font.setPointSize(16);
@@ -664,7 +664,21 @@ void DabRadio::_display_service_label(const QString& iServiceLabel) const
   ui->lblServiceName->setStyleSheet("QLabel { color: lightblue; }");
   ui->lblServiceName->setFont(font);
   ui->lblServiceName->setText(iServiceLabel);
-  ui->lblServiceName->setToolTip(iServiceLabel); // the label could be shortened
+  // the label could be shortened, so show the full label together with the SId (4 hex digits for audio, 8 for data services)
+  const i32 sIdDigits = (iSId > 0xFFFF ? 8 : 4);
+  const QString sIdStr = QSL("%1").arg(iSId, sIdDigits, 16, QChar('0'));
+  ui->lblServiceName->setToolTip(QSL("<b>%1</b><br>SId: 0x%2").arg(iServiceLabel.trimmed().toHtmlEscaped(), sIdStr));
+}
+
+void DabRadio::_display_ensemble_name(const QString& iEnsName, const std::optional<u32> iEId) const
+{
+  ui->lblEnsName->set_full_text(iEnsName);
+  QString toolTip = QSL("<b>Name of the received ensemble</b>");
+  if (iEId.has_value())
+  {
+    toolTip += QSL("<br>EId: 0x%1").arg(*iEId, 4, 16, QChar('0'));
+  }
+  ui->lblEnsName->setToolTip(toolTip);
 }
 
 void DabRadio::_write_sid_to_settings(const u32 iSId) const
@@ -857,7 +871,7 @@ bool DabRadio::_start_primary_and_secondary_service(const u32 iSId, const bool i
     }
   }
 
-  _display_service_label(mCurPrimaryAudioService.serviceLabel);
+  _display_service_label(mCurPrimaryAudioService.serviceLabel, mCurPrimaryAudioService.SId);
   _update_audio_data_addon(mCurPrimaryAudioService.SId);
   return true;
 }

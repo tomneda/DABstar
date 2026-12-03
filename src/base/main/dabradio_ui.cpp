@@ -1437,8 +1437,7 @@ void DabRadio::slot_name_of_ensemble(const i32 iEId, const QString& iEnsName, co
     return;
   }
 
-  ui->lblEnsName->set_full_text(iEnsName);
-  // ui->lblEnsName->setText(iEnsName + QString("(") + hex_to_str(iEId) + QString(")"));
+  _display_ensemble_name(iEnsName, static_cast<u32>(iEId));
 
   mChannelDesc.ensembleName = iEnsName;
   mChannelDesc.ensembleNameShort = iEnsNameShort;
