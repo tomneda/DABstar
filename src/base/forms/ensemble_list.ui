@@ -67,7 +67,7 @@
      <item>
       <widget class="QLabel" name="lblEntryStats">
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Statistics of the ensemble list entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&amp;quot;Shown&amp;quot; is the number of entries currently shown in the list (considering the filters and the filter text) compared to the number of all entries.&lt;/p&gt;&lt;p&gt;The filter buttons &amp;quot;New entries&amp;quot;, &amp;quot;Valid signals&amp;quot; and &amp;quot;No signals&amp;quot; show the number of entries of the current list (channels or files) regardless of the other filters and the filter text.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Statistics of the ensemble list entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&amp;quot;Shown&amp;quot; is the number of entries currently shown in the list (considering the filters and the filter text) compared to the number of all entries.&lt;/p&gt;&lt;p&gt;The filter buttons &amp;quot;New&amp;quot;, &amp;quot;Valid&amp;quot; and &amp;quot;No signal&amp;quot; show the number of entries of the current list (channels or files) regardless of the other filters and the filter text.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
       </widget>
      </item>
@@ -97,6 +97,19 @@
        </widget>
       </item>
       <item>
+       <spacer name="horizontalSpacer_4">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
        <widget class="Line" name="line_2">
         <property name="styleSheet">
          <string notr="true">background-color: #333333;</string>
@@ -120,42 +133,32 @@
        </spacer>
       </item>
       <item>
-       <widget class="QLabel" name="lblShowInList">
-        <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose one or more filters on the right to filter the list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The filter state may change automatically in certain situations.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-        </property>
-        <property name="text">
-         <string>Show in list:</string>
-        </property>
-       </widget>
-      </item>
-      <item>
        <widget class="QCheckBox" name="cbShowELNewEntries">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show new entries (not yet scanned)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Entries are shown with a greenish background.&lt;/p&gt;&lt;p&gt;No metadata has been collected for these entries yet. Clicking an entry (or using &amp;quot;Auto scan&amp;quot;) will attempt to scan it. If scanning fails, the entry becomes &amp;quot;No signals&amp;quot;; otherwise it becomes &amp;quot;Valid signals&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show new entries (not yet scanned)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Entries are shown with a greenish background.&lt;/p&gt;&lt;p&gt;No metadata has been collected for these entries yet. Clicking an entry (or using &amp;quot;Auto scan&amp;quot;) will attempt to scan it. If scanning fails, the entry becomes &amp;quot;No signal&amp;quot;; otherwise it becomes &amp;quot;Valid&amp;quot;.&lt;/p&gt;&lt;p&gt;The filter state may change automatically in certain situations.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="text">
-         <string>New entries</string>
+         <string>New</string>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QCheckBox" name="cbShowELValidSignals">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show valid scanned entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The entries are shown with a grayish background. &lt;/p&gt;&lt;p&gt;These are the main entries to use. Clicking an entry activates the file or channel, resuming the last played service (or the first in the service list).&lt;/p&gt;&lt;p&gt;If an entry can no longer be received, it moves to the &amp;quot;No signal&amp;quot; state.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show valid scanned entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The entries are shown with a grayish background. &lt;/p&gt;&lt;p&gt;These are the main entries to use. Clicking an entry activates the file or channel, resuming the last played service (or the first in the service list).&lt;/p&gt;&lt;p&gt;If an entry can no longer be received, it moves to the &amp;quot;No signal&amp;quot; state.&lt;/p&gt;&lt;p&gt;The filter state may change automatically in certain situations.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="text">
-         <string>Valid signals</string>
+         <string>Valid</string>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QCheckBox" name="cbShowELNoSignals">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show invalid scanned entries where no valid signal could be detected&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The entries are shown with a reddish background. &lt;/p&gt;&lt;p&gt;These entries had no valid signal detected. Clicking an entry will attempt to rescan it.&lt;/p&gt;&lt;p&gt;For files, you can remove all reddish entries using &amp;quot;Remove 'No signal' files&amp;quot;. This is not available for channel lists.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show invalid scanned entries where no valid signal could be detected&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The entries are shown with a reddish background. &lt;/p&gt;&lt;p&gt;These entries had no valid signal detected. Clicking an entry will attempt to rescan it.&lt;/p&gt;&lt;p&gt;For files, you can remove all reddish entries using &amp;quot;Remove 'No signal' files&amp;quot;. This is not available for channel lists.&lt;/p&gt;&lt;p&gt;The filter state may change automatically in certain situations.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="text">
-         <string>No signals</string>
+         <string>No signal</string>
         </property>
        </widget>
       </item>
@@ -227,6 +230,19 @@
          <enum>Qt::Orientation::Vertical</enum>
         </property>
        </widget>
+      </item>
+      <item>
+       <spacer name="horizontalSpacer_5">
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
       </item>
       <item>
        <widget class="QCheckBox" name="cbShowSLCurChOnly">

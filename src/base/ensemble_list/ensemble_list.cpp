@@ -948,9 +948,9 @@ void EnsembleList::_slot_entry_stats_changed(const i32 iNrShown, const EnsembleL
 {
   ui->lblEntryStats->setText(QSL("Shown: %1 / %2").arg(iNrShown).arg(iCounts.total));
   // the filter chips show the number of entries they would filter (regardless of the other filters and the filter text)
-  ui->cbShowELNewEntries->setText(QSL("New entries %1").arg(iCounts.notScanned));
-  ui->cbShowELValidSignals->setText(QSL("Valid signals %1").arg(iCounts.valid));
-  ui->cbShowELNoSignals->setText(QSL("No signals %1").arg(iCounts.noSignal));
+  ui->cbShowELNewEntries->setText(QSL("New %1").arg(iCounts.notScanned));
+  ui->cbShowELValidSignals->setText(QSL("Valid %1").arg(iCounts.valid));
+  ui->cbShowELNoSignals->setText(QSL("No signal %1").arg(iCounts.noSignal));
 }
 
 // The filters are check boxes (stored in the settings) styled like the filter chips above the service list.
