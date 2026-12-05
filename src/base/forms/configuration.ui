@@ -33,6 +33,9 @@
           </item>
           <item row="1" column="0" colspan="2">
            <widget class="QComboBox" name="cmbSoundOutput">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio output device&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Select the device used for the audio output.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: default audio device of the system&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
             <property name="sizeAdjustPolicy">
              <enum>QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon</enum>
             </property>
@@ -53,7 +56,7 @@
             <item>
              <widget class="QSpinBox" name="sbPeakLevelDelay">
               <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Delay for the peak level meter&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the test tone to calibrate the optimal setting — adjust until the peak level meter reacts in sync with the tone. Use the smallest value that works.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Delay for the peak level meter&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the test tone to calibrate the optimal setting — adjust until the peak level meter reacts in sync with the tone. Use the smallest value that works.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 4&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="minimum">
                <number>0</number>
@@ -62,7 +65,7 @@
                <number>19</number>
               </property>
               <property name="value">
-               <number>0</number>
+               <number>4</number>
               </property>
              </widget>
             </item>
@@ -81,7 +84,7 @@
           <item row="3" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAudioConcealment">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Conceal short audio dropouts caused by reception errors&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, a lost audio frame is replaced by a synthesised frame instead of leaving a gap, reducing clicks and interruptions. The concealment method depends on the AAC decoder this build uses:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;FDK-AAC&lt;/b&gt;: spectral-domain concealment built into the decoder - seamless, click-free and the better sounding option (recommended, if available in this build).&lt;/li&gt;&lt;li&gt;&lt;b&gt;FAAD&lt;/b&gt;: pitch-synchronous extrapolation of the last good frame in the PCM domain - good, but not as clean as FDK-AAC.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;When &lt;b&gt;disabled&lt;/b&gt;, lost frames are left as gaps (no audio is inserted), as in earlier versions.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Conceal short audio dropouts caused by reception errors&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, a lost audio frame is replaced by a synthesised frame instead of leaving a gap, reducing clicks and interruptions. The concealment method depends on the AAC decoder this build uses:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;FDK-AAC&lt;/b&gt;: spectral-domain concealment built into the decoder - seamless, click-free and the better sounding option (recommended, if available in this build).&lt;/li&gt;&lt;li&gt;&lt;b&gt;FAAD&lt;/b&gt;: pitch-synchronous extrapolation of the last good frame in the PCM domain - good, but not as clean as FDK-AAC.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;When &lt;b&gt;disabled&lt;/b&gt;, lost frames are left as gaps (no audio is inserted), as in earlier versions.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Conceal audio dropouts</string>
@@ -91,7 +94,7 @@
           <item row="4" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAudioLeveling">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatic volume leveling&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the loudness of the audio is measured (short-term loudness in LUFS according to EBU R128) and the volume is slowly adapted to the target loudness. Too loud services are attenuated, too quiet services are boosted. A peak limiter avoids clipping of boosted audio.&lt;/p&gt;&lt;p&gt;The gain is held during silence and speech pauses, so quiet passages are not pumped up.&lt;/p&gt;&lt;p&gt;The level meter shows the leveled audio.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatic volume leveling&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the loudness of the audio is measured (short-term loudness in LUFS according to EBU R128) and the volume is slowly adapted to the target loudness. Too loud services are attenuated, too quiet services are boosted. A peak limiter avoids clipping of boosted audio.&lt;/p&gt;&lt;p&gt;The gain is held during silence and speech pauses, so quiet passages are not pumped up.&lt;/p&gt;&lt;p&gt;The level meter shows the leveled audio.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Automatic volume leveling</string>
@@ -111,7 +114,7 @@
           <item row="5" column="1">
            <widget class="QSpinBox" name="sbLevelingTarget">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Target loudness of the leveled audio&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Higher values (e.g. -14 LUFS, a common streaming level) are louder but need more boost for quiet services, so the peak limiter works more often. Lower values (e.g. -23 LUFS, the EBU R128 broadcast reference) leave more headroom.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Target loudness of the leveled audio&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Higher values (e.g. -14 LUFS, a common streaming level) are louder but need more boost for quiet services, so the peak limiter works more often. Lower values (e.g. -23 LUFS, the EBU R128 broadcast reference) leave more headroom.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -14 LUFS&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> LUFS</string>
@@ -140,7 +143,7 @@
           <item row="6" column="1">
            <widget class="QSpinBox" name="sbLevelingMaxBoost">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum gain for too quiet services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a quiet service is amplified. Set to 0 dB to only attenuate too loud services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum gain for too quiet services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a quiet service is amplified. Set to 0 dB to only attenuate too loud services.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 10 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> dB</string>
@@ -169,7 +172,7 @@
           <item row="7" column="1">
            <widget class="QSpinBox" name="sbLevelingMaxCut">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum attenuation for too loud services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a loud service is attenuated. Set to 0 dB to only boost too quiet services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum attenuation for too loud services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a loud service is attenuated. Set to 0 dB to only boost too quiet services.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 15 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> dB</string>
@@ -198,7 +201,7 @@
           <item row="8" column="1">
            <widget class="QSpinBox" name="sbLevelingAdaptTime">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Time constant of the volume adaption&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Small values follow loudness changes faster but may cause audible pumping. Large values keep the dynamics within a program better. Reducing the volume is done three times faster than raising it. After a service change the volume is adapted quickly within the first seconds.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Time constant of the volume adaption&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Small values follow loudness changes faster but may cause audible pumping. Large values keep the dynamics within a program better. Reducing the volume is done three times faster than raising it. After a service change the volume is adapted quickly within the first seconds.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 5 s&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> s</string>
@@ -226,7 +229,7 @@
           <item row="0" column="0">
            <widget class="QCheckBox" name="cbCheckForUpdates">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Check for updates every:</string>
@@ -236,7 +239,7 @@
           <item row="0" column="1">
            <widget class="QSpinBox" name="sbUpdateCheckDays">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 1 day&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> days</string>
@@ -304,7 +307,7 @@
           <item>
            <widget class="QCheckBox" name="cbAlwaysOnTop">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Keep the main window always on top of other windows&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This setting takes effect the next time the program starts.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Keep the main window always on top of other windows&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This setting takes effect the next time the program starts.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Main widget always on top</string>
@@ -314,7 +317,7 @@
           <item>
            <widget class="QCheckBox" name="cbCloseDirect">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Close without asking for confirmation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When enabled, the application closes immediately without a confirmation dialog.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Close without asking for confirmation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When enabled, the application closes immediately without a confirmation dialog.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Close without asking</string>
@@ -324,7 +327,7 @@
           <item>
            <widget class="QCheckBox" name="cbUseUtcTime">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Display time in UTC if selected&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Display time in UTC if selected&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Use UTC time</string>
@@ -334,7 +337,7 @@
           <item>
            <widget class="QCheckBox" name="cbUrlClickable">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;URLs are clickable in dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The dynamic label text is scanned for URLs and email addresses and the links are (tried to) converted into clickable links. So the web browser or email program should be opened automatically by clicking on them.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;URLs are clickable in dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The dynamic label text is scanned for URLs and email addresses and the links are (tried to) converted into clickable links. So the web browser or email program should be opened automatically by clicking on them.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>URLs clickable in dyn. label</string>
@@ -343,6 +346,9 @@
           </item>
           <item>
            <widget class="QCheckBox" name="cbUseNativeFileDialog">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use native file dialogs&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the file dialogs of the operating system or desktop environment. If not selected, the file dialogs of Qt are used.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
             <property name="text">
              <string>Use native file dialogs</string>
             </property>
@@ -387,7 +393,7 @@
               <item>
                <widget class="QToolButton" name="btnSelectBasePath">
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose the base directory for slides, MOT and EPG data&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Subdirectories SLS/ (slides), MOT/ (other MOT objects) and XMLTV/ (EPG) will be created inside it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Choose the base directory for slides, MOT and EPG data&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Subdirectories SLS/ (slides), MOT/ (other MOT objects) and XMLTV/ (EPG) will be created inside it.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: DABstar7/ in the home directory&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="icon">
                  <iconset theme="QIcon::ThemeIcon::FolderOpen"/>
@@ -401,7 +407,7 @@
           <item>
            <widget class="QCheckBox" name="cbSaveSlides">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the slides (SLS) in SLS/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Each slide is stored once with the file name &amp;lt;ensemble&amp;gt;_&amp;lt;service&amp;gt;_&amp;lt;hash&amp;gt; in SLS/by_ensemble_service/&amp;lt;ensemble&amp;gt;/&amp;lt;service&amp;gt;/.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the slides (SLS) in SLS/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Each slide is stored once with the file name &amp;lt;ensemble&amp;gt;_&amp;lt;service&amp;gt;_&amp;lt;hash&amp;gt; in SLS/by_ensemble_service/&amp;lt;ensemble&amp;gt;/&amp;lt;service&amp;gt;/.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Save slides (SLS)</string>
@@ -416,7 +422,7 @@
             <item>
              <widget class="QCheckBox" name="cbSaveSlidesFlatLink">
               <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Additionally link the slides in SLS/flat_hardlinked/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated.&lt;/p&gt;&lt;p&gt;All slides of all ensembles and services are additionally shown in one folder SLS/flat_hardlinked/. The entries there are hard links to the files in SLS/by_ensemble_service/, so the picture data are stored only once on the disk, even if a file manager shows the file in both folders. Deleting a file in one folder does not delete it in the other folder.&lt;/p&gt;&lt;p&gt;When this option is switched on, it is checked whether all slides in SLS/by_ensemble_service/ have an entry in SLS/flat_hardlinked/. Missing entries can then be created on request.&lt;/p&gt;&lt;p&gt;If the file system does not support hard links (e.g. FAT32, exFAT), copies are made instead, which need additional disk space.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Additionally link the slides in SLS/flat_hardlinked/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated.&lt;/p&gt;&lt;p&gt;All slides of all ensembles and services are additionally shown in one folder SLS/flat_hardlinked/. The entries there are hard links to the files in SLS/by_ensemble_service/, so the picture data are stored only once on the disk, even if a file manager shows the file in both folders. Deleting a file in one folder does not delete it in the other folder.&lt;/p&gt;&lt;p&gt;When this option is switched on, it is checked whether all slides in SLS/by_ensemble_service/ have an entry in SLS/flat_hardlinked/. Missing entries can then be created on request.&lt;/p&gt;&lt;p&gt;If the file system does not support hard links (e.g. FAT32, exFAT), copies are made instead, which need additional disk space.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="text">
                <string>Additionally link slides in SLS/flat_hardlinked/</string>
@@ -428,7 +434,7 @@
           <item>
            <widget class="QCheckBox" name="cbSaveMotObjects">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save other MOT objects (no slides) in MOT/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;MOT objects which are no slideshow pictures by their content type (text and MOT transport objects) are saved in MOT/. The file names contain the ensemble and the service, the file extension is taken from the content if possible.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save other MOT objects (no slides) in MOT/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;MOT objects which are no slideshow pictures by their content type (text and MOT transport objects) are saved in MOT/. The file names contain the ensemble and the service, the file extension is taken from the content if possible.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Save other MOT objects (no slides)</string>
@@ -438,7 +444,7 @@
           <item>
            <widget class="QCheckBox" name="cbSaveEpgXmltv">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the EPG as XMLTV file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The EPG of each ensemble is written as XMLTV file into the XMLTV folder and updated when new data are received. XMLTV can be read by other applications (e.g. Kodi, Tvheadend).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Save the EPG as XMLTV file&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The EPG of each ensemble is written as XMLTV file into the XMLTV folder and updated when new data are received. XMLTV can be read by other applications (e.g. Kodi, Tvheadend).&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Save EPG as XMLTV file per ensemble</string>
@@ -449,7 +455,7 @@
            <widget class="QCheckBox" name="cbUseNativeIqFormat">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use native IQ format of input devices in 'Dump RAW'&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Not available for Soapy, UHD, Spyserver and file device.&lt;/p&gt;
-            &lt;p&gt;If not selected, 'Dump RAW' writes WAV files with 16 bits and 2048 kS/s.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            &lt;p&gt;If not selected, 'Dump RAW' writes WAV files with 16 bits and 2048 kS/s.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Use native IQ format (Dump RAW)</string>
@@ -535,14 +541,14 @@
                  In a time invariant propagation environment, Optimal 3 gives the best performance whereas in time selective environment, Optimal 2 gives the best performance.&lt;/p&gt;&lt;p&gt;
                  See the &amp;quot;Soft-bit weight (%)&amp;quot; of the Carrier Plot for the calculation results.&lt;/p&gt;&lt;p&gt;
                  &lt;b&gt;Coherent&lt;/b&gt; (from welle.io) uses a channel estimate instead of the previous symbol as reference. It needs less SNR for weak, stationary signals: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.&lt;br/&gt;
-                 Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;The selection is stored persistently, the default is &amp;quot;Differential, Optimal 3&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;The selection is stored persistently.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Differential, Optimal 3&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
            </widget>
           </item>
           <item row="1" column="0" colspan="2">
            <widget class="QCheckBox" name="cbUseDcAvoidance">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Try to avoid a DC component on the OFDM bins around the 0 Hz OFDM bin&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Many SDR devices use an analogue IQ receiving concept, which tends to introduce a DC component at 0 Hz baseband.&lt;/p&gt;&lt;p&gt;This feature tries to use the RF synthesizer on the SDR device to shift the DC component to the unused 0 Hz OFDM bin.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Try to avoid a DC component on the OFDM bins around the 0 Hz OFDM bin&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Many SDR devices use an analogue IQ receiving concept, which tends to introduce a DC component at 0 Hz baseband.&lt;/p&gt;&lt;p&gt;This feature tries to use the RF synthesizer on the SDR device to shift the DC component to the unused 0 Hz OFDM bin.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Use DC avoidance algorithm</string>
@@ -552,7 +558,7 @@
           <item row="2" column="0" colspan="2">
            <widget class="QCheckBox" name="cbDoDcCorrOnly">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes the possible remaining DC from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC and IQ correction&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes the possible remaining DC from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC and IQ correction&amp;quot;.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Do DC correction (without IQ)</string>
@@ -562,7 +568,7 @@
           <item row="3" column="0" colspan="2">
            <widget class="QCheckBox" name="cbDoDcAndIqCorr">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC and IQ correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes also a possible IQ misalignment from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC correction (without IQ)&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC and IQ correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes also a possible IQ misalignment from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC correction (without IQ)&amp;quot;.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Do DC and IQ correction</string>
@@ -572,7 +578,7 @@
           <item row="4" column="0" colspan="2">
            <widget class="QCheckBox" name="cbUseStrongestPeak">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use strongest correlation peak&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If set, the correlation module will report the strongest peak in the correlation, rather than the first (above a certain minimum).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use strongest correlation peak&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If set, the correlation module will report the strongest peak in the correlation, rather than the first (above a certain minimum).&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Use strongest correlation peak</string>
@@ -591,7 +597,7 @@
           <item row="0" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAutoIterTiiEntries">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically iterate over TII entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The transmitter shown in the ensemble header iterates automatically over all received transmitters. If not selected then always the strongest transmitter is shown.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically iterate over TII entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The transmitter shown in the ensemble header iterates automatically over all received transmitters. If not selected then always the strongest transmitter is shown.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Auto. iterate over TII entries</string>
@@ -601,7 +607,7 @@
           <item row="1" column="0">
            <widget class="QCheckBox" name="cbTiiCollisions">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show TII collisions as main ID = 99&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Show TII collisions (entries sharing the same sub-ID) as main ID = 99.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show TII collisions as main ID = 99&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Show TII collisions (entries sharing the same sub-ID) as main ID = 99.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Show TII coll. for Sub ID:</string>
@@ -610,6 +616,9 @@
           </item>
           <item row="1" column="1">
            <widget class="QSpinBox" name="sbTiiSubId">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Sub ID searched for TII collisions&lt;/span&gt;&lt;/p&gt;&lt;p&gt;For this sub ID, all main IDs matching the received TII pattern are listed (if &quot;Show TII coll. for Sub ID&quot; is selected).&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 2&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
             <property name="minimum">
              <number>0</number>
             </property>
@@ -617,7 +626,7 @@
              <number>23</number>
             </property>
             <property name="value">
-             <number>0</number>
+             <number>2</number>
             </property>
            </widget>
           </item>
@@ -631,7 +640,7 @@
           <item row="2" column="1">
            <widget class="QSpinBox" name="sbTiiThreshold">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Minimum TII signal level above the noise floor in dB&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Minimum TII signal level above the noise floor in dB&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 8 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> dB</string>
@@ -643,7 +652,7 @@
              <number>9</number>
             </property>
             <property name="value">
-             <number>6</number>
+             <number>8</number>
             </property>
            </widget>
           </item>
