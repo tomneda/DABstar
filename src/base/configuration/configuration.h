@@ -31,8 +31,6 @@ public:
   void save_position_and_config();
 
 private:
-  static constexpr i32 cUpdateStatusReserveLines = 2; // reserved text lines for the (initially hidden) update status label
-
   DabRadio* const mpRadioInterface;
 
 private slots:

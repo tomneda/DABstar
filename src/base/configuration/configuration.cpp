@@ -73,8 +73,8 @@ Configuration::Configuration(DabRadio* ipRI) :
   setupUi(this);
   setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
 
-  const i32 updateStatusReserveHeight = cUpdateStatusReserveLines * fontMetrics().lineSpacing();
-  Settings::Config::posAndSize.read_widget_geometry(this, false, true, 0, updateStatusReserveHeight);
+  // the (initially hidden) update status label uses the free space below the "Updates" group, so no extra height is reserved
+  Settings::Config::posAndSize.read_widget_geometry(this, false, true);
 
   migrate_slide_saving_setting();
 

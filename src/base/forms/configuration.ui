@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>836</width>
-    <height>463</height>
+    <width>934</width>
+    <height>522</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="vl_main">
    <item>
-    <layout class="QHBoxLayout" name="hl_columns" stretch="0,1,1">
+    <layout class="QHBoxLayout" name="hl_columns" stretch="1,1,1">
      <item>
       <layout class="QVBoxLayout" name="vl_col1">
        <item>
@@ -23,36 +23,33 @@
          <property name="title">
           <string>Audio</string>
          </property>
-         <layout class="QVBoxLayout" name="vl_audio">
-          <item>
+         <layout class="QGridLayout" name="gl_audio" columnstretch="0,1">
+          <item row="0" column="0" colspan="2">
            <widget class="QLabel" name="lblSoundOutput">
             <property name="text">
              <string>Sound output:</string>
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QComboBox" name="cmbSoundOutput"/>
+          <item row="1" column="0" colspan="2">
+           <widget class="QComboBox" name="cmbSoundOutput">
+            <property name="sizeAdjustPolicy">
+             <enum>QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon</enum>
+            </property>
+            <property name="minimumContentsLength">
+             <number>20</number>
+            </property>
+           </widget>
           </item>
-          <item>
-           <layout class="QHBoxLayout" name="hl_audio2">
-            <item>
-             <widget class="QCheckBox" name="cbTestTone">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Calibration test tone&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable the calibration test tone (short tone pings) used to calibrate the peak level delay setting.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="text">
-               <string>Test tone</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="lblPeakDelay">
-              <property name="text">
-               <string>Peak level delay:</string>
-              </property>
-             </widget>
-            </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="lblPeakDelay">
+            <property name="text">
+             <string>Peak level delay:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <layout class="QHBoxLayout" name="hl_peak_delay" stretch="1,0">
             <item>
              <widget class="QSpinBox" name="sbPeakLevelDelay">
               <property name="toolTip">
@@ -69,9 +66,19 @@
               </property>
              </widget>
             </item>
+            <item>
+             <widget class="QCheckBox" name="cbTestTone">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Calibration test tone&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Enable or disable the calibration test tone (short tone pings) used to calibrate the peak level delay setting.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="text">
+               <string>Test tone</string>
+              </property>
+             </widget>
+            </item>
            </layout>
           </item>
-          <item>
+          <item row="3" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAudioConcealment">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Conceal short audio dropouts caused by reception errors&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, a lost audio frame is replaced by a synthesised frame instead of leaving a gap, reducing clicks and interruptions. The concealment method depends on the AAC decoder this build uses:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;FDK-AAC&lt;/b&gt;: spectral-domain concealment built into the decoder - seamless, click-free and the better sounding option (recommended, if available in this build).&lt;/li&gt;&lt;li&gt;&lt;b&gt;FAAD&lt;/b&gt;: pitch-synchronous extrapolation of the last good frame in the PCM domain - good, but not as clean as FDK-AAC.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;When &lt;b&gt;disabled&lt;/b&gt;, lost frames are left as gaps (no audio is inserted), as in earlier versions.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -81,7 +88,7 @@
             </property>
            </widget>
           </item>
-          <item>
+          <item row="4" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAudioLeveling">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatic volume leveling&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the loudness of the audio is measured (short-term loudness in LUFS according to EBU R128) and the volume is slowly adapted to the target loudness. Too loud services are attenuated, too quiet services are boosted. A peak limiter avoids clipping of boosted audio.&lt;/p&gt;&lt;p&gt;The gain is held during silence and speech pauses, so quiet passages are not pumped up.&lt;/p&gt;&lt;p&gt;The level meter shows the leveled audio.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -91,180 +98,121 @@
             </property>
            </widget>
           </item>
-          <item>
-           <layout class="QGridLayout" name="gl_audioLeveling">
-            <item row="0" column="0">
-             <widget class="QLabel" name="lblLevelingTarget">
-              <property name="text">
-               <string>Target loudness:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="0" column="1">
-             <widget class="QSpinBox" name="sbLevelingTarget">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Target loudness of the leveled audio&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Higher values (e.g. -14 LUFS, a common streaming level) are louder but need more boost for quiet services, so the peak limiter works more often. Lower values (e.g. -23 LUFS, the EBU R128 broadcast reference) leave more headroom.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="suffix">
-               <string> LUFS</string>
-              </property>
-              <property name="minimum">
-               <number>-30</number>
-              </property>
-              <property name="maximum">
-               <number>-10</number>
-              </property>
-              <property name="value">
-               <number>-14</number>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="0">
-             <widget class="QLabel" name="lblLevelingMaxBoost">
-              <property name="text">
-               <string>Max. boost:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QSpinBox" name="sbLevelingMaxBoost">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum gain for too quiet services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a quiet service is amplified. Set to 0 dB to only attenuate too loud services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="suffix">
-               <string> dB</string>
-              </property>
-              <property name="minimum">
-               <number>0</number>
-              </property>
-              <property name="maximum">
-               <number>20</number>
-              </property>
-              <property name="value">
-               <number>10</number>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="0">
-             <widget class="QLabel" name="lblLevelingMaxCut">
-              <property name="text">
-               <string>Max. attenuation:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="1">
-             <widget class="QSpinBox" name="sbLevelingMaxCut">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum attenuation for too loud services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a loud service is attenuated. Set to 0 dB to only boost too quiet services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="suffix">
-               <string> dB</string>
-              </property>
-              <property name="minimum">
-               <number>0</number>
-              </property>
-              <property name="maximum">
-               <number>30</number>
-              </property>
-              <property name="value">
-               <number>15</number>
-              </property>
-             </widget>
-            </item>
-            <item row="3" column="0">
-             <widget class="QLabel" name="lblLevelingAdaptTime">
-              <property name="text">
-               <string>Reaction time:</string>
-              </property>
-             </widget>
-            </item>
-            <item row="3" column="1">
-             <widget class="QSpinBox" name="sbLevelingAdaptTime">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Time constant of the volume adaption&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Small values follow loudness changes faster but may cause audible pumping. Large values keep the dynamics within a program better. Reducing the volume is done three times faster than raising it. After a service change the volume is adapted quickly within the first seconds.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="suffix">
-               <string> s</string>
-              </property>
-              <property name="minimum">
-               <number>1</number>
-              </property>
-              <property name="maximum">
-               <number>30</number>
-              </property>
-              <property name="value">
-               <number>5</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="gbMapNetwork">
-         <property name="title">
-          <string>Map</string>
-         </property>
-         <layout class="QVBoxLayout" name="vl_map">
-          <item>
-           <widget class="QLabel" name="lblMapUrlHint">
+          <item row="5" column="0">
+           <widget class="QLabel" name="lblLevelingTarget">
             <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Get home coordinates from (e.g.):&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>Target loudness:</string>
             </property>
-            <property name="openExternalLinks">
-             <bool>true</bool>
+            <property name="indent">
+             <number>20</number>
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QLabel" name="lblMapUrlHint_2">
-            <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.google.com/maps&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Google Maps&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://www.openstreetmap.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;OpenStreetMap&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://mapy.cz&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Mapy.cz&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          <item row="5" column="1">
+           <widget class="QSpinBox" name="sbLevelingTarget">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Target loudness of the leveled audio&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Higher values (e.g. -14 LUFS, a common streaming level) are louder but need more boost for quiet services, so the peak limiter works more often. Lower values (e.g. -23 LUFS, the EBU R128 broadcast reference) leave more headroom.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <property name="openExternalLinks">
-             <bool>true</bool>
+            <property name="suffix">
+             <string> LUFS</string>
+            </property>
+            <property name="minimum">
+             <number>-30</number>
+            </property>
+            <property name="maximum">
+             <number>-10</number>
+            </property>
+            <property name="value">
+             <number>-14</number>
             </property>
            </widget>
           </item>
-          <item>
-           <layout class="QHBoxLayout" name="hl_map_btns">
-            <item>
-             <widget class="QLabel" name="lblLatPrefix">
-              <property name="text">
-               <string>Lat:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="ledLatitudeVal">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home latitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -90° to 90°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="lblLonPrefix">
-              <property name="text">
-               <string>Lon:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="ledLongitudeVal">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home longitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -180° to 180°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight</set>
-              </property>
-             </widget>
-            </item>
-           </layout>
+          <item row="6" column="0">
+           <widget class="QLabel" name="lblLevelingMaxBoost">
+            <property name="text">
+             <string>Max. boost:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="1">
+           <widget class="QSpinBox" name="sbLevelingMaxBoost">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum gain for too quiet services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a quiet service is amplified. Set to 0 dB to only attenuate too loud services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> dB</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>20</number>
+            </property>
+            <property name="value">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="0">
+           <widget class="QLabel" name="lblLevelingMaxCut">
+            <property name="text">
+             <string>Max. attenuation:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="1">
+           <widget class="QSpinBox" name="sbLevelingMaxCut">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum attenuation for too loud services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a loud service is attenuated. Set to 0 dB to only boost too quiet services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> dB</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>30</number>
+            </property>
+            <property name="value">
+             <number>15</number>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="0">
+           <widget class="QLabel" name="lblLevelingAdaptTime">
+            <property name="text">
+             <string>Reaction time:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="1">
+           <widget class="QSpinBox" name="sbLevelingAdaptTime">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Time constant of the volume adaption&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Small values follow loudness changes faster but may cause audible pumping. Large values keep the dynamics within a program better. Reducing the volume is done three times faster than raising it. After a service change the volume is adapted quickly within the first seconds.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> s</string>
+            </property>
+            <property name="minimum">
+             <number>1</number>
+            </property>
+            <property name="maximum">
+             <number>30</number>
+            </property>
+            <property name="value">
+             <number>5</number>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -274,41 +222,37 @@
          <property name="title">
           <string>Updates</string>
          </property>
-         <layout class="QVBoxLayout" name="vl_updates">
-          <item>
-           <layout class="QHBoxLayout" name="hl_updates" stretch="1,0">
-            <item>
-             <widget class="QCheckBox" name="cbCheckForUpdates">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="text">
-               <string>Check for updates every:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="sbUpdateCheckDays">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="suffix">
-               <string> days</string>
-              </property>
-              <property name="minimum">
-               <number>1</number>
-              </property>
-              <property name="maximum">
-               <number>30</number>
-              </property>
-              <property name="value">
-               <number>1</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
+         <layout class="QGridLayout" name="gl_updates" columnstretch="1,0">
+          <item row="0" column="0">
+           <widget class="QCheckBox" name="cbCheckForUpdates">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Check for updates every:</string>
+            </property>
+           </widget>
           </item>
-          <item>
+          <item row="0" column="1">
+           <widget class="QSpinBox" name="sbUpdateCheckDays">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> days</string>
+            </property>
+            <property name="minimum">
+             <number>1</number>
+            </property>
+            <property name="maximum">
+             <number>30</number>
+            </property>
+            <property name="value">
+             <number>1</number>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0" colspan="2">
            <widget class="QPushButton" name="btnCheckForUpdate">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Check for an update on GitHub immediately&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -318,7 +262,7 @@
             </property>
            </widget>
           </item>
-          <item>
+          <item row="2" column="0" colspan="2">
            <widget class="QLabel" name="lblUpdateStatus">
             <property name="text">
              <string/>
@@ -341,7 +285,7 @@
          </property>
          <property name="sizeHint" stdset="0">
           <size>
-           <width>20</width>
+           <width>0</width>
            <height>0</height>
           </size>
          </property>
@@ -465,14 +409,21 @@
            </widget>
           </item>
           <item>
-           <widget class="QCheckBox" name="cbSaveSlidesFlatLink">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Additionally link the slides in SLS/flat_hardlinked/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated.&lt;/p&gt;&lt;p&gt;All slides of all ensembles and services are additionally shown in one folder SLS/flat_hardlinked/. The entries there are hard links to the files in SLS/by_ensemble_service/, so the picture data are stored only once on the disk, even if a file manager shows the file in both folders. Deleting a file in one folder does not delete it in the other folder.&lt;/p&gt;&lt;p&gt;When this option is switched on, it is checked whether all slides in SLS/by_ensemble_service/ have an entry in SLS/flat_hardlinked/. Missing entries can then be created on request.&lt;/p&gt;&lt;p&gt;If the file system does not support hard links (e.g. FAT32, exFAT), copies are made instead, which need additional disk space.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           <layout class="QHBoxLayout" name="hl_flat_link">
+            <property name="leftMargin">
+             <number>20</number>
             </property>
-            <property name="text">
-             <string>Additionally link slides in SLS/flat_hardlinked/</string>
-            </property>
-           </widget>
+            <item>
+             <widget class="QCheckBox" name="cbSaveSlidesFlatLink">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Additionally link the slides in SLS/flat_hardlinked/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated.&lt;/p&gt;&lt;p&gt;All slides of all ensembles and services are additionally shown in one folder SLS/flat_hardlinked/. The entries there are hard links to the files in SLS/by_ensemble_service/, so the picture data are stored only once on the disk, even if a file manager shows the file in both folders. Deleting a file in one folder does not delete it in the other folder.&lt;/p&gt;&lt;p&gt;When this option is switched on, it is checked whether all slides in SLS/by_ensemble_service/ have an entry in SLS/flat_hardlinked/. Missing entries can then be created on request.&lt;/p&gt;&lt;p&gt;If the file system does not support hard links (e.g. FAT32, exFAT), copies are made instead, which need additional disk space.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="text">
+               <string>Additionally link slides in SLS/flat_hardlinked/</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </item>
           <item>
            <widget class="QCheckBox" name="cbSaveMotObjects">
@@ -515,183 +466,7 @@
          </property>
          <property name="sizeHint" stdset="0">
           <size>
-           <width>20</width>
-           <height>0</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-      </layout>
-     </item>
-     <item>
-      <layout class="QVBoxLayout" name="vl_col3">
-       <item>
-        <widget class="QGroupBox" name="gbSignalProc">
-         <property name="title">
-          <string>Signal Processing</string>
-         </property>
-         <layout class="QVBoxLayout" name="vl_signal">
-          <item>
-           <widget class="QCheckBox" name="cbUseDcAvoidance">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Try to avoid a DC component on the OFDM bins around the 0 Hz OFDM bin&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Many SDR devices use an analogue IQ receiving concept, which tends to introduce a DC component at 0 Hz baseband.&lt;/p&gt;&lt;p&gt;This feature tries to use the RF synthesizer on the SDR device to shift the DC component to the unused 0 Hz OFDM bin.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Use DC avoidance algorithm</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QCheckBox" name="cbDoDcCorrOnly">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes the possible remaining DC from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC and IQ correction&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Do DC correction (without IQ)</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QCheckBox" name="cbDoDcAndIqCorr">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC and IQ correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes also a possible IQ misalignment from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC correction (without IQ)&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Do DC and IQ correction</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QCheckBox" name="cbUseStrongestPeak">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use strongest correlation peak&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If set, the correlation module will report the strongest peak in the correlation, rather than the first (above a certain minimum).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Use strongest correlation peak</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="hl_softbit">
-            <item>
-             <widget class="QLabel" name="lblSoftBitGen">
-              <property name="text">
-               <string>Demodulation:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QComboBox" name="cmbSoftBitGen">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Select demodulation and soft bit generation type&lt;/span&gt;&lt;/p&gt;&lt;p&gt;
-                 &lt;b&gt;Differential&lt;/b&gt;: the previous symbol is the reference for the phase difference. The designations Optimal 1 to 3 of the soft bit generation refer to the document &quot;SOFT DECISIONS FOR DQPSK DEMODULATION FOR THE VITERBI DECODING OF THE CONVOLUTIONAL CODES&quot;.
-                 The use of an optimal soft decision algorithm compared to the conventional soft decision algorithm gives a performance improvement equivalent to an SNR gain of up to 5dB. 
-                 In a time invariant propagation environment, Optimal 3 gives the best performance whereas in time selective environment, Optimal 2 gives the best performance.&lt;/p&gt;&lt;p&gt;
-                 See the &amp;quot;Soft-bit weight (%)&amp;quot; of the Carrier Plot for the calculation results.&lt;/p&gt;&lt;p&gt;
-                 &lt;b&gt;Coherent&lt;/b&gt; (from welle.io) uses a channel estimate instead of the previous symbol as reference. It needs less SNR for weak, stationary signals: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.&lt;br/&gt;
-                 Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;The selection is stored persistently, the default is &amp;quot;Differential, Optimal 3&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="gbTii">
-         <property name="title">
-          <string>TII Settings</string>
-         </property>
-         <layout class="QVBoxLayout" name="vl_tii">
-          <item>
-           <widget class="QCheckBox" name="cbAutoIterTiiEntries">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically iterate over TII entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The transmitter shown in the ensemble header iterates automatically over all received transmitters. If not selected then always the strongest transmitter is shown.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Auto. iterate over TII entries</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="hl_tii_coll" stretch="1,0">
-            <item>
-             <widget class="QCheckBox" name="cbTiiCollisions">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show TII collisions as main ID = 99&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Show TII collisions (entries sharing the same sub-ID) as main ID = 99.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="text">
-               <string>Show TII coll. for Sub ID:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="sbTiiSubId">
-              <property name="minimum">
-               <number>0</number>
-              </property>
-              <property name="maximum">
-               <number>23</number>
-              </property>
-              <property name="value">
-               <number>0</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="hl_tii_thresh" stretch="1,0">
-            <item>
-             <widget class="QLabel" name="lblTiiThreshold">
-              <property name="text">
-               <string>TII threshold:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QSpinBox" name="sbTiiThreshold">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Minimum TII signal level above the noise floor in dB&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="suffix">
-               <string> dB</string>
-              </property>
-              <property name="minimum">
-               <number>3</number>
-              </property>
-              <property name="maximum">
-               <number>9</number>
-              </property>
-              <property name="value">
-               <number>6</number>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <widget class="QPushButton" name="btnLoadTiiTable">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Load a TII table&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Load a file containing the TII data encodings used for transmitter identification.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Load TII Table</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <spacer name="sp_col3_bot">
-         <property name="orientation">
-          <enum>Qt::Orientation::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
+           <width>0</width>
            <height>0</height>
           </size>
          </property>
@@ -710,7 +485,17 @@
           </widget>
          </item>
          <item>
-          <spacer name="sp_bottom_left">
+          <widget class="QPushButton" name="btnSetToDefaults">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Set all settings to defaults&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Resets all settings (including the SDR device settings and window positions) to their default values and restarts DABstar after a confirmation.&lt;/p&gt;&lt;p&gt;The home coordinates, the peak level delay, the TII database file and the scanned service and ensemble database entries are kept.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Set to Defaults…</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="sp_bottom_right">
            <property name="orientation">
             <enum>Qt::Orientation::Horizontal</enum>
            </property>
@@ -722,17 +507,238 @@
            </property>
           </spacer>
          </item>
-         <item>
-          <widget class="QPushButton" name="btnSetToDefaults">
-           <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Set all settings to defaults&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Resets all settings (including the SDR device settings and window positions) to their default values and restarts DABstar after a confirmation.&lt;/p&gt;&lt;p&gt;The home coordinates, the peak level delay, the TII database file and the scanned service and ensemble database entries are kept.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="text">
-            <string>Set to Defaults…</string>
-           </property>
-          </widget>
-         </item>
         </layout>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <layout class="QVBoxLayout" name="vl_col3">
+       <item>
+        <widget class="QGroupBox" name="gbSignalProc">
+         <property name="title">
+          <string>Signal Processing</string>
+         </property>
+         <layout class="QGridLayout" name="gl_signal" columnstretch="0,1">
+          <item row="0" column="0">
+           <widget class="QLabel" name="lblSoftBitGen">
+            <property name="text">
+             <string>Demodulation:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="cmbSoftBitGen">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Select demodulation and soft bit generation type&lt;/span&gt;&lt;/p&gt;&lt;p&gt;
+                 &lt;b&gt;Differential&lt;/b&gt;: the previous symbol is the reference for the phase difference. The designations Optimal 1 to 3 of the soft bit generation refer to the document &quot;SOFT DECISIONS FOR DQPSK DEMODULATION FOR THE VITERBI DECODING OF THE CONVOLUTIONAL CODES&quot;.
+                 The use of an optimal soft decision algorithm compared to the conventional soft decision algorithm gives a performance improvement equivalent to an SNR gain of up to 5dB. 
+                 In a time invariant propagation environment, Optimal 3 gives the best performance whereas in time selective environment, Optimal 2 gives the best performance.&lt;/p&gt;&lt;p&gt;
+                 See the &amp;quot;Soft-bit weight (%)&amp;quot; of the Carrier Plot for the calculation results.&lt;/p&gt;&lt;p&gt;
+                 &lt;b&gt;Coherent&lt;/b&gt; (from welle.io) uses a channel estimate instead of the previous symbol as reference. It needs less SNR for weak, stationary signals: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.&lt;br/&gt;
+                 Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;The selection is stored persistently, the default is &amp;quot;Differential, Optimal 3&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbUseDcAvoidance">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Try to avoid a DC component on the OFDM bins around the 0 Hz OFDM bin&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Many SDR devices use an analogue IQ receiving concept, which tends to introduce a DC component at 0 Hz baseband.&lt;/p&gt;&lt;p&gt;This feature tries to use the RF synthesizer on the SDR device to shift the DC component to the unused 0 Hz OFDM bin.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Use DC avoidance algorithm</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbDoDcCorrOnly">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes the possible remaining DC from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC and IQ correction&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Do DC correction (without IQ)</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbDoDcAndIqCorr">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Do DC and IQ correction&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This removes also a possible IQ misalignment from the input signal.&lt;/p&gt;&lt;p&gt;Mutually exclusive with &amp;quot;Do DC correction (without IQ)&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Do DC and IQ correction</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbUseStrongestPeak">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use strongest correlation peak&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If set, the correlation module will report the strongest peak in the correlation, rather than the first (above a certain minimum).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Use strongest correlation peak</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gbTii">
+         <property name="title">
+          <string>TII Settings</string>
+         </property>
+         <layout class="QGridLayout" name="gl_tii" columnstretch="1,0">
+          <item row="0" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbAutoIterTiiEntries">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically iterate over TII entries&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The transmitter shown in the ensemble header iterates automatically over all received transmitters. If not selected then always the strongest transmitter is shown.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Auto. iterate over TII entries</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QCheckBox" name="cbTiiCollisions">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show TII collisions as main ID = 99&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Show TII collisions (entries sharing the same sub-ID) as main ID = 99.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Show TII coll. for Sub ID:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QSpinBox" name="sbTiiSubId">
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>23</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="lblTiiThreshold">
+            <property name="text">
+             <string>TII threshold:</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QSpinBox" name="sbTiiThreshold">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Minimum TII signal level above the noise floor in dB&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> dB</string>
+            </property>
+            <property name="minimum">
+             <number>3</number>
+            </property>
+            <property name="maximum">
+             <number>9</number>
+            </property>
+            <property name="value">
+             <number>6</number>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0" colspan="2">
+           <widget class="QPushButton" name="btnLoadTiiTable">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Load a TII table&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Load a file containing the TII data encodings used for transmitter identification.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Load TII Table</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="gbMapNetwork">
+         <property name="title">
+          <string>Home Location</string>
+         </property>
+         <layout class="QVBoxLayout" name="vl_map">
+          <item>
+           <widget class="QLabel" name="lblMapUrlHint">
+            <property name="text">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Get home coordinates from (e.g.):&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="openExternalLinks">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblMapUrlHint_2">
+            <property name="text">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.google.com/maps&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Google Maps&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://www.openstreetmap.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;OpenStreetMap&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://mapy.cz&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Mapy.cz&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="openExternalLinks">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="hl_map_coords">
+            <item>
+             <widget class="QLabel" name="lblLatPrefix">
+              <property name="text">
+               <string>Lat:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="ledLatitudeVal">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home latitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -90° to 90°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignRight</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblLonPrefix">
+              <property name="text">
+               <string>Lon:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="ledLongitudeVal">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home longitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -180° to 180°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignRight</set>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="sp_col3_bot">
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </item>
