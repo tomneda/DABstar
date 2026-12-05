@@ -97,6 +97,7 @@ struct SDlPlusTag
   u8 contentType = 0;  // see EDlPlusContentType
   u8 start = 0;        // index of the first character within the DL message
   u8 lengthMarker = 0; // length of the object minus 1
+  bool operator==(const SDlPlusTag&) const = default;
 };
 
 struct SDlPlusCommand
@@ -105,6 +106,7 @@ struct SDlPlusCommand
   bool itemToggle = false;  // changes with every new item (e.g. song)
   bool itemRunning = false; // an item is currently running
   std::vector<SDlPlusTag> tags;
+  bool operator==(const SDlPlusCommand&) const = default;
 };
 
 // iDataGroup: the complete DL data group without the CRC (2 bytes prefix followed by the DL Plus command field)

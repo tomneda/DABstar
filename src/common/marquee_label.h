@@ -32,6 +32,9 @@ public:
   void set_text(const QString& iText);
   [[nodiscard]] const QString& get_text() const { return mText; }
 
+  // text shown dimmed if no text is set (e.g. "–" to show that the field is not used currently)
+  void set_placeholder_text(const QString& iPlaceholderText);
+
   // horizontal alignment of a text which fits into the widget, a scrolling text always starts left aligned
   void set_alignment(Qt::Alignment iAlignment);
 
@@ -66,6 +69,7 @@ private:
   static constexpr f32 cBackSpeedPxPerS = 200.0f;
 
   QString mText;
+  QString mPlaceholderText;
   Qt::Alignment mAlignment = Qt::AlignLeft;
   QTimer mTimer;
   EState mState = EState::PauseStart;

@@ -37,8 +37,8 @@
 #include <QLoggingCategory>
 #include <algorithm>
 
-//Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtDebugMsg)
-Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtWarningMsg)
+Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtDebugMsg)
+//Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtWarningMsg)
 
 class ContInd // Contents Indicator
 {
@@ -529,6 +529,17 @@ void PadHandler::_add_dl_plus_data(const std::vector<u8>& iData)
 
   if (cmd.has_value())
   {
+    if (sLogPadHandler().isDebugEnabled() && cmd != mLastDlPlusCmd) // the commands are repeated, log only changes
+    {
+      const bool labelMatches = (cmd->toggle == mLastDlLabelToggle);
+      qCDebug(sLogPadHandler) << "DL Plus command: itemRunning" << cmd->itemRunning << "itemToggle" << cmd->itemToggle
+                              << "matches label" << labelMatches << "label" << mLastDlLabel;
+      for (const SDlPlusTag& tag : cmd->tags)
+      {
+        qCDebug(sLogPadHandler) << "  content type" << tag.contentType << "start" << tag.start << "length" << tag.lengthMarker + 1
+                                << "text" << (labelMatches ? get_dl_plus_tag_text(mLastDlLabel, tag) : QString());
+      }
+    }
     mLastDlPlusCmd = cmd;
     _update_dl_plus();
   }

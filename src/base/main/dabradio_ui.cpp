@@ -430,6 +430,10 @@ void DabRadio::_initialize_dynamic_label()
   qRegisterMetaType<SDlPlusInfo>(); // DL Plus information is sent from the backend thread
   mDlExtraTimer.setInterval(5000);
   connect(&mDlExtraTimer, &QTimer::timeout, this, &DabRadio::_show_next_dl_extra);
+  for (MarqueeLabel* const pLabel : { ui->lblDynLabel, ui->lblDlArtist, ui->lblDlTitle, ui->lblDlExtra })
+  {
+    pLabel->set_placeholder_text(QSL("–")); // shows dimmed that the field is currently not used
+  }
   _clear_dl_form();
   _show_dl_form_page();
 }
@@ -472,7 +476,7 @@ void DabRadio::_update_dl_form()
   {
     homepage = find_first_link_word(mDlText);
   }
-  const QString homepageHtml = homepage.isEmpty() ? QString()
+  const QString homepageHtml = homepage.isEmpty() ? QSL("<span style=\"color: #5a606a;\">–</span>") // dimmed placeholder
                                                   : QSL("<a href=\"%1\" style=\"color: #a8d8ff;\">%2</a>").arg(make_link_target(homepage).toHtmlEscaped(), homepage.toHtmlEscaped());
   if (homepageHtml != ui->lblDlHomepage->text())
   {
@@ -486,7 +490,7 @@ void DabRadio::_update_dl_form()
 
   if (mDlPlusInfo.others.empty())
   {
-    ui->lblDlNameExtra->setText("");
+    ui->lblDlNameExtra->setText(QSL("More")); // placeholder name, shows that the row is used for further information
     ui->lblDlExtra->set_text("");
   }
   else

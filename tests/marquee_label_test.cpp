@@ -73,6 +73,13 @@ int main(int argc, char* argv[])
   label.resize(width, 20);
   ok &= check("scrolling again after shrinking", label.is_scrolling());
 
+  label.set_placeholder_text(QStringLiteral("–"));
+  label.set_text(QString());
+  ok &= check("placeholder does not scroll", !label.is_scrolling());
+  label.repaint(); // paints the placeholder
+  label.set_text(longText);
+  ok &= check("text scrolls again after placeholder", label.is_scrolling());
+
   label.hide();
   ok &= check("no timer while hidden", !label.is_scrolling());
 
