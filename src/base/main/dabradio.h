@@ -145,7 +145,6 @@ public:
 
 private:
   static constexpr i32 cDisplayTimeoutMs     = 1000;
-  static constexpr i32 cDynInfoReserveHeight = 30;   // reserved window height for the dynamic info fields (sizes not known at startup)
   static constexpr i32 cScanningTimeoutMs    = 6000; // max. waiting time for signal and FIB audio data while scanning
   static constexpr i32 cClockResetTimeoutMs  = 5000;
   static constexpr i32 cJournalineActivityMs = 300;  // shown time of the data receiving indicator on the JRN button
