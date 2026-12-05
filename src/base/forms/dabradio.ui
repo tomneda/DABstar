@@ -16,12 +16,6 @@
     <verstretch>0</verstretch>
    </sizepolicy>
   </property>
-  <property name="minimumSize">
-   <size>
-    <width>779</width>
-    <height>528</height>
-   </size>
-  </property>
   <layout class="QVBoxLayout" name="layoutMain" stretch="0,1,0,0,0">
    <item>
     <widget class="QFrame" name="frmHeader">
