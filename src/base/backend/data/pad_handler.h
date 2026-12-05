@@ -111,7 +111,7 @@ private:
   std::optional<SDlPlusCommand> mLastDlPlusCmd;
   QString mLastDlLabel;
   bool mLastDlLabelToggle = false;
-  QString mLastDlPlusText; // avoid emitting the same text again
+  SDlPlusInfo mLastDlPlusInfo; // avoid emitting the same information again
 
   // User applications carried as MSC data groups in the X-PAD (signalled via FIG 0/13 of the audio service component),
   // the collected data groups are given to the same data handlers as used for packet mode services
@@ -126,7 +126,7 @@ private:
 
 signals:
   void signal_show_label(const QString&);
-  void signal_show_dl_plus(const QString& oText); // an empty text clears the DL Plus display
+  void signal_show_dl_plus(const SDlPlusInfo& oInfo); // an empty info clears the DL Plus display
   void signal_show_mot_handling();  // triggers MOT indicator to "green" for a while
   void signal_xpad_data_group(EXPadDataGroupApp oApp, const QByteArray& oDataGroup);
 };

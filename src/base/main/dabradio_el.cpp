@@ -85,7 +85,7 @@ void DabRadio::_slot_file_or_channel_to_play(const SIdentInfoEL& iIdentInfo)
 
   if (mIsScanning)
   {
-    ui->lblDynLabel->setText(_get_scan_message(false));
+    _show_dl_message(_get_scan_message(false));
   }
 }
 

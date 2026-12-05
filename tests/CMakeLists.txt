@@ -110,3 +110,8 @@ add_executable(marquee_label_test marquee_label_test.cpp ${PROJECT_SOURCE_DIR}/s
 target_include_directories(marquee_label_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(marquee_label_test PRIVATE Qt6::Widgets)
 add_test(NAME marquee_label_test COMMAND marquee_label_test)
+
+add_executable(link_helper_test link_helper_test.cpp ${PROJECT_SOURCE_DIR}/src/base/support/gui_helpers.cpp)
+target_include_directories(link_helper_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(link_helper_test PRIVATE Qt6::Gui)
+add_test(NAME link_helper_test COMMAND link_helper_test)

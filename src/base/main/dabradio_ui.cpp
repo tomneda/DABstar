@@ -425,18 +425,94 @@ void DabRadio::_reset_spi_status_info()
   }
 }
 
-void DabRadio::_initialize_dynamic_label() const
+void DabRadio::_initialize_dynamic_label()
 {
-  ui->lblDynLabel->setTextFormat(Qt::RichText);
-  ui->lblDynLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
-  ui->lblDynLabel->setOpenExternalLinks(true);
-  ui->lblDlPlus->set_alignment(Qt::AlignHCenter);
-  _clear_dl_plus();
+  qRegisterMetaType<SDlPlusInfo>(); // DL Plus information is sent from the backend thread
+  mDlExtraTimer.setInterval(5000);
+  connect(&mDlExtraTimer, &QTimer::timeout, this, &DabRadio::_show_next_dl_extra);
+  _clear_dl_form();
+  _show_dl_form_page();
 }
 
-void DabRadio::_clear_dl_plus() const
+void DabRadio::_clear_dl_form()
 {
-  ui->lblDlPlus->set_text("");
+  mDlText.clear();
+  mDlPlusInfo = {};
+  ui->lblDynLabel->set_text("");
+  _update_dl_form();
+}
+
+void DabRadio::_show_dl_form_page() const
+{
+  ui->stackDynLabel->setCurrentWidget(ui->pageDlForm);
+}
+
+// shows a message (e.g. while scanning or a warning) instead of the dynamic label form until the next dynamic label arrives
+void DabRadio::_show_dl_message(const QString& iMsg, const QString& iColor) const
+{
+  // selector needed, otherwise the tool tip inherits the color
+  ui->lblDlMessage->setStyleSheet(iColor.isEmpty() ? QString() : QSL("#lblDlMessage { color: %1; }").arg(iColor));
+  ui->lblDlMessage->setText(iMsg);
+  ui->stackDynLabel->setCurrentWidget(ui->pageDlMessage);
+}
+
+void DabRadio::_update_dl_form()
+{
+  // without a running song the programme and its host are shown in the artist and title rows
+  const bool showItem = !mDlPlusInfo.artist.isEmpty() || !mDlPlusInfo.title.isEmpty();
+  const bool showProgramme = !showItem && (!mDlPlusInfo.programme.isEmpty() || !mDlPlusInfo.host.isEmpty());
+
+  ui->lblDlNameArtist->setText(showProgramme ? QSL("Programme") : QSL("Artist"));
+  ui->lblDlNameTitle->setText(showProgramme ? QSL("Host") : QSL("Title"));
+  ui->lblDlArtist->set_text(showProgramme ? mDlPlusInfo.programme : mDlPlusInfo.artist);
+  ui->lblDlTitle->set_text(showProgramme ? mDlPlusInfo.host : mDlPlusInfo.title);
+
+  QString homepage = mDlPlusInfo.homepage;
+  if (homepage.isEmpty() && mpConfig->cbUrlClickable->isChecked())
+  {
+    homepage = find_first_link_word(mDlText);
+  }
+  const QString homepageHtml = homepage.isEmpty() ? QString()
+                                                  : QSL("<a href=\"%1\" style=\"color: #a8d8ff;\">%2</a>").arg(make_link_target(homepage).toHtmlEscaped(), homepage.toHtmlEscaped());
+  if (homepageHtml != ui->lblDlHomepage->text())
+  {
+    ui->lblDlHomepage->setText(homepageHtml);
+  }
+
+  if (mDlExtraIdx >= mDlPlusInfo.others.size())
+  {
+    mDlExtraIdx = 0;
+  }
+
+  if (mDlPlusInfo.others.empty())
+  {
+    ui->lblDlNameExtra->setText("");
+    ui->lblDlExtra->set_text("");
+  }
+  else
+  {
+    const SDlPlusKeyText& extra = mDlPlusInfo.others[mDlExtraIdx];
+    ui->lblDlNameExtra->setText(extra.key);
+    ui->lblDlExtra->set_text(extra.text);
+  }
+
+  if (mDlPlusInfo.others.size() > 1)
+  {
+    if (!mDlExtraTimer.isActive())
+    {
+      mDlExtraTimer.start();
+    }
+  }
+  else
+  {
+    mDlExtraTimer.stop();
+  }
+}
+
+void DabRadio::_show_next_dl_extra()
+{
+  ++mDlExtraIdx; // wraps around in _update_dl_form()
+  _update_dl_form();
 }
 
 void DabRadio::_initialize_device_selector(SChannelDescriptor& ioChannelDesc) const
@@ -1080,10 +1156,13 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
   }
 }
 
-void DabRadio::_clean_screen(StatusInfo& ioStatusInfo) const
+void DabRadio::_clean_screen(StatusInfo& ioStatusInfo)
 {
-  if (!mIsScanning) ui->lblDynLabel->setText("");
-  _clear_dl_plus();
+  _clear_dl_form();
+  if (!mIsScanning)
+  {
+    _show_dl_form_page(); // while scanning the scan message is kept
+  }
   ui->lblServiceName->setText("");
   ui->lblServiceName->setToolTip("");
   ui->lblProgType->setText("");
@@ -1240,8 +1319,11 @@ void DabRadio::slot_show_label(const QString& iLabel)
 {
   if (mIsChannelRunning.load())
   {
-    ui->lblDynLabel->setStyleSheet("#lblDynLabel { color: white; }"); // selector needed, otherwise the tool tip inherits the color (white on white)
-    ui->lblDynLabel->setText(_convert_links_to_clickable(iLabel));
+    mDlText = iLabel;
+    mDlText.remove(QChar('\0')); // null characters may trail the actual content
+    ui->lblDynLabel->set_text(mDlText);
+    _show_dl_form_page();
+    _update_dl_form(); // the homepage might be taken from the text
   }
 
   // if DL text is ON, some work is still to be done
@@ -1265,15 +1347,21 @@ void DabRadio::slot_show_label(const QString& iLabel)
           iLabel.toUtf8().data());
 }
 
-// called from the PAD handler, an empty text clears the DL Plus line (its space is kept to avoid layout jumps)
-void DabRadio::slot_show_dl_plus(const QString& iText)
+// called from the PAD handler, an empty info clears the DL Plus rows (the rows are kept to avoid layout jumps)
+void DabRadio::slot_show_dl_plus(const SDlPlusInfo& iInfo)
 {
   if (!mIsChannelRunning.load())
   {
     return;
   }
 
-  ui->lblDlPlus->set_text(iText);
+  if (!(iInfo.others == mDlPlusInfo.others))
+  {
+    mDlExtraIdx = 0; // start the further information from the beginning
+    mDlExtraTimer.stop(); // restarted with the full interval in _update_dl_form()
+  }
+  mDlPlusInfo = iInfo;
+  _update_dl_form();
 }
 
 void DabRadio::slot_set_stereo(const bool iStereo)

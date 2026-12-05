@@ -18,6 +18,7 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include <QMetaType>
 #include <QString>
 #include <optional>
 #include <span>
@@ -113,10 +114,29 @@ std::optional<SDlPlusCommand> parse_dl_plus_command(const std::span<const u8>& i
 // returns the trimmed substring of iLabel the tag points to, or an empty string if the tag is invalid or a dummy
 QString get_dl_plus_tag_text(const QString& iLabel, const SDlPlusTag& iTag);
 
-// builds a display text from the tagged substrings of iLabel, each part as "Key: text", separated by " • ",
-// e.g. "Artist: ABBA • Title: Waterloo • Homepage: www.radio.de"
-// - song (item) details are only shown for a running item
-// - the current programme and its host are only shown if no song is shown
-// - station names (shown elsewhere), private and descriptor tags (machine readable data) are not shown
-// returns an empty string if there is nothing to show
-QString make_dl_plus_display_text(const QString& iLabel, const SDlPlusCommand& iCmd);
+struct SDlPlusKeyText
+{
+  QString key;  // readable name of the content type, e.g. "Album"
+  QString text;
+  bool operator==(const SDlPlusKeyText&) const = default;
+};
+
+struct SDlPlusInfo
+{
+  QString artist;    // ITEM.ARTIST (fallback ITEM.BAND), only for a running item
+  QString title;     // ITEM.TITLE (fallback ITEM.COMPOSITION), only for a running item
+  QString programme; // PROGRAMME.NOW
+  QString host;      // PROGRAMME.HOST
+  QString homepage;  // PROGRAMME.HOMEPAGE (fallback INFO.URL)
+  std::vector<SDlPlusKeyText> others; // all further information in a fixed order, without the texts shown above
+  bool operator==(const SDlPlusInfo&) const = default;
+  [[nodiscard]] bool is_empty() const;
+};
+
+Q_DECLARE_METATYPE(SDlPlusInfo)
+
+// collects the tagged substrings of iLabel:
+// - item details (artist, title, album, ...) are only used for a running item
+// - programme and host are part of "others" only if artist or title is shown (otherwise they are shown instead of them)
+// - station names (shown elsewhere), private and descriptor tags (machine readable data) are not used
+SDlPlusInfo make_dl_plus_info(const QString& iLabel, const SDlPlusCommand& iCmd);

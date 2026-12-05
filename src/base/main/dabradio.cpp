@@ -723,8 +723,8 @@ bool DabRadio::_start_primary_and_secondary_service(const u32 iSId, const bool i
 
   assert(mIsScanning == false); // while scan, no service handler should be started
 
-  ui->lblDynLabel->setText("");
-  _clear_dl_plus();
+  _clear_dl_form();
+  _show_dl_form_page();
 
   // First try to setup a audio channel with this SId
   // TODO: Maybe we can skip this because SIds for primary packet data are always bigger than 0xFFFF?
@@ -1144,7 +1144,7 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
     }
     else // while scanning
     {
-      ui->lblDynLabel->setText(_get_scan_message(false));
+      _show_dl_message(_get_scan_message(false));
     }
 
     if (mIsScanning || fibDataNeeded)
@@ -1157,8 +1157,7 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
 
 void DabRadio::_write_warning_message(const QString& iMsg) const
 {
-  ui->lblDynLabel->setStyleSheet("#lblDynLabel { color: #ff9100; }"); // selector needed, otherwise the tool tip inherits the color
-  ui->lblDynLabel->setText(iMsg);
+  _show_dl_message(iMsg, QSL("#ff9100"));
 }
 
 void DabRadio::_start_scanning(SChannelDescriptor& ioChannelDesc)
@@ -1172,7 +1171,7 @@ void DabRadio::_start_scanning(SChannelDescriptor& ioChannelDesc)
   mpAudioManager->set_scanning(true);
 
   mScanResult = {};
-  ui->lblDynLabel->setText(_get_scan_message(false));
+  _show_dl_message(_get_scan_message(false));
 
   if (mpDabProcessor != nullptr) mpDabProcessor->set_scan_mode(true); // avoid MSC activities
 
@@ -1196,7 +1195,7 @@ void DabRadio::_stop_scanning(SChannelDescriptor& ioChannelDesc)
   if (mIsScanning)
   {
     if (mpDabProcessor != nullptr) mpDabProcessor->set_scan_mode(false);
-    ui->lblDynLabel->setText(_get_scan_message(true));
+    _show_dl_message(_get_scan_message(true));
     mEnsListRetriggerTimer.stop();
     mScanSecurityTimer.stop();
     ui->rbDevicePlayer->setEnabled(true);
@@ -1339,64 +1338,6 @@ void DabRadio::slot_map_terminate()
   mpTiiManager->set_map_viewer(nullptr);
   mpMapViewer.reset();
   _set_map_button(EMapButtonState::Off);
-}
-
-QString DabRadio::_convert_links_to_clickable(const QString& iText) const
-{
-  // qDebug() << "iText: " << iText << iText.length();
-
-  // Strip null characters that may trail the actual content (e.g. from fixed-width DAB fields)
-  QString cleanText = iText;
-  cleanText.remove(QChar('\0'));
-
-  if (!mpConfig->cbUrlClickable->isChecked())
-  {
-    return cleanText;
-  }
-
-  // Allow uppercase also in top-level-domain as some texts are overall in uppercase letters.
-  // Allow also umlauts as part of the URL, maybe there are more special letters valid for an URL outside...
-  static const QRegularExpression regex2(R"([\w\-äöüÄÖÜ]{2,}\.[a-zA-Z]{2}[a-zA-Z0-9/\.]{0,}$)");
-  static const QRegularExpression regex1("\\s+"); // match any whitespace
-
-  QStringList wordList = cleanText.split(regex1, Qt::SkipEmptyParts);
-  QString result = cleanText;
-
-  for (const QString& word : wordList)
-  {
-    // qDebug() << "word: " << word << word.length();
-
-    if (const QRegularExpressionMatch match = regex2.match(word);
-        match.hasMatch())
-    {
-      QString linkStr;
-
-      if (word.indexOf("@", 1) > 0)
-      {
-        linkStr = "mailto:" + word;
-      }
-      else if (!word.startsWith("http"))
-      {
-        linkStr = "https://" + word; // could be only http: but almost should by quite seldom nowadays
-      }
-      else
-      {
-        linkStr = word;
-      }
-      const QString repl = QSL("<a href=\"%1\" style=\"color: #7983FF;\">%2</a>").arg(linkStr, word);
-
-      // qDebug() << "repl: " << repl << repl.length();
-
-      // Replacing has a drawback: if repl is found more than once then the link could get corrupted.
-      // Possible solution: remove more than one same "word" finding and sort the rest with the length (top to down).
-      // This would be a very seldom case, so we ignore them.
-      // Assemble back each word to the entire string has also the disadvantage that several separators can got lost.
-      result.replace(word, repl);
-    }
-  }
-
-  // qDebug() << "result:" << result << result.length();
-  return result;
 }
 
 void DabRadio::_get_local_position_from_config(cf32& oLocalPos) const

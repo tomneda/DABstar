@@ -46,6 +46,7 @@
 #include "ensemble_list.h"
 #include "dab_channel_desc.h"
 #include "traffic_light.h"
+#include "dl_plus.h"
 #ifdef  DATA_STREAMER
   #include "tcp_server.h"
 #endif
@@ -309,6 +310,10 @@ private:
 
   // Structures instances
   DynLinkCache mDynLabelCache{10};
+  QString mDlText;              // current dynamic label text
+  SDlPlusInfo mDlPlusInfo;      // current DL Plus information
+  QTimer mDlExtraTimer;         // shows the further DL Plus information one after another
+  usize mDlExtraIdx = 0;
   OpenFileDialog mOpenFileDialog;
   ProcessParams mProcessParams;
   std::unique_ptr<IDeviceSelector> mpDeviceSelector;
@@ -363,7 +368,7 @@ private:
   template <typename T> void _set_status_info_status(StatusInfoElem<T>& iElem, const T iValue) const;
   void _set_status_info_available(StatusInfoElem<bool>& ioElem, bool iAvailable) const;
   void _apply_status_info_color(const StatusInfoElem<bool>& iElem) const;
-  void _clean_screen(StatusInfo& ioStatusInfo) const;
+  void _clean_screen(StatusInfo& ioStatusInfo);
   void _reset_status_info(StatusInfo& ioStatusInfo) const;
   void _reset_spi_status_info();
   void _show_ensemble_details() const;
@@ -407,7 +412,6 @@ private:
 
   // Utility Functions
   QStringList _get_soft_bit_gen_names() const;
-  QString _convert_links_to_clickable(const QString& iText) const;
   void _check_on_github_for_update(bool iShowStatus);
 
   void _initialize_traffic_lights() const;
@@ -422,8 +426,12 @@ private:
   void _set_file_paused(bool iPaused);
   void _show_file_player_bar(bool iShow);
   void _initialize_status_info();
-  void _initialize_dynamic_label() const;
-  void _clear_dl_plus() const;
+  void _initialize_dynamic_label();
+  void _clear_dl_form();
+  void _show_dl_form_page() const;
+  void _show_dl_message(const QString& iMsg, const QString& iColor = {}) const;
+  void _update_dl_form();
+  void _show_next_dl_extra();
   void _initialize_audio_output();
   void _initialize_epg_mot_handler();
   void _initialize_tii_manager();
@@ -443,7 +451,7 @@ public slots:
   // Ensemble and Service Information
   void slot_name_of_ensemble(i32 iEId, const QString& iEnsName, const QString& iEnsNameShort);
   void slot_show_label(const QString& iLabel);
-  void slot_show_dl_plus(const QString& iText);
+  void slot_show_dl_plus(const SDlPlusInfo& iInfo);
   void slot_change_in_configuration();
   void slot_handle_fib_content_selector(u32 iSId);
   void slot_load_table();

@@ -23,6 +23,7 @@
 #include <QDesktopServices>
 #include <QPainter>
 #include <QFontMetrics>
+#include <QRegularExpression>
 // #include <QDebug>
 
 namespace {
@@ -292,4 +293,39 @@ void draw_logo_placeholder(QPainter& ioPainter, const QRect& iRect, const QStrin
   ioPainter.setFont(font);
   ioPainter.setPen(Qt::white);
   ioPainter.drawText(iRect, Qt::AlignCenter, initials);
+}
+
+QString find_first_link_word(const QString& iText)
+{
+  QString cleanText = iText;
+  cleanText.remove(QChar('\0'));
+
+  // Allow uppercase also in top-level-domain as some texts are overall in uppercase letters.
+  // Allow also umlauts as part of the URL, maybe there are more special letters valid for an URL outside...
+  static const QRegularExpression regexLink(R"([\w\-äöüÄÖÜ]{2,}\.[a-zA-Z]{2}[a-zA-Z0-9/\.]{0,}$)");
+  static const QRegularExpression regexSpace(QSL("\\s+")); // match any whitespace
+
+  const QStringList wordList = cleanText.split(regexSpace, Qt::SkipEmptyParts);
+
+  for (const QString& word : wordList)
+  {
+    if (regexLink.match(word).hasMatch())
+    {
+      return word;
+    }
+  }
+  return {};
+}
+
+QString make_link_target(const QString& iWord)
+{
+  if (iWord.indexOf('@', 1) > 0)
+  {
+    return QSL("mailto:") + iWord;
+  }
+  if (!iWord.startsWith(QSL("http")))
+  {
+    return QSL("https://") + iWord; // could be only http: but almost should by quite seldom nowadays
+  }
+  return iWord;
 }

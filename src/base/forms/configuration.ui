@@ -267,14 +267,14 @@
           </item>
           <item row="2" column="0" colspan="2">
            <widget class="QLabel" name="lblUpdateStatus">
+            <property name="visible">
+             <bool>false</bool>
+            </property>
             <property name="text">
              <string/>
             </property>
             <property name="wordWrap">
              <bool>true</bool>
-            </property>
-            <property name="visible">
-             <bool>false</bool>
             </property>
            </widget>
           </item>
@@ -337,10 +337,10 @@
           <item>
            <widget class="QCheckBox" name="cbUrlClickable">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;URLs are clickable in dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The dynamic label text is scanned for URLs and email addresses and the links are (tried to) converted into clickable links. So the web browser or email program should be opened automatically by clicking on them.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Homepage from dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If the service sends no homepage via Dynamic Label Plus (DL+), the dynamic label text is scanned for a web or e-mail address. The first one found is shown as clickable homepage below the dynamic label text.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
-             <string>URLs clickable in dyn. label</string>
+             <string>Homepage from dyn. label</string>
             </property>
            </widget>
           </item>
@@ -415,21 +415,14 @@
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="hl_flat_link">
-            <property name="leftMargin">
-             <number>20</number>
+           <widget class="QCheckBox" name="cbSaveSlidesFlatLink">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Additionally link the slides in SLS/flat_hardlinked/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated.&lt;/p&gt;&lt;p&gt;All slides of all ensembles and services are additionally shown in one folder SLS/flat_hardlinked/. The entries there are hard links to the files in SLS/by_ensemble_service/, so the picture data are stored only once on the disk, even if a file manager shows the file in both folders. Deleting a file in one folder does not delete it in the other folder.&lt;/p&gt;&lt;p&gt;When this option is switched on, it is checked whether all slides in SLS/by_ensemble_service/ have an entry in SLS/flat_hardlinked/. Missing entries can then be created on request.&lt;/p&gt;&lt;p&gt;If the file system does not support hard links (e.g. FAT32, exFAT), copies are made instead, which need additional disk space.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <item>
-             <widget class="QCheckBox" name="cbSaveSlidesFlatLink">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Additionally link the slides in SLS/flat_hardlinked/&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only enabled when slide saving is activated.&lt;/p&gt;&lt;p&gt;All slides of all ensembles and services are additionally shown in one folder SLS/flat_hardlinked/. The entries there are hard links to the files in SLS/by_ensemble_service/, so the picture data are stored only once on the disk, even if a file manager shows the file in both folders. Deleting a file in one folder does not delete it in the other folder.&lt;/p&gt;&lt;p&gt;When this option is switched on, it is checked whether all slides in SLS/by_ensemble_service/ have an entry in SLS/flat_hardlinked/. Missing entries can then be created on request.&lt;/p&gt;&lt;p&gt;If the file system does not support hard links (e.g. FAT32, exFAT), copies are made instead, which need additional disk space.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="text">
-               <string>Additionally link slides in SLS/flat_hardlinked/</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
+            <property name="text">
+             <string>Additionally link slides in SLS/flat_hardlinked/</string>
+            </property>
+           </widget>
           </item>
           <item>
            <widget class="QCheckBox" name="cbSaveMotObjects">

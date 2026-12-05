@@ -536,18 +536,18 @@ void PadHandler::_add_dl_plus_data(const std::vector<u8>& iData)
 
 void PadHandler::_update_dl_plus()
 {
-  QString text;
+  SDlPlusInfo info;
 
   // the DL Plus command relates only to the DL message with the same toggle bit
   if (mLastDlPlusCmd.has_value() && mLastDlPlusCmd->toggle == mLastDlLabelToggle)
   {
-    text = make_dl_plus_display_text(mLastDlLabel, *mLastDlPlusCmd);
+    info = make_dl_plus_info(mLastDlLabel, *mLastDlPlusCmd);
   }
 
-  if (text != mLastDlPlusText)
+  if (!(info == mLastDlPlusInfo))
   {
-    mLastDlPlusText = text;
-    emit signal_show_dl_plus(text);
+    mLastDlPlusInfo = info;
+    emit signal_show_dl_plus(info);
   }
 }
 

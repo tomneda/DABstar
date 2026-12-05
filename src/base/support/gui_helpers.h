@@ -36,3 +36,10 @@ QString get_logo_color_key(const QString& iServiceLabel);
 // Draws a rounded placeholder logo (the color is derived from the first word of the label, so it is stable) with the initials of the label.
 // The font size is reduced if the initials would not fit into the rectangle.
 void draw_logo_placeholder(QPainter& ioPainter, const QRect& iRect, const QString& iServiceLabel, const QFont& iFont, f32 iCornerRadius);
+
+// Returns the first whitespace separated word of iText which looks like a web or e-mail address (e.g. "www.radio.de",
+// "info@radio.de"), or an empty string. Null characters (e.g. from fixed-width DAB fields) are ignored.
+QString find_first_link_word(const QString& iText);
+// Returns the link target for such a word: "mailto:" is put in front of an e-mail address, "https://" in front of a
+// web address without scheme.
+QString make_link_target(const QString& iWord);

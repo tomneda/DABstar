@@ -157,56 +157,85 @@ bool is_item_type(const EDlPlusContentType iContentType)
 {
   return iContentType >= EDlPlusContentType::ItemTitle && iContentType <= EDlPlusContentType::ItemGenre;
 }
-
-bool is_programme_main_type(const EDlPlusContentType iContentType)
-{
-  return iContentType == EDlPlusContentType::ProgrammeNow || iContentType == EDlPlusContentType::ProgrammeHost;
-}
 }
 
-QString make_dl_plus_display_text(const QString& iLabel, const SDlPlusCommand& iCmd)
+bool SDlPlusInfo::is_empty() const
 {
-  // the current programme and its host are only shown if no song (item) is shown
-  bool hasItem = false;
-  if (iCmd.itemRunning)
+  return artist.isEmpty() && title.isEmpty() && programme.isEmpty() && host.isEmpty() && homepage.isEmpty() && others.empty();
+}
+
+SDlPlusInfo make_dl_plus_info(const QString& iLabel, const SDlPlusCommand& iCmd)
+{
+  const auto find_text = [&iLabel, &iCmd](const EDlPlusContentType iContentType)
   {
     for (const SDlPlusTag& tag : iCmd.tags)
     {
-      if (is_item_type((EDlPlusContentType)tag.contentType) && !get_dl_plus_tag_text(iLabel, tag).isEmpty())
+      if (tag.contentType == (u8)iContentType)
       {
-        hasItem = true;
-        break;
+        const QString text = get_dl_plus_tag_text(iLabel, tag);
+        if (!text.isEmpty())
+        {
+          return text;
+        }
       }
+    }
+    return QString();
+  };
+
+  SDlPlusInfo info;
+
+  if (iCmd.itemRunning)
+  {
+    info.artist = find_text(EDlPlusContentType::ItemArtist);
+    if (info.artist.isEmpty())
+    {
+      info.artist = find_text(EDlPlusContentType::ItemBand);
+    }
+    info.title = find_text(EDlPlusContentType::ItemTitle);
+    if (info.title.isEmpty())
+    {
+      info.title = find_text(EDlPlusContentType::ItemComposition);
     }
   }
 
-  QStringList parts;
+  const bool hasItem = !info.artist.isEmpty() || !info.title.isEmpty();
 
-  for (const SDisplayInfo& info : cDisplayInfos)
+  info.programme = find_text(EDlPlusContentType::ProgrammeNow);
+  info.host = find_text(EDlPlusContentType::ProgrammeHost);
+  info.homepage = find_text(EDlPlusContentType::ProgrammeHomepage);
+  if (info.homepage.isEmpty())
   {
-    if (is_item_type(info.contentType) && !hasItem)
+    info.homepage = find_text(EDlPlusContentType::InfoUrl);
+  }
+
+  // texts which are already shown in an own row are not repeated in the further information
+  QStringList shownTexts{ info.artist, info.title, info.homepage };
+  if (!hasItem)
+  {
+    shownTexts << info.programme << info.host; // without an item the programme and the host are shown in the item rows
+  }
+
+  for (const SDisplayInfo& displayInfo : cDisplayInfos)
+  {
+    if (is_item_type(displayInfo.contentType) && !hasItem)
     {
       continue; // item details only together with a running item
-    }
-    if (is_programme_main_type(info.contentType) && hasItem)
-    {
-      continue;
     }
 
     for (const SDlPlusTag& tag : iCmd.tags)
     {
-      if (tag.contentType != (u8)info.contentType)
+      if (tag.contentType != (u8)displayInfo.contentType)
       {
         continue;
       }
       const QString text = get_dl_plus_tag_text(iLabel, tag);
-      const QString part = QString::fromUtf8(info.key) + QSL(": ") + text;
-      if (!text.isEmpty() && !parts.contains(part)) // avoid the same information twice
+      if (!text.isEmpty() && !shownTexts.contains(text))
       {
-        parts.append(part);
+        shownTexts.append(text);
+        info.others.push_back({ QString::fromUtf8(displayInfo.key), text });
       }
     }
   }
 
-  return parts.join(QSL(" • "));
+  return info;
 }
