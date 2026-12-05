@@ -230,7 +230,7 @@ void DabRadio::_initialize_ui_elements()
   ui->btnTii->setStyleSheet(get_bg_style_sheet(0x6868A8));             // lavender — TII
   ui->btnCir->setStyleSheet(get_bg_style_sheet(0xB030A0));             // magenta  — CIR view
   ui->btnEnsembleList->setStyleSheet(get_bg_style_sheet(0x4848C8));    // indigo   — ensemble list
-  ui->btnOpenSlsFolder->setStyleSheet(get_bg_style_sheet(0xDCB42D));   // gold     — slide (SLS) folder
+  ui->btnOpenSlsFolder->setStyleSheet(get_bg_style_sheet(0x1A5FB4));   // blue     — slide (SLS) folder (like the SLS indicator and the slide progress bar)
   ui->btnMap->setStyleSheet(get_bg_style_sheet(0x45bb24));             // green    — transmitter map
   ui->btnToggleMeterMode->setStyleSheet(get_bg_style_sheet(0x5060A0)); // slate blue — meter mode toggle
   ui->btnEpg->setStyleSheet(get_bg_style_sheet(cEpgColor));            // amber    — EPG (red if only outdated programmes are available)
@@ -345,16 +345,17 @@ void DabRadio::_initialize_status_info()
     R"( </tbody>)"
     R"(</table>)";
 
-  // the service related indicators are placed equidistantly in one line of the "now playing" card
+  // the service related indicators are placed equidistantly in one line of the "now playing" card,
+  // ordered from the sub-channel (bit rate, protection) over the audio decoder and its output to the data and traffic flags
   QBoxLayout* const pLayoutServ = ui->layoutServiceStatus;
+  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "<b>Input bit rate</b><br>bit rate of the audio service in kbps", pLayoutServ);
   _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutServ);
   _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "<b>Audio standard</b><br>used audio decoder standard (MP2 for DAB, AAC variants for DAB+)", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "<b>Input bit rate</b><br>bit rate of the audio service in kbps", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.OutSampRate,   0xDE9769, "OutSampRate",   "<b>Output sample rate</b><br>sample rate of the decoded audio in kSps", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.OutSampRate,   0xE88AC8, "OutSampRate",   "<b>Output sample rate</b><br>sample rate of the decoded audio in kSps", pLayoutServ);
   _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "<b>Stereo</b><br>lit: the audio is transmitted in stereo", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used", pLayoutServ);
   _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "<b>SBR (Spectral Band Replication)</b><br>lit: the HE-AAC bandwidth extension is used", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.SLS,           0x7F8CFF, "SLS",           "<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used", pLayoutServ);
+  _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           "<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ);
   _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements", pLayoutServ);
   _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)", pLayoutServ);
   // pLayoutServ->addStretch(8);
