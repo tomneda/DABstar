@@ -51,7 +51,7 @@ GIT_HASH_LINES += "$${LITERAL_HASH}define GITHASH \"$$GITHASHSTRING\""
 write_file($$OUT_PWD/git_hash.h, GIT_HASH_LINES)
 INCLUDEPATH += $$OUT_PWD
 
-#DESTDIR 	= ../../DABstar-Qt6.12.0
+#DESTDIR 	= ../../DABstar-Qt6.12.1
 CONFIG		+= airspy
 CONFIG		+= spyServer
 CONFIG		+= rtl_tcp
