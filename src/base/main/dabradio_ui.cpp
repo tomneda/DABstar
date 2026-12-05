@@ -266,6 +266,17 @@ void DabRadio::_initialize_ui_elements()
   _initialize_clock_label();
   _initialize_ensemble_labels();
 
+  // set the (large) service label font in advance, as it determines the (fixed) window height
+  QFont serviceNameFont = ui->lblServiceName->font();
+  serviceNameFont.setPointSize(16);
+  serviceNameFont.setBold(true);
+  ui->lblServiceName->setStyleSheet("QLabel { color: lightblue; }");
+  ui->lblServiceName->setFont(serviceNameFont);
+  // an empty label is a bit lower than one with text, so keep the height with text, otherwise the window layout jumps
+  ui->lblServiceName->setText(QSL("Xg"));
+  ui->lblServiceName->setMinimumHeight(ui->lblServiceName->sizeHint().height());
+  ui->lblServiceName->clear();
+
   // only the queued call will consider the button size
   QMetaObject::invokeMethod(this, &DabRadio::_slot_update_mute_state, Qt::QueuedConnection, false);
   QMetaObject::invokeMethod(this, &DabRadio::_slot_set_static_button_style, Qt::QueuedConnection);

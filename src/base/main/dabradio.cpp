@@ -123,7 +123,6 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
 
   ui->frmFilePlayer->hide(); // only visible while playing a file, must be hidden before the (fixed) window height is determined
   Settings::Main::posAndSize.read_widget_geometry(this, false, true);
-  mWindowBaseHeight = height();
   Settings::Main::cmbFileEndAction.register_widget_and_update_ui_from_setting(ui->cmbFileEndAction, "Loop");
 
   mpServiceListHandler.reset(new ServiceListHandler(iDabDatabase, ui->tblServiceList));
@@ -150,6 +149,20 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   _initialize_dynamic_label();
   _initialize_version_and_copyright_info();
   _initialize_device_selector(mChannelDesc);
+
+  // The fixed window height was determined above, before e.g. the service status labels were created and the service label font
+  // was set. Raise it to the now larger minimum layout height, otherwise the right tool dock gets squeezed (smaller button spacing).
+  // The cached sizes of the widgets and the nested layouts are updated not before the window is shown, so invalidate them first.
+  for (QWidget* const pWidget : findChildren<QWidget*>())
+  {
+    pWidget->updateGeometry();
+  }
+  for (QLayout* const pLayout : findChildren<QLayout*>())
+  {
+    pLayout->invalidate();
+  }
+  setFixedHeight(std::max(height(), minimumSizeHint().height()));
+  mWindowBaseHeight = height();
 
   mpEpgMotHandler->show_pause_slide();
   _set_clock_text();
@@ -658,11 +671,6 @@ void DabRadio::slot_handle_fib_content_selector(const u32 iSId)
 
 void DabRadio::_display_service_label(const QString& iServiceLabel, const u32 iSId) const
 {
-  QFont font = ui->lblServiceName->font();
-  font.setPointSize(16);
-  font.setBold(true);
-  ui->lblServiceName->setStyleSheet("QLabel { color: lightblue; }");
-  ui->lblServiceName->setFont(font);
   ui->lblServiceName->setText(iServiceLabel);
   // the label could be shortened, so show the full label together with the SId (4 hex digits for audio, 8 for data services)
   const i32 sIdDigits = (iSId > 0xFFFF ? 8 : 4);
