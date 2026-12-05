@@ -113,10 +113,10 @@ std::optional<SDlPlusCommand> parse_dl_plus_command(const std::span<const u8>& i
 // returns the trimmed substring of iLabel the tag points to, or an empty string if the tag is invalid or a dummy
 QString get_dl_plus_tag_text(const QString& iLabel, const SDlPlusTag& iTag);
 
-// builds a display text from the tagged substrings of iLabel, the parts are separated by " • ":
-// - main part: "Artist – Title (Album)" for a running item, otherwise "Programme • Host"
-// - followed by further information like item details (only for a running item), next programme, homepage,
-//   phone numbers, e-mail addresses, news, weather, traffic, ... (with a short prefix where the text alone is unclear)
-// Station names (shown elsewhere), private and descriptor tags (machine readable data) are not shown.
+// builds a display text from the tagged substrings of iLabel, each part as "Key: text", separated by " • ",
+// e.g. "Artist: ABBA • Title: Waterloo • Homepage: www.radio.de"
+// - song (item) details are only shown for a running item
+// - the current programme and its host are only shown if no song is shown
+// - station names (shown elsewhere), private and descriptor tags (machine readable data) are not shown
 // returns an empty string if there is nothing to show
 QString make_dl_plus_display_text(const QString& iLabel, const SDlPlusCommand& iCmd);

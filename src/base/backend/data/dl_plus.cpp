@@ -91,162 +91,119 @@ QString get_dl_plus_tag_text(const QString& iLabel, const SDlPlusTag& iTag)
 
 namespace
 {
-struct SExtraInfo
+struct SDisplayInfo
 {
   EDlPlusContentType contentType;
-  const char* prefix; // shown in front of the text, empty if the text speaks for itself
+  const char* key; // shown in front of the text
 };
 
-// further information shown after the main part, in this order
-constexpr SExtraInfo cExtraInfos[] =
+// all content types which are shown, in this order
+constexpr SDisplayInfo cDisplayInfos[] =
 {
-  { EDlPlusContentType::ItemComposition,         "" },
-  { EDlPlusContentType::ItemMovement,            "" },
-  { EDlPlusContentType::ItemTrackNumber,         "Track " },
-  { EDlPlusContentType::ItemBand,                "Band: " },
-  { EDlPlusContentType::ItemComposer,            "Composer: " },
-  { EDlPlusContentType::ItemConductor,           "Conductor: " },
-  { EDlPlusContentType::ItemGenre,               "Genre: " },
-  { EDlPlusContentType::ItemComment,             "" },
-  { EDlPlusContentType::ProgrammePart,           "" },
-  { EDlPlusContentType::ProgrammeNext,           "Next: " },
-  { EDlPlusContentType::ProgrammeEditorialStaff, "Editorial: " },
-  { EDlPlusContentType::ProgrammeHomepage,       "" },
-  { EDlPlusContentType::ProgrammeFrequency,      "Frequency: " },
-  { EDlPlusContentType::ProgrammeSubchannel,     "" },
-  { EDlPlusContentType::InfoNews,                "News: " },
-  { EDlPlusContentType::InfoNewsLocal,           "Local news: " },
-  { EDlPlusContentType::InfoTraffic,             "Traffic: " },
-  { EDlPlusContentType::InfoWeather,             "Weather: " },
-  { EDlPlusContentType::InfoAlarm,               "Alarm: " },
-  { EDlPlusContentType::InfoSport,               "Sport: " },
-  { EDlPlusContentType::InfoStockmarket,         "Stocks: " },
-  { EDlPlusContentType::InfoLottery,             "Lottery: " },
-  { EDlPlusContentType::InfoHoroscope,           "Horoscope: " },
-  { EDlPlusContentType::InfoDailyDiversion,      "" },
-  { EDlPlusContentType::InfoHealth,              "Health: " },
-  { EDlPlusContentType::InfoEvent,               "Event: " },
-  { EDlPlusContentType::InfoScene,               "Scene: " },
-  { EDlPlusContentType::InfoCinema,              "Cinema: " },
-  { EDlPlusContentType::InfoStupidityMachine,    "" },
-  { EDlPlusContentType::InfoDateTime,            "" },
-  { EDlPlusContentType::InfoAdvertisement,       "Ad: " },
-  { EDlPlusContentType::InfoUrl,                 "" },
-  { EDlPlusContentType::InfoOther,               "" },
-  { EDlPlusContentType::PhoneHotline,            "Hotline: " },
-  { EDlPlusContentType::PhoneStudio,             "Studio phone: " },
-  { EDlPlusContentType::PhoneOther,              "Phone: " },
-  { EDlPlusContentType::SmsStudio,               "Studio SMS: " },
-  { EDlPlusContentType::SmsOther,                "SMS: " },
-  { EDlPlusContentType::EmailHotline,            "Hotline e-mail: " },
-  { EDlPlusContentType::EmailStudio,             "Studio e-mail: " },
-  { EDlPlusContentType::EmailOther,              "E-mail: " },
-  { EDlPlusContentType::MmsOther,                "MMS: " },
-  { EDlPlusContentType::Chat,                    "Chat: " },
-  { EDlPlusContentType::ChatCentre,              "Chat: " },
-  { EDlPlusContentType::VoteQuestion,            "Vote: " },
-  { EDlPlusContentType::VoteCentre,              "Vote: " },
+  { EDlPlusContentType::ItemArtist,              "Artist" },
+  { EDlPlusContentType::ItemBand,                "Band" },
+  { EDlPlusContentType::ItemTitle,               "Title" },
+  { EDlPlusContentType::ItemComposition,         "Composition" },
+  { EDlPlusContentType::ItemMovement,            "Movement" },
+  { EDlPlusContentType::ItemAlbum,               "Album" },
+  { EDlPlusContentType::ItemTrackNumber,         "Track" },
+  { EDlPlusContentType::ItemComposer,            "Composer" },
+  { EDlPlusContentType::ItemConductor,           "Conductor" },
+  { EDlPlusContentType::ItemGenre,               "Genre" },
+  { EDlPlusContentType::ItemComment,             "Comment" },
+  { EDlPlusContentType::ProgrammeNow,            "Programme" },
+  { EDlPlusContentType::ProgrammeHost,           "Host" },
+  { EDlPlusContentType::ProgrammePart,           "Part" },
+  { EDlPlusContentType::ProgrammeNext,           "Next" },
+  { EDlPlusContentType::ProgrammeEditorialStaff, "Editorial" },
+  { EDlPlusContentType::ProgrammeHomepage,       "Homepage" },
+  { EDlPlusContentType::ProgrammeFrequency,      "Frequency" },
+  { EDlPlusContentType::ProgrammeSubchannel,     "Subchannel" },
+  { EDlPlusContentType::InfoNews,                "News" },
+  { EDlPlusContentType::InfoNewsLocal,           "Local news" },
+  { EDlPlusContentType::InfoTraffic,             "Traffic" },
+  { EDlPlusContentType::InfoWeather,             "Weather" },
+  { EDlPlusContentType::InfoAlarm,               "Alarm" },
+  { EDlPlusContentType::InfoSport,               "Sport" },
+  { EDlPlusContentType::InfoStockmarket,         "Stocks" },
+  { EDlPlusContentType::InfoLottery,             "Lottery" },
+  { EDlPlusContentType::InfoHoroscope,           "Horoscope" },
+  { EDlPlusContentType::InfoDailyDiversion,      "Daily diversion" },
+  { EDlPlusContentType::InfoHealth,              "Health" },
+  { EDlPlusContentType::InfoEvent,               "Event" },
+  { EDlPlusContentType::InfoScene,               "Scene" },
+  { EDlPlusContentType::InfoCinema,              "Cinema" },
+  { EDlPlusContentType::InfoStupidityMachine,    "Fun" },
+  { EDlPlusContentType::InfoDateTime,            "Date/time" },
+  { EDlPlusContentType::InfoAdvertisement,       "Ad" },
+  { EDlPlusContentType::InfoUrl,                 "URL" },
+  { EDlPlusContentType::InfoOther,               "Info" },
+  { EDlPlusContentType::PhoneHotline,            "Hotline" },
+  { EDlPlusContentType::PhoneStudio,             "Studio phone" },
+  { EDlPlusContentType::PhoneOther,              "Phone" },
+  { EDlPlusContentType::SmsStudio,               "Studio SMS" },
+  { EDlPlusContentType::SmsOther,                "SMS" },
+  { EDlPlusContentType::EmailHotline,            "Hotline e-mail" },
+  { EDlPlusContentType::EmailStudio,             "Studio e-mail" },
+  { EDlPlusContentType::EmailOther,              "E-mail" },
+  { EDlPlusContentType::MmsOther,                "MMS" },
+  { EDlPlusContentType::Chat,                    "Chat" },
+  { EDlPlusContentType::ChatCentre,              "Chat centre" },
+  { EDlPlusContentType::VoteQuestion,            "Vote" },
+  { EDlPlusContentType::VoteCentre,              "Vote centre" },
 };
 
 bool is_item_type(const EDlPlusContentType iContentType)
 {
   return iContentType >= EDlPlusContentType::ItemTitle && iContentType <= EDlPlusContentType::ItemGenre;
 }
+
+bool is_programme_main_type(const EDlPlusContentType iContentType)
+{
+  return iContentType == EDlPlusContentType::ProgrammeNow || iContentType == EDlPlusContentType::ProgrammeHost;
+}
 }
 
 QString make_dl_plus_display_text(const QString& iLabel, const SDlPlusCommand& iCmd)
 {
-  const auto find_text = [&iLabel, &iCmd](const EDlPlusContentType iContentType)
+  // the current programme and its host are only shown if no song (item) is shown
+  bool hasItem = false;
+  if (iCmd.itemRunning)
   {
     for (const SDlPlusTag& tag : iCmd.tags)
     {
-      if (tag.contentType == (u8)iContentType)
+      if (is_item_type((EDlPlusContentType)tag.contentType) && !get_dl_plus_tag_text(iLabel, tag).isEmpty())
       {
-        const QString text = get_dl_plus_tag_text(iLabel, tag);
-        if (!text.isEmpty())
-        {
-          return text;
-        }
+        hasItem = true;
+        break;
       }
     }
-    return QString();
-  };
+  }
 
   QStringList parts;
-  QString mainText;
 
-  if (iCmd.itemRunning)
+  for (const SDisplayInfo& info : cDisplayInfos)
   {
-    QString artist = find_text(EDlPlusContentType::ItemArtist);
-    if (artist.isEmpty())
-    {
-      artist = find_text(EDlPlusContentType::ItemBand);
-    }
-    QString title = find_text(EDlPlusContentType::ItemTitle);
-    if (title.isEmpty())
-    {
-      title = find_text(EDlPlusContentType::ItemComposition);
-    }
-
-    if (!artist.isEmpty() || !title.isEmpty())
-    {
-      mainText = artist;
-      if (!artist.isEmpty() && !title.isEmpty())
-      {
-        mainText += QSL(" – ");
-      }
-      mainText += title;
-
-      const QString album = find_text(EDlPlusContentType::ItemAlbum);
-      if (!album.isEmpty())
-      {
-        mainText += QSL(" (") + album + QSL(")");
-      }
-      parts.append(mainText);
-    }
-  }
-
-  if (mainText.isEmpty())
-  {
-    const QString programme = find_text(EDlPlusContentType::ProgrammeNow);
-    const QString host = find_text(EDlPlusContentType::ProgrammeHost);
-    if (!programme.isEmpty())
-    {
-      parts.append(programme);
-    }
-    if (!host.isEmpty())
-    {
-      parts.append(host);
-    }
-  }
-
-  QStringList shownTexts = parts; // avoid showing the same text twice (e.g. band already used as artist)
-  if (!mainText.isEmpty())
-  {
-    shownTexts.append(find_text(EDlPlusContentType::ItemArtist));
-    shownTexts.append(find_text(EDlPlusContentType::ItemBand));
-    shownTexts.append(find_text(EDlPlusContentType::ItemTitle));
-    shownTexts.append(find_text(EDlPlusContentType::ItemComposition));
-  }
-
-  for (const SExtraInfo& extra : cExtraInfos)
-  {
-    if (is_item_type(extra.contentType) && (!iCmd.itemRunning || mainText.isEmpty()))
+    if (is_item_type(info.contentType) && !hasItem)
     {
       continue; // item details only together with a running item
     }
+    if (is_programme_main_type(info.contentType) && hasItem)
+    {
+      continue;
+    }
 
     for (const SDlPlusTag& tag : iCmd.tags)
     {
-      if (tag.contentType != (u8)extra.contentType)
+      if (tag.contentType != (u8)info.contentType)
       {
         continue;
       }
       const QString text = get_dl_plus_tag_text(iLabel, tag);
-      if (!text.isEmpty() && !shownTexts.contains(text))
+      const QString part = QString::fromUtf8(info.key) + QSL(": ") + text;
+      if (!text.isEmpty() && !parts.contains(part)) // avoid the same information twice
       {
-        shownTexts.append(text);
-        parts.append(QString::fromUtf8(extra.prefix) + text);
+        parts.append(part);
       }
     }
   }

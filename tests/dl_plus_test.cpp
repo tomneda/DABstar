@@ -48,7 +48,7 @@ int main()
     ok &= check("item running", cmd->itemRunning);
     ok &= check("two tags", cmd->tags.size() == 2);
     ok &= check("tag 0 content", cmd->tags.size() == 2 && cmd->tags[0].contentType == 1 && cmd->tags[0].start == 13 && cmd->tags[0].lengthMarker == 16);
-    ok &= check("artist - title", make_dl_plus_display_text(label, *cmd) == QStringLiteral("Queen – Bohemian Rhapsody"));
+    ok &= check("artist - title", make_dl_plus_display_text(label, *cmd) == QStringLiteral("Artist: Queen • Title: Bohemian Rhapsody"));
   }
 
   // rejected commands
@@ -77,7 +77,7 @@ int main()
   // title only
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 1, 13, 16 })); c.has_value())
   {
-    ok &= check("title only", make_dl_plus_display_text(label, *c) == QStringLiteral("Bohemian Rhapsody"));
+    ok &= check("title only", make_dl_plus_display_text(label, *c) == QStringLiteral("Title: Bohemian Rhapsody"));
   }
   else
   {
@@ -88,7 +88,7 @@ int main()
   const QString labelAlbum = QStringLiteral("Queen/Bohemian Rhapsody/A Night at the Opera");
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 4, 0, 4, 1, 6, 16, 2, 24, 19 })); c.has_value())
   {
-    ok &= check("with album", make_dl_plus_display_text(labelAlbum, *c) == QStringLiteral("Queen – Bohemian Rhapsody (A Night at the Opera)"));
+    ok &= check("with album", make_dl_plus_display_text(labelAlbum, *c) == QStringLiteral("Artist: Queen • Title: Bohemian Rhapsody • Album: A Night at the Opera"));
   }
   else
   {
@@ -99,7 +99,7 @@ int main()
   const QString labelProg = QStringLiteral("Morning Show with Anna");
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, true, false, { 33, 0, 11, 36, 18, 3, 1, 0, 6 })); c.has_value())
   {
-    ok &= check("programme and host", make_dl_plus_display_text(labelProg, *c) == QStringLiteral("Morning Show • Anna"));
+    ok &= check("programme and host", make_dl_plus_display_text(labelProg, *c) == QStringLiteral("Programme: Morning Show • Host: Anna"));
   }
   else
   {
@@ -116,11 +116,22 @@ int main()
     ok &= check("not running parsed", false);
   }
 
+  // programme is not shown together with a running item
+  const QString labelBoth = QStringLiteral("Queen - Radio Ga Ga - Morning Show");
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 4, 0, 4, 1, 8, 10, 33, 22, 11 })); c.has_value())
+  {
+    ok &= check("item hides programme", make_dl_plus_display_text(labelBoth, *c) == QStringLiteral("Artist: Queen • Title: Radio Ga Ga"));
+  }
+  else
+  {
+    ok &= check("item and programme parsed", false);
+  }
+
   // umlauts are counted as characters
   const QString labelUml = QStringLiteral("Die Ärzte - Schrei nach Liebe");
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 4, 0, 8, 1, 12, 16 })); c.has_value())
   {
-    ok &= check("umlauts", make_dl_plus_display_text(labelUml, *c) == QStringLiteral("Die Ärzte – Schrei nach Liebe"));
+    ok &= check("umlauts", make_dl_plus_display_text(labelUml, *c) == QStringLiteral("Artist: Die Ärzte • Title: Schrei nach Liebe"));
   }
   else
   {
@@ -133,7 +144,7 @@ int main()
   const QString labelExtra = QStringLiteral("ABBA: Waterloo - www.radio.de - Hotline 0800 123");
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 4, 0, 3, 1, 6, 7, 39, 17, 11, 41, 40, 7 })); c.has_value())
   {
-    ok &= check("item with homepage and hotline", make_dl_plus_display_text(labelExtra, *c) == QStringLiteral("ABBA – Waterloo • www.radio.de • Hotline: 0800 123"));
+    ok &= check("item with homepage and hotline", make_dl_plus_display_text(labelExtra, *c) == QStringLiteral("Artist: ABBA • Title: Waterloo • Homepage: www.radio.de • Hotline: 0800 123"));
   }
   else
   {
@@ -143,18 +154,18 @@ int main()
   // homepage only, no item and no programme
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, false, { 39, 17, 11 })); c.has_value())
   {
-    ok &= check("homepage only", make_dl_plus_display_text(labelExtra, *c) == QStringLiteral("www.radio.de"));
+    ok &= check("homepage only", make_dl_plus_display_text(labelExtra, *c) == QStringLiteral("Homepage: www.radio.de"));
   }
   else
   {
     ok &= check("homepage parsed", false);
   }
 
-  // band is used as artist and not repeated, genre is appended
+  // band and genre
   const QString labelBand = QStringLiteral("Toto - Africa - Rock");
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 9, 0, 3, 1, 7, 5, 11, 16, 3 })); c.has_value())
   {
-    ok &= check("band as artist", make_dl_plus_display_text(labelBand, *c) == QStringLiteral("Toto – Africa • Genre: Rock"));
+    ok &= check("band with genre", make_dl_plus_display_text(labelBand, *c) == QStringLiteral("Band: Toto • Title: Africa • Genre: Rock"));
   }
   else
   {
@@ -165,7 +176,7 @@ int main()
   const QString labelNoItem = QStringLiteral("Night Jazz - Rock - news at 12");
   if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, false, { 33, 0, 9, 11, 13, 3, 12, 20, 9 })); c.has_value())
   {
-    ok &= check("no item details without item", make_dl_plus_display_text(labelNoItem, *c) == QStringLiteral("Night Jazz • News: news at 12"));
+    ok &= check("no item details without item", make_dl_plus_display_text(labelNoItem, *c) == QStringLiteral("Programme: Night Jazz • News: news at 12"));
   }
   else
   {
