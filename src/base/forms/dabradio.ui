@@ -1892,7 +1892,7 @@
         </property>
         <property name="icon">
          <iconset resource="../../../resources.qrc">
-          <normaloff>:/res/icons/unmuted24.png</normaloff>:/res/icons/unmuted24.png</iconset>
+          <normaloff>:/res/icons/unmuted24.svg</normaloff>:/res/icons/unmuted24.svg</iconset>
         </property>
         <property name="iconSize">
          <size>
@@ -1958,7 +1958,7 @@
         </property>
         <property name="icon">
          <iconset resource="../../../resources.qrc">
-          <normaloff>:/res/icons/setting24.png</normaloff>:/res/icons/setting24.png</iconset>
+          <normaloff>:/res/icons/setting24.svg</normaloff>:/res/icons/setting24.svg</iconset>
         </property>
         <property name="iconSize">
          <size>

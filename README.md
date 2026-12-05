@@ -848,13 +848,6 @@ Rights of developers of RTLSDR library, SDRplay libraries, AIRspy library and ot
 
 Rights of old-dab and other contributors gratefully acknowledged.
 
-As I use some icons, I get them from [FlatIcon](https://www.flaticon.com/). The work of the icon authors is gratefully acknowledged:
-
-| Icon set                                                   | Author        |
-|------------------------------------------------------------|---------------|
-| [Target icons](https://www.flaticon.com/free-icons/target) | Pixel perfect |
-| [Folder icons](https://www.flaticon.com/free-icons/folder) | gariebaldy    |
-
 ### OpenStreetMap
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).

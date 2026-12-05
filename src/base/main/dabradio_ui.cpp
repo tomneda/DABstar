@@ -221,9 +221,7 @@ void DabRadio::_initialize_ui_elements()
   ui->rbFilePlayer->setChecked(deviceFilePlayerId == (int)EServiceListSrc::FILE_PLAYER);
 
   // setup styles and colors of controls
-  ui->btnMuteAudio->setStyleSheet(get_bg_style_sheet(0xFF3C3C));       // red      — mute (warning)
   ui->btnDeviceWidget->setStyleSheet(get_bg_style_sheet(0x38A8C0));    // cyan     — hardware device
-  ui->btnConfig->setStyleSheet(get_bg_style_sheet(0x509B50));          // green    — settings
   ui->btnTechDetails->setStyleSheet(get_bg_style_sheet(0xD8C040));     // yellow   — info panel
   ui->btnSpectrumScope->setStyleSheet(get_bg_style_sheet(0x9050C8));   // purple   — spectrum view
   ui->btnFib->setStyleSheet(get_bg_style_sheet(0xB84878));             // rose     — FIB data
@@ -1786,7 +1784,9 @@ void DabRadio::_slot_handle_mute_button()
 void DabRadio::_slot_update_mute_state(const bool iMute)
 {
   mMutingActive = iMute;
-  ui->btnMuteAudio->setIcon(QIcon(mMutingActive ? ":res/icons/muted24.png" : ":res/icons/unmuted24.png"));
+  // neutral button while audio is playing, red only as a warning while muted
+  ui->btnMuteAudio->setStyleSheet(mMutingActive ? get_bg_style_sheet(0xFF3C3C, Qt::white) : QString());
+  ui->btnMuteAudio->setIcon(QIcon(mMutingActive ? ":res/icons/muted24.svg" : ":res/icons/unmuted24.svg"));
   ui->btnMuteAudio->setIconSize(QSize(24, 24));
   ui->btnMuteAudio->setFixedSize(QSize(32, 32));
   mpAudioManager->slot_set_mute(mMutingActive);

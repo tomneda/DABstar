@@ -3,16 +3,15 @@
     <file>res/logo/dabstar.png</file>
     <file>res/logo/dabstar_j.png</file>
     <file>res/logo/dabstar320x240.png</file>
-    <file>res/icons/muted24.png</file>
-    <file>res/icons/unmuted24.png</file>
+    <file>res/icons/muted24.svg</file>
+    <file>res/icons/unmuted24.svg</file>
     <file>res/icons/copyright24.png</file>
     <file>res/icons/starempty16.png</file>
     <file>res/icons/starempty24.png</file>
     <file>res/icons/starfilled16.png</file>
     <file>res/icons/starfilled24.png</file>
-    <file>res/icons/setting24.png</file>
+    <file>res/icons/setting24.svg</file>
     <file>res/icons/target.svg</file>
-    <file>res/icons/folder24.png</file>
     <file>res/icons/play24.svg</file>
     <file>res/icons/pause24.svg</file>
     <file>res/icons/cb_off.svg</file>
