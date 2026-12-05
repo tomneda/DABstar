@@ -538,7 +538,7 @@
             <item>
              <widget class="MarqueeLabel" name="lblDlPlus" native="true">
               <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic Label Plus (DL+)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Song or programme information taken from the dynamic label, e.g. artist and title. Long texts scroll automatically.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic Label Plus (DL+)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Information taken from the dynamic label: artist and title of the current song or the current programme, followed by further information like homepage, phone numbers, e-mail addresses, news or traffic. Long texts scroll automatically.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="styleSheet">
                <string notr="true">#lblDlPlus { color: #a8d8ff; }</string>

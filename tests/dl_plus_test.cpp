@@ -127,5 +127,60 @@ int main()
     ok &= check("umlauts parsed", false);
   }
 
+  // further information: homepage and phone are appended to the item
+  //                                  0         1         2         3         4         5
+  //                                  0123456789012345678901234567890123456789012345678901234
+  const QString labelExtra = QStringLiteral("ABBA: Waterloo - www.radio.de - Hotline 0800 123");
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 4, 0, 3, 1, 6, 7, 39, 17, 11, 41, 40, 7 })); c.has_value())
+  {
+    ok &= check("item with homepage and hotline", make_dl_plus_display_text(labelExtra, *c) == QStringLiteral("ABBA – Waterloo • www.radio.de • Hotline: 0800 123"));
+  }
+  else
+  {
+    ok &= check("extras parsed", false);
+  }
+
+  // homepage only, no item and no programme
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, false, { 39, 17, 11 })); c.has_value())
+  {
+    ok &= check("homepage only", make_dl_plus_display_text(labelExtra, *c) == QStringLiteral("www.radio.de"));
+  }
+  else
+  {
+    ok &= check("homepage parsed", false);
+  }
+
+  // band is used as artist and not repeated, genre is appended
+  const QString labelBand = QStringLiteral("Toto - Africa - Rock");
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 9, 0, 3, 1, 7, 5, 11, 16, 3 })); c.has_value())
+  {
+    ok &= check("band as artist", make_dl_plus_display_text(labelBand, *c) == QStringLiteral("Toto – Africa • Genre: Rock"));
+  }
+  else
+  {
+    ok &= check("band parsed", false);
+  }
+
+  // item details are not shown without a running item, the programme is shown instead
+  const QString labelNoItem = QStringLiteral("Night Jazz - Rock - news at 12");
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, false, { 33, 0, 9, 11, 13, 3, 12, 20, 9 })); c.has_value())
+  {
+    ok &= check("no item details without item", make_dl_plus_display_text(labelNoItem, *c) == QStringLiteral("Night Jazz • News: news at 12"));
+  }
+  else
+  {
+    ok &= check("no item parsed", false);
+  }
+
+  // station names, private and descriptor tags are not shown
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, false, { 31, 0, 3, 56, 6, 7, 63, 17, 11 })); c.has_value())
+  {
+    ok &= check("station name, private and descriptor hidden", make_dl_plus_display_text(labelExtra, *c).isEmpty());
+  }
+  else
+  {
+    ok &= check("hidden types parsed", false);
+  }
+
   return ok ? 0 : 1;
 }

@@ -23,15 +23,72 @@
 #include <span>
 #include <vector>
 
-// content types, ETSI TS 102 980 Annex A (only the ones used here are listed)
+// content types, ETSI TS 102 980 Annex A (identical to the RDS RT+ content types)
 enum class EDlPlusContentType : u8
 {
-  Dummy          = 0,
-  ItemTitle      = 1,
-  ItemAlbum      = 2,
-  ItemArtist     = 4,
-  ProgrammeNow   = 33,
-  ProgrammeHost  = 36,
+  Dummy                     = 0,
+  ItemTitle                 = 1,
+  ItemAlbum                 = 2,
+  ItemTrackNumber           = 3,
+  ItemArtist                = 4,
+  ItemComposition           = 5,
+  ItemMovement              = 6,
+  ItemConductor             = 7,
+  ItemComposer              = 8,
+  ItemBand                  = 9,
+  ItemComment               = 10,
+  ItemGenre                 = 11,
+  InfoNews                  = 12,
+  InfoNewsLocal             = 13,
+  InfoStockmarket           = 14,
+  InfoSport                 = 15,
+  InfoLottery               = 16,
+  InfoHoroscope             = 17,
+  InfoDailyDiversion        = 18,
+  InfoHealth                = 19,
+  InfoEvent                 = 20,
+  InfoScene                 = 21,
+  InfoCinema                = 22,
+  InfoStupidityMachine      = 23,
+  InfoDateTime              = 24,
+  InfoWeather               = 25,
+  InfoTraffic               = 26,
+  InfoAlarm                 = 27,
+  InfoAdvertisement         = 28,
+  InfoUrl                   = 29,
+  InfoOther                 = 30,
+  StationNameShort          = 31,
+  StationNameLong           = 32,
+  ProgrammeNow              = 33,
+  ProgrammeNext             = 34,
+  ProgrammePart             = 35,
+  ProgrammeHost             = 36,
+  ProgrammeEditorialStaff   = 37,
+  ProgrammeFrequency        = 38,
+  ProgrammeHomepage         = 39,
+  ProgrammeSubchannel       = 40,
+  PhoneHotline              = 41,
+  PhoneStudio               = 42,
+  PhoneOther                = 43,
+  SmsStudio                 = 44,
+  SmsOther                  = 45,
+  EmailHotline              = 46,
+  EmailStudio               = 47,
+  EmailOther                = 48,
+  MmsOther                  = 49,
+  Chat                      = 50,
+  ChatCentre                = 51,
+  VoteQuestion              = 52,
+  VoteCentre                = 53,
+  // 54, 55 reserved for future use
+  Private1                  = 56,
+  Private2                  = 57,
+  Private3                  = 58,
+  DescriptorPlace           = 59,
+  DescriptorAppointment     = 60,
+  DescriptorIdentifier      = 61,
+  DescriptorPurchase        = 62,
+  DescriptorGetData         = 63,
 };
 
 struct SDlPlusTag
@@ -56,6 +113,10 @@ std::optional<SDlPlusCommand> parse_dl_plus_command(const std::span<const u8>& i
 // returns the trimmed substring of iLabel the tag points to, or an empty string if the tag is invalid or a dummy
 QString get_dl_plus_tag_text(const QString& iLabel, const SDlPlusTag& iTag);
 
-// builds a short display text from the tagged substrings of iLabel:
-// "Artist – Title (Album)" for a running item, otherwise "Programme • Host", otherwise an empty string
+// builds a display text from the tagged substrings of iLabel, the parts are separated by " • ":
+// - main part: "Artist – Title (Album)" for a running item, otherwise "Programme • Host"
+// - followed by further information like item details (only for a running item), next programme, homepage,
+//   phone numbers, e-mail addresses, news, weather, traffic, ... (with a short prefix where the text alone is unclear)
+// Station names (shown elsewhere), private and descriptor tags (machine readable data) are not shown.
+// returns an empty string if there is nothing to show
 QString make_dl_plus_display_text(const QString& iLabel, const SDlPlusCommand& iCmd);
