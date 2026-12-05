@@ -37,8 +37,8 @@
 #include <QLoggingCategory>
 #include <algorithm>
 
-Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtDebugMsg)
-//Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtWarningMsg)
+// Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtDebugMsg)
+Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtWarningMsg)
 
 class ContInd // Contents Indicator
 {
