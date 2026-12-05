@@ -7,16 +7,21 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 
 ## Inhaltsverzeichnis
 <!-- TOC -->
-* [Inhaltsverzeichnis](#inhaltsverzeichnis)
+* [Neu in V7.0.0](#neu-in-v700)
 * [Bilder von DABstar](#bilder-von-dabstar)
     * [Hauptfenster](#hauptfenster)
-        * [Schaltflächen im Hauptfenster](#schaltflächen-im-hauptfenster)
-        * [Ampelanzeigen im Hauptfenster](#ampelanzeigen-im-hauptfenster)
-        * [SNR- und MER-Balkenanzeige im Hauptfenster](#snr--und-mer-balkenanzeige-im-hauptfenster)
+        * [Kopfzeile](#kopfzeile)
+        * [Karte „Läuft gerade“](#karte-läuft-gerade)
+        * [Dynamic Label und Dynamic Label Plus](#dynamic-label-und-dynamic-label-plus)
+        * [Werkzeug-Schaltflächen im Hauptfenster](#werkzeug-schaltflächen-im-hauptfenster)
+        * [Untere Zeile: Anzeigen und Messinstrumente](#untere-zeile-anzeigen-und-messinstrumente)
+            * [Ampelanzeigen](#ampelanzeigen)
+            * [Messinstrumente](#messinstrumente)
         * [Dateiplayer im Hauptfenster](#dateiplayer-im-hauptfenster)
     * [Fenster Ensemble-Liste (Gerätemodus)](#fenster-ensemble-liste-gerätemodus)
     * [Fenster Ensemble-Liste (Dateimodus)](#fenster-ensemble-liste-dateimodus)
     * [Konfigurationsfenster](#konfigurationsfenster)
+        * [Set to Defaults](#set-to-defaults)
     * [Fenster Scope, Spektrum, Korrelation, Statistik](#fenster-scope-spektrum-korrelation-statistik)
     * [Fenster FIB-Inhalt](#fenster-fib-inhalt)
     * [Journaline-Fenster](#journaline-fenster)
@@ -33,19 +38,24 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 * [Ensemble-Liste](#ensemble-liste)
     * [Zwei Betriebsarten](#zwei-betriebsarten)
     * [Bedienelemente](#bedienelemente)
+    * [Favoriten und Notizen](#favoriten-und-notizen)
     * [Farbcodierung in der Tabelle](#farbcodierung-in-der-tabelle)
-    * [Filter-Checkboxen](#filter-checkboxen)
+    * [Filter-Chips](#filter-chips)
     * [Gespeicherte Daten pro Ensemble](#gespeicherte-daten-pro-ensemble)
 * [Dienstliste](#dienstliste)
+    * [Filter-Chips und Filtertext](#filter-chips-und-filtertext)
     * [Favoriten](#favoriten)
     * [Sortierung](#sortierung)
-    * [Kanal-Schaltflächen](#kanal-schaltflächen)
     * [Ziel-Schaltfläche](#ziel-schaltfläche)
     * [Aktion am Dateiende (Stop / Loop / ANS)](#aktion-am-dateiende-stop--loop--ans)
     * [Hinweise zum Suchlauf](#hinweise-zum-suchlauf)
 * [EPG (Elektronischer Programmführer)](#epg-elektronischer-programmführer)
+* [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg)
 * [ETI-Dateiwiedergabe](#eti-dateiwiedergabe)
+* [Drag and Drop](#drag-and-drop)
 * [Kohärente Demodulation](#kohärente-demodulation)
+* [Iterative Viterbi- und Reed-Solomon-Dekodierung (DAB+)](#iterative-viterbi--und-reed-solomon-dekodierung-dab)
+* [Automatische Lautstärkeanpassung](#automatische-lautstärkeanpassung)
 * [Konfigurations- und Datendateien](#konfigurations--und-datendateien)
 * [Installation unter Linux aus dem aktuellen Mainline-Stand](#installation-unter-linux-aus-dem-aktuellen-mainline-stand)
     * [VOLK installieren](#volk-installieren)
@@ -66,66 +76,138 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 
 ---
 
+## Neu in V7.0.0
+
+- Überarbeitetes [Hauptfenster](#hauptfenster) mit einer [Kopfzeile](#kopfzeile) (Ensemble, Signalbalken, empfangener Sender, SPI-Anzeigen, Uhr),
+  einer [Karte „Läuft gerade“](#karte-läuft-gerade) mit der laufenden EPG-Sendung und [gruppierten Werkzeug-Schaltflächen](#werkzeug-schaltflächen-im-hauptfenster).
+- Anzeige von [Dynamic Label Plus](#dynamic-label-und-dynamic-label-plus) (Interpret, Titel, Homepage und weitere Tags).
+- [Dienstliste](#dienstliste) mit Senderlogos, laufenden Sendungen, [Filter-Chips und Filtertext](#filter-chips-und-filtertext) sowie Favoritensternen.
+- [Ensemble-Liste](#ensemble-liste) mit [Favoriten und Notizen](#favoriten-und-notizen), Filtertext, [Filter-Chips](#filter-chips) mit Anzahlen und Suchlauffortschritt.
+  Nach einem Suchlauf wird der zuvor gespielte Dienst wieder ausgewählt.
+- [Automatische Lautstärkeanpassung](#automatische-lautstärkeanpassung) sowie eine [Lautheits- und Stereokorrelationsanzeige](#messinstrumente).
+- [Iterative Viterbi- und Reed-Solomon-Dekodierung](#iterative-viterbi--und-reed-solomon-dekodierung-dab) für DAB+ mit der RS/IT-Anzeige.
+- Der [EPG](#epg-elektronischer-programmführer) wird immer im Hintergrund empfangen, dauerhaft zwischengespeichert, kann als XMLTV-Datei exportiert werden,
+  und veraltete Programmdaten werden gekennzeichnet.
+- Neue Optionen zum [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg), darunter ein flacher Ordner mit per Hardlink verknüpften Slides.
+- [Drag and Drop](#drag-and-drop) von Dateien und Ordnern zur Wiedergabe.
+- Dialog [Set to Defaults](#set-to-defaults), in dem ausgewählt wird, was zurückgesetzt werden soll.
+- Das Konfigurationsfenster wurde neu gegliedert, jeder Tooltip zeigt den Standardwert.
+- Entfernt: die Favoriten-Schaltfläche und die Auf/Ab-Schaltflächen im Hauptfenster (verwenden Sie die Sterne und die Filter-Chips in der Dienstliste)
+  sowie die Einstellung „Receive EPG in background“ (immer aktiv).
+
 ## Bilder von DABstar
 
 ### Hauptfenster
 
 ![](res/for_readme/mainwidget.png)
 
-(Fahren Sie mit der Maus über Statuselemente wie **EEP 3-A**, **PS** oder **SBR**, um Tooltip-Informationen zu erhalten.)
+(Fahren Sie mit der Maus über die Elemente, um Tooltip-Informationen zu erhalten.)
 
-Die Statusleiste unter dem MOT-Bild zeigt:
+Das Hauptfenster gliedert sich in eine Kopfzeile, die Dienstliste auf der linken Seite, rechts die Karte „Läuft gerade“ mit dem Slide, die Werkzeugleiste
+und den Dynamic-Label-Bereich sowie eine untere Zeile mit Anzeigen, Messinstrumenten und der Lautstärkeregelung.
+Das Hauptfenster hat keine feste Mindestgröße mehr, der Slide skaliert mit dem Fenster.
 
-| Anzeige   | Bedeutung                                                                          |
-|-----------|------------------------------------------------------------------------------------|
-| EEP 3-A   | Der aktuelle (Viterbi-)Fehlerschutzmodus                                           |
-| HE-AAC    | Der verwendete Audiodecoder (DAB+: HE-AAC, DAB: MP2)                               |
-| 72 kbps   | Eingangsbitrate des AAC-Decoders (einschließlich MOT-Daten)                        |
-| 48 kSps   | Die Abtastrate des Audiosignals                                                    |
-| Stereo    | Ob der Stereomodus aktiv ist                                                       |
-| PS        | Ob Parametric Stereo aktiv ist                                                     |
-| SBR       | Ob Spectral Band Replication aktiv ist                                             |
+#### Kopfzeile
+
+| Element             | Bedeutung                                                                                                                     |
+|---------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Logo und Version    | Ein Klick zeigt die [Versions- und Copyright-Informationen](#fenster-mit-versions--und-copyright-informationen)               |
+| Ensemblename        | Name des empfangenen Ensembles (der Tooltip zeigt die EId). Darunter: Kanal · Frequenz · Land                                 |
+| Signalbalken        | Aus dem SNR abgeleitete Empfangsqualität (5 Balken bei 4 / 7 / 10 / 14 / 18 dB)                                               |
+| Sender              | Name des gewählten empfangenen Senders (TII) und eine Zeile mit Entfernung, Richtung, TII-Main-/Sub-ID und dessen Index *i/N*. Mit „Auto. iterate over TII entries“ werden alle empfangenen Sender nacheinander angezeigt |
+| EWS                 | Das Ensemble nimmt am Emergency Warning System teil (in Deutschland ASA)                                                      |
+| EPG / SI / LOGO     | SPI-Aktivität des Ensembles: Programminformationen, Dienstinformationen und Senderlogos. Dauerhaft: empfangen, flackernd: wird gerade empfangen. Der EPG-Tooltip zeigt den Zeitraum der empfangenen Sendungen |
+| Uhr                 | DAB-Zeit mit dem Datum darunter (mit dem Zusatz „UTC“, wenn „Use UTC time“ gewählt ist). Solange keine DAB-Zeit empfangen wird, zeigt sie `--:--:--` |
+
+#### Karte „Läuft gerade“
+
+Die Karte oberhalb des Slides zeigt das Senderlogo (über SPI empfangen, sonst einen farbigen Platzhalter mit den Initialen des Dienstes),
+den Dienstnamen (der Tooltip zeigt die SId), den Programmtyp sowie die gerade laufende Sendung aus dem [EPG](#epg-elektronischer-programmführer)
+mit ihrer Startzeit, den verbleibenden Minuten und einem Fortschrittsbalken (der Tooltip zeigt auch die nächste Sendung).
+
+Die Statusanzeigen unter dem Dienstnamen zeigen:
+
+| Anzeige   | Bedeutung                                                                                                             |
+|-----------|-----------------------------------------------------------------------------------------------------------------------|
+| 72 kbps   | Eingangsbitrate des AAC-Decoders (einschließlich MOT-Daten)                                                           |
+| EEP 3-A   | Der aktuelle (Viterbi-)Fehlerschutzmodus                                                                              |
+| HE-AAC    | Der verwendete Audiodecoder (DAB+: HE-AAC, DAB: MP2)                                                                  |
+| 48 kSps   | Die Abtastrate des Audiosignals                                                                                       |
+| Stereo    | Ob der Stereomodus aktiv ist                                                                                          |
+| SBR       | Ob Spectral Band Replication aktiv ist                                                                                |
+| PS        | Ob Parametric Stereo aktiv ist                                                                                        |
 | SLS       | Slideshow: leuchtet dauerhaft, wenn der Dienst sie signalisiert, flackert während MOT-Slideshow-Daten empfangen werden |
-| TP        | Traffic Programme: Der Dienst unterstützt Verkehrsdurchsagen (FIG 0/18)           |
-| ANN       | Ob gerade eine Durchsage (Announcement) gesendet wird                              |
-| EWS       | Das Ensemble nimmt am Emergency Warning System teil (in Deutschland ASA)           |
+| TP        | Traffic Programme: Der Dienst unterstützt Verkehrsdurchsagen (FIG 0/18)                                              |
+| ANN       | Ob gerade eine Durchsage (Announcement) gesendet wird                                                                 |
 
-#### Schaltflächen im Hauptfenster
+#### Dynamic Label und Dynamic Label Plus
 
-Die Werkzeug-Schaltflächen im Hauptfenster sind mit Kurztexten beschriftet (fahren Sie mit der Maus darüber, um Tooltip-Informationen zu erhalten):
+Unter dem Slide wird das Dynamic Label in beschrifteten Zeilen angezeigt. Sendet der Dienst Dynamic-Label-Plus-Tags (DL Plus), werden diese ausgewertet:
 
-| Links | Funktion                                                                                                 | Rechts | Funktion                                                                                                    |
-|-------|----------------------------------------------------------------------------------------------------------|--------|-------------------------------------------------------------------------------------------------------------|
-| INFO  | Zeigt die [Details des gewählten Audiodienstes](#fenster-mit-details-zum-gewählten-audiodienst)          | RAW    | Speichert das rohe Eingangssignal (IQ-Samples) in eine Datei                                                |
-| FIB   | Zeigt die Liste des [FIB-Inhalts](#fenster-fib-inhalt)                                                   | ETI    | Speichert den Ensemble-Inhalt als ETI-Datei (kann wieder abgespielt werden, siehe [ETI-Dateiwiedergabe](#eti-dateiwiedergabe)) |
-| CIR   | Zeigt die [Kanalimpulsantwort](#prs-korrelationsfenster-über-einen-ganzen-dab-rahmen-cir) (Channel Impulse Response) eines ganzen DAB-Rahmens | AAC    | Speichert die Audio-Frames (AAC oder MP2) in eine Datei                                  |
-| TII   | Zeigt die detaillierte [TII-Liste](#tii-liste-mit-details-der-empfangenen-sender) (benötigt die Empfängerkoordinaten in der Konfiguration) | WAV    | Speichert die Audioausgabe als unkomprimierte PCM-Datei                                      |
-| MAP   | Zeigt die [Karte](#kartenansicht-der-empfangenen-sender) der empfangenen Sender                          | DYL    | Speichert den Dynamic-Label-Text in eine Datei                                                              |
-| SIG   | Zeigt [Spektrum, Konstellation und weitere Ansichten des DAB-Signals](#fenster-scope-spektrum-korrelation-statistik) | EPG    | Öffnet den Programmführer (siehe [EPG](#epg-elektronischer-programmführer)), aktiv, sobald EPG-Daten verfügbar sind |
-| SDR   | Zeigt das Bedienfenster des [SDR-Geräts](#einige-der-gerätefenster)                                      | JOUR   | Öffnet das [Journaline](#journaline-fenster)-Fenster, aktiv, sobald Journaline-Daten empfangen werden       |
+| Zeile                | Inhalt                                                                                                                                   |
+|----------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Text                 | Der Dynamic-Label-Text                                                                                                                   |
+| Artist / Title       | Interpret und Titel des laufenden Songs. Ohne laufenden Song, aber mit Sendungs-Tags zeigen diese Zeilen stattdessen **Programme** und **Host** |
+| Homepage             | Anklickbarer Link aus den DL-Plus-Tags (Homepage der Sendung oder Info-URL). Ohne solche Tags wird die erste URL im Text verwendet, wenn in der Konfiguration „Homepage from dyn. label“ gewählt ist |
+| More                 | Weitere DL-Plus-Tags (z. B. Album, Komponist, Nachrichten, Wetter, Telefon, E-Mail, …) als „Schlüssel: Text“, wechselnd alle 5 Sekunden  |
 
-Die Schaltfläche **EL** öffnet die [Ensemble-Liste](#ensemble-liste), um Live-Kanäle oder Sample-/ETI-Dateien zu durchsuchen.
+Leere Felder werden mit einem abgeblendeten „–“ dargestellt, lange Texte laufen durch. Suchlauffortschritt, Warnungen und Fehlermeldungen (z. B. Geräteprobleme) werden vorübergehend stattdessen in diesem Bereich angezeigt.
+
+#### Werkzeug-Schaltflächen im Hauptfenster
+
+Die Werkzeug-Schaltflächen rechts neben dem Slide sind gruppiert und mit Kurztexten beschriftet (fahren Sie mit der Maus darüber, um Tooltip-Informationen zu erhalten):
+
+| Gruppe       | Schaltfläche | Funktion                                                                                                                              |
+|--------------|--------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| SERVICE DATA | EPG          | Öffnet den Programmführer (siehe [EPG](#epg-elektronischer-programmführer)). Aktiv, wenn Programmdaten empfangen werden, rot, wenn nur veraltete Daten vorliegen |
+|              | JRN          | Öffnet das [Journaline](#journaline-fenster)-Fenster, aktiv, sobald Journaline-Daten empfangen werden                                 |
+|              | SLS          | Öffnet den Ordner mit den gespeicherten Slides (siehe [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg)). Wird gerade ein Slide angezeigt, wird dessen Ordner geöffnet und der Slide ausgewählt |
+| RECORDING    | AAC          | Speichert die Audio-Frames (AAC oder MP2) in eine Datei                                                                               |
+|              | WAV          | Speichert die Audioausgabe als unkomprimierte PCM-Datei                                                                               |
+|              | DYL          | Speichert den Dynamic-Label-Text in eine Datei                                                                                        |
+|              | ETI          | Speichert den Ensemble-Inhalt als ETI-Datei (kann wieder abgespielt werden, siehe [ETI-Dateiwiedergabe](#eti-dateiwiedergabe))        |
+|              | RAW          | Speichert das rohe Eingangssignal (IQ-Samples) in eine Datei                                                                          |
+| ANALYSIS     | AUD          | Zeigt die [Details des gewählten Audiodienstes](#fenster-mit-details-zum-gewählten-audiodienst)                                       |
+|              | FIB          | Zeigt die Liste des [FIB-Inhalts](#fenster-fib-inhalt)                                                                                |
+|              | CIR          | Zeigt die [Kanalimpulsantwort](#prs-korrelationsfenster-über-einen-ganzen-dab-rahmen-cir) (Channel Impulse Response) eines ganzen DAB-Rahmens |
+|              | TII          | Zeigt die detaillierte [TII-Liste](#tii-liste-mit-details-der-empfangenen-sender) (benötigt die Empfängerkoordinaten in der Konfiguration) |
+|              | MAP          | Zeigt die [Karte](#kartenansicht-der-empfangenen-sender) der empfangenen Sender                                                       |
+|              | SIG          | Zeigt [Spektrum, Konstellation und weitere Ansichten des DAB-Signals](#fenster-scope-spektrum-korrelation-statistik)                  |
+|              | SDR          | Zeigt das Bedienfenster des [SDR-Geräts](#einige-der-gerätefenster)                                                                   |
+
+Unter der Dienstliste wählen Sie die Quelle mit **Play files** oder **Play on** (mit der Geräteauswahl), und die Schaltfläche **ENS** öffnet
+die [Ensemble-Liste](#ensemble-liste), um Live-Kanäle oder Sample-/ETI-Dateien zu durchsuchen.
 
 Schaltflächen, deren Funktion im aktuellen Zustand nicht nutzbar ist (z. B. kein laufender Kanal, ein laufender Suchlauf oder ETI-Dateiwiedergabe), sind deaktiviert.
 
-#### Ampelanzeigen im Hauptfenster
+#### Untere Zeile: Anzeigen und Messinstrumente
+
+![](res/for_readme/mainwidget_snr_mer.png)
+
+Von links nach rechts: Ampelanzeigen, die Reed-Solomon-Dekodieranzeige, der Umschalter **A/Q**, die Pegelanzeige, die Schaltfläche **L**,
+die Lautheits-/Korrelationsanzeige, Stummschaltung, Lautstärke und die Konfigurationsschaltfläche.
+
+##### Ampelanzeigen
 
 Die Ampelanzeigen liefern in Echtzeit Diagnoseinformationen zu Signalqualität, Synchronisation, Fehlerkorrektur und Audiodekodierung:
 
 | Anzeige   | Bedeutung | Details / Schwellwerte |
 |-----------|-----------|------------------------|
+| **COH**   | Zustandsanzeige der kohärenten Demodulation *(nur aktiv, wenn in der Einstellung „Demodulation“ „Coherent“ gewählt ist)* | **Grün**: Kanalschätzung bereit, kohärente Demodulation in Verwendung<br>**Rotgelb**: Kanalschätzung noch nicht bereit, differentielle Demodulation („Differential, Optimal 3“) in Verwendung<br>**Aus**: Differentielle Demodulation gewählt |
 | **FIC**   | Qualitätsanzeige für FIC/FIB (Fast Information Channel/Block) | **Grün**: ≥ 95 % FIB-CRC erfolgreich<br>**Gelbgrün**: ≥ 85 % FIB-CRC erfolgreich<br>**Gelb**: ≥ 65 % FIB-CRC erfolgreich<br>**Rotgelb**: ≥ 45 % FIB-CRC erfolgreich<br>**Rot**: < 45 % FIB-CRC erfolgreich *(wenn nicht grün, ist ein Empfang sehr unwahrscheinlich)* |
 | **FRM**   | Qualitätsanzeige für Frame-/Superframe-Synchronisation und Fire-Code-Header | **Grün**: 0 Frame-/Superframe-Fehler<br>**Gelbgrün**: 1 Fehler<br>**Gelb**: 2–3 Fehler<br>**Rotgelb**: 4–5 Fehler<br>**Rot**: > 5 Fehler |
-| **AAC**   | Qualitätsanzeige für Syntax/Bitstrom der AAC-Kerndekodierung *(nur DAB+)* | **Grün**: 0 AAC-Dekodierfehler<br>**Gelbgrün**: 1 Fehler<br>**Gelb**: 2–3 Fehler<br>**Rotgelb**: 4–5 Fehler<br>**Rot**: > 5 Fehler |
 | **RSC**   | Anzeige für Reed-Solomon-/CRC-Fehler *(nur DAB+)* | **Grün**: Fehlerfreier Empfang (keine RS- oder CRC-Fehler)<br>**Gelb**: Fehler erkannt, aber durch Reed-Solomon erfolgreich korrigiert<br>**Rot**: Nicht korrigierbare Fehler (hörbare Aussetzer im Audio) |
+| **AAC**   | Qualitätsanzeige für Syntax/Bitstrom der AAC-Kerndekodierung *(nur DAB+)* | **Grün**: 0 AAC-Dekodierfehler<br>**Gelbgrün**: 1 Fehler<br>**Gelb**: 2–3 Fehler<br>**Rotgelb**: 4–5 Fehler<br>**Rot**: > 5 Fehler |
 | **ABS**   | Anzeige des Audiopufferzustands (Audio Bit Stream) | **Grün**: Pufferfüllstand normal<br>**Rot**: Pufferfüllstand kritisch (zu niedrig oder zu hoch)<br>**Gelbgrün** / **Rotgelb**: Anpassung der Audiorate aktiv (ca. 1 % Anpassung der Audiogeschwindigkeit) |
-| **COH**   | Zustandsanzeige der kohärenten Demodulation *(nur aktiv, wenn in der Einstellung „Demodulation“ „Coherent“ gewählt ist)* | **Grün**: Kanalschätzung bereit, kohärente Demodulation in Verwendung<br>**Rotgelb**: Kanalschätzung noch nicht bereit, differentielle Demodulation („Differential, Optimal 3“) in Verwendung<br>**Aus**: Differentielle Demodulation gewählt |
 
-#### SNR- und MER-Balkenanzeige im Hauptfenster
+##### Messinstrumente
 
-Mit dem Umschaltknopf **A/Q** können Sie zwischen Audiopegel- und SNR/MER-Balkenanzeige wechseln.
-
-![](res/for_readme/mainwidget_snr_mer.png)
+| Element                   | Bedeutung                                                                                                                                       |
+|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| RS / IT                   | Fehlerrate der DAB+-Reed-Solomon-Codewörter über etwa 3 Sekunden. **RS**: nicht korrigierbare Codewörter nach der ersten Viterbi-Dekodierung, **IT**: nach der [iterativen Dekodierung](#iterative-viterbi--und-reed-solomon-dekodierung-dab) weiterhin nicht korrigierbare Codewörter |
+| A/Q                       | Schaltet die Pegelanzeige zwischen Audiopegel (**A**, links/rechts in dBFS) und Signalqualität (**Q**, SNR- und MER-Balkenanzeige) um. Während der ETI-Dateiwiedergabe deaktiviert |
+| L                         | Schaltet die [automatische Lautstärkeanpassung](#automatische-lautstärkeanpassung) ein (cyan) oder aus (grau)                                   |
+| Lautheit / Korrelation    | Oben: Kurzzeit-Lautheit (3 s, EBU R128 / ITU-R BS.1770) in LUFS; bei aktiver Lautstärkeanpassung die angewandte Verstärkung in ΔLU (cyan). Unten: Stereokorrelation von −1 bis +1 (+1: Mono, 0 bis +1: normales Stereo, um 0: sehr breit, unter 0: Phasenprobleme) |
 
 #### Dateiplayer im Hauptfenster
 
@@ -133,18 +215,18 @@ Mit dem Umschaltknopf **A/Q** können Sie zwischen Audiopegel- und SNR/MER-Balke
 
 (Hier wird eine ETI-Datei abgespielt, daher sind einige Schaltflächen deaktiviert.)
 
-Wird eine aufgezeichnete IQ-Sample-Datei (RAW, WAV/SDR oder XML) oder eine ETI-Datei (siehe [ETI-Dateiwiedergabe](#eti-dateiwiedergabe)) abgespielt, erscheint im Hauptfenster eine Dateiplayer-Leiste
-(im Gerätemodus ist sie ausgeblendet). Sie zeigt:
+Wird eine aufgezeichnete IQ-Sample-Datei (RAW, WAV/SDR oder XML) oder eine ETI-Datei (siehe [ETI-Dateiwiedergabe](#eti-dateiwiedergabe)) abgespielt, erscheint
+unterhalb der unteren Zeile des Hauptfensters eine Dateiplayer-Leiste (im Gerätemodus ist sie ausgeblendet). Sie zeigt:
 
-| Element                | Bedeutung                                                                                     |
-|------------------------|-----------------------------------------------------------------------------------------------|
-| Dateiname              | Der vollständige Pfad der abgespielten Datei                                                  |
-| Play/Pause-Schaltfläche | Hält die Wiedergabe der Datei an oder setzt sie fort                                         |
-| Zeit                   | Verstrichene Zeit / Gesamtdauer der Datei                                                     |
-| Positionsschieber      | Zeigt die aktuelle Position innerhalb der Datei. Ziehen Sie den Griff (oder klicken Sie auf die Schiene), um an eine andere Position zu springen |
-| Aktion am Dateiende    | Was beim Erreichen des Dateiendes passiert: **Stop**, **Loop** oder **ANS** (siehe [Aktion am Dateiende](#aktion-am-dateiende-stop--loop--ans)) |
+| Element                 | Bedeutung                                                                                                     |
+|-------------------------|---------------------------------------------------------------------------------------------------------------|
+| Dateiname               | Der Pfad der abgespielten Datei (bei zu großer Länge in der Mitte gekürzt, der Tooltip zeigt den vollständigen Pfad) |
+| Play/Pause-Schaltfläche | Hält die Wiedergabe der Datei an oder setzt sie fort                                                          |
+| Zeit                    | Verstrichene Zeit / Gesamtdauer der Datei                                                                     |
+| Positionsschieber       | Zeigt die aktuelle Position innerhalb der Datei. Ziehen Sie den Griff (oder klicken Sie auf die Schiene), um an eine andere Position zu springen |
+| Aktion am Dateiende     | Was beim Erreichen des Dateiendes passiert: **Stop**, **Loop** oder **ANS** (siehe [Aktion am Dateiende](#aktion-am-dateiende-stop--loop--ans)) |
 
-Dies ersetzt die früheren separaten Dateileser-Fenster.
+Dateien und Ordner können auch auf das Hauptfenster oder die Ensemble-Liste gezogen werden, siehe [Drag and Drop](#drag-and-drop).
 
 ### Fenster Ensemble-Liste (Gerätemodus)
 
@@ -159,7 +241,7 @@ in neutralem Grau, und Kanäle ohne erkennbares Signal sind rot hervorgehoben.
 
 Die Ensemble-Liste im Dateiwiedergabe-Modus. Hier können Sie aufgezeichnete DAB-IQ-Sample-Dateien hinzufügen,
 sie automatisch durchsuchen lassen und den Überblick behalten, welche Dateien brauchbare DAB-Signale enthalten.
-Die Schaltfläche „Remove 'No signal' files“ hilft, die Liste von ungültigen Aufnahmen zu bereinigen.
+Die Schaltfläche „Remove 'No signals'“ hilft, die Liste von ungültigen Aufnahmen zu bereinigen. Für jeden Eintrag können Favoriten und persönliche Notizen gesetzt werden.
 
 ![](res/for_readme/ensemble-list-file.png)
 
@@ -168,11 +250,34 @@ Die Schaltfläche „Remove 'No signal' files“ hilft, die Liste von ungültige
 ![](res/for_readme/configuration.png)
 
 
-(Ausführliche Erklärungen finden Sie in den Tooltips.)
+(Ausführliche Erklärungen finden Sie in den Tooltips, jeder Tooltip zeigt auch den Standardwert.)
 
-Mit **Set to Defaults…** werden alle Einstellungen (einschließlich der SDR-Geräteeinstellungen und der Fensterpositionen) auf ihre Standardwerte zurückgesetzt,
-und DABstar startet nach einer Bestätigung neu. Erhalten bleiben die Heimatkoordinaten, die Verzögerung der Spitzenpegelanzeige, die TII-Datenbankdatei sowie die
-Einträge der durchsuchten Dienste und Ensembles in den Datenbanken. Die Datei `fftwf_wisdom.txt` wird gelöscht und neu erzeugt.
+Die Einstellungen sind gruppiert in:
+
+| Gruppe            | Einstellungen                                                                                                                    |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| Audio             | Tonausgabe, Verzögerung der Spitzenpegelanzeige, Testton, Verschleierung von Audioaussetzern und die [automatische Lautstärkeanpassung](#automatische-lautstärkeanpassung) mit ihren Parametern |
+| Updates           | Automatische Suche nach Updates und manuelle Suche                                                                               |
+| General           | Immer im Vordergrund, Schließen ohne Nachfrage, UTC-Zeit, Homepage aus dem Dynamic Label, native Dateidialoge                    |
+| File Saving       | Basispfad und die Optionen zum [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg), natives IQ-Format für RAW-Dumps |
+| Signal Processing | [Demodulation](#kohärente-demodulation) sowie Optionen zur DC-/IQ-Korrektur                                                      |
+| TII Settings      | TII-Iteration, TII-Kollisionen bei einer Sub-ID, TII-Schwellwert und Laden der TII-Tabelle                                       |
+| Home Location     | Breiten- und Längengrad des Empfängers (benötigt für TII-Entfernungen und die Karte)                                             |
+
+#### Set to Defaults
+
+**Set to Defaults…** öffnet einen Dialog, in dem Sie auswählen, was zurückgesetzt werden soll. Mit **Reset and restart** führt DABstar die gewählten Aktionen aus und startet neu.
+
+![](res/for_readme/set-defaults.png)
+
+| Option                                                                | Vorausgewählt |
+|-----------------------------------------------------------------------|:-------------:|
+| Fenstergrößen und -positionen zurücksetzen                            |     nein      |
+| Heimatposition zurücksetzen                                           |     nein      |
+| FFTW-Wisdom-Datei löschen (`fftwf_wisdom.txt`, wird neu erzeugt)      |      ja       |
+| Standardeinstellungen setzen (außer Spitzenpegel und Heimatposition)  |      ja       |
+| Ensemble-/Dienst-Datenbank löschen (einschließlich Favoriten)         |     nein      |
+| Cache-Ordner löschen (Senderlogos, EPG-Daten und Kartenkacheln)       |     nein      |
 
 ### Fenster Scope, Spektrum, Korrelation, Statistik
 
@@ -222,6 +327,8 @@ Ziehen Sie mit der Maus, um die Karte zu verschieben, zoomen Sie mit dem Mausrad
 ![](res/for_readme/tech-details.png)
 ![](res/for_readme/tech-details2.png)
 
+Das Fenster zeigt die Audio-, Empfangs- und Multiplex-Details des Dienstes (Codec, Bitrate, durch Reed-Solomon korrigierte Bytes und nicht korrigierbare
+Codewörter, verlorene Audio-Frames, Capacity Units, …).
 Die Audioanzeige unterstützt mehrere Darstellungsarten (FFT-Spektrum ungefüllt/gefüllt, 8 logarithmische Bänder oder aus) mit interaktivem horizontalem und vertikalem Zoomen/Verschieben.
 
 ### PRS-Korrelationsfenster über einen ganzen DAB-Rahmen (CIR)
@@ -271,28 +378,38 @@ Seit Herbst 2024 trägt [old-dab](https://github.com/old-dab) wesentlich zu DABs
 Die **Ensemble-Liste** ist ein eigenes Fenster zum Katalogisieren und Durchsuchen von DAB-Ensembles (Gruppen von Radiosendern), entweder über ein
 angeschlossenes SDR-Gerät oder aus zuvor aufgezeichneten IQ-Sample-Dateien.
 
-**So wird sie geöffnet:** Klicken Sie in der Werkzeugleiste des Hauptfensters auf die blaue Schaltfläche „EL“ (Ensemble List).
+**So wird sie geöffnet:** Klicken Sie im Hauptfenster auf die blaue Schaltfläche **ENS** (Ensemble List).
 
 ### Zwei Betriebsarten
-(Auswahl im Hauptfenster, links neben der Schaltfläche „EL“)
+(Auswahl im Hauptfenster mit **Play files** oder **Play on**, links neben der Schaltfläche **ENS**)
 
 | Betriebsart                    | Beschreibung                                                                                                         |
 |--------------------------------|----------------------------------------------------------------------------------------------------------------------|
 | Geräte-/Kanalsuchlauf          | Durchsucht alle Standard-DAB-Kanäle über das angeschlossene SDR-Gerät und speichert das Ergebnis für jeden Kanal.    |
-| Dateisuchlauf                  | Durchsucht einen Ordner (oder mehrere Ordner) mit aufgezeichneten DAB-IQ-Dateien und katalogisiert, welche davon gültige Signaldaten enthalten. |
+| Dateisuchlauf                  | Durchsucht einen Ordner (oder mehrere Ordner) mit aufgezeichneten DAB-IQ- oder ETI-Dateien und katalogisiert, welche davon gültige Signaldaten enthalten. |
 
 ### Bedienelemente
 
 | Bedienelement                              | Modus     | Beschreibung                                                                                                                                                                                                                                      |
 |--------------------------------------------|:----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Reset database                             | beide     | Löscht die gesamte Datenbank des aktuellen Modus. Damit lässt sich ein vollständiger neuer Suchlauf erzwingen. *Hinweis: Das erneute Durchsuchen vieler Dateien dauert eine Weile.*                                                               |
-| Service list: current only                 | beide     | Filtert die **Dienstliste** im Hauptfenster, sodass nur das aktuell gewählte Ensemble angezeigt wird.                                                                                                                                             |
-| Auto Scan                                  | beide     | Durchsucht alle aktuell in der Liste sichtbaren Einträge. Einzelne Zeilen können auch durch direktes Anklicken durchsucht werden.                                                                                                                  |
-| Remove 'No signal' files                   | nur Datei | Entfernt Einträge, bei denen kein gültiges DAB-Signal gefunden wurde. Damit die Schaltfläche aktiv ist, muss die Filter-Checkbox „No signal“ gesetzt sein.                                                                                         |
+| Reset database                             | beide     | Löscht die Datenbank des aktuellen Modus. Damit lässt sich ein vollständiger neuer Suchlauf erzwingen. Favoriten und Notizen bleiben erhalten. *Hinweis: Das erneute Durchsuchen vieler Dateien dauert eine Weile.*                              |
+| Service list: current only                 | beide     | Filtert die **Dienstliste** im Hauptfenster, sodass nur das aktuell gewählte Ensemble angezeigt wird (wie der Kanal-Chip in der Dienstliste).                                                                                                     |
+| Auto scan                                  | beide     | Durchsucht alle aktuell in der Liste sichtbaren Einträge. Während des Suchlaufs zeigt die Schaltfläche den Fortschritt („Stop scan 42%“) und beendet den Suchlauf beim Anklicken. Nach dem Suchlauf werden der zuvor gespielte Kanal bzw. die Datei und der Dienst wieder ausgewählt. Einzelne Zeilen können auch durch direktes Anklicken durchsucht werden. |
+| Ziel-Schaltfläche                          | beide     | Scrollt die Liste so, dass der aktuelle Eintrag in der Mitte angezeigt wird.                                                                                                                                                                      |
+| Filter entries                             | beide     | Zeigt nur die Einträge, die den eingegebenen Text in einer beliebigen Spalte enthalten (einschließlich der vollständigen Notiz), ohne Beachtung der Groß-/Kleinschreibung.                                                                        |
+| Note                                       | beide     | Eine persönliche Notiz zum aktuellen Eintrag (max. 128 Zeichen), wird automatisch gespeichert. Die Liste zeigt die ersten Zeichen der Notiz.                                                                                                       |
+| Remove 'No signals'                        | nur Datei | Entfernt Einträge, bei denen kein gültiges DAB-Signal gefunden wurde. Damit die Schaltfläche aktiv ist, muss der Filter-Chip „No signal“ aktiv sein.                                                                                              |
 | Folder with files to add                   | nur Datei | Legt den Ordnerpfad fest, dessen Dateien der Datenbank hinzugefügt werden.                                                                                                                                                                        |
-| Add files in folder to list                | nur Datei | Fügt alle Dateien des gewählten Ordners der Datenbank hinzu. Auch Nicht-Sample-Dateien werden angenommen und beim Suchlauf als ungültig markiert. Mindestens 4 MB pro Datei; höchstens 10 000 Dateien, um das System nicht auszubremsen.            |
-| Minimum file size (MB)                     | nur Datei | Dateien unterhalb dieser Größe werden beim Hinzufügen zur Datenbank übersprungen.                                                                                                                                                                 |
-| Add a single file and play                 | nur Datei | Fügt eine einzelne Aufnahme der Datenbank hinzu und startet sofort die Wiedergabe. Ersetzt die frühere Schaltfläche „Eject“. Ist die Datei bereits in der Datenbank, wird sie ausgewählt und abgespielt. Die Mindestgröße gilt hier nicht (nur das feste Minimum von 4 MB). |
+| Add files in folder to list                | nur Datei | Fügt alle Dateien des gewählten Ordners der Datenbank hinzu. Auch Nicht-Sample-Dateien werden angenommen und beim Suchlauf als ungültig markiert. Höchstens 10 000 Dateien, um das System nicht auszubremsen.                                   |
+| Minimum file size (Sample / ETI, MB)       | nur Datei | Sample-Dateien und ETI-Dateien unterhalb dieser Schwellwerte (Standard 100 MB bzw. 10 MB) werden beim Hinzufügen zur Datenbank übersprungen. Das feste Minimum liegt bei 4 MB.                                                                   |
+| Add a single file and play                 | nur Datei | Fügt eine einzelne Aufnahme der Datenbank hinzu und startet sofort die Wiedergabe. Ist die Datei bereits in der Datenbank, wird sie ausgewählt und abgespielt. Die Mindestgrößen gelten hier nicht (nur das feste Minimum von 4 MB).            |
+
+Dateien und Ordner können auch auf die Liste gezogen werden, siehe [Drag and Drop](#drag-and-drop).
+
+### Favoriten und Notizen
+
+Klicken Sie auf den Stern in der Spalte **Fav**, um ein Ensemble (oder eine Datei) als Favorit zu markieren. Zusammen mit der Notiz bleibt der Favoritenstatus erhalten,
+wenn die Datenbank zurückgesetzt oder der Eintrag erneut durchsucht wird. Durch Klick auf einen Spaltenkopf wird die Liste sortiert (die Sortierrichtung wird mit einem Pfeil im Spaltenkopf angezeigt).
 
 ### Farbcodierung in der Tabelle
 
@@ -304,16 +421,17 @@ Die Tabelle verwendet Hintergrundfarben für einen schnellen Statusüberblick:
 | Gräulich | Erfolgreich durchsuchter Eintrag          |
 | Rötlich  | Kein Signal erkannt (fehlgeschlagen)      |
 
-### Filter-Checkboxen
+### Filter-Chips
 
-Drei Filter-Checkboxen steuern, welche Einträge in der Tabelle sichtbar sind.
+Drei Filter-Chips steuern, welche Einträge in der Tabelle sichtbar sind. Jeder Chip zeigt die Anzahl seiner Einträge.
 Ihr Zustand kann sich automatisch ändern, wenn eine bestimmte Suchlaufsituation eintritt.
+Die Beschriftung „Shown: x / total“ zeigt, wie viele Einträge bei Anwendung aller Filter sichtbar sind.
 
-| Checkbox    | Zeigt                                                 |
-|-------------|-------------------------------------------------------|
-| Not scanned | Einträge, die noch nicht durchsucht wurden            |
-| Scanned     | Einträge, für die bereits Suchlaufdaten vorliegen     |
-| No signal   | Einträge, bei denen kein gültiges DAB-Signal gefunden wurde |
+| Chip      | Zeigt                                                       |
+|-----------|-------------------------------------------------------------|
+| New       | Einträge, die noch nicht durchsucht wurden                  |
+| Valid     | Einträge mit einem gültigen DAB-Signal                      |
+| No signal | Einträge, bei denen kein gültiges DAB-Signal gefunden wurde |
 
 ### Gespeicherte Daten pro Ensemble
 
@@ -333,44 +451,52 @@ Die SQLite-Datenbank speichert für jeden Eintrag die folgenden Informationen (d
 | Last SId             | Zuletzt gespielte Service-ID – dient dazu, nach einem Ensemblewechsel denselben Dienst fortzusetzen |
 | Datum                | Das im DAB-Signal kodierte Datum (UTC)                                                           |
 | Suchlaufstufe        | Höchste erreichte Suchlaufstufe (wird in der Liste nicht als Spalte angezeigt)                   |
+| Favorit / Notiz      | Favoritenstatus und persönliche Notiz (bleiben beim Zurücksetzen der Datenbank und bei erneuten Suchläufen erhalten) |
 
 ---
 
 ## Dienstliste
 
-Die Dienstauswahl auf der linken Seite des Hauptfensters wird als SQLite-Datenbank im
+Die Dienstliste auf der linken Seite des Hauptfensters wird in der SQLite-Datenbank `dabstar07.db` im
 Ordner `~/.config/dabstar` gespeichert.
 
 ![](./res/for_readme/service-selector.png)
 
-Der aktuell gewählte Dienst wird mit hellblauem Hintergrund und fettem gelbem Text dargestellt.
-In den dunkelblau gefärbten Einträgen finden Sie weitere Dienste desselben Kanals.
+Jede Zeile zeigt das Senderlogo (über SPI empfangen, sonst einen farbigen Platzhalter mit den Initialen), den Dienstnamen und,
+bei Diensten des aktuellen Kanals, die gerade laufende Sendung aus dem EPG. Weitere Spalten sind der Kanal
+(im Dateimodus die FId der Datei) und der Favoritenstern.
+
+Der aktuell gewählte Dienst ist hervorgehoben. In den dunkelblau gefärbten Einträgen finden Sie weitere Dienste desselben Kanals.
 Beim Anklicken solcher Dienste ist die Umschaltzeit recht kurz.
 
 Die Dienste mit grauem Hintergrund stammen von einem anderen Kanal.
 Wählt man einen davon, dauert es etwas länger (ca. 3 Sekunden), bis Audio zu hören ist.
 
+### Filter-Chips und Filtertext
+
+Oberhalb der Liste können Sie die angezeigten Dienste einschränken:
+
+| Element         | Funktion                                                                                                         |
+|-----------------|------------------------------------------------------------------------------------------------------------------|
+| All *N*         | Zeigt alle Dienste                                                                                               |
+| ★ *N*           | Zeigt nur die Favoriten                                                                                          |
+| Kanal-Chip      | Zeigt nur die Dienste des aktuellen Kanals (wie „Service list: current only“ in der [Ensemble-Liste](#ensemble-liste)) |
+| Filter services | Zeigt nur Dienste, deren Name den eingegebenen Text enthält (ohne Beachtung der Groß-/Kleinschreibung)          |
+
 ### Favoriten
 
-Sie können einen gerade laufenden Dienst durch Klick auf ![](./res/for_readme/favorite-button.png) als Favoriten markieren.
-Ein erneuter Klick auf dieselbe Schaltfläche hebt die Favoritenmarkierung wieder auf.
-Auf der linken Seite der Dienstliste sehen Sie, ob ein Dienst als Favorit markiert ist.
-Die Favoriten werden getrennt von der Dienstliste gespeichert, sodass ein erneuter Suchlauf sie nicht löscht.
+Klicken Sie auf den Stern am Ende einer Zeile, um den Favoritenstatus dieses Dienstes umzuschalten (der Dienst wird dadurch nicht ausgewählt).
+Die Favoriten werden getrennt mit der Dienstliste gespeichert, sodass ein erneuter Suchlauf sie nicht löscht.
 
 ### Sortierung
 
-Durch Klick auf einen Spaltenkopf können Sie die Sortierung ändern. Bei Auswahl der Spalte „Fav“ stehen
+Durch Klick auf einen Spaltenkopf können Sie die Sortierung ändern (die Richtung wird mit einem Pfeil im Spaltenkopf angezeigt). Bei Auswahl der Spalte „Fav“ stehen
 die Favoriten immer oben, während die Dienstspalte (auf- oder absteigend) sortiert wird.
-
-### Kanal-Schaltflächen
-
-Mit den Auf/Ab-Schaltflächen ![](./res/for_readme/updown-buttons.png) können Sie in der Liste einen Dienst nach oben oder unten weiterschalten (am Listenende geht es am anderen Ende weiter).
-Ändern Sie die Sortierung der Liste, wenn Sie hauptsächlich innerhalb der Favoriten oder innerhalb desselben Kanals weiterschalten möchten.
 
 ### Ziel-Schaltfläche
 
-Wenn Sie den aktuell gewählten Dienst in der Liste „aus den Augen verloren“ haben, klicken Sie auf diese Schaltfläche ![](./res/for_readme/target-button.png).
-Der aktuelle Dienst wird dann (wenn möglich) in der Mitte der Liste angezeigt.
+Wenn Sie den aktuell gewählten Dienst in der Liste „aus den Augen verloren“ haben, klicken Sie auf die Ziel-Schaltfläche <img src="res/icons/target.svg" width="20"/> rechts neben dem Filtertext.
+Der aktuelle Dienst wird dann (wenn möglich) in der Mitte der Liste angezeigt. Die Ensemble-Liste hat dieselbe Schaltfläche.
 
 ### Aktion am Dateiende (Stop / Loop / ANS)
 
@@ -393,8 +519,7 @@ Klicken Sie auf **SDR**, um das Gerätefenster zu öffnen (es unterscheidet sich
 Die beste Rückmeldung zur Signalqualität liefert der **Spectrum Scope**, den Sie mit **SIG** öffnen.
 Die Details dort ausführlich zu erklären, würde hier zu weit führen. Weitere Hilfe bieten die dortigen Tooltips.
 
-Auch die Uhr oberhalb der Dienstliste kann als Indikator dienen. Die Uhrzeit wird nur angezeigt (und der Hintergrund leuchtet auf), wenn die DAB-Zeitinformation
-empfangen werden kann.
+Auch die Uhr in der Kopfzeile kann als Indikator dienen. Die Uhrzeit wird nur angezeigt, wenn die DAB-Zeitinformation empfangen werden kann.
 
 
 ## EPG (Elektronischer Programmführer)
@@ -404,21 +529,46 @@ In den aktuellen ETSI-Standards heißt der EPG SPI (Service and Programme Inform
 DABstar verwendet in seiner Oberfläche den geläufigeren Begriff „EPG“.
 DABstar empfängt ihn **im Hintergrund**, unabhängig vom gewählten Audiodienst. Der EPG-Dienst selbst muss also nicht ausgewählt werden.
 
-- Ein- oder ausgeschaltet wird dies mit „Receive EPG in background“ im Konfigurationsfenster (eine Änderung wird mit der nächsten Kanalwahl wirksam).
-  Während eines Suchlaufs wird kein EPG empfangen.
-- Die Schaltfläche **EPG** im Hauptfenster wird aktiv, sobald EPG-Daten des Ensembles verfügbar sind. Sie flackert, während EPG-Daten empfangen werden.
+Dies ist immer aktiv (während eines Suchlaufs wird kein EPG empfangen). Die SPI wird aus Datendiensten und auch aus dem X-PAD von Audiodiensten empfangen.
+
+- Die Anzeigen **EPG**, **SI** und **LOGO** in der Kopfzeile flackern, während Programminformationen, Dienstinformationen oder Senderlogos empfangen werden.
+- Die Schaltfläche **EPG** im Hauptfenster wird aktiv, sobald Programmdaten des Ensembles verfügbar sind. Ihr Tooltip zeigt den Zeitraum der empfangenen Sendungen.
+  Liegen nur veraltete Programmdaten vor (z. B. bei einer alten Aufnahme), ist die Schaltfläche rot, und das EPG-Fenster zeigt sie mit einem Hinweis an.
 - Klicken Sie auf **EPG**, um das EPG-Fenster zu öffnen (oder zu schließen):
 
 | Bereich        | Beschreibung                                                                                                                        |
 |----------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| Dienstliste    | Die Dienste mit Programmdaten (mit Logos, sofern übertragen). Der gerade gespielte Dienst ist vorausgewählt. Ein Doppelklick auf einen Dienst wählt ihn aus (und spielt ihn ab). |
-| Tages-Tabs     | Wahl des Tages der angezeigten Sendungen.                                                                                           |
-| Sendungsliste  | Start-/Endzeit, Dauer und Titel jeder Sendung. Die gerade laufende Sendung ist hervorgehoben, vergangene Sendungen sind abgeblendet. |
+| Dienstliste    | Die Dienste mit Programmdaten (mit Logos, sofern übertragen, sonst ein Platzhalter mit den Initialen). Der gerade gespielte Dienst ist vorausgewählt. Ein Doppelklick auf einen Dienst wählt ihn aus (und spielt ihn ab). |
+| Tages-Tabs     | Wahl des Tages der angezeigten Sendungen („Today“ und „Tomorrow“ beziehen sich auf das Systemdatum).                               |
+| Sendungsliste  | Startzeit, Dauer und Titel jeder Sendung. Die gerade laufende Sendung ist hervorgehoben, vergangene Sendungen sind abgeblendet.     |
 | Details        | Zeiten, Kurz- und Langbeschreibung der gewählten Sendung.                                                                           |
+
+Die gerade laufende Sendung eines Dienstes wird auch in der [Karte „Läuft gerade“](#karte-läuft-gerade) und in der Dienstliste angezeigt.
 
 Die Zeiten werden in der Ortszeit des Ensembles angezeigt (da die Sendungen in dieser Zeit angekündigt werden) bzw. in UTC, wenn „Use UTC time“ gewählt ist.
 
-Optional können die empfangenen EPG-Objekte im Ordner `EPG/` unterhalb des Basispfads für Slides/EPG gespeichert werden (siehe Konfigurationsfenster).
+Die empfangenen EPG-Daten werden zwischengespeichert, sodass der zuletzt bekannte EPG eines Ensembles (oder einer abgespielten Datei) bei erneuter Auswahl sofort angezeigt wird,
+auch nach einem Neustart. Zwischengespeicherte Daten, die 14 Tage lang nicht erneut empfangen wurden, werden gelöscht.
+Der Cache liegt in `~/.cache/dabstar/epg_cache/` (Senderlogos in `~/.cache/dabstar/station_logos/`).
+
+Optional kann der EPG jedes Ensembles als [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd)-Datei im Ordner `XMLTV/`
+unterhalb des [Basispfads für SLS/MOT/EPG](#speichern-von-slides-mot-objekten-und-epg) gespeichert werden (siehe „Save EPG as XMLTV file per ensemble“ im Konfigurationsfenster), z. B. zur Verwendung in Kodi oder Tvheadend.
+Der Dateiname enthält den Ensemblenamen und ECC/EId des Ensembles (z. B. `DR-Deutschland_e0_10bc.xml`) bzw. die FId einer abgespielten Datei.
+Die Datei wird aktualisiert, wenn neue EPG-Daten empfangen werden.
+
+## Speichern von Slides, MOT-Objekten und EPG
+
+Die Dateien werden unterhalb des in der Konfiguration eingestellten Basispfads gespeichert („Base path for SLS/MOT/EPG“, Standard `~/DABstar7/`).
+Alle Optionen sind standardmäßig ausgeschaltet:
+
+| Option                                           | Beschreibung                                                                                                                      |
+|--------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| Save slides (SLS)                                | Jeder empfangene Slide wird einmal in `SLS/by_ensemble_service/<ensemble>/<service>/` gespeichert. Der Dateiname enthält Ensemble, Dienst und einen Hash über den Inhalt, sodass wiederholte Slides nicht erneut gespeichert werden |
+| Additionally link slides in SLS/flat_hardlinked/ | Alle Slides aller Ensembles und Dienste werden zusätzlich in dem einzelnen Ordner `SLS/flat_hardlinked/` abgelegt. Es handelt sich um Hardlinks, die Bilddaten liegen also nur einmal auf dem Datenträger, und das Löschen einer Datei in einem Ordner lässt sie im anderen bestehen. Auf Dateisystemen ohne Hardlinks (z. B. FAT32, exFAT) werden Kopien angelegt. Beim Einschalten dieser Option bietet DABstar an, die fehlenden Einträge für bereits gespeicherte Slides anzulegen |
+| Save other MOT objects (no slides)               | Andere MOT-Objekte (z. B. Text- oder Transportobjekte) werden in `MOT/` gespeichert. Der Dateiname enthält Ensemble und Dienst, die Dateiendung wird anhand des Inhalts erkannt |
+| Save EPG as XMLTV file per ensemble              | Siehe [EPG](#epg-elektronischer-programmführer), die Dateien werden in `XMLTV/` gespeichert                                       |
+
+Die Schaltfläche **SLS** im Hauptfenster öffnet den Slide-Ordner: den Ordner des gerade angezeigten Slides (mit ausgewähltem Slide) oder den Basisordner `SLS/`.
 
 ## ETI-Dateiwiedergabe
 
@@ -426,8 +576,16 @@ Neben IQ-Sample-Dateien lassen sich auch aufgezeichnete ETI(NI)-Dateien (z. B. m
 Der Dateityp wird anhand des Dateiinhalts erkannt.
 
 Da eine ETI-Datei die bereits dekodierten Daten des Ensembles enthält (keine IQ-Samples), sind die Fenster, die IQ-Samples benötigen,
-in diesem Modus nicht verfügbar: Spectrum Scope (**SIG**), **CIR**, **TII**, die Karte (**MAP**) und die SNR/MER-Balkenanzeige. Auch die Dump-Schaltflächen ETI und RAW sind deaktiviert.
+in diesem Modus nicht verfügbar: Spectrum Scope (**SIG**), **CIR**, **TII**, die Karte (**MAP**) und die SNR/MER-Balkenanzeige (der Umschalter **A/Q** ist deaktiviert). Auch die Dump-Schaltflächen ETI und RAW sind deaktiviert.
 Bereits geöffnete Fenster dieser Art werden während der Wiedergabe einer ETI-Datei ausgeblendet und danach wieder angezeigt.
+
+In der [Ensemble-Liste](#ensemble-liste) haben ETI-Dateien eine eigene Mindestdateigröße (Standard 10 MB).
+
+## Drag and Drop
+
+Dateien und Ordner können aus einem Dateimanager auf das Hauptfenster oder die [Ensemble-Liste](#ensemble-liste) gezogen werden.
+DABstar wechselt bei Bedarf in den Dateimodus, fügt die Dateien der Ensemble-Liste hinzu (abgelegte Ordner werden nach Dateien durchsucht)
+und spielt die erste gültige Datei ab. Während eines Suchlaufs werden abgelegte Dateien ignoriert.
 
 ## Kohärente Demodulation
 
@@ -445,15 +603,62 @@ Solange die Kanalschätzung noch nicht bereit ist, wird „Differential, Optimal
 Die kohärente Demodulation wurde von [welle.io](https://github.com/AlbrechtL/welle.io) übernommen.
 Vielen Dank an die Entwickler von welle.io für diese großartige Arbeit!
 
+## Iterative Viterbi- und Reed-Solomon-Dekodierung (DAB+)
+
+DAB+-Audio ist durch einen Faltungscode (Viterbi-Dekodierung) und zusätzlich durch einen Reed-Solomon-Code (RS) über jeden Superframe geschützt.
+Können einige RS-Codewörter eines Superframes nicht korrigiert werden, dekodiert DABstar den Superframe erneut mit dem Viterbi-Decoder,
+diesmal mit den Bytes der korrekt dekodierten Codewörter als bekannten Bits. Das verbessert die Dekodierung der verbleibenden Codewörter.
+Es werden bis zu 3 Durchläufe gemacht. Dies geschieht automatisch, es gibt keine Einstellung dafür.
+
+Die Anzeige **RS / IT** in der [unteren Zeile](#messinstrumente) zeigt den Gewinn: **RS** ist die Rate nicht korrigierbarer Codewörter nach der ersten Dekodierung,
+**IT** die Rate nach der iterativen Dekodierung.
+
+Die iterative Dekodierung wurde von [welle.io](https://github.com/AlbrechtL/welle.io) übernommen, vielen Dank!
+
+## Automatische Lautstärkeanpassung
+
+Verschiedene Dienste (und Sendungen) werden oft mit recht unterschiedlicher Lautheit ausgestrahlt. Die automatische Lautstärkeanpassung passt die Lautstärke so an,
+dass die Lautheit nahe einem Zielwert bleibt. Eingeschaltet wird sie mit „Automatic volume leveling“ im Konfigurationsfenster oder mit der Schaltfläche **L**
+im Hauptfenster.
+
+- Die Kurzzeit-Lautheit (EBU R128 / ITU-R BS.1770) wird gemessen, und die Verstärkung wird langsam an die Ziel-Lautheit angepasst.
+- Leiser regeln geht schneller als lauter regeln, und nach einem Dienstwechsel passt sich die Verstärkung schnell an.
+- Bei Stille und Sprechpausen wird die Verstärkung gehalten, sodass Pausen nicht angehoben werden.
+- Ein Spitzenbegrenzer (Limiter) verhindert das Übersteuern angehobener Audiosignale.
+- Im aktiven Zustand zeigt die Lautheitsanzeige die angewandte Verstärkung in ΔLU (cyan), und die Pegelanzeige zeigt das angepasste Audiosignal.
+
+| Einstellung       | Standard | Bereich      | Beschreibung                                         |
+|-------------------|----------|--------------|------------------------------------------------------|
+| Target loudness   | −14 LUFS | −30 … −10    | Die Lautheit, auf die das Audiosignal angepasst wird |
+| Max. boost        | 10 dB    | 0 … 20       | Maximale Verstärkung für leises Audio                |
+| Max. attenuation  | 15 dB    | 0 … 30       | Maximale Absenkung für lautes Audio                  |
+| Reaction time     | 5 s      | 1 … 30       | Wie schnell die Verstärkung Lautheitsänderungen folgt |
+
 ## Konfigurations- und Datendateien
 
 DABstar speichert seine Konfiguration und Datenbanken im Verzeichnis `~/.config/dabstar`:
 
 - `settings03.ini`: Programmkonfiguration, Fensterlayouts, SDR-Einstellungen, Koordinaten und Farbschemata.
-- `dabstar07.db`: SQLite-Datenbank mit der Ensemble-Liste (Kanal- und Dateisuchlauf-Einträge), den durchsuchten Diensten und den Favoriten.
-  Die früheren Dateien `servicelist04.db` und `ensemblelist04.db` werden nicht mehr verwendet und können gelöscht werden.
+- `dabstar07.db`: SQLite-Datenbank mit der Ensemble-Liste (Kanal- und Dateisuchlauf-Einträge, Notizen), den durchsuchten Diensten und den Favoriten.
+  Die früheren Dateien `servicelist04.db` und `ensemblelist04.db` werden nicht übernommen und können gelöscht werden.
 - `fftwf_wisdom.txt`: FFTW-Wisdom-Datei. Sie speichert die Ergebnisse der FFT-Planung (FFTW_MEASURE), sodass das (langsame) Ausmessen nur einmal erfolgt.
   Daher dauert der allererste Start von DABstar (oder der erste Start nach einem FFTW-Update) etwas länger.
+
+Daten, die erneut geholt werden können, liegen im Cache-Verzeichnis `~/.cache/dabstar`:
+
+- `station_logos/`: empfangene Senderlogos
+- `epg_cache/`: empfangene EPG-Daten pro Ensemble und pro abgespielter Datei (siehe [EPG](#epg-elektronischer-programmführer))
+- `map_tiles/`: von OpenStreetMap geladene Kartenkacheln
+
+Dieser Ordner kann mit dem Dialog [Set to Defaults](#set-to-defaults) gelöscht werden.
+
+Gespeicherte Slides, MOT-Objekte und XMLTV-Dateien liegen unterhalb des Basispfads (Standard `~/DABstar7/`), siehe [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg).
+
+Diagnosemeldungen werden über Qt-Logging-Kategorien ausgegeben (z. B. `DabRadio`, `Mp4Processor`, `PadHandler`, `EpgMot`, `TiiManager`).
+Weitere Details lassen sich mit der üblichen Qt-Umgebungsvariable einschalten, z. B.
+```bash
+QT_LOGGING_RULES="Mp4Processor.debug=true" ./dabstar
+```
 
 ## Installation unter Linux aus dem aktuellen Mainline-Stand
 
@@ -638,20 +843,14 @@ sudo make install
 sudo ldconfig
 ```
 
+
 ## Lizenzen
 
-Die Rechte an Qt-DAB, AbracaDABra, welle.io, Qt, FFTW, VOLK, FDK-AAC, libfaad und libsndfile werden dankbar anerkannt.
+Die Rechte an Qt-DAB, AbracaDABra, welle.io (kohärente Demodulation, iterative Viterbi-/Reed-Solomon-Dekodierung), Qt, FFTW, VOLK, FDK-AAC, libfaad und libsndfile werden dankbar anerkannt.
 
 Die Rechte der Entwickler der RTLSDR-Bibliothek, der SDRplay-Bibliotheken, der AIRspy-Bibliothek und weiterer werden dankbar anerkannt.
 
 Die Rechte von old-dab und weiteren Mitwirkenden werden dankbar anerkannt.
-
-Die verwendeten Icons stammen von [FlatIcon](https://www.flaticon.com/). Die Arbeit der Icon-Autoren wird dankbar anerkannt:
-
-| Icon-Set                                                   | Autor         |
-|------------------------------------------------------------|---------------|
-| [Target icons](https://www.flaticon.com/free-icons/target) | Pixel perfect |
-| [Folder icons](https://www.flaticon.com/free-icons/folder) | gariebaldy    |
 
 ### OpenStreetMap
 
