@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>779</width>
-    <height>626</height>
+    <height>697</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -93,11 +93,11 @@
         </property>
         <item>
          <widget class="ElidedLabel" name="lblEnsName">
-          <property name="text">
-           <string>ensemble</string>
-          </property>
           <property name="toolTip">
            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Name of the received ensemble&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+          <property name="text">
+           <string>ensemble</string>
           </property>
          </widget>
         </item>
@@ -502,14 +502,14 @@
               </item>
               <item>
                <widget class="QLabel" name="lblProgType">
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Programme type (PTy) of the current service&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
                 <property name="styleSheet">
                  <string notr="true">QLabel { color: #8ec5ff; border: 1px solid #4c6f96; border-radius: 8px; padding: 0px 6px; }</string>
                 </property>
                 <property name="text">
                  <string/>
-                </property>
-                <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Programme type (PTy) of the current service&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                </widget>
               </item>
@@ -536,16 +536,6 @@
              </layout>
             </item>
             <item>
-             <widget class="MarqueeLabel" name="lblDlPlus" native="true">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic Label Plus (DL+)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Information taken from the dynamic label: artist and title of the current song or the current programme, followed by further information like homepage, phone numbers, e-mail addresses, news or traffic. Long texts scroll automatically.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="styleSheet">
-               <string notr="true">#lblDlPlus { color: #a8d8ff; }</string>
-              </property>
-             </widget>
-            </item>
-            <item>
              <layout class="QHBoxLayout" name="layoutEpgNow">
               <property name="spacing">
                <number>6</number>
@@ -568,14 +558,14 @@
               </item>
               <item>
                <widget class="QLabel" name="lblEpgRemaining">
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Remaining time of the current programme&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Taken from the EPG (Electronic Programme Guide).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
                 <property name="styleSheet">
                  <string notr="true">QLabel { color: #8a909a; }</string>
                 </property>
                 <property name="text">
                  <string/>
-                </property>
-                <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Remaining time of the current programme&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Taken from the EPG (Electronic Programme Guide).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                </widget>
               </item>
@@ -589,6 +579,9 @@
                 <height>4</height>
                </size>
               </property>
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Elapsed time of the current programme&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Taken from the EPG (Electronic Programme Guide).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
               <property name="styleSheet">
                <string notr="true">QProgressBar { background-color: #3a3f48; border: none; border-radius: 2px; } QProgressBar::chunk { background-color: #B89028; border-radius: 2px; }</string>
               </property>
@@ -600,9 +593,6 @@
               </property>
               <property name="textVisible">
                <bool>false</bool>
-              </property>
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Elapsed time of the current programme&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Taken from the EPG (Electronic Programme Guide).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
              </widget>
             </item>
@@ -670,6 +660,9 @@
                <height>4</height>
               </size>
              </property>
+             <property name="toolTip">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reception progress of the next slide&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The slides are transmitted in segments via MOT (Multimedia Object Transfer). The bar disappears a few seconds after the reception has stopped.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
              <property name="minimum">
               <number>0</number>
              </property>
@@ -681,9 +674,6 @@
              </property>
              <property name="textVisible">
               <bool>false</bool>
-             </property>
-             <property name="toolTip">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reception progress of the next slide&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The slides are transmitted in segments via MOT (Multimedia Object Transfer). The bar disappears a few seconds after the reception has stopped.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
             </widget>
            </item>
@@ -1259,13 +1249,13 @@
          <property name="minimumSize">
           <size>
            <width>0</width>
-           <height>85</height>
+           <height>62</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
            <width>16777215</width>
-           <height>80</height>
+           <height>62</height>
           </size>
          </property>
          <property name="font">
@@ -1290,6 +1280,21 @@
          </property>
          <property name="wordWrap">
           <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="MarqueeLabel" name="lblDlPlus" native="true">
+         <property name="font">
+          <font>
+           <pointsize>11</pointsize>
+          </font>
+         </property>
+         <property name="toolTip">
+          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic Label Plus (DL+)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Information taken from the dynamic label: artist and title of the current song or the current programme, followed by further information like homepage, phone numbers, e-mail addresses, news or traffic. Long texts scroll automatically.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">#lblDlPlus { color: #a8d8ff; }</string>
          </property>
         </widget>
        </item>
@@ -1345,7 +1350,7 @@
        <number>4</number>
       </property>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,0,0,3,0">
+       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,0,0,3,0,0">
         <property name="spacing">
          <number>6</number>
         </property>

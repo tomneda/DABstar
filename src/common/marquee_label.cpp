@@ -37,6 +37,12 @@ void MarqueeLabel::set_text(const QString& iText)
   _restart();
 }
 
+void MarqueeLabel::set_alignment(const Qt::Alignment iAlignment)
+{
+  mAlignment = iAlignment & Qt::AlignHorizontal_Mask;
+  update();
+}
+
 void MarqueeLabel::step(const i32 iMs)
 {
   switch (mState)
@@ -93,9 +99,15 @@ void MarqueeLabel::paintEvent(QPaintEvent* const /*ipEvent*/)
   const QRect rect = contentsRect();
   painter.setClipRect(rect);
   painter.setPen(palette().color(foregroundRole()));
+
+  if (mMaxOffset <= 0)
+  {
+    painter.drawText(rect, (i32)(mAlignment | Qt::AlignVCenter | Qt::TextSingleLine), mText); // text fits
+    return;
+  }
+
   const i32 x = rect.left() - (i32)std::lround(mOffset);
-  painter.drawText(QRect(x, rect.top(), std::max(rect.width(), rect.width() + mMaxOffset), rect.height()),
-                   Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, mText);
+  painter.drawText(QRect(x, rect.top(), rect.width() + mMaxOffset, rect.height()), Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, mText);
 }
 
 void MarqueeLabel::resizeEvent(QResizeEvent* const ipEvent)

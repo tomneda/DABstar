@@ -126,7 +126,7 @@ private:
 
 signals:
   void signal_show_label(const QString&);
-  void signal_show_dl_plus(const QString& oText); // an empty text hides the DL Plus display
+  void signal_show_dl_plus(const QString& oText); // an empty text clears the DL Plus display
   void signal_show_mot_handling();  // triggers MOT indicator to "green" for a while
   void signal_xpad_data_group(EXPadDataGroupApp oApp, const QByteArray& oDataGroup);
 };

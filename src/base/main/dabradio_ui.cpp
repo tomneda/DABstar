@@ -430,13 +430,13 @@ void DabRadio::_initialize_dynamic_label() const
   ui->lblDynLabel->setTextFormat(Qt::RichText);
   ui->lblDynLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
   ui->lblDynLabel->setOpenExternalLinks(true);
+  ui->lblDlPlus->set_alignment(Qt::AlignHCenter);
   _clear_dl_plus();
 }
 
 void DabRadio::_clear_dl_plus() const
 {
   ui->lblDlPlus->set_text("");
-  ui->lblDlPlus->setVisible(false);
 }
 
 void DabRadio::_initialize_device_selector(SChannelDescriptor& ioChannelDesc) const
@@ -1265,7 +1265,7 @@ void DabRadio::slot_show_label(const QString& iLabel)
           iLabel.toUtf8().data());
 }
 
-// called from the PAD handler, an empty text hides the DL Plus display
+// called from the PAD handler, an empty text clears the DL Plus line (its space is kept to avoid layout jumps)
 void DabRadio::slot_show_dl_plus(const QString& iText)
 {
   if (!mIsChannelRunning.load())
@@ -1274,7 +1274,6 @@ void DabRadio::slot_show_dl_plus(const QString& iText)
   }
 
   ui->lblDlPlus->set_text(iText);
-  ui->lblDlPlus->setVisible(!iText.isEmpty());
 }
 
 void DabRadio::slot_set_stereo(const bool iStereo)

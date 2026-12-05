@@ -20,7 +20,7 @@
 
 // MarqueeLabel is a single-line text display. A text which does not fit into the widget scrolls slowly to the left
 // until its end is visible, pauses, scrolls back to the start, pauses, and so on ("ping-pong" running text).
-// A text which fits is shown static and left aligned.
+// A text which fits is shown static with the set horizontal alignment (default: left).
 class MarqueeLabel : public QWidget
 {
   Q_OBJECT
@@ -31,6 +31,9 @@ public:
 
   void set_text(const QString& iText);
   [[nodiscard]] const QString& get_text() const { return mText; }
+
+  // horizontal alignment of a text which fits into the widget, a scrolling text always starts left aligned
+  void set_alignment(Qt::Alignment iAlignment);
 
   [[nodiscard]] bool is_scrolling() const { return mTimer.isActive(); }
   [[nodiscard]] f32 get_offset() const { return mOffset; }
@@ -63,6 +66,7 @@ private:
   static constexpr f32 cBackSpeedPxPerS = 200.0f;
 
   QString mText;
+  Qt::Alignment mAlignment = Qt::AlignLeft;
   QTimer mTimer;
   EState mState = EState::PauseStart;
   i32 mPauseLeftMs = cPauseMs;
