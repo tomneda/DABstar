@@ -179,6 +179,7 @@ HEADERS += \
     src/common/device_selector_if.h \
     src/common/device_notifier_if.h \
     src/common/elided_label.h \
+    src/common/marquee_label.h \
     src/common/eti_source_if.h \
     src/common/fir_filters.h \
     src/common/glob_data_types.h \
@@ -218,6 +219,7 @@ HEADERS += \
     src/base/backend/audio/mp2processor.h \
     src/base/backend/audio/mp4processor.h \
     src/base/backend/data/data_processor.h \
+    src/base/backend/data/dl_plus.h \
     src/base/backend/data/packet_assembler.h \
     src/base/backend/data/ip_datahandler.h \
     src/base/backend/data/journaline_datahandler.h \
@@ -346,6 +348,7 @@ HEADERS += \
 # --- src/common ---
 SOURCES += \
     src/common/elided_label.cpp \
+    src/common/marquee_label.cpp \
     src/common/fir_filters.cpp \
     src/common/openfiledialog.cpp \
     src/common/path_elider.cpp \
@@ -373,6 +376,7 @@ SOURCES += \
     src/base/backend/audio/mp2processor.cpp \
     src/base/backend/audio/mp4processor.cpp \
     src/base/backend/data/data_processor.cpp \
+    src/base/backend/data/dl_plus.cpp \
     src/base/backend/data/packet_assembler.cpp \
     src/base/backend/data/ip_datahandler.cpp \
     src/base/backend/data/journaline_datahandler.cpp \
