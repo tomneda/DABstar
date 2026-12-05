@@ -423,6 +423,7 @@ private:
   void _show_file_player_bar(bool iShow);
   void _initialize_status_info();
   void _initialize_dynamic_label() const;
+  void _clear_dl_plus() const;
   void _initialize_audio_output();
   void _initialize_epg_mot_handler();
   void _initialize_tii_manager();
@@ -442,6 +443,7 @@ public slots:
   // Ensemble and Service Information
   void slot_name_of_ensemble(i32 iEId, const QString& iEnsName, const QString& iEnsNameShort);
   void slot_show_label(const QString& iLabel);
+  void slot_show_dl_plus(const QString& iText);
   void slot_change_in_configuration();
   void slot_handle_fib_content_selector(u32 iSId);
   void slot_load_table();

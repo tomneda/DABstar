@@ -100,3 +100,13 @@ target_include_directories(epg_manager_test PRIVATE ${PROJECT_SOURCE_DIR}/src/ba
 target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets)
 add_test(NAME epg_manager_test COMMAND epg_manager_test)
 set_tests_properties(epg_manager_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(dl_plus_test dl_plus_test.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/dl_plus.cpp)
+target_include_directories(dl_plus_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(dl_plus_test PRIVATE Qt6::Core)
+add_test(NAME dl_plus_test COMMAND dl_plus_test)
+
+add_executable(marquee_label_test marquee_label_test.cpp ${PROJECT_SOURCE_DIR}/src/common/marquee_label.cpp)
+target_include_directories(marquee_label_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(marquee_label_test PRIVATE Qt6::Widgets)
+add_test(NAME marquee_label_test COMMAND marquee_label_test)

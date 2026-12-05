@@ -1,0 +1,131 @@
+#include "dl_plus.h"
+
+#include <QString>
+#include <cstdio>
+#include <vector>
+
+namespace
+{
+bool check(const char* const iName, const bool iCondition)
+{
+  if (iCondition)
+  {
+    return true;
+  }
+  std::fprintf(stderr, "%s failed\n", iName);
+  return false;
+}
+
+// builds a DL Plus data group (without CRC), iTags contains 3 bytes per tag
+std::vector<u8> make_dl_plus(const bool iToggle, const bool iItemToggle, const bool iItemRunning, const std::vector<u8>& iTags)
+{
+  const u8 numTags = (u8)(iTags.size() / 3);
+  std::vector<u8> dg;
+  dg.push_back((u8)((iToggle ? 0x80 : 0x00) | 0x60 | 0x10 | 0x02)); // T, F=1, L=1, C=1, command DL Plus
+  dg.push_back((u8)(iTags.size() & 0x0F)); // field length - 1 = 1 + 3 * numTags - 1
+  dg.push_back((u8)((iItemToggle ? 0x08 : 0x00) | (iItemRunning ? 0x04 : 0x00) | (numTags - 1))); // CId = 0
+  dg.insert(dg.end(), iTags.begin(), iTags.end());
+  return dg;
+}
+}
+
+int main()
+{
+  bool ok = true;
+
+  //                        0         1         2
+  //                        0123456789012345678901234567
+  const QString label = QStringLiteral("Now: Queen - Bohemian Rhapsody");
+  // artist "Queen" at 5 (length 5), title "Bohemian Rhapsody" at 13 (length 17)
+  const std::vector<u8> dgTitleArtist = make_dl_plus(true, false, true, { 1, 13, 16, 4, 5, 4 });
+
+  const auto cmd = parse_dl_plus_command(dgTitleArtist);
+  ok &= check("valid command is parsed", cmd.has_value());
+  if (cmd.has_value())
+  {
+    ok &= check("toggle", cmd->toggle);
+    ok &= check("item toggle", !cmd->itemToggle);
+    ok &= check("item running", cmd->itemRunning);
+    ok &= check("two tags", cmd->tags.size() == 2);
+    ok &= check("tag 0 content", cmd->tags.size() == 2 && cmd->tags[0].contentType == 1 && cmd->tags[0].start == 13 && cmd->tags[0].lengthMarker == 16);
+    ok &= check("artist - title", make_dl_plus_display_text(label, *cmd) == QStringLiteral("Queen – Bohemian Rhapsody"));
+  }
+
+  // rejected commands
+  std::vector<u8> dgBad = dgTitleArtist;
+  dgBad[2] |= 0x10; // CId = 1
+  ok &= check("CId != 0 is rejected", !parse_dl_plus_command(dgBad).has_value());
+  dgBad = dgTitleArtist;
+  dgBad[0] = (u8)((dgBad[0] & 0xF0) | 0x01); // clear display command
+  ok &= check("other command is rejected", !parse_dl_plus_command(dgBad).has_value());
+  dgBad = dgTitleArtist;
+  dgBad[0] &= (u8)~0x10; // no C flag
+  ok &= check("text segment is rejected", !parse_dl_plus_command(dgBad).has_value());
+  dgBad = dgTitleArtist;
+  dgBad.pop_back();
+  ok &= check("too short data group is rejected", !parse_dl_plus_command(dgBad).has_value());
+  dgBad = dgTitleArtist;
+  dgBad[1] = 2; // field length 3 is too short for two tags
+  ok &= check("too short field for tags is rejected", !parse_dl_plus_command(dgBad).has_value());
+
+  // single tags
+  ok &= check("dummy tag is ignored", get_dl_plus_tag_text(label, SDlPlusTag{ 0, 5, 4 }).isEmpty());
+  ok &= check("tag outside label is ignored", get_dl_plus_tag_text(label, SDlPlusTag{ 1, 20, 20 }).isEmpty());
+  ok &= check("tag at label end", get_dl_plus_tag_text(label, SDlPlusTag{ 1, 13, 16 }) == QStringLiteral("Bohemian Rhapsody"));
+  ok &= check("tag text is trimmed", get_dl_plus_tag_text(label, SDlPlusTag{ 4, 4, 6 }) == QStringLiteral("Queen"));
+
+  // title only
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 1, 13, 16 })); c.has_value())
+  {
+    ok &= check("title only", make_dl_plus_display_text(label, *c) == QStringLiteral("Bohemian Rhapsody"));
+  }
+  else
+  {
+    ok &= check("title only parsed", false);
+  }
+
+  // with album
+  const QString labelAlbum = QStringLiteral("Queen/Bohemian Rhapsody/A Night at the Opera");
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 4, 0, 4, 1, 6, 16, 2, 24, 19 })); c.has_value())
+  {
+    ok &= check("with album", make_dl_plus_display_text(labelAlbum, *c) == QStringLiteral("Queen – Bohemian Rhapsody (A Night at the Opera)"));
+  }
+  else
+  {
+    ok &= check("album parsed", false);
+  }
+
+  // item not running: programme fallback
+  const QString labelProg = QStringLiteral("Morning Show with Anna");
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, true, false, { 33, 0, 11, 36, 18, 3, 1, 0, 6 })); c.has_value())
+  {
+    ok &= check("programme and host", make_dl_plus_display_text(labelProg, *c) == QStringLiteral("Morning Show • Anna"));
+  }
+  else
+  {
+    ok &= check("programme parsed", false);
+  }
+
+  // item not running and no programme tags: empty
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, false, { 1, 13, 16 })); c.has_value())
+  {
+    ok &= check("nothing to show", make_dl_plus_display_text(label, *c).isEmpty());
+  }
+  else
+  {
+    ok &= check("not running parsed", false);
+  }
+
+  // umlauts are counted as characters
+  const QString labelUml = QStringLiteral("Die Ärzte - Schrei nach Liebe");
+  if (const auto c = parse_dl_plus_command(make_dl_plus(false, false, true, { 4, 0, 8, 1, 12, 16 })); c.has_value())
+  {
+    ok &= check("umlauts", make_dl_plus_display_text(labelUml, *c) == QStringLiteral("Die Ärzte – Schrei nach Liebe"));
+  }
+  else
+  {
+    ok &= check("umlauts parsed", false);
+  }
+
+  return ok ? 0 : 1;
+}

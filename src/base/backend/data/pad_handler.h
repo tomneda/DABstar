@@ -33,11 +33,13 @@
 
 #include "mot_object.h"
 #include "charsets.h"
+#include "dl_plus.h"
 #include <cstring>
 #include <cstdint>
 #include <array>
 #include <atomic>
 #include <memory>
+#include <optional>
 #include <span>
 #include <vector>
 #include <QObject>
@@ -76,6 +78,9 @@ private:
   bool _pad_crc(const u8*, i16);
   void _reset_charset_change();
   void _check_charset_change();
+  void _emit_label(const QByteArray& iLabelUnConverted);
+  void _add_dl_plus_data(const std::vector<u8>& iData);
+  void _update_dl_plus();
 
 
   QByteArray mDynamicLabelTextUnConverted;
@@ -97,6 +102,16 @@ private:
   i16 mRemainDataLength = 0;
   bool mIsLastSegment = false;
   bool mMoreXPad = false;
+  bool mDlToggle = false; // toggle bit of the currently collected DL message
+
+  // DL Plus (ETSI TS 102 980), the command relates to the DL message with the same toggle bit
+  std::vector<u8> mDlPlusDataGroup; // collected DL Plus data group including the CRC
+  usize mDlPlusExpectedSize = 0;
+  bool mDlPlusCollecting = false;
+  std::optional<SDlPlusCommand> mLastDlPlusCmd;
+  QString mLastDlLabel;
+  bool mLastDlLabelToggle = false;
+  QString mLastDlPlusText; // avoid emitting the same text again
 
   // User applications carried as MSC data groups in the X-PAD (signalled via FIG 0/13 of the audio service component),
   // the collected data groups are given to the same data handlers as used for packet mode services
@@ -111,6 +126,7 @@ private:
 
 signals:
   void signal_show_label(const QString&);
+  void signal_show_dl_plus(const QString& oText); // an empty text hides the DL Plus display
   void signal_show_mot_handling();  // triggers MOT indicator to "green" for a while
   void signal_xpad_data_group(EXPadDataGroupApp oApp, const QByteArray& oDataGroup);
 };

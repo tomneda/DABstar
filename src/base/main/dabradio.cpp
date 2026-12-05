@@ -724,6 +724,7 @@ bool DabRadio::_start_primary_and_secondary_service(const u32 iSId, const bool i
   assert(mIsScanning == false); // while scan, no service handler should be started
 
   ui->lblDynLabel->setText("");
+  _clear_dl_plus();
 
   // First try to setup a audio channel with this SId
   // TODO: Maybe we can skip this because SIds for primary packet data are always bigger than 0xFFFF?

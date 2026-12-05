@@ -178,6 +178,7 @@ set(${baseLibName}_HDRS
         backend/data/spi/spi_types.h
         backend/data/virtual_datahandler.h
         backend/data/pad_handler.h
+        backend/data/dl_plus.h
         backend/data/mot/mot_handler.h
         backend/data/mot/mot_object.h
         backend/data/mot/mot_dir.h
@@ -305,6 +306,7 @@ set(${baseLibName}_SRCS
         backend/data/spi/spi_decoder.cpp
         backend/data/tdc_datahandler.cpp
         backend/data/pad_handler.cpp
+        backend/data/dl_plus.cpp
         backend/data/mot/mot_handler.cpp
         backend/data/mot/mot_object.cpp
         backend/data/mot/mot_dir.cpp

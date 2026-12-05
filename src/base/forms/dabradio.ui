@@ -536,6 +536,16 @@
              </layout>
             </item>
             <item>
+             <widget class="MarqueeLabel" name="lblDlPlus" native="true">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic Label Plus (DL+)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Song or programme information taken from the dynamic label, e.g. artist and title. Long texts scroll automatically.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">#lblDlPlus { color: #a8d8ff; }</string>
+              </property>
+             </widget>
+            </item>
+            <item>
              <layout class="QHBoxLayout" name="layoutEpgNow">
               <property name="spacing">
                <number>6</number>
@@ -1977,6 +1987,11 @@
    <class>ElidedLabel</class>
    <extends>QLabel</extends>
    <header>elided_label.h</header>
+  </customwidget>
+  <customwidget>
+   <class>MarqueeLabel</class>
+   <extends>QWidget</extends>
+   <header>marquee_label.h</header>
   </customwidget>
  </customwidgets>
  <resources>

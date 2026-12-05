@@ -35,6 +35,7 @@
 #include "dabradio.h"
 #include "crc.h"
 #include <QLoggingCategory>
+#include <algorithm>
 
 //Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtDebugMsg)
 Q_LOGGING_CATEGORY(sLogPadHandler, "PadHandler", QtWarningMsg)
@@ -56,6 +57,7 @@ PadHandler::PadHandler(DabRadio* mr)
   mpMotObject.reset(new MotObject(mr, false, true));
 
   connect(this, &PadHandler::signal_show_label, mr, &DabRadio::slot_show_label);
+  connect(this, &PadHandler::signal_show_dl_plus, mr, &DabRadio::slot_show_dl_plus);
   connect(this, &PadHandler::signal_show_mot_handling, mr, &DabRadio::slot_trigger_mot_indicator);
   connect(mr, &DabRadio::signal_xpad_data_group_app_type, this, &PadHandler::slot_set_xpad_data_group_app_type);
   // the data groups are collected in the backend thread but the data handlers (e.g. Journaline with its viewer) live in the GUI thread
@@ -173,8 +175,7 @@ void PadHandler::_handle_short_PAD(const u8* const iBuffer, const i16 iLast, con
         mSegmentNumber = iBuffer[iLast - 2] >> 4;
         if (!mDynamicLabelTextUnConverted.isEmpty())
         {
-          const QString dynamicLabelTextConverted = to_QString_using_charset(mDynamicLabelTextUnConverted, mCharSet);
-          emit signal_show_label(dynamicLabelTextConverted);
+          _emit_label(mDynamicLabelTextUnConverted);
         }
         mDynamicLabelTextUnConverted.clear();
         _reset_charset_change();
@@ -222,8 +223,7 @@ void PadHandler::_handle_short_PAD(const u8* const iBuffer, const i16 iLast, con
       {
         if (!mDynamicLabelTextUnConverted.isEmpty())
         {
-          const QString dynamicLabelTextConverted = to_QString_using_charset(mDynamicLabelTextUnConverted, mCharSet);
-          emit signal_show_label(dynamicLabelTextConverted);
+          _emit_label(mDynamicLabelTextUnConverted);
         }
         mDynamicLabelTextUnConverted.clear();
         _reset_charset_change();
@@ -415,18 +415,23 @@ void PadHandler::_dynamic_label(const std::vector<u8>& data, u8 iApplType)
         mDynamicLabelTextUnConverted.clear();
         _reset_charset_change();
         mSegmentNo = -1;
+        mLastDlPlusCmd.reset();
+        _update_dl_plus();
       }
-      /*else if (command == 2)
+      else if (command == 2 && data.size() >= 2)
       {
-        fprintf(stdout, "DL Plus command\n");
+        // DL Plus command, it might be continued with application type 3
+        mMoreXPad = false;
+        mDlPlusDataGroup.clear();
+        mDlPlusExpectedSize = 2 + (data[1] & 0x0F) + 1 + 2; // prefix + command field + CRC
+        mDlPlusCollecting = true;
+        _add_dl_plus_data(data);
       }
-      else
-      {
-        fprintf(stdout, "Unknown command\n");
-      }*/
     }
     else
     {
+      mDlToggle = (prefix & 0x8000) != 0;
+      mDlPlusCollecting = false; // a text segment ends an incomplete DL Plus command
       // Dynamic text length
       const i16 totalDataLength = field_1 + 1;
 
@@ -449,8 +454,7 @@ void PadHandler::_dynamic_label(const std::vector<u8>& data, u8 iApplType)
       {
         if (!mMoreXPad)
         {
-          const QString dynamicLabelTextConverted = to_QString_using_charset(mDynamicLabelTextUnConverted, mCharSet);
-          emit signal_show_label(dynamicLabelTextConverted);
+          _emit_label(mDynamicLabelTextUnConverted);
 
           mSegmentNo = -1;
         }
@@ -466,6 +470,10 @@ void PadHandler::_dynamic_label(const std::vector<u8>& data, u8 iApplType)
       //	calculate remaining data length
       mRemainDataLength = totalDataLength - dataLength;
     }
+  }
+  else if (iApplType == 03 && mDlPlusCollecting)
+  {
+    _add_dl_plus_data(data);
   }
   else if (iApplType == 03 && mMoreXPad)
   {
@@ -485,9 +493,61 @@ void PadHandler::_dynamic_label(const std::vector<u8>& data, u8 iApplType)
 
     if (!mMoreXPad && mIsLastSegment)
     {
-      const QString dynamicLabelTextConverted = to_QString_using_charset(mDynamicLabelTextUnConverted, mCharSet);
-      emit signal_show_label(dynamicLabelTextConverted);
+      _emit_label(mDynamicLabelTextUnConverted);
     }
+  }
+}
+
+void PadHandler::_emit_label(const QByteArray& iLabelUnConverted)
+{
+  mLastDlLabel = to_QString_using_charset(iLabelUnConverted, mCharSet);
+  mLastDlLabelToggle = mDlToggle;
+  emit signal_show_label(mLastDlLabel);
+  _update_dl_plus();
+}
+
+void PadHandler::_add_dl_plus_data(const std::vector<u8>& iData)
+{
+  const usize remaining = mDlPlusExpectedSize - mDlPlusDataGroup.size();
+  const usize numBytes = std::min(remaining, iData.size());
+  mDlPlusDataGroup.insert(mDlPlusDataGroup.end(), iData.begin(), iData.begin() + (isize)numBytes);
+
+  if (mDlPlusDataGroup.size() < mDlPlusExpectedSize)
+  {
+    return; // wait for further continuation data
+  }
+
+  mDlPlusCollecting = false;
+
+  if (!check_crc_bytes(mDlPlusDataGroup))
+  {
+    qCWarning(sLogPadHandler) << "DL Plus command fails on CRC check";
+    return;
+  }
+
+  const std::optional<SDlPlusCommand> cmd = parse_dl_plus_command(std::span(mDlPlusDataGroup.data(), mDlPlusDataGroup.size() - 2));
+
+  if (cmd.has_value())
+  {
+    mLastDlPlusCmd = cmd;
+    _update_dl_plus();
+  }
+}
+
+void PadHandler::_update_dl_plus()
+{
+  QString text;
+
+  // the DL Plus command relates only to the DL message with the same toggle bit
+  if (mLastDlPlusCmd.has_value() && mLastDlPlusCmd->toggle == mLastDlLabelToggle)
+  {
+    text = make_dl_plus_display_text(mLastDlLabel, *mLastDlPlusCmd);
+  }
+
+  if (text != mLastDlPlusText)
+  {
+    mLastDlPlusText = text;
+    emit signal_show_dl_plus(text);
   }
 }
 
