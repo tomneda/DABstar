@@ -4,16 +4,21 @@
 
 ## Table of Content
 <!-- TOC -->
-* [Table of Content](#table-of-content)
+* [What's new in V7.0.0](#whats-new-in-v700)
 * [Pictures from DABstar](#pictures-from-dabstar)
     * [Main window](#main-window)
-        * [Buttons in the main window](#buttons-in-the-main-window)
-        * [Traffic Light indicators in the main window](#traffic-light-indicators-in-the-main-window)
-        * [SNR and MER bar graph in the main window](#snr-and-mer-bar-graph-in-the-main-window)
+        * [Header](#header)
+        * [Now playing card](#now-playing-card)
+        * [Dynamic label and Dynamic Label Plus](#dynamic-label-and-dynamic-label-plus)
+        * [Tool buttons in the main window](#tool-buttons-in-the-main-window)
+        * [Bottom row: indicators and meters](#bottom-row-indicators-and-meters)
+            * [Traffic Light indicators](#traffic-light-indicators)
+            * [Meters](#meters)
         * [File player in the main window](#file-player-in-the-main-window)
     * [Ensemble List window (device mode)](#ensemble-list-window-device-mode)
     * [Ensemble List window (file mode)](#ensemble-list-window-file-mode)
     * [Configuration window](#configuration-window)
+        * [Set to Defaults](#set-to-defaults)
     * [Scope Spectrum Correlation Statistic window](#scope-spectrum-correlation-statistic-window)
     * [FIB content window](#fib-content-window)
     * [Journaline window](#journaline-window)
@@ -30,19 +35,24 @@
 * [Ensemble List](#ensemble-list)
     * [Two operation modes](#two-operation-modes)
     * [Controls](#controls)
+    * [Favorites and notes](#favorites-and-notes)
     * [Color coding in the table](#color-coding-in-the-table)
-    * [Filter checkboxes](#filter-checkboxes)
+    * [Filter chips](#filter-chips)
     * [Stored data per ensemble](#stored-data-per-ensemble)
 * [Service List](#service-list)
+    * [Filter chips and filter text](#filter-chips-and-filter-text)
     * [Favorites](#favorites)
     * [Sorting](#sorting)
-    * [Channel Buttons](#channel-buttons)
     * [Target Button](#target-button)
     * [File end action (Stop / Loop / ANS)](#file-end-action-stop--loop--ans)
     * [Some help for scanning](#some-help-for-scanning)
 * [EPG (Electronic Programme Guide)](#epg-electronic-programme-guide)
+* [Saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg)
 * [ETI file playback](#eti-file-playback)
+* [Drag and drop](#drag-and-drop)
 * [Coherent demodulation](#coherent-demodulation)
+* [Iterative Viterbi and Reed-Solomon decoding (DAB+)](#iterative-viterbi-and-reed-solomon-decoding-dab)
+* [Automatic volume leveling](#automatic-volume-leveling)
 * [Configuration and Data Files](#configuration-and-data-files)
 * [Installing on Linux from current mainline](#installing-on-linux-from-current-mainline)
     * [Installing VOLK](#installing-volk)
@@ -63,66 +73,138 @@
 
 ---
 
+## What's new in V7.0.0
+
+- Redesigned [main window](#main-window) with a [header](#header) (ensemble, signal bars, received transmitter, SPI indicators, clock),
+  a [now playing card](#now-playing-card) with the running EPG programme and [grouped tool buttons](#tool-buttons-in-the-main-window).
+- [Dynamic Label Plus](#dynamic-label-and-dynamic-label-plus) display (artist, title, homepage and further tags).
+- [Service list](#service-list) with station logos, running programmes, [filter chips and filter text](#filter-chips-and-filter-text) and favorite stars.
+- [Ensemble List](#ensemble-list) with [favorites and notes](#favorites-and-notes), filter text, [filter chips](#filter-chips) with counts and scan progress.
+  After a scan the previously played service is selected again.
+- [Automatic volume leveling](#automatic-volume-leveling) and a [loudness and stereo correlation meter](#meters).
+- [Iterative Viterbi and Reed-Solomon decoding](#iterative-viterbi-and-reed-solomon-decoding-dab) for DAB+ with the RS/IT meter.
+- [EPG](#epg-electronic-programme-guide) is always received in the background, is cached persistently, can be exported as XMLTV file
+  and outdated programme data are marked.
+- New options for [saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg), including a flat folder with hard-linked slides.
+- [Drag and drop](#drag-and-drop) of files and folders for playback.
+- [Set to Defaults](#set-to-defaults) dialog to select what should be reset.
+- The configuration window was reorganized, each tooltip shows the default value.
+- Removed: the favorite button and the up/down buttons in the main window (use the stars and the filter chips in the service list),
+  and the setting "Receive EPG in background" (always active).
+
 ## Pictures from DABstar
 
 ### Main window
 
 ![](res/for_readme/mainwidget.png)
 
-(move over the status elements like **EEP 3-A**, **PS** or **SBR** to get tooltip information)
+(move over the elements to get tooltip information)
 
-The status bar below the MOT picture shows:
+The main window is divided into a header, the service list on the left, the "now playing" card with the slide, the tool dock
+and the dynamic label area on the right, and a bottom row with indicators, meters and the volume control.
+The main window has no fixed minimum size anymore, the slide scales with the window.
 
-| Indicator | Meaning                                                                            |
-|-----------|------------------------------------------------------------------------------------|
-| EEP 3-A   | The current (Viterbi) protection mode                                              |
-| HE-AAC    | The used audio decoder (DAB+: HE-AAC, DAB: MP2)                                    |
-| 72 kbps   | AAC decoder input bit rate (including MOT data)                                    |
-| 48 kSps   | The sample rate to the audio signal                                                |
-| Stereo    | Whether stereo mode is active                                                      |
-| PS        | Whether Parametric Stereo mode is active                                           |
-| SBR       | Whether Spectral Band Replication mode is active                                   |
+#### Header
+
+| Element             | Meaning                                                                                                                       |
+|---------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Logo and version    | Click to show the [version and copyright information](#version-and-copyright-information-window)                              |
+| Ensemble name       | Name of the received ensemble (the tooltip shows the EId). Below: channel · frequency · country                               |
+| Signal bars         | Reception quality derived from the SNR (5 bars at 4 / 7 / 10 / 14 / 18 dB)                                                    |
+| Transmitter         | Name of the selected received transmitter (TII) and a line with distance, direction, TII main/sub ID and its index *i/N*. With "Auto. iterate over TII entries" all received transmitters are shown one after the other |
+| EWS                 | The ensemble participates in the Emergency Warning System (ASA in Germany)                                                    |
+| EPG / SI / LOGO     | SPI activity of the ensemble: programme information, service information and station logos. Steady: received, flickering: being received. The EPG tooltip shows the time range of the received programmes |
+| Clock               | DAB time with the date below (with "UTC" suffix if "Use UTC time" is selected). It shows `--:--:--` as long as no DAB time is received |
+
+#### Now playing card
+
+The card above the slide shows the station logo (received via SPI, otherwise a colored placeholder with the initials of the service),
+the service name (the tooltip shows the SId), the programme type, and the currently running programme from the [EPG](#epg-electronic-programme-guide)
+with its start time, remaining minutes and a progress bar (the tooltip also shows the next programme).
+
+The status indicators below the service name show:
+
+| Indicator | Meaning                                                                                         |
+|-----------|-------------------------------------------------------------------------------------------------|
+| 72 kbps   | AAC decoder input bit rate (including MOT data)                                                 |
+| EEP 3-A   | The current (Viterbi) protection mode                                                           |
+| HE-AAC    | The used audio decoder (DAB+: HE-AAC, DAB: MP2)                                                 |
+| 48 kSps   | The sample rate to the audio signal                                                             |
+| Stereo    | Whether stereo mode is active                                                                   |
+| SBR       | Whether Spectral Band Replication mode is active                                                |
+| PS        | Whether Parametric Stereo mode is active                                                        |
 | SLS       | Slideshow: steady if signalled by the service, flickering while MOT slideshow data are received |
-| TP        | Traffic Programme: the service supports road traffic announcements (FIG 0/18)      |
-| ANN       | Whether an announcement is currently being broadcast                               |
-| EWS       | The ensemble participates in the Emergency Warning System (ASA in Germany)         |
+| TP        | Traffic Programme: the service supports road traffic announcements (FIG 0/18)                   |
+| ANN       | Whether an announcement is currently being broadcast                                            |
 
-#### Buttons in the main window
+#### Dynamic label and Dynamic Label Plus
 
-The tool buttons in the main window are labeled with short texts (move over them to get tooltip information):
+Below the slide the dynamic label is shown in labeled rows. If the service sends Dynamic Label Plus (DL Plus) tags, they are evaluated:
 
-| Left | Function                                                                                                | Right | Function                                                                                                    |
-|------|---------------------------------------------------------------------------------------------------------|-------|-------------------------------------------------------------------------------------------------------------|
-| INFO | Show the [details of the selected audio service](#audio-service-details-window-of-the-selected-service) | RAW   | Save the raw input signal (IQ samples) to a file                                                            |
-| FIB  | Show the [FIB content](#fib-content-window) list                                                        | ETI   | Save the ensemble content as ETI file (can be played again, see [ETI file playback](#eti-file-playback))    |
-| CIR  | Show the [Channel Impulse Response](#the-prs-correlation-window-of-a-whole-dab-frame-cir) of a whole DAB frame | AAC   | Save the audio frames (AAC or MP2) to a file                                                          |
-| TII  | Show the detailed [TII list](#tii-list-window-which-shows-received-transmitter-details) (needs the receiver coordinates in the configuration) | WAV   | Save the audio output as uncompressed PCM file           |
-| MAP  | Show the [map](#map-view-of-received-transmitters) of the received transmitters                         | DYL   | Save the dynamic label text to a file                                                                       |
-| SIG  | Show the [spectrum, constellation and other DAB signal views](#scope-spectrum-correlation-statistic-window) | EPG   | Open the programme guide (see [EPG](#epg-electronic-programme-guide)), enabled if EPG data are available |
-| SDR  | Show the control widget of the [SDR device](#some-of-the-device-windows)                                | JOUR  | Open the [Journaline](#journaline-window) window, enabled if Journaline data are received                   |
+| Row                  | Content                                                                                                                                  |
+|----------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Text                 | The dynamic label text                                                                                                                   |
+| Artist / Title       | Artist and title of the running song. Without a running song but with programme tags, these rows show **Programme** and **Host** instead |
+| Homepage             | Clickable link from the DL Plus tags (programme homepage or info URL). Without such tags, the first URL in the text is used if "Homepage from dyn. label" is selected in the configuration |
+| More                 | Further DL Plus tags (e.g. album, composer, news, weather, phone, e-mail, …) as "Key: text", changing every 5 seconds                    |
 
-The **EL** button opens the [Ensemble List](#ensemble-list) to scan live channels or sample/ETI files.
+Empty fields are shown with a dimmed "–", long texts scroll. Scan progress, warnings and error messages (e.g. device problems) are temporarily shown in this area instead.
+
+#### Tool buttons in the main window
+
+The tool buttons on the right side of the slide are grouped and labeled with short texts (move over them to get tooltip information):
+
+| Group        | Button | Function                                                                                                                                    |
+|--------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| SERVICE DATA | EPG    | Open the programme guide (see [EPG](#epg-electronic-programme-guide)). Enabled if programme data are received, red if only outdated data are available |
+|              | JRN    | Open the [Journaline](#journaline-window) window, enabled if Journaline data are received                                                   |
+|              | SLS    | Open the folder with the saved slides (see [Saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg)). If a slide is shown, its folder is opened and the slide is selected |
+| RECORDING    | AAC    | Save the audio frames (AAC or MP2) to a file                                                                                                |
+|              | WAV    | Save the audio output as uncompressed PCM file                                                                                              |
+|              | DYL    | Save the dynamic label text to a file                                                                                                       |
+|              | ETI    | Save the ensemble content as ETI file (can be played again, see [ETI file playback](#eti-file-playback))                                    |
+|              | RAW    | Save the raw input signal (IQ samples) to a file                                                                                            |
+| ANALYSIS     | AUD    | Show the [details of the selected audio service](#audio-service-details-window-of-the-selected-service)                                     |
+|              | FIB    | Show the [FIB content](#fib-content-window) list                                                                                            |
+|              | CIR    | Show the [Channel Impulse Response](#the-prs-correlation-window-of-a-whole-dab-frame-cir) of a whole DAB frame                              |
+|              | TII    | Show the detailed [TII list](#tii-list-window-which-shows-received-transmitter-details) (needs the receiver coordinates in the configuration) |
+|              | MAP    | Show the [map](#map-view-of-received-transmitters) of the received transmitters                                                             |
+|              | SIG    | Show the [spectrum, constellation and other DAB signal views](#scope-spectrum-correlation-statistic-window)                                 |
+|              | SDR    | Show the control widget of the [SDR device](#some-of-the-device-windows)                                                                    |
+
+Below the service list you select the source with **Play files** or **Play on** (with the device selection), and the **ENS** button opens
+the [Ensemble List](#ensemble-list) to scan live channels or sample/ETI files.
 
 Buttons whose function is not usable in the current state (e.g. no running channel, a scan in progress or ETI file playback) are disabled.
 
-#### Traffic Light indicators in the main window
+#### Bottom row: indicators and meters
+
+![](res/for_readme/mainwidget_snr_mer.png)
+
+From left to right: traffic light indicators, the Reed-Solomon decoding meter, the **A/Q** toggle, the level meter, the **L** button,
+the loudness/correlation meter, mute, volume and the configuration button.
+
+##### Traffic Light indicators
 
 The traffic light indicators provide real-time diagnostic information on signal quality, synchronization, error correction, and audio decoding:
 
 | Indicator | Meaning | Details / Thresholds |
 |-----------|---------|----------------------|
+| **COH**   | Coherent demodulation state indicator *(only active if "Coherent" is selected in the "Demodulation" setting)* | **Green**: Channel estimate ready, coherent demodulation in use<br>**Red-Yellow**: Channel estimate not ready yet, differential demodulation ("Differential, Optimal 3") in use<br>**Off**: Differential demodulation selected |
 | **FIC**   | FIC/FIB (Fast Information Channel/Block) quality indicator | **Green**: ≥ 95% FIB CRC success<br>**Yellow-Green**: ≥ 85% FIB CRC success<br>**Yellow**: ≥ 65% FIB CRC success<br>**Red-Yellow**: ≥ 45% FIB CRC success<br>**Red**: < 45% FIB CRC success *(if not green, reception is very unlikely)* |
 | **FRM**   | Frame / superframe synchronization and Fire Code header quality indicator | **Green**: 0 frame / superframe errors<br>**Yellow-Green**: 1 error<br>**Yellow**: 2–3 errors<br>**Red-Yellow**: 4–5 errors<br>**Red**: > 5 errors |
-| **AAC**   | AAC core decoding syntax / bitstream quality indicator *(DAB+ only)* | **Green**: 0 AAC decoding errors<br>**Yellow-Green**: 1 error<br>**Yellow**: 2–3 errors<br>**Red-Yellow**: 4–5 errors<br>**Red**: > 5 errors |
 | **RSC**   | Reed-Solomon / CRC error indicator *(DAB+ only)* | **Green**: Error-free reception (no RS or CRC errors)<br>**Yellow**: Errors detected but successfully repaired by Reed-Solomon<br>**Red**: Uncorrectable errors (audible audio drops will occur) |
+| **AAC**   | AAC core decoding syntax / bitstream quality indicator *(DAB+ only)* | **Green**: 0 AAC decoding errors<br>**Yellow-Green**: 1 error<br>**Yellow**: 2–3 errors<br>**Red-Yellow**: 4–5 errors<br>**Red**: > 5 errors |
 | **ABS**   | Audio buffer state indicator (Audio Bit Stream) | **Green**: Buffer fill level normal<br>**Red**: Buffer fill level critical (too low or too high)<br>**Yellow-Green** / **Red-Yellow**: Audio rate adaptation active (~1% audio speed adjustment) |
-| **COH**   | Coherent demodulation state indicator *(only active if "Coherent" is selected in the "Demodulation" setting)* | **Green**: Channel estimate ready, coherent demodulation in use<br>**Red-Yellow**: Channel estimate not ready yet, differential demodulation ("Differential, Optimal 3") in use<br>**Off**: Differential demodulation selected |
-                         
-#### SNR and MER bar graph in the main window
 
-With the toggle button **A/Q** you can switch between audio level and SNR/MER bar graph.
+##### Meters
 
-![](res/for_readme/mainwidget_snr_mer.png)
+| Element                   | Meaning                                                                                                                                         |
+|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| RS / IT                   | DAB+ Reed-Solomon codeword error rate over about 3 seconds. **RS**: uncorrectable codewords after the first Viterbi decoding, **IT**: codewords still uncorrectable after the [iterative decoding](#iterative-viterbi-and-reed-solomon-decoding-dab) |
+| A/Q                       | Toggles the level meter between audio level (**A**, left/right in dBFS) and signal quality (**Q**, SNR and MER bar graph). Disabled during ETI file playback |
+| L                         | Switches the [automatic volume leveling](#automatic-volume-leveling) on (cyan) or off (gray)                                                    |
+| Loudness / correlation    | Top: short-term loudness (3 s, EBU R128 / ITU-R BS.1770) in LUFS; with active volume leveling the applied gain in ΔLU (cyan). Bottom: stereo correlation from −1 to +1 (+1: mono, 0 to +1: normal stereo, around 0: very wide, below 0: phase problems) |
 
 #### File player in the main window
 
@@ -130,18 +212,18 @@ With the toggle button **A/Q** you can switch between audio level and SNR/MER ba
 
 (an ETI file is played here, so some buttons are disabled)
 
-When a recorded IQ sample file (RAW, WAV/SDR or XML) or an ETI file (see [ETI file playback](#eti-file-playback)) is played, a file player bar is shown in the main window
-(it is hidden in device mode). It shows:
+When a recorded IQ sample file (RAW, WAV/SDR or XML) or an ETI file (see [ETI file playback](#eti-file-playback)) is played, a file player bar is shown
+below the bottom row of the main window (it is hidden in device mode). It shows:
 
-| Element            | Meaning                                                                                       |
-|--------------------|-----------------------------------------------------------------------------------------------|
-| File name          | The full path of the played file                                            |
-| Play/Pause button  | Pauses or resumes the playback of the file                                                    |
-| Time               | Elapsed time / total time of the file                                                         |
+| Element            | Meaning                                                                                                          |
+|--------------------|------------------------------------------------------------------------------------------------------------------|
+| File name          | The path of the played file (shortened in the middle if too long, the tooltip shows the full path)               |
+| Play/Pause button  | Pauses or resumes the playback of the file                                                                       |
+| Time               | Elapsed time / total time of the file                                                                            |
 | Position slider    | Shows the current position within the file. Grab the handle (or click on the groove) to jump to another position |
 | File end action    | What to do when the file end is reached: **Stop**, **Loop** or **ANS** (see [File end action](#file-end-action-stop--loop--ans)) |
 
-This replaces the former separate file reader windows.
+Files and folders can also be dropped onto the main window or the Ensemble List, see [Drag and drop](#drag-and-drop).
 
 ### Ensemble List window (device mode)
 
@@ -156,7 +238,7 @@ ones in a neutral gray, and channels with no detectable signal are highlighted i
 
 The Ensemble List in file playback mode. Here you can add recorded DAB IQ sample files,
 have them scanned automatically and keep track of which files contain usable DAB signals.
-The "Remove 'No signal' files" button helps clean up the list of invalid recordings.
+The "Remove 'No signals'" button helps clean up the list of invalid recordings. Favorites and personal notes can be set for each entry.
 
 ![](res/for_readme/ensemble-list-file.png)
 
@@ -165,11 +247,34 @@ The "Remove 'No signal' files" button helps clean up the list of invalid recordi
 ![](res/for_readme/configuration.png)
 
 
-(Use tooltips for detailed explanations)
+(Use tooltips for detailed explanations, each tooltip also shows the default value)
 
-With **Set to Defaults…** all settings (including the SDR device settings and the window positions) are reset to their default values
-and DABstar restarts after a confirmation. The home coordinates, the peak level delay, the TII database file and the scanned service
-and ensemble database entries are kept. The file `fftwf_wisdom.txt` is deleted and generated anew.
+The settings are grouped into:
+
+| Group             | Settings                                                                                                                         |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| Audio             | Sound output, peak level delay, test tone, audio dropout concealing and the [automatic volume leveling](#automatic-volume-leveling) with its parameters |
+| Updates           | Automatic check for updates and manual check                                                                                     |
+| General           | Always on top, close without asking, UTC time, homepage from dynamic label, native file dialogs                                  |
+| File Saving       | Base path and the options for [saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg), native IQ format for RAW dumps |
+| Signal Processing | [Demodulation](#coherent-demodulation) and DC/IQ correction options                                                              |
+| TII Settings      | TII iteration, TII collisions for a sub ID, TII threshold and loading the TII table                                              |
+| Home Location     | Latitude and longitude of the receiver (needed for TII distances and the map)                                                    |
+
+#### Set to Defaults
+
+**Set to Defaults…** opens a dialog where you select what should be reset. With **Reset and restart** DABstar does the selected actions and restarts.
+
+![](res/for_readme/set-defaults.png)
+
+| Option                                                       | Preselected |
+|--------------------------------------------------------------|:-----------:|
+| Reset window sizes and positions                             |     no      |
+| Reset home location position                                 |     no      |
+| Delete the FFTW wisdom file (`fftwf_wisdom.txt`, generated anew) |  yes    |
+| Set default settings (except peak level and home location)   |     yes     |
+| Delete ensemble/service database (including favorites)       |     no      |
+| Delete the cache folder (station logos, EPG data and map tiles) |  no      |
 
 ### Scope Spectrum Correlation Statistic window
 
@@ -219,6 +324,8 @@ Drag to pan, use the mouse wheel or double-click to zoom, and click a transmitte
 ![](res/for_readme/tech-details.png)
 ![](res/for_readme/tech-details2.png)
 
+The window shows the audio, reception and multiplex details of the service (codec, bit rate, Reed-Solomon corrected bytes and uncorrectable
+codewords, lost audio frames, capacity units, …).
 The audio display supports multiple visualization modes (FFT spectrum unfilled/filled, 8 log bands, or off) with interactive horizontal and vertical zooming/panning.
 
 ### The PRS correlation window of a whole DAB frame (CIR)
@@ -268,28 +375,38 @@ Since autumn 2024 [old-dab](https://github.com/old-dab) contributes significantl
 The **Ensemble List** is a dedicated window for cataloging and scanning DAB ensembles (groups of radio stations) either from a live SDR
 device or from pre-recorded IQ sample files.
 
-**How to open it:** Click the blue "EL" (Ensemble List) button in the main window toolbar.
+**How to open it:** Click the blue **ENS** (Ensemble List) button in the main window.
 
 ### Two operation modes
-(Select them on the main window, left from the "EL" button)
+(Select them on the main window with **Play files** or **Play on**, left from the **ENS** button)
 
 | Mode                  | Description                                                                                                     |
 |-----------------------|-----------------------------------------------------------------------------------------------------------------|
 | Device / Channel scan | Scans all standard DAB channels via the connected SDR device and stores the result for each channel.            |
-| File scan             | Scans a folder (or several folders) of recorded DAB IQ files and catalogs which ones contain valid signal data. |
+| File scan             | Scans a folder (or several folders) of recorded DAB IQ or ETI files and catalogs which ones contain valid signal data. |
 
 ### Controls
 
 | Control                                    | Mode      | Description                                                                                                                                                                                                                                       |
 |--------------------------------------------|:----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Reset database                             | both      | Clears the entire database for the current mode. Use this to force a complete rescan. *Note: rescanning a large set of files takes time.*                                                                                                         |
-| Service list: current only                 | both      | Filters the **Service List** in the main window to show the current selected ensemble only.                                                                                                                                                       |
-| Auto Scan                                  | both      | Scans all entries currently visible in the list. Individual rows can also be scanned by clicking them directly.                                                                                                                                   |
-| Remove 'No signal' files                   | file only | Removes entries identified as containing no valid DAB signal. The "No signal" filter checkbox must be active to enable this button.                                                                                                               |
+| Reset database                             | both      | Clears the database for the current mode. Use this to force a complete rescan. Favorites and notes are kept. *Note: rescanning a large set of files takes time.*                                                                                  |
+| Service list: current only                 | both      | Filters the **Service List** in the main window to show the current selected ensemble only (same as the channel chip in the service list).                                                                                                        |
+| Auto scan                                  | both      | Scans all entries currently visible in the list. While scanning the button shows the progress ("Stop scan 42%") and stops the scan when clicked. After the scan the channel/file and service played before are selected again. Individual rows can also be scanned by clicking them directly. |
+| Target button                              | both      | Scrolls the list to show the current entry in the center.                                                                                                                                                                                         |
+| Filter entries                             | both      | Shows only the entries containing the entered text in any column (including the full note), case-insensitive.                                                                                                                                     |
+| Note                                       | both      | A personal note for the current entry (max. 128 characters), saved automatically. The list shows the first characters of the note.                                                                                                                |
+| Remove 'No signals'                        | file only | Removes entries identified as containing no valid DAB signal. The "No signal" filter chip must be active to enable this button.                                                                                                                   |
 | Folder with files to add                   | file only | Specifies the folder path whose files will be added to the database.                                                                                                                                                                              |
-| Add files in folder to list                | file only | Adds all files from the selected folder to the database. Non-sample files are accepted and will be flagged as invalid during scanning. Minimum 4 MB per file; maximum 10 000 files to avoid system slowdown.                                      |
-| Minimum file size (MB)                     | file only | Files smaller than this threshold are skipped when adding files to the database.                                                                                                                                                                  |
-| Add a single file and play                 | file only | Adds one recording to the database and starts playback immediately. Replaces the former "Eject" button. If the file is already in the database it is selected and played. The minimum size threshold does not apply (only the hard 4 MB minimum). |
+| Add files in folder to list                | file only | Adds all files from the selected folder to the database. Non-sample files are accepted and will be flagged as invalid during scanning. Maximum 10 000 files to avoid system slowdown.                                                             |
+| Minimum file size (Sample / ETI, MB)       | file only | Sample files and ETI files smaller than these thresholds (default 100 MB and 10 MB) are skipped when adding files to the database. The hard minimum is 4 MB.                                                                                      |
+| Add a single file and play                 | file only | Adds one recording to the database and starts playback immediately. If the file is already in the database it is selected and played. The minimum size thresholds do not apply (only the hard 4 MB minimum).                                    |
+
+Files and folders can also be dropped onto the list, see [Drag and drop](#drag-and-drop).
+
+### Favorites and notes
+
+Click the star in the **Fav** column to mark an ensemble (or file) as favorite. Together with the note, the favorite state is kept when the
+database is reset or the entry is scanned again. Click on a column header to sort the list (the sort direction is shown with an arrow in the header).
 
 ### Color coding in the table
 
@@ -301,16 +418,17 @@ The table uses background colors to give a quick status overview:
 | Grayish  | Successfully scanned entry     |
 | Reddish  | No signal detected (failed)    |
 
-### Filter checkboxes
+### Filter chips
 
-Three filter checkboxes control which entries are visible in the table.
+Three filter chips control which entries are visible in the table. Each chip shows the number of its entries.
 Their state may be changed automatically when a certain scan situation arises.
+The label "Shown: x / total" shows how many entries are visible with all filters applied.
 
-| Checkbox    | Shows                                       |
-|-------------|---------------------------------------------|
-| Not scanned | Entries that have not been scanned yet      |
-| Scanned     | Entries that already have scan data         |
-| No signal   | Entries where no valid DAB signal was found |
+| Chip      | Shows                                       |
+|-----------|---------------------------------------------|
+| New       | Entries that have not been scanned yet      |
+| Valid     | Entries with a valid DAB signal             |
+| No signal | Entries where no valid DAB signal was found |
 
 ### Stored data per ensemble
 
@@ -330,44 +448,52 @@ The SQLite database stores the following information for each entry (exact field
 | Last SId            | Last played Service ID — used to resume the same service after switching ensembles |
 | Date                | The date (UTC) which is coded within the DAB signal                                |
 | Scan level          | Highest scan level reached (not shown as a column in the list)                     |
+| Favorite / Note     | Favorite state and personal note (kept on database reset and rescans)              |
 
 ---
 
 ## Service List
 
-The service selector on the left side of the main window is stored as a SQLite database in the
+The service list on the left side of the main window is stored in the SQLite database `dabstar07.db` in the
 folder `~/.config/dabstar`.
 
 ![](./res/for_readme/service-selector.png)
 
-The current selected service is shown with a light blue background and bold yellow text.
-With the dark blue colored entries, you will find other services from the same channel.
+Each row shows the station logo (received via SPI, otherwise a colored placeholder with the initials), the service name and,
+for services of the current channel, the currently running programme from the EPG. Further columns are the channel
+(the FId of the file in file mode) and the favorite star.
+
+The current selected service is highlighted. With the dark blue colored entries, you will find other services from the same channel.
 When you click on such services the switching time is quite short.
 
 The services with a gray background are from another channel.
 Selecting this will take a bit longer time (about 3 seconds) till audio comes up.
 
+### Filter chips and filter text
+
+Above the list you can restrict the shown services:
+
+| Element         | Function                                                                                                         |
+|-----------------|------------------------------------------------------------------------------------------------------------------|
+| All *N*         | Show all services                                                                                                |
+| ★ *N*           | Show only the favorite services                                                                                  |
+| Channel chip    | Show only the services of the current channel (same as "Service list: current only" in the [Ensemble List](#ensemble-list)) |
+| Filter services | Show only services containing the entered text in their name (case-insensitive)                                 |
+
 ### Favorites
 
-You can select a current running service as a favorite by clicking ![](./res/for_readme/favorite-button.png).
-Click the same button again to deselect the favorite state.
-On the left side of the service list you will see an active favorite state.
+Click the star at the end of a row to toggle the favorite state of this service (this does not select the service).
 The favorites are stored separately with the service list, so a re-scan would not delete them.
 
 ### Sorting
 
-When you click on a column header you can change the sorting. Selecting the "Fav" column behaves such that
+When you click on a column header you can change the sorting (the direction is shown with an arrow in the header). Selecting the "Fav" column behaves such that
 the favorites are always placed at the top while the service column is sorted (ascending or descending).
-
-### Channel Buttons
-
-With the up/down-buttons ![](./res/for_readme/updown-buttons.png) you can step one service up or down in the list (with wrap-around).
-Change the sorting of the list if you only want mainly to step within the favorites or within the same channel.
 
 ### Target Button
 
-If you "lose" the current service selection you can click this button ![](./res/for_readme/target-button.png).
-The current service will be shown in the list center (if possible).
+If you "lose" the current service selection you can click the target button <img src="res/icons/target.svg" width="20"/> right of the filter text.
+The current service will be shown in the list center (if possible). The Ensemble List has the same button.
 
 ### File end action (Stop / Loop / ANS)
 
@@ -390,8 +516,7 @@ Click **SDR** to open the device widget (it differs for the different devices).
 The best feedback regarding signal quality can be seen on the **Spectrum Scope** with **SIG**.
 There, many explanations would be necessary for the details. Look at the tooltips for further help there.
 
-Also, the clock on the top of the service list can be used as indicator. Its time is only shown (and the background lights up) if the DAB time information
-can be received.
+Also, the clock in the header can be used as indicator. Its time is only shown if the DAB time information can be received.
 
 
 ## EPG (Electronic Programme Guide)
@@ -401,27 +526,46 @@ In current ETSI standards the EPG is called SPI (Service and Programme Informati
 DABstar uses the more familiar term "EPG" in its user interface.
 DABstar receives it **in the background**, independent of the selected audio service. So there is no need to select the EPG service itself.
 
-- Enable or disable this with "Receive EPG in background" in the configuration window (a change takes effect with the next channel selection).
-  The EPG is not received while scanning.
-- The **EPG** button in the main window gets enabled as soon as EPG data of the ensemble are available. It flickers while EPG data are received.
+This is always active (the EPG is not received while scanning). The SPI is received from data services and also from the X-PAD of audio services.
+
+- The **EPG**, **SI** and **LOGO** indicators in the header flicker while programme information, service information or station logos are received.
+- The **EPG** button in the main window gets enabled as soon as programme data of the ensemble are available. Its tooltip shows the time range of the received programmes.
+  If only outdated programme data are available (e.g. with an old recording), the button is red and the EPG window shows them with a hint.
 - Click **EPG** to open (or close) the EPG window:
 
 | Area           | Description                                                                                                                         |
 |----------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| Service list   | The services with programme data (with logos, if transmitted). The currently played service is preselected. Double-click a service to select (play) it. |
-| Day tabs       | Select the day of the shown programmes.                                                                                             |
-| Programme list | Start/stop time, duration and title of each programme. The currently running programme is highlighted, past programmes are dimmed. |
+| Service list   | The services with programme data (with logos, if transmitted, otherwise a placeholder with the initials). The currently played service is preselected. Double-click a service to select (play) it. |
+| Day tabs       | Select the day of the shown programmes ("Today" and "Tomorrow" refer to the system date).                                          |
+| Programme list | Start time, duration and title of each programme. The currently running programme is highlighted, past programmes are dimmed.      |
 | Details        | Times, short and long description of the selected programme.                                                                       |
+
+The currently running programme of a service is also shown in the [now playing card](#now-playing-card) and in the service list.
 
 The times are shown in the local time of the ensemble (as the programmes are billed in this time) or in UTC if "Use UTC time" is selected.
 
 The received EPG data are cached, so the last known EPG of an ensemble (or of a played file) is shown directly when it is selected again,
 also after a restart. Cached data not received again within 14 days are deleted.
+The cache is stored in `~/.cache/dabstar/epg_cache/` (station logos in `~/.cache/dabstar/station_logos/`).
 
 Optionally, the EPG of each ensemble can be saved as [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd) file to the `XMLTV/` folder
-below the base path for SLS/MOT/EPG (see "Save EPG as XMLTV file per ensemble" in the configuration window), e.g. to use it in Kodi or Tvheadend.
+below the [base path for SLS/MOT/EPG](#saving-slides-mot-objects-and-epg) (see "Save EPG as XMLTV file per ensemble" in the configuration window), e.g. to use it in Kodi or Tvheadend.
 The file name contains the ensemble name and the ECC/EId of the ensemble (e.g. `DR-Deutschland_e0_10bc.xml`) or the FId of a played file.
 The file is updated when new EPG data are received.
+
+## Saving slides, MOT objects and EPG
+
+The files are saved below the base path set in the configuration ("Base path for SLS/MOT/EPG", default `~/DABstar7/`).
+All options are off by default:
+
+| Option                                           | Description                                                                                                                       |
+|--------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| Save slides (SLS)                                | Each received slide is saved once to `SLS/by_ensemble_service/<ensemble>/<service>/`. The file name contains ensemble, service and a hash of the content, so repeated slides are not stored again |
+| Additionally link slides in SLS/flat_hardlinked/ | All slides of all ensembles and services are additionally placed in the single folder `SLS/flat_hardlinked/`. These are hard links, so the picture data are stored only once on disk, and deleting a file in one folder keeps it in the other. On file systems without hard links (e.g. FAT32, exFAT) copies are made. When this option is switched on, DABstar offers to create the missing entries for already saved slides |
+| Save other MOT objects (no slides)               | Other MOT objects (e.g. text or transport objects) are saved to `MOT/`. The file name contains ensemble and service, the file extension is detected from the content |
+| Save EPG as XMLTV file per ensemble              | See [EPG](#epg-electronic-programme-guide), the files are saved to `XMLTV/`                                                        |
+
+The **SLS** button in the main window opens the slide folder: the folder of the currently shown slide (with the slide selected) or the base folder `SLS/`.
 
 ## ETI file playback
 
@@ -429,8 +573,16 @@ Besides IQ sample files, recorded ETI(NI) files (e.g. made with the **ETI** dump
 The file type is detected from the file content.
 
 As an ETI file contains the already decoded data of the ensemble (no IQ samples), the windows which need IQ samples are
-not available in this mode: Spectrum Scope (**SIG**), **CIR**, **TII**, the **MAP** and the SNR/MER bar graph. The ETI and RAW dump buttons are disabled, too.
+not available in this mode: Spectrum Scope (**SIG**), **CIR**, **TII**, the **MAP** and the SNR/MER bar graph (the **A/Q** toggle is disabled). The ETI and RAW dump buttons are disabled, too.
 Windows of these kinds which were open are hidden while an ETI file is played and shown again afterwards.
+
+In the [Ensemble List](#ensemble-list) ETI files have their own minimum file size (default 10 MB).
+
+## Drag and drop
+
+Files and folders can be dragged from a file manager and dropped onto the main window or the [Ensemble List](#ensemble-list).
+DABstar switches to file mode if necessary, adds the files to the Ensemble List (dropped folders are searched for files)
+and plays the first valid file. Drops are ignored while a scan is running.
 
 ## Coherent demodulation
 
@@ -448,15 +600,62 @@ Until the channel estimate is ready, "Differential, Optimal 3" is used. The **CO
 The coherent demodulation was taken from [welle.io](https://github.com/AlbrechtL/welle.io).
 Many thanks to the welle.io developers for this great work!
 
+## Iterative Viterbi and Reed-Solomon decoding (DAB+)
+
+DAB+ audio is protected by a convolutional code (Viterbi decoding) and additionally by a Reed-Solomon (RS) code over each superframe.
+If some RS codewords of a superframe cannot be corrected, DABstar decodes the superframe again with the Viterbi decoder,
+this time using the bytes of the correctly decoded codewords as known bits. This improves the decoding of the remaining codewords.
+Up to 3 passes are done. This works automatically, there is no setting for it.
+
+The **RS / IT** meter in the [bottom row](#meters) shows the gain: **RS** is the rate of uncorrectable codewords after the first decoding,
+**IT** the rate after the iterative decoding.
+
+The iterative decoding was taken from [welle.io](https://github.com/AlbrechtL/welle.io), many thanks!
+
+## Automatic volume leveling
+
+Different services (and programmes) are often broadcast with quite different loudness. The automatic volume leveling adapts the volume
+so that the loudness stays near a target value. Switch it on with "Automatic volume leveling" in the configuration window or with the **L** button
+in the main window.
+
+- The short-term loudness (EBU R128 / ITU-R BS.1770) is measured and the gain is slowly adapted towards the target loudness.
+- Turning down is faster than turning up, and after a service change the gain adapts quickly.
+- The gain is held during silence and speech pauses, so pauses are not boosted.
+- A peak limiter prevents clipping of boosted audio.
+- While active, the loudness meter shows the applied gain in ΔLU (cyan), and the level meter shows the leveled audio.
+
+| Setting           | Default  | Range        | Description                                    |
+|-------------------|----------|--------------|------------------------------------------------|
+| Target loudness   | −14 LUFS | −30 … −10    | The loudness the audio is leveled to           |
+| Max. boost        | 10 dB    | 0 … 20       | Maximum gain for quiet audio                   |
+| Max. attenuation  | 15 dB    | 0 … 30       | Maximum attenuation for loud audio             |
+| Reaction time     | 5 s      | 1 … 30       | How fast the gain follows loudness changes     |
+
 ## Configuration and Data Files
 
 DABstar stores its configuration and databases in the `~/.config/dabstar` directory:
 
 - `settings03.ini`: Application configuration, window layouts, SDR settings, coordinates, and color schemes.
-- `dabstar07.db`: SQLite database containing the Ensemble List (channel and file scan records), the scanned services, and the favorites.
-  The former files `servicelist04.db` and `ensemblelist04.db` are no longer used and can be deleted.
+- `dabstar07.db`: SQLite database containing the Ensemble List (channel and file scan records, notes), the scanned services, and the favorites.
+  The former files `servicelist04.db` and `ensemblelist04.db` are not imported and can be deleted.
 - `fftwf_wisdom.txt`: FFTW wisdom file. It stores the results of the FFT planning (FFTW_MEASURE), so the (slow) measuring is done only once.
   Therefore, the very first start of DABstar (or the first start after an FFTW update) takes a bit longer.
+
+Data which can be fetched again are stored in the cache directory `~/.cache/dabstar`:
+
+- `station_logos/`: received station logos
+- `epg_cache/`: received EPG data per ensemble and per played file (see [EPG](#epg-electronic-programme-guide))
+- `map_tiles/`: map tiles loaded from OpenStreetMap
+
+This folder can be deleted with the [Set to Defaults](#set-to-defaults) dialog.
+
+Saved slides, MOT objects and XMLTV files are placed below the base path (default `~/DABstar7/`), see [Saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg).
+
+Diagnostic messages are written with Qt logging categories (e.g. `DabRadio`, `Mp4Processor`, `PadHandler`, `EpgMot`, `TiiManager`).
+More details can be enabled with the standard Qt environment variable, e.g.
+```bash
+QT_LOGGING_RULES="Mp4Processor.debug=true" ./dabstar
+```
 
 ## Installing on Linux from current mainline
 
@@ -643,7 +842,7 @@ sudo ldconfig
 
 ## Licences
 
-Rights of Qt-DAB, AbracaDABra, welle.io, Qt, FFTW, VOLK, FDK-AAC, libfaad, and libsndfile gratefully acknowledged.
+Rights of Qt-DAB, AbracaDABra, welle.io (coherent demodulation, iterative Viterbi/Reed-Solomon decoding), Qt, FFTW, VOLK, FDK-AAC, libfaad, and libsndfile gratefully acknowledged.
 
 Rights of developers of RTLSDR library, SDRplay libraries, AIRspy library and others gratefully acknowledged.
 
