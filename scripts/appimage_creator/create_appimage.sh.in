@@ -77,13 +77,24 @@ export LDAI_OUTPUT="$FN_DST"
 export EXTRA_QT_MODULES="sql;multimedia;charts;network;xml;widgets"
 export DISABLE_COPYRIGHT_FILES_DEPLOYMENT=1
 
-# Execute linuxdeploy with the Qt plugin to deploy dependencies and package the AppImage
-if ./"$LINUXDEPLOY" \
+# Execute linuxdeploy with the Qt plugin to deploy dependencies into the AppDir
+if ! ./"$LINUXDEPLOY" \
     --appdir appdir \
     -e appdir/usr/bin/dabstar \
     -d appdir/usr/share/applications/io.github.tomneda.DABstar.desktop \
     -i appdir/usr/share/icons/hicolor/256x256/apps/dabstar.png \
-    --plugin qt \
+    --plugin qt; then
+  echo "linuxdeploy (deploy) failed"
+  exit 1
+fi
+
+# Deployed files keep the permissions of their sources (e.g. 0774 in some Qt installations),
+# which the appimage plugin rejects as other users could not read/execute them.
+chmod -R a+rX appdir
+
+# Package the AppDir into the AppImage
+if ./"$LINUXDEPLOY" \
+    --appdir appdir \
     --output appimage; then
   echo "linuxdeploy runs successfully"
   if [ ! -f "$FN_DST" ]; then
