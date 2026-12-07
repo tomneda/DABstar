@@ -281,7 +281,7 @@ void EpgManager::_handle_schedule(const Spi::SSchedule& iSchedule, const SMotSpi
       auto& entry = programmeMap[pProgramme->startTime.toSecsSinceEpoch()];
       entry = *pProgramme;
 
-      for (const auto& [start, old] : replaced)
+      for (const auto& old : replaced | std::views::values)
       {
         if (old.shortId != 0 && old.shortId == entry.shortId)
         {
@@ -298,7 +298,7 @@ void EpgManager::_handle_schedule(const Spi::SSchedule& iSchedule, const SMotSpi
 void EpgManager::_merge_advanced_programme(std::map<qint64, Spi::SProgramme>& ioProgrammes, const Spi::SProgramme& iProgramme) const
 {
   // ETSI TS 102 371, 5.4.2: "Basic" and "Advanced" programmes are merged by the shortId
-  for (auto& [start, p] : ioProgrammes)
+  for (auto& p : ioProgrammes | std::views::values)
   {
     if ((iProgramme.shortId != 0 && p.shortId == iProgramme.shortId) || (iProgramme.shortId == 0 && !iProgramme.crid.isEmpty() && p.crid == iProgramme.crid))
     {
@@ -401,7 +401,7 @@ void EpgManager::_notify_change()
 
 u32 EpgManager::_get_SId_from_name(const QString& iName) const
 {
-  for (const auto& [SId, label] : mServiceLabels)
+  for (const auto& SId : mServiceLabels | std::views::keys)
   {
     if (iName.contains(QString::number(SId, 16), Qt::CaseInsensitive))
     {
@@ -416,12 +416,12 @@ std::vector<u32> EpgManager::get_service_ids(const EData iData) const
   const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
   std::vector<u32> SIds;
   SIds.reserve(programmeMap.size());
-  for (const auto& [SId, programmes] : programmeMap)
+  for (const auto& SId : programmeMap | std::views::keys)
   {
     SIds.push_back(SId);
   }
 
-  std::sort(SIds.begin(), SIds.end(), [this](const u32 iA, const u32 iB)
+  std::ranges::sort(SIds, [this](const u32 iA, const u32 iB)
   {
     return get_service_label(iA).compare(get_service_label(iB), Qt::CaseInsensitive) < 0;
   });
@@ -460,7 +460,7 @@ std::vector<Spi::SProgramme> EpgManager::get_programmes(const u32 iSId, const ED
   if (const auto it = programmeMap.find(iSId); it != programmeMap.end())
   {
     programmes.reserve(it->second.size());
-    for (const auto& [start, programme] : it->second)
+    for (const auto& programme : it->second | std::views::values)
     {
       programmes.push_back(programme);
     }
