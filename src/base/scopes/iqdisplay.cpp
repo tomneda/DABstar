@@ -126,7 +126,7 @@ void IQDisplay::_render_background(const f32 iScale)
     const i32 maxCirclePoints = (i32)(180 * iScale);
     for (i32 i = 0; i < maxCirclePoints; ++i)
     {
-      const f32 phase = 0.5f * (f32)M_PI * (f32)i / maxCirclePoints;
+      const f32 phase = 0.5f * std::numbers::pi_v<f32> * (f32)i / maxCirclePoints;
       const auto h = (i32)(mRadius * iScale * std::cos(phase));
       const auto v = (i32)(mRadius * iScale * std::sin(phase));
 

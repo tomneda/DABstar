@@ -43,15 +43,15 @@ auto* const temp = make_vla(f32, firsize);
 
 	for (i32 i = 0; i < filterSize; i ++) {
 	   if (i == filterSize / 2)
-	      temp [i] = 2 * M_PI * frequency;
+	      temp [i] = 2 * std::numbers::pi * frequency;
 	   else 
 	      temp [i] =
-	         sin (2 * M_PI * frequency * (i - filterSize/2))/ (i - filterSize/2);
+	         sin (2 * std::numbers::pi * frequency * (i - filterSize/2))/ (i - filterSize/2);
 //
 //	Blackman window
 	   temp [i]  *= (0.42 -
-		    0.5 * cos (2 * M_PI * (f32)i / filterSize) +
-		    0.08 * cos (4 * M_PI * (f32)i / filterSize));
+		    0.5 * cos (2 * std::numbers::pi * (f32)i / filterSize) +
+		    0.08 * cos (4 * std::numbers::pi * (f32)i / filterSize));
 
 	   sum += temp [i];
 	}
@@ -82,15 +82,15 @@ f32	sum = 0;
 
 	for (i32 i = 0; i < filterSize; i ++) {
 	   if (i == filterSize / 2)
-	      temp [i] = 2 * M_PI * frequency;
+	      temp [i] = 2 * std::numbers::pi * frequency;
 	   else 
 	      temp [i] =
-	         sin (2 * M_PI * frequency * (i - filterSize/2))/ (i - filterSize/2);
+	         sin (2 * std::numbers::pi * frequency * (i - filterSize/2))/ (i - filterSize/2);
 //
 //	Blackman window
 	   temp [i]  *= (0.42 -
-		    0.5 * cos (2 * M_PI * (f32)i / filterSize) +
-		    0.08 * cos (4 * M_PI * (f32)i / filterSize));
+		    0.5 * cos (2 * std::numbers::pi * (f32)i / filterSize) +
+		    0.08 * cos (4 * std::numbers::pi * (f32)i / filterSize));
 
 	   sum += temp [i];
 	}

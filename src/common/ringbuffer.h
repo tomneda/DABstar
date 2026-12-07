@@ -78,6 +78,7 @@
 #include "glob_defs.h"
 #include <array>
 #include <atomic>
+#include <bit>
 #include <vector>
 #include <cstring>
 #include <cassert>
@@ -159,7 +160,7 @@ class RingBuffer : public RingbufferBase
 public:
   explicit RingBuffer(const u32 elementCount)
   {
-    bufferSize = _round_up_to_next_power_of_2(elementCount);
+    bufferSize = std::bit_ceil(elementCount); // an exact power of 2 keeps the size, 0 results in 1
     buffer.resize(bufferSize * sizeof(TElem));
     smallMask = bufferSize - 1;
     bigMask = (bufferSize << 1) - 1;
@@ -376,25 +377,6 @@ private:
     }
 
     return (i32)elementCount;
-  }
-
-  [[nodiscard]] u32 _round_up_to_next_power_of_2(u32 iVal) const
-  {
-    // iVal with exact power of 2 keeps the size
-    if (iVal == 0)
-    {
-      return 1;
-    }
-    --iVal;
-
-    for (u32 i = 1; i < sizeof(u32) * 8; i <<= 1)
-    {
-      iVal |= iVal >> i;
-    }
-
-    ++iVal;
-    assert(((iVal - 1) & iVal) == 0);
-    return iVal;
   }
 };
 

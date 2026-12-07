@@ -44,10 +44,6 @@
   using HINSTANCE = void*;
 #endif
 
-#ifndef  M_PI
-  #define M_PI           3.14159265358979323846
-#endif
-
 #define  Hz(x)     (x)
 #define  kHz(x)    (x * 1000)
 #define  MHz(x)    (kHz (x) * 1000)
@@ -55,13 +51,13 @@
 constexpr i32 INPUT_RATE = 2048000;
 constexpr i32 LIGHT_SPEED_MPS = 299792458;
 
-constexpr f32 F_2_M_PI = (f32)(2 * M_PI);
-constexpr f32 F_M_PI   = (f32)M_PI;
-constexpr f32 F_M_PI_4 = (f32)M_PI_4;
-constexpr f32 F_M_PI_2 = (f32)M_PI_2;
+constexpr f32 F_2_M_PI = 2 * std::numbers::pi_v<f32>;
+constexpr f32 F_M_PI   = std::numbers::pi_v<f32>;
+constexpr f32 F_M_PI_4 = std::numbers::pi_v<f32> / 4;
+constexpr f32 F_M_PI_2 = std::numbers::pi_v<f32> / 2;
 constexpr f32 F_SQRT1_2 = 0.70710678118654752440084436210485f;
-constexpr f32 F_RAD_PER_DEG = (f32)(M_PI / 180.0);
-constexpr f32 F_DEG_PER_RAD = (f32)(180.0 / M_PI);
+constexpr f32 F_RAD_PER_DEG = (f32)(std::numbers::pi / 180.0);
+constexpr f32 F_DEG_PER_RAD = (f32)(180.0 / std::numbers::pi);
 constexpr i16 VITERBI_SOFT_BIT_VALUE_MAX = 127;
 constexpr f32 F_VITERBI_SOFT_BIT_VALUE_MAX = (f32)VITERBI_SOFT_BIT_VALUE_MAX;
 

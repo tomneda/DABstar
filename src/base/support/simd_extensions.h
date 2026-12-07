@@ -310,16 +310,12 @@ public:
    *   modify_... -> the method will modify the object value with the calculation (uses former state)
    */
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline set_normalize_each_element(const SimdVec<cf32>& iVec)
+  inline void set_normalize_each_element(const SimdVec<cf32>& iVec) requires std::is_same_v<T, cf32>
   {
     simd_normalize(mVolkVec, iVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline set_back_rotate_phase_each_element(const SimdVec<cf32>& iVec, const SimdVec<f32>& iPhaseVec)
+  inline void set_back_rotate_phase_each_element(const SimdVec<cf32>& iVec, const SimdVec<f32>& iPhaseVec) requires std::is_same_v<T, cf32>
   {
     assert(mVolkTempFloat1Vec != nullptr);
     assert(mVolkTempFloat2Vec != nullptr);
@@ -335,136 +331,98 @@ public:
     volk_32fc_x2_multiply_conjugate_32fc_a(mVolkVec, iVec, mVolkTempCmplx1Vec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_multiply_scalar_each_element(const f32 iScalar)
+  inline void modify_multiply_scalar_each_element(const f32 iScalar) requires std::is_same_v<T, f32>
   {
     volk_32f_s32f_multiply_32f_a(mVolkVec, mVolkVec, iScalar, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline set_multiply_conj_each_element(const SimdVec<cf32>& iVec1, const SimdVec<cf32>& iVec2)
+  inline void set_multiply_conj_each_element(const SimdVec<cf32>& iVec1, const SimdVec<cf32>& iVec2) requires std::is_same_v<T, cf32>
   {
     volk_32fc_x2_multiply_conjugate_32fc_a(mVolkVec, iVec1, iVec2, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_multiply_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2)
+  inline void set_multiply_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_multiply_32f_a(mVolkVec, iVec1, iVec2, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_multiply_each_element(const SimdVec<f32>& iVec1)
+  inline void modify_multiply_each_element(const SimdVec<f32>& iVec1) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_multiply_32f_a(mVolkVec, mVolkVec, iVec1, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_divide_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2)
+  inline void set_divide_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_divide_32f_a(mVolkVec, iVec1, iVec2, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_add_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2)
+  inline void set_add_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_add_32f_a(mVolkVec, iVec1, iVec2, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_subtract_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2)
+  inline void set_subtract_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_subtract_32f_a(mVolkVec, iVec1, iVec2, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_magnitude_each_element(const SimdVec<cf32>& iVec)
+  inline void set_magnitude_each_element(const SimdVec<cf32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32fc_magnitude_32f_a(mVolkVec, iVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_squared_magnitude_each_element(const SimdVec<cf32>& iVec)
+  inline void set_squared_magnitude_each_element(const SimdVec<cf32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32fc_magnitude_squared_32f_a(mVolkVec, iVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_sqrt_each_element(const SimdVec<f32>& iVec)
+  inline void set_sqrt_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32f_sqrt_32f_a(mVolkVec, iVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_sqrt_each_element()
+  inline void modify_sqrt_each_element() requires std::is_same_v<T, f32>
   {
     volk_32f_sqrt_32f_a(mVolkVec, mVolkVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_arg_each_element(const SimdVec<cf32>& iVec)
+  inline void set_arg_each_element(const SimdVec<cf32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32fc_s32f_atan2_32f_a(mVolkVec, iVec, 1.0f /*no weigth*/, cK); // this is not really faster than a simple loop
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_wrap_4QPSK_to_phase_zero_each_element(const SimdVec<f32>& iVec)
+  inline void set_wrap_4QPSK_to_phase_zero_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32f_s32f_s32f_mod_range_32f_a(mVolkVec, iVec, 0.0f, F_M_PI_2, cK);
     volk_32f_s32f_add_32f_a(mVolkVec, mVolkVec, -F_M_PI_4, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_add_scalar_each_element(f32 iScalar)
+  inline void modify_add_scalar_each_element(f32 iScalar) requires std::is_same_v<T, f32>
   {
     volk_32f_s32f_add_32f_a(mVolkVec, mVolkVec, iScalar, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_add_vector_and_scalar_each_element(const SimdVec<f32>& iVec, f32 iScalar)
+  inline void set_add_vector_and_scalar_each_element(const SimdVec<f32>& iVec, f32 iScalar) requires std::is_same_v<T, f32>
   {
     volk_32f_s32f_add_32f_a(mVolkVec, iVec, iScalar, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_multiply_vector_and_scalar_each_element(const SimdVec<f32>& iVec, f32 iScalar)
+  inline void set_multiply_vector_and_scalar_each_element(const SimdVec<f32>& iVec, f32 iScalar) requires std::is_same_v<T, f32>
   {
     volk_32f_s32f_multiply_32f_a(mVolkVec, iVec, iScalar, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_accumulate_each_element(const SimdVec<f32>& iVec)
+  inline void modify_accumulate_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_add_32f_a(mVolkVec, mVolkVec, iVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_square_each_element(const SimdVec<f32>& iVec)
+  inline void set_square_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_multiply_32f_a(mVolkVec, iVec, iVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_mean_filter_each_element(const SimdVec<f32>& iVec, const f32 iAlpha) const
+  inline void modify_mean_filter_each_element(const SimdVec<f32>& iVec, const f32 iAlpha) const requires std::is_same_v<T, f32>
   {
     assert(mVolkTempFloat1Vec != nullptr);
 
@@ -474,24 +432,18 @@ public:
     volk_32f_x2_add_32f_a(mVolkVec, mVolkVec, mVolkTempFloat1Vec, cK);                 // ioVal += temp
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, f32>
-  inline get_sum_of_elements() const
+  inline f32 get_sum_of_elements() const requires std::is_same_v<T, f32>
   {
     volk_32f_accumulator_s32f_a(mVolkSingleFloat, mVolkVec, cK);  // this sums all vector elements to the first element
     return mVolkSingleFloat[0];
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_limit_symmetrically_each_element(const f32 iLimit)
+  inline void modify_limit_symmetrically_each_element(const f32 iLimit) requires std::is_same_v<T, f32>
   {
     volk_32f_s32f_x2_clamp_32f_a(mVolkVec, mVolkVec, -iLimit, iLimit, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_check_negative_or_zero_values_and_fallback_each_element(const f32 iFallbackLimit)
+  inline void modify_check_negative_or_zero_values_and_fallback_each_element(const f32 iFallbackLimit) requires std::is_same_v<T, f32>
   {
     // TODO: check for SIMD
     /*for (u32 idx = 0; idx < cK; ++idx)
@@ -505,9 +457,7 @@ public:
     volk_32f_s32f_x2_clamp_32f_a(mVolkVec, mVolkVec, iFallbackLimit, 1e6f, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_squared_distance_to_nearest_constellation_point_each_element(const SimdVec<f32>& iLevelRealVec, const SimdVec<f32>& iLevelImagVec, const SimdVec<f32>& iMeanLevelVec)
+  inline void set_squared_distance_to_nearest_constellation_point_each_element(const SimdVec<f32>& iLevelRealVec, const SimdVec<f32>& iLevelImagVec, const SimdVec<f32>& iMeanLevelVec) requires std::is_same_v<T, f32>
   {
     // calculate the mean squared distance from the current point in 1st quadrant to the point where it should be
     assert(mVolkTempFloat1Vec != nullptr);
@@ -531,9 +481,7 @@ public:
     volk_32f_x2_add_32f_a(mVolkVec, mVolkTempFloat1Vec, mVolkTempFloat2Vec, cK);                // (a - n)^2 + (b - n)^2
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_squared_magnitude_of_elements(const SimdVec<f32>& iLevelRealVec, const SimdVec<f32>& iLevelImagVec)
+  inline void set_squared_magnitude_of_elements(const SimdVec<f32>& iLevelRealVec, const SimdVec<f32>& iLevelImagVec) requires std::is_same_v<T, f32>
   {
     // calculate the mean squared distance from the current point in 1st quadrant to the point where it should be
     assert(mVolkTempFloat1Vec != nullptr);
@@ -544,33 +492,25 @@ public:
     volk_32f_x2_add_32f_a(mVolkVec, mVolkTempFloat1Vec, mVolkTempFloat2Vec, cK);      // real^2 + imag^2
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline store_to_real_and_imag_each_element(SimdVec<f32>& oRealVec, SimdVec<f32>& oImagVec) const
+  inline void store_to_real_and_imag_each_element(SimdVec<f32>& oRealVec, SimdVec<f32>& oImagVec) const requires std::is_same_v<T, cf32>
   {
     volk_32fc_deinterleave_32f_x2_a(oRealVec, oImagVec, mVolkVec, cK);
   }
 
   // ---- complex vectors
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline set_multiply_each_element(const SimdVec<cf32>& iVec1, const SimdVec<cf32>& iVec2)
+  inline void set_multiply_each_element(const SimdVec<cf32>& iVec1, const SimdVec<cf32>& iVec2) requires std::is_same_v<T, cf32>
   {
     volk_32fc_x2_multiply_32fc_a(mVolkVec, iVec1, iVec2, cK);
   }
 
   // complex vector times real vector
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline set_multiply_real_each_element(const SimdVec<cf32>& iVec, const SimdVec<f32>& iRealVec)
+  inline void set_multiply_real_each_element(const SimdVec<cf32>& iVec, const SimdVec<f32>& iRealVec) requires std::is_same_v<T, cf32>
   {
     volk_32fc_32f_multiply_32fc_a(mVolkVec, iVec, iRealVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline modify_multiply_scalar_each_element(const cf32& iScalar)
+  inline void modify_multiply_scalar_each_element(const cf32& iScalar) requires std::is_same_v<T, cf32>
   {
 #if (VOLK_VERSION >= 30000)
     volk_32fc_s32fc_multiply2_32fc_a(mVolkVec, mVolkVec, &iScalar, cK);
@@ -580,9 +520,7 @@ public:
   }
 
   // exp(j * iPhaseVec) of each element
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline set_unit_phasor_each_element(const SimdVec<f32>& iPhaseVec)
+  inline void set_unit_phasor_each_element(const SimdVec<f32>& iPhaseVec) requires std::is_same_v<T, cf32>
   {
     assert(mVolkTempFloat1Vec != nullptr);
     assert(mVolkTempFloat2Vec != nullptr);
@@ -597,17 +535,13 @@ public:
   }
 
   // turn each element by a multiple of 90 degrees into the sector -45..45 degrees around the positive real axis
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, void>
-  inline set_fold_to_positive_real_axis_each_element(const SimdVec<cf32>& iVec)
+  inline void set_fold_to_positive_real_axis_each_element(const SimdVec<cf32>& iVec) requires std::is_same_v<T, cf32>
   {
     simd_fold_to_positive_real_axis(mVolkVec, iVec, cK);
   }
 
   // sum of this[i] * iVec[i] over the first iN elements
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, cf32>
-  inline get_dot_product(const SimdVec<cf32>& iVec, const u32 iN = cK) const
+  inline cf32 get_dot_product(const SimdVec<cf32>& iVec, const u32 iN = cK) const requires std::is_same_v<T, cf32>
   {
     assert(iN <= cK);
     cf32 result;
@@ -616,9 +550,7 @@ public:
   }
 
   // sum of this[i] * conj(iVec[i]) over the first iN elements
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, cf32>, cf32>
-  inline get_conj_dot_product(const SimdVec<cf32>& iVec, const u32 iN = cK) const
+  inline cf32 get_conj_dot_product(const SimdVec<cf32>& iVec, const u32 iN = cK) const requires std::is_same_v<T, cf32>
   {
     assert(iN <= cK);
     cf32 result;
@@ -628,47 +560,35 @@ public:
 
   // ---- real vectors
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_abs_each_element(const SimdVec<f32>& iVec)
+  inline void set_abs_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
     simd_abs(mVolkVec, iVec, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_max_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2)
+  inline void set_max_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2) requires std::is_same_v<T, f32>
   {
     volk_32f_x2_max_32f_a(mVolkVec, iVec1, iVec2, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_clamp_each_element(const f32 iMin, const f32 iMax)
+  inline void modify_clamp_each_element(const f32 iMin, const f32 iMax) requires std::is_same_v<T, f32>
   {
     volk_32f_s32f_x2_clamp_32f_a(mVolkVec, mVolkVec, iMin, iMax, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_exp_each_element(const SimdVec<f32>& iVec)
+  inline void set_exp_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
     volk_32f_exp_32f_a(mVolkVec, iVec, cK);
   }
 
   // natural logarithm, all elements have to be > 0
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_ln_each_element(const SimdVec<f32>& iVec)
+  inline void set_ln_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
     constexpr f32 cLn2 = 0.69314718055994530942f;
     volk_32f_log2_32f_a(mVolkVec, iVec, cK);
     volk_32f_s32f_multiply_32f_a(mVolkVec, mVolkVec, cLn2, cK);
   }
 
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline set_reciprocal_each_element(const SimdVec<f32>& iVec)
+  inline void set_reciprocal_each_element(const SimdVec<f32>& iVec) requires std::is_same_v<T, f32>
   {
 #if (VOLK_VERSION >= 30300)
     volk_32f_reciprocal_32f_a(mVolkVec, iVec, cK); // exact with SSE/AVX/NEON, rcp14 approximation with AVX512 (relative error < 2^-14)
@@ -678,17 +598,13 @@ public:
   }
 
   // this += iVec1 * iVec2
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, void>
-  inline modify_add_product_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2)
+  inline void modify_add_product_each_element(const SimdVec<f32>& iVec1, const SimdVec<f32>& iVec2) requires std::is_same_v<T, f32>
   {
     simd_multiply_add(mVolkVec, iVec1, iVec2, cK);
   }
 
   // sum of this[i] * iVec[i]
-  template <typename U = T>
-  typename std::enable_if_t<std::is_same_v<U, f32>, f32>
-  inline get_dot_product(const SimdVec<f32>& iVec) const
+  inline f32 get_dot_product(const SimdVec<f32>& iVec) const requires std::is_same_v<T, f32>
   {
     volk_32f_x2_dot_prod_32f_a(mVolkSingleFloat, mVolkVec, iVec, cK);
     return mVolkSingleFloat[0];

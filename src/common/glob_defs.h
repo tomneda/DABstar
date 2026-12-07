@@ -25,18 +25,8 @@
 #include <cmath>
 #include <cstdint>
 #include <iomanip>
+#include <numbers>
 #include <span>
-
-
-#ifndef M_PI
-  #define M_PI 3.14159265358979323846
-#endif
-#ifndef M_PI_2
-  #define M_PI_2 (M_PI / 2.0)
-#endif
-#ifndef M_PI_4
-  #define M_PI_4 (M_PI / 4.0)
-#endif
 
 
 // "Mode 1" constants, other modes are not used anymore in the DAB standard
@@ -70,12 +60,12 @@ using TArrayTn = std::array<cf32, cTn>;
 
 template<typename T> inline T conv_rad_to_deg(T iVal)
 {
-  return iVal * (T)(180.0 / M_PI);
+  return iVal * (T)(180.0 / std::numbers::pi);
 }
 
 template<typename T> inline T conv_deg_to_rad(T iVal)
 {
-  return iVal * (T)(M_PI / 180.0);
+  return iVal * (T)(std::numbers::pi / 180.0);
 }
 
 template<typename T> inline void limit_min_max(T& ioVal, T iMin, T iMax)
@@ -240,9 +230,9 @@ inline f32 turn_phase_to_first_quadrant(f32 iPhase)
   // return std::atan2(std::abs(sin(iPhase)), std::abs(cos(iPhase)));
   if (iPhase < 0.0f)
   {
-    iPhase += (f32)M_PI; // fmod will not work as intended with negative values
+    iPhase += std::numbers::pi_v<f32>; // fmod will not work as intended with negative values
   }
-  return std::fmod(iPhase, (f32)M_PI_2);
+  return std::fmod(iPhase, std::numbers::pi_v<f32> / 2);
 }
 
 // turns the given complex point into first quadrant
@@ -303,15 +293,15 @@ inline void create_blackman_window(const std::span<f32>& oVal)
   for (i32 i = 0; i < iWindowWidth; i++)
   {
     opVal[i] = static_cast<T>(a0
-                            - a1 * cos((2.0 * M_PI * i) / (iWindowWidth - 1))
-                            + a2 * cos((4.0 * M_PI * i) / (iWindowWidth - 1)));
+                            - a1 * cos((2.0 * std::numbers::pi * i) / (iWindowWidth - 1))
+                            + a2 * cos((4.0 * std::numbers::pi * i) / (iWindowWidth - 1)));
   }
 #else // The truncated coefficients do not null the sidelobes as well, but have an improved 18 dB/oct fall-off
   for (i32 i = 0; i < iWindowWidth; i++)
   {
     opVal[i] = static_cast<T>(0.42
-                            - 0.50 * std::cos((2.0 * M_PI * i) / (iWindowWidth - 1))
-                            + 0.08 * std::cos((4.0 * M_PI * i) / (iWindowWidth - 1)));
+                            - 0.50 * std::cos((2.0 * std::numbers::pi * i) / (iWindowWidth - 1))
+                            + 0.08 * std::cos((4.0 * std::numbers::pi * i) / (iWindowWidth - 1)));
   }
 #endif
 }
@@ -329,7 +319,7 @@ inline void create_flattop_window(const std::span<f32>& oVal)
     f64 w = 0.0;
     for (i32 j = 0; j < 5; ++j)
     {
-      w += a[j] * std::cos(j * i * 2.0 * M_PI / (iWindowWidth - 1));
+      w += a[j] * std::cos(j * i * 2.0 * std::numbers::pi / (iWindowWidth - 1));
     }
     opVal[i] = static_cast<T>(w);
   }
@@ -366,7 +356,7 @@ inline std::string cmplx_to_polar_str(const cf32& iVal)
 template<typename T> inline T constrain_pi(const T iVal)
 {
   // constrains iVal to [0, 2*pi[
-  constexpr T c2Pi = (2 * M_PI);
+  constexpr T c2Pi = (T)(2 * std::numbers::pi);
   if (0 <= iVal && iVal < c2Pi) return iVal;
   else if (iVal >= c2Pi)        return fmod(iVal, c2Pi);
   else if (iVal > -c2Pi)        return iVal + c2Pi;

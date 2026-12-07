@@ -184,10 +184,10 @@ const STiiDataEntry* TiiHandler::get_transmitter_data(const QString& iChannel, c
 f64 TiiHandler::_distance_2(f32 latitude1, f32 longitude1, f32 latitude2, f32 longitude2) const
 {
   const f64 R = 6371;
-  const f64 Phi1 = latitude1 * M_PI / 180;
-  const f64 Phi2 = latitude2 * M_PI / 180;
-  // const f64  dPhi    = (latitude2 - latitude1) * M_PI / 180;
-  const f64 dDelta = (longitude2 - longitude1) * M_PI / 180;
+  const f64 Phi1 = latitude1 * std::numbers::pi / 180;
+  const f64 Phi2 = latitude2 * std::numbers::pi / 180;
+  // const f64  dPhi    = (latitude2 - latitude1) * std::numbers::pi / 180;
+  const f64 dDelta = (longitude2 - longitude1) * std::numbers::pi / 180;
 
   if ((latitude2 == 0) || (longitude2 == 0))
   {
