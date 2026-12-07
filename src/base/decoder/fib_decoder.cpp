@@ -389,13 +389,13 @@ std::vector<SPacketData> FibDecoder::_get_spi_packet_services() const
       continue;
     }
 
-    if (std::find(pd.appTypeVec.cbegin(), pd.appTypeVec.cend(), cUserAppTypeSpi) == pd.appTypeVec.cend())
+    if (std::ranges::find(pd.appTypeVec, cUserAppTypeSpi) == pd.appTypeVec.cend())
     {
       continue;
     }
 
     // the same SPI packet stream could be signalled for several services
-    const bool alreadyAdded = std::any_of(spiVec.cbegin(), spiVec.cend(), [&pd](const SPacketData& iPD)
+    const bool alreadyAdded = std::ranges::any_of(spiVec, [&pd](const SPacketData& iPD)
     {
       return iPD.SubChId == pd.SubChId && iPD.PacketAddress == pd.PacketAddress;
     });

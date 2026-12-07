@@ -89,11 +89,11 @@ cf32 OfdmDecoder::cmplx_from_phase2(const f32 x) const
 
 void OfdmDecoder::reset()
 {
-  std::fill(mStdDevSqPhaseVector.begin(), mStdDevSqPhaseVector.end(), 0.0f);
-  std::fill(mIntegAbsPhaseVector.begin(), mIntegAbsPhaseVector.end(), 0.0f);
-  std::fill(mMeanPowerVector.begin(), mMeanPowerVector.end(), 0.0f);
-  std::fill(mMeanSigmaSqVector.begin(), mMeanSigmaSqVector.end(), 0.0f);
-  std::fill(mMeanNullPowerWithoutTII.begin(), mMeanNullPowerWithoutTII.end(), 0.0f);
+  std::ranges::fill(mStdDevSqPhaseVector, 0.0f);
+  std::ranges::fill(mIntegAbsPhaseVector, 0.0f);
+  std::ranges::fill(mMeanPowerVector, 0.0f);
+  std::ranges::fill(mMeanSigmaSqVector, 0.0f);
+  std::ranges::fill(mMeanNullPowerWithoutTII, 0.0f);
 
   mMeanPowerOvrAll = 1.0f;
 
@@ -460,7 +460,7 @@ void OfdmDecoder::_eval_null_symbol_statistics(const TArrayTu& iV)
 
 void OfdmDecoder::_reset_null_symbol_statistics()
 {
-  std::fill(mMeanNullLevel.begin(), mMeanNullLevel.end(), 0.0f);
+  std::ranges::fill(mMeanNullLevel, 0.0f);
   mAbsNullLevelMin = 0.0f;
   mAbsNullLevelGain = 0.0f;
 }

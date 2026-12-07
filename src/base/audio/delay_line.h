@@ -13,6 +13,7 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include <algorithm>
 #include <vector>
 
 template <typename T>
@@ -41,7 +42,7 @@ public:
 
   void reset()
   {
-    std::fill(mDelayBuffer.begin(), mDelayBuffer.end(), mDefault);
+    std::ranges::fill(mDelayBuffer, mDefault);
   }
 
 private:

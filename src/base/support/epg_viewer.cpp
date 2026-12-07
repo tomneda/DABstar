@@ -206,7 +206,7 @@ void EpgViewer::_update_service_list()
   const std::vector<u32> SIds = mpEpgManager->get_service_ids(mShownData);
 
   // keep the current selection if possible, else take the first service
-  if (std::find(SIds.cbegin(), SIds.cend(), mSelectedSId) == SIds.cend())
+  if (std::ranges::find(SIds, mSelectedSId) == SIds.cend())
   {
     if (!SIds.empty())
     {
@@ -272,10 +272,10 @@ void EpgViewer::_update_day_bar()
 
   const QDate today = _to_display_time(mpEpgManager->get_current_time()).date();
 
-  if (std::find(mDays.cbegin(), mDays.cend(), mSelectedDay) == mDays.cend())
+  if (std::ranges::find(mDays, mSelectedDay) == mDays.cend())
   {
     // prefer today, else the first day with programmes
-    mSelectedDay = (std::find(mDays.cbegin(), mDays.cend(), today) != mDays.cend() ? today : (mDays.empty() ? QDate() : mDays.front()));
+    mSelectedDay = (std::ranges::find(mDays, today) != mDays.cend() ? today : (mDays.empty() ? QDate() : mDays.front()));
     mScrollToCurrent = true;
   }
 

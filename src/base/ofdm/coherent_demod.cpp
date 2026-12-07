@@ -274,7 +274,7 @@ void CoherentDemod::_smooth_channel()
   {
     mTapPower[n] = std::norm(time[n]);
   }
-  const i32 peak = (i32)(std::max_element(mTapPower.begin(), mTapPower.end()) - mTapPower.begin());
+  const i32 peak = (i32)(std::ranges::max_element(mTapPower) - mTapPower.begin());
   mTapPowerSorted = mTapPower;
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
@@ -494,7 +494,7 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
     if (iCalcConstellation)
     {
       // v ~ |H|^2 times the absolute phase, turned by the most probable phase of the previous symbol to the phase difference
-      const i32 prevIdx = (i32)(std::max_element(q.begin(), q.end()) - q.begin());
+      const i32 prevIdx = (i32)(std::ranges::max_element(q) - q.begin());
       const cf32 d = v * toDifference[prevIdx];
       if (h2 > 0.0f)
       {

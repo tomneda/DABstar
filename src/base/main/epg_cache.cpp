@@ -178,7 +178,7 @@ void EpgCache::remove_expired(const QDateTime& iNowUtc) const
     dirs << itDirs.next();
   }
 
-  std::sort(dirs.begin(), dirs.end(), [](const QString& iA, const QString& iB) { return iA.size() > iB.size(); });
+  std::ranges::sort(dirs, [](const QString& iA, const QString& iB) { return iA.size() > iB.size(); });
 
   for (const QString& dir : dirs)
   {

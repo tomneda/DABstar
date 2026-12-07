@@ -140,7 +140,7 @@ void TiiListDisplay::finish_adding()
     std::vector<STableRowEntry> inactiveEntries;
     for (auto& prev : mEntries)
     {
-      const bool foundInCurrent = std::any_of(mCurrentScanEntries.begin(), mCurrentScanEntries.end(), [&](const STableRowEntry& cur)
+      const bool foundInCurrent = std::ranges::any_of(mCurrentScanEntries, [&](const STableRowEntry& cur)
       {
         return cur.tr.mainId == prev.tr.mainId && cur.tr.subId == prev.tr.subId;
       });
@@ -266,10 +266,7 @@ void TiiListDisplay::_slot_keep_persistent_changed(i32 /*iState*/)
 {
   if (mpCbKeepPersistent != nullptr && !mpCbKeepPersistent->isChecked())
   {
-    mEntries.erase(
-      std::remove_if(mEntries.begin(), mEntries.end(), [](const STableRowEntry& e) { return !e.isCurrent; }),
-      mEntries.end()
-    );
+    std::erase_if(mEntries, [](const STableRowEntry& e) { return !e.isCurrent; });
     _update_table();
   }
 }

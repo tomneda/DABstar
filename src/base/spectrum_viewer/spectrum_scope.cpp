@@ -18,7 +18,7 @@ SpectrumScope::SpectrumScope(PlotWidget* pPlot, i32 displaySize, QSettings* /*da
   mDisplaySize(displaySize)
 {
   mYValVec.resize(mDisplaySize);
-  std::fill(mYValVec.begin(), mYValVec.end(), 0.0f);
+  std::ranges::fill(mYValVec, 0.0f);
   mpPlot = pPlot;
 
   mpCurve = new QLineSeries();

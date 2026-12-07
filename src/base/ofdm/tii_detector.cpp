@@ -235,7 +235,7 @@ std::vector<STiiResult> TiiDetector::process_tii_data(const i16 iThreshold_db)
   _reset_null_symbol_buffer();
 
   // Sort the elements according to their strength
-  std::sort(mTiiResults.begin(), mTiiResults.end(), [](const STiiResult& a, const STiiResult& b) { return a.strength > b.strength; });
+  std::ranges::sort(mTiiResults, [](const STiiResult& a, const STiiResult& b) { return a.strength > b.strength; });
 
   return mTiiResults;
 }

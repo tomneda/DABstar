@@ -528,7 +528,7 @@ void DabRadio::_slot_handle_set_to_defaults_button()
   const std::array<QCheckBox*, 6> checkBoxes = { pCbWindowGeometry, pCbHomeLocation, pCbFftwWisdom, pCbSettings, pCbDatabase, pCbCache };
   const auto update_ok_button = [pBtnOk, checkBoxes]()
   {
-    pBtnOk->setEnabled(std::any_of(checkBoxes.begin(), checkBoxes.end(), [](const QCheckBox* const ipCb) { return ipCb->isChecked(); }));
+    pBtnOk->setEnabled(std::ranges::any_of(checkBoxes, [](const QCheckBox* const ipCb) { return ipCb->isChecked(); }));
   };
   for (QCheckBox* const pCb : checkBoxes)
   {
@@ -824,7 +824,7 @@ bool DabRadio::_start_primary_and_secondary_service(const u32 iSId, const bool i
         ds.SubChId = pd.SubChId;
         ds.SCIdS = pd.SCIdS;
 
-        const bool isRunningAsGlobal = std::any_of(mCurGlobalServiceVec.cbegin(), mCurGlobalServiceVec.cend(), [&pd](const SPacketData& iPD)
+        const bool isRunningAsGlobal = std::ranges::any_of(mCurGlobalServiceVec, [&pd](const SPacketData& iPD)
         {
           return iPD.SubChId == pd.SubChId && iPD.PacketAddress == pd.PacketAddress;
         });
@@ -1232,7 +1232,7 @@ void DabRadio::_start_epg_services()
       continue;
     }
 
-    const bool isRunning = std::any_of(mCurGlobalServiceVec.cbegin(), mCurGlobalServiceVec.cend(), [&pd](const SPacketData& iPD)
+    const bool isRunning = std::ranges::any_of(mCurGlobalServiceVec, [&pd](const SPacketData& iPD)
     {
       return iPD.SubChId == pd.SubChId && iPD.PacketAddress == pd.PacketAddress;
     });
@@ -1279,7 +1279,7 @@ void DabRadio::_slot_handle_epg_button()
     connect(mpEpgViewer.get(), &EpgViewer::signal_service_selected, this, [this](const u32 iSId)
     {
       // only audio services of the current ensemble can be selected
-      const bool isAvailable = std::any_of(mServiceList.cbegin(), mServiceList.cend(), [iSId](const SServiceId& iS) { return iS.SId == iSId && iS.isAudioChannel; });
+      const bool isAvailable = std::ranges::any_of(mServiceList, [iSId](const SServiceId& iS) { return iS.SId == iSId && iS.isAudioChannel; });
       if (isAvailable)
       {
         slot_handle_fib_content_selector(iSId);

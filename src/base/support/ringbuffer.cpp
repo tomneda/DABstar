@@ -13,6 +13,7 @@
 
 #include "ringbuffer.h"
 #include "audiofifo.h"
+#include <ranges>
 
 template <>
 RingBufferFactory<u8>::RingBufferFactory()
@@ -97,7 +98,7 @@ void RingBufferFactory<u8>::print_status(const bool iResetMinMax /*= false*/) co
   f32 globMinPrc = std::numeric_limits<f32>::max();
   f32 globMaxPrc = 0.0f;
 
-  for (const auto& [_, list] : mMap)
+  for (const auto& list : mMap | std::views::values)
   {
     SListPar& par = list.Par;
     if (!par.ShowStatistics) continue;
@@ -126,7 +127,7 @@ void RingBufferFactory<i16>::print_status(const bool iResetMinMax /*= false*/) c
   f32 globMinPrc = std::numeric_limits<f32>::max();
   f32 globMaxPrc = 0.0f;
 
-  for (const auto& [_, list] : mMap)
+  for (const auto& list : mMap | std::views::values)
   {
     SListPar& par = list.Par;
     if (!par.ShowStatistics) continue;
@@ -155,7 +156,7 @@ void RingBufferFactory<ci16>::print_status(const bool iResetMinMax /*= false*/) 
   f32 globMinPrc = std::numeric_limits<f32>::max();
   f32 globMaxPrc = 0.0f;
 
-  for (const auto& [_, list] : mMap)
+  for (const auto& list : mMap | std::views::values)
   {
     SListPar& par = list.Par;
     if (!par.ShowStatistics) continue;
@@ -184,7 +185,7 @@ void RingBufferFactory<f32>::print_status(const bool iResetMinMax /*= false*/) c
   f32 globMinPrc = std::numeric_limits<f32>::max();
   f32 globMaxPrc = 0.0f;
 
-  for (const auto& [_, list] : mMap)
+  for (const auto& list : mMap | std::views::values)
   {
     SListPar& par = list.Par;
     if (!par.ShowStatistics) continue;
@@ -213,7 +214,7 @@ void RingBufferFactory<cf32>::print_status(const bool iResetMinMax /*= false*/) 
   f32 globMinPrc = std::numeric_limits<f32>::max();
   f32 globMaxPrc = 0.0f;
 
-  for (const auto& [_, list] : mMap)
+  for (const auto& list : mMap | std::views::values)
   {
     SListPar& par = list.Par;
     if (!par.ShowStatistics) continue;

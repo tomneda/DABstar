@@ -455,7 +455,7 @@ public:
 
   void create_ringbuffer(EId iId, const char* const iName, u32 iElementCount, bool iShowStatistics = false)
   {
-    assert (mMap.count(iId) == 0);
+    assert (!mMap.contains(iId));
     SList list;
     list.Id = iId;
     list.pName = iName;
