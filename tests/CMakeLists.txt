@@ -115,3 +115,8 @@ add_executable(link_helper_test link_helper_test.cpp ${PROJECT_SOURCE_DIR}/src/b
 target_include_directories(link_helper_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(link_helper_test PRIVATE Qt6::Gui)
 add_test(NAME link_helper_test COMMAND link_helper_test)
+
+add_executable(coherent_demod_test coherent_demod_test.cpp ${PROJECT_SOURCE_DIR}/src/base/ofdm/coherent_demod.cpp ${PROJECT_SOURCE_DIR}/src/base/ofdm/phasetable.cpp)
+target_include_directories(coherent_demod_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ofdm ${PROJECT_SOURCE_DIR}/src/common ${FFTW3F_INCLUDE_DIRS})
+target_link_libraries(coherent_demod_test PRIVATE Qt6::Core ${FFTW3F_LIBRARIES})
+add_test(NAME coherent_demod_test COMMAND coherent_demod_test)

@@ -19,7 +19,8 @@
  * stationary signals.
  *
  * The channel (amplitude and phase of every carrier) is estimated from the phase reference symbol (PRS), averaged over
- * frames and smoothed in the time domain (the impulse response is shorter than the guard interval). Before averaging,
+ * frames (less if the channel changes from frame to frame, e.g. by drifting transmitters of a single frequency network)
+ * and smoothed in the time domain (the impulse response is shorter than the guard interval). Before averaging,
  * the estimate of the previous frames is turned to the timing and the phase of the current frame. Within the frame,
  * the phase drift (frequency offset) and the timing drift (sample clock) are tracked from symbol to symbol. The data
  * symbols are compared with this almost noise-free reference instead of with the noisy previous symbol, and the soft
@@ -92,6 +93,7 @@ private:
   std::array<f32, cK> mNoiseVar{}; // noise power of every carrier
   std::array<f32, cK> mWeight{};   // 2 / mNoiseVar, smoothed
   TArrayK mCross{};            // mHRaw * conj(mHAvg)
+  f32 mChannelChange = 0.0f;   // mean tap power of the change of the channel from frame to frame (see _channel_alpha())
   f32 mSnr = 0.0f;             // mean SNR of the PRS, linear
   f32 mInvRmsChannel = 0.0f;   // 1 / RMS of |mHSmooth| over all carriers (for the constellation)
 
@@ -109,6 +111,8 @@ private:
   TArrayK mRotations{};        // see _rotation()
 
   void _smooth_channel();
+  void _find_tap_window(const TArrayTu& iTime); // mTapPower and mTapInWindow of the impulse response iTime
+  [[nodiscard]] f32 _channel_alpha(const cf32& iCommonRotation); // weight of the new PRS in the average of the channel
   void _rotation(f32 iPhase, f32 iSlope, TArrayK& oV) const;
   [[nodiscard]] f32 _timing_rotation(); // Phase per carrier between the new and the averaged estimate
   void _ifft(); // normalized backward FFT from mFftInBuffer to mFftOutBuffer

@@ -94,6 +94,7 @@ private:
   SimdVec<f32> mH2{0};          // |mHSmooth|^2
   SimdVec<f32> mErrScale{0};    // mWeight / (2 mH2) for the noise of the data symbols, 0 for unusable carriers
   i32 mErrCount = 0;            // number of usable carriers in mErrScale
+  f32 mChannelChange = 0.0f;    // mean tap power of the change of the channel from frame to frame (see _channel_alpha())
   f32 mSnr = 0.0f;              // mean SNR of the PRS, linear
   f32 mInvRmsChannel = 0.0f;    // 1 / RMS of |mHSmooth| over all carriers (for the constellation)
 
@@ -135,6 +136,8 @@ private:
   std::array<cf32, cK> mConstMeanNormed{};
 
   void _smooth_channel();
+  void _find_tap_window(const TArrayTu& iTime); // mTapPower and mTapInWindow of the impulse response iTime
+  [[nodiscard]] f32 _channel_alpha(const cf32& iCommonRotation); // weight of the new PRS in the average of the channel
   void _update_weights();
   [[nodiscard]] f32 _timing_rotation(); // Phase per carrier between the new and the averaged estimate
   void _phasor(f32 iPhase, f32 iSlope, SimdVec<cf32>& oV); // exp(j (iPhase + iSlope k)) for every carrier number k

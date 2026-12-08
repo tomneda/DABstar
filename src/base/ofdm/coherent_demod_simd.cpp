@@ -16,6 +16,7 @@
 
 // The constants and the algorithm are the same as in coherent_demod.cpp (see there for the explanations)
 constexpr f32 cChannelAlpha = 0.15f;
+constexpr f32 cChannelChangeAlpha = 0.3f;
 constexpr f32 cNoiseAlpha = 0.2f;
 constexpr i32 cNoiseSmoothing = 8;
 constexpr f32 cTapThreshold = 64.0f;
@@ -143,9 +144,11 @@ void CoherentDemod::process_prs(const SimdVec<cf32>& iV)
     return;
   }
 
-  // Equal weights for the first frames, then exponential (once per frame, a simple loop is enough)
-  const f32 alpha = std::max(cChannelAlpha, 1.0f / (f32)(mFrames + 1));
-  const f32 remaining = std::max(cChannelAlpha / (2.0f - cChannelAlpha), 1.0f / (f32)mFrames);
+  // Equal weights for the first frames, then exponential with a weight that follows the changes of the channel
+  // (once per frame, a simple loop is enough)
+  const f32 channelAlpha = _channel_alpha(commonRotation);
+  const f32 alpha = std::max(channelAlpha, 1.0f / (f32)(mFrames + 1));
+  const f32 remaining = std::max(channelAlpha / (2.0f - channelAlpha), 1.0f / (f32)mFrames);
   const f32 noiseScale = 1.0f / (1.0f + remaining);
   const f32 beta = std::max(cNoiseAlpha, 1.0f / (f32)mFrames);
   for (i32 i = 0; i < cK; ++i)
@@ -257,27 +260,18 @@ f32 CoherentDemod::_timing_rotation()
   return (low + high) / 2.0f;
 }
 
-void CoherentDemod::_smooth_channel()
+void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
 {
-  // The impulse response is short compared to cTu: keep only its taps (once per frame, the FFT order is needed)
-  mFftInBuffer.fill(cf32(0.0f, 0.0f));
-  for (i32 i = 0; i < cK; ++i)
-  {
-    mFftInBuffer[mFftBin[i]] = mHAvg[i];
-  }
-  _ifft();
-
-  const TArrayTu& time = mFftOutBuffer;
+  // Taps above the noise within +-cTu/4 of the strongest one, plus a margin
   for (i32 n = 0; n < cTu; ++n)
   {
-    mTapPower[n] = std::norm(time[n]);
+    mTapPower[n] = std::norm(iTime[n]);
   }
   const i32 peak = (i32)(std::ranges::max_element(mTapPower) - mTapPower.begin());
   mTapPowerSorted = mTapPower;
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
 
-  // Taps above the noise within +-cTu/4 of the strongest one
   i32 first = 0;
   i32 last = 0;
   for (i32 d = -cTu / 4; d < cTu / 4; ++d)
@@ -291,14 +285,93 @@ void CoherentDemod::_smooth_channel()
   first -= cTapMargin;
   last += cTapMargin;
 
-  // Keep only the taps within the window (mFftInBuffer and mFftOutBuffer are different buffers)
-  mFftInBuffer.fill(cf32(0.0f, 0.0f));
   mTapInWindow.fill(false);
   for (i32 d = first; d <= last; ++d)
   {
-    const i32 n = (peak + d + cTu) % cTu;
-    mFftInBuffer[n] = time[n];
-    mTapInWindow[n] = true;
+    mTapInWindow[(peak + d + cTu) % cTu] = true;
+  }
+}
+
+f32 CoherentDemod::_channel_alpha(const cf32& iCommonRotation)
+{
+  // Kalman gain 1 - r / s for a channel that changes from frame to frame (see coherent_demod.cpp): r is the noise of
+  // the taps of the new estimate outside the impulse response window, s the power of the change within it
+  mFftInBuffer.fill(cf32(0.0f, 0.0f));
+  for (i32 i = 0; i < cK; ++i)
+  {
+    mFftInBuffer[mFftBin[i]] = mHRaw[i];
+  }
+  _ifft();
+  _find_tap_window(mFftOutBuffer);
+
+  f32 noise = 0.0f;
+  i32 noiseTaps = 0;
+  for (i32 n = 0; n < cTu; ++n)
+  {
+    if (!mTapInWindow[n])
+    {
+      noise += mTapPower[n];
+      ++noiseTaps;
+    }
+  }
+
+  mFftInBuffer.fill(cf32(0.0f, 0.0f));
+  for (i32 i = 0; i < cK; ++i)
+  {
+    mFftInBuffer[mFftBin[i]] = mHRaw[i] - mHAvg[i] * iCommonRotation;
+  }
+  _ifft();
+
+  f32 change = 0.0f;
+  i32 changeTaps = 0;
+  for (i32 n = 0; n < cTu; ++n)
+  {
+    if (mTapInWindow[n])
+    {
+      change += std::norm(mFftOutBuffer[n]);
+      ++changeTaps;
+    }
+  }
+
+  if (noiseTaps == 0 || changeTaps == 0)
+  {
+    return cChannelAlpha;
+  }
+  noise /= (f32)noiseTaps;
+  change /= (f32)changeTaps;
+
+  if (mFrames == 1)
+  {
+    mChannelChange = change;
+  }
+  else
+  {
+    mean_filter(mChannelChange, change, cChannelChangeAlpha);
+  }
+
+  if (mChannelChange <= 0.0f)
+  {
+    return cChannelAlpha;
+  }
+  return std::clamp(1.0f - noise / mChannelChange, cChannelAlpha, 1.0f);
+}
+
+void CoherentDemod::_smooth_channel()
+{
+  // The impulse response is short compared to cTu: keep only its taps (once per frame, the FFT order is needed)
+  mFftInBuffer.fill(cf32(0.0f, 0.0f));
+  for (i32 i = 0; i < cK; ++i)
+  {
+    mFftInBuffer[mFftBin[i]] = mHAvg[i];
+  }
+  _ifft();
+
+  // Keep only the taps within the window (mFftInBuffer and mFftOutBuffer are different buffers)
+  const TArrayTu& time = mFftOutBuffer;
+  _find_tap_window(time);
+  for (i32 n = 0; n < cTu; ++n)
+  {
+    mFftInBuffer[n] = (mTapInWindow[n] ? time[n] : cf32(0.0f, 0.0f));
   }
 
   fftwf_execute(mFftPlanFwd);

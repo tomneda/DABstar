@@ -12,8 +12,11 @@
 #include <algorithm>
 #include <cmath>
 
-// Weight of the newest PRS in the average of the channel estimate. The first frames are averaged with equal weights.
+// Smallest weight of the newest PRS in the average of the channel estimate (static channel). The first frames are
+// averaged with equal weights. A channel that changes from frame to frame gets a larger weight, see _channel_alpha().
 constexpr f32 cChannelAlpha = 0.15f;
+// Weight of a frame in the average of the change of the channel from frame to frame
+constexpr f32 cChannelChangeAlpha = 0.3f;
 // Weight of the newest PRS in the average of the noise power
 constexpr f32 cNoiseAlpha = 0.2f;
 // The noise power of a carrier is averaged over this many neighbours on each side
@@ -153,11 +156,12 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
     return;
   }
 
-  // Equal weights for the first frames, then exponential
-  const f32 alpha = std::max(cChannelAlpha, 1.0f / (f32)(mFrames + 1));
+  // Equal weights for the first frames, then exponential with a weight that follows the changes of the channel
+  const f32 channelAlpha = _channel_alpha(commonRotation);
+  const f32 alpha = std::max(channelAlpha, 1.0f / (f32)(mFrames + 1));
   // The difference between the new and the averaged estimate contains the noise of both: the average of n frames
   // still has 1/n of the noise power, the exponential average alpha / (2 - alpha)
-  const f32 remaining = std::max(cChannelAlpha / (2.0f - cChannelAlpha), 1.0f / (f32)mFrames);
+  const f32 remaining = std::max(channelAlpha / (2.0f - channelAlpha), 1.0f / (f32)mFrames);
   const f32 noiseScale = 1.0f / (1.0f + remaining);
   const f32 beta = std::max(cNoiseAlpha, 1.0f / (f32)mFrames);
   for (i32 c = 0; c < cK; ++c)
@@ -259,27 +263,18 @@ f32 CoherentDemod::_timing_rotation()
   return (low + high) / 2.0f;
 }
 
-void CoherentDemod::_smooth_channel()
+void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
 {
-  // The impulse response is short compared to cTu: keep only its taps, which removes most of the noise of the estimate
-  mFftInBuffer.fill(cf32(0.0f, 0.0f));
-  for (i32 c = 0; c < cK; ++c)
-  {
-    mFftInBuffer[mFftBin[c]] = mHAvg[c];
-  }
-  _ifft();
-
-  const TArrayTu& time = mFftOutBuffer;
+  // Taps above this many times the median tap power (noise) within +-cTu/4 of the strongest one, plus a margin
   for (i32 n = 0; n < cTu; ++n)
   {
-    mTapPower[n] = std::norm(time[n]);
+    mTapPower[n] = std::norm(iTime[n]);
   }
   const i32 peak = (i32)(std::ranges::max_element(mTapPower) - mTapPower.begin());
   mTapPowerSorted = mTapPower;
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
 
-  // Taps above the noise within +-cTu/4 of the strongest one
   i32 first = 0;
   i32 last = 0;
   for (i32 d = -cTu / 4; d < cTu / 4; ++d)
@@ -293,14 +288,102 @@ void CoherentDemod::_smooth_channel()
   first -= cTapMargin;
   last += cTapMargin;
 
-  // Keep only the taps within the window (mFftInBuffer and mFftOutBuffer are different buffers)
-  mFftInBuffer.fill(cf32(0.0f, 0.0f));
   mTapInWindow.fill(false);
   for (i32 d = first; d <= last; ++d)
   {
-    const i32 n = (peak + d + cTu) % cTu;
-    mFftInBuffer[n] = time[n];
-    mTapInWindow[n] = true;
+    mTapInWindow[(peak + d + cTu) % cTu] = true;
+  }
+}
+
+f32 CoherentDemod::_channel_alpha(const cf32& iCommonRotation)
+{
+  /*
+   * The channel of a single frequency network changes from frame to frame if the transmitters are not exactly on the
+   * same frequency: the phase between their signals drifts (11C recording: an echo of about -4 dB at 120 us that
+   * turns by up to 60 degrees per frame). An average over many frames is then a mixture of old channels, worse than
+   * the estimate of the last PRS alone.
+   *
+   * For a channel that changes randomly from frame to frame, the Kalman gain is 1 - r / s, with the noise power r
+   * of the new estimate and the power s of the difference between the new and the averaged estimate (noise and
+   * change of the channel). Both are measured on the taps of the impulse response window, which the smoothing keeps:
+   * r from the noise of the taps outside the window, s from the taps of the difference inside it.
+   */
+  mFftInBuffer.fill(cf32(0.0f, 0.0f));
+  for (i32 c = 0; c < cK; ++c)
+  {
+    mFftInBuffer[mFftBin[c]] = mHRaw[c];
+  }
+  _ifft();
+  _find_tap_window(mFftOutBuffer);
+
+  f32 noise = 0.0f;
+  i32 noiseTaps = 0;
+  for (i32 n = 0; n < cTu; ++n)
+  {
+    if (!mTapInWindow[n])
+    {
+      noise += mTapPower[n];
+      ++noiseTaps;
+    }
+  }
+
+  mFftInBuffer.fill(cf32(0.0f, 0.0f));
+  for (i32 c = 0; c < cK; ++c)
+  {
+    mFftInBuffer[mFftBin[c]] = mHRaw[c] - mHAvg[c] * iCommonRotation;
+  }
+  _ifft();
+
+  f32 change = 0.0f;
+  i32 changeTaps = 0;
+  for (i32 n = 0; n < cTu; ++n)
+  {
+    if (mTapInWindow[n])
+    {
+      change += std::norm(mFftOutBuffer[n]);
+      ++changeTaps;
+    }
+  }
+
+  if (noiseTaps == 0 || changeTaps == 0)
+  {
+    return cChannelAlpha;
+  }
+  noise /= (f32)noiseTaps;
+  change /= (f32)changeTaps;
+
+  if (mFrames == 1)
+  {
+    mChannelChange = change;
+  }
+  else
+  {
+    mean_filter(mChannelChange, change, cChannelChangeAlpha);
+  }
+
+  if (mChannelChange <= 0.0f)
+  {
+    return cChannelAlpha;
+  }
+  return std::clamp(1.0f - noise / mChannelChange, cChannelAlpha, 1.0f);
+}
+
+void CoherentDemod::_smooth_channel()
+{
+  // The impulse response is short compared to cTu: keep only its taps, which removes most of the noise of the estimate
+  mFftInBuffer.fill(cf32(0.0f, 0.0f));
+  for (i32 c = 0; c < cK; ++c)
+  {
+    mFftInBuffer[mFftBin[c]] = mHAvg[c];
+  }
+  _ifft();
+
+  // Keep only the taps within the window (mFftInBuffer and mFftOutBuffer are different buffers)
+  const TArrayTu& time = mFftOutBuffer;
+  _find_tap_window(time);
+  for (i32 n = 0; n < cTu; ++n)
+  {
+    mFftInBuffer[n] = (mTapInWindow[n] ? time[n] : cf32(0.0f, 0.0f));
   }
 
   fftwf_execute(mFftPlanFwd);
