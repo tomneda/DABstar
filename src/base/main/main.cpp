@@ -44,11 +44,50 @@
 #include <QProcess>
 #include <QSettings>
 #include <QString>
+#include <QStyle>
+#include <QStyleFactory>
 #include <QTranslator>
 #include <fftw3.h>
 #ifdef _WIN32
   #include <windows.h>
 #endif
+
+// The "windows11" style (default on Windows 11 since Qt 6.7) uses larger item margins for painting than it reserves in
+// the item size hint, so ResizeToContents columns of the table views are too narrow and their text gets elided.
+// Use the "windowsvista" style (default on Windows 10) instead. It exists only on Windows, on other platforms the
+// default style is kept. A style given by the user via "-style" or QT_STYLE_OVERRIDE has priority.
+static bool is_style_overridden_by_user(const i32 iArgc, char** const ipArgv)
+{
+  if (!qEnvironmentVariableIsEmpty("QT_STYLE_OVERRIDE"))
+  {
+    return true;
+  }
+
+  for (i32 argIdx = 1; argIdx < iArgc; ++argIdx)
+  {
+    const QByteArray arg(ipArgv[argIdx]);
+    if (arg == "-style" || arg == "--style" || arg.startsWith("-style=") || arg.startsWith("--style="))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+static void set_preferred_style()
+{
+  const QString preferredStyle = QSL("windowsvista");
+
+  if (!QStyleFactory::keys().contains(preferredStyle, Qt::CaseInsensitive))
+  {
+    return; // not available on this platform (e.g. Linux), keep the default style
+  }
+
+  if (QApplication::setStyle(preferredStyle) == nullptr)
+  {
+    qWarning() << "Could not set style" << preferredStyle;
+  }
+}
 
 // FFTW wisdom stores the results of the FFTW_MEASURE planning, so the (slow) measuring has to be done only once.
 // The string/callback API is used instead of the FILE* or filename variants to avoid C runtime mismatches with the
@@ -115,6 +154,9 @@ i32 main(i32 argc, char** argv)
    qputenv("SOAPY_SDR_PLUGIN_PATH", ".");
 #endif
 
+  // must be checked before getopt() permutes argv and QApplication removes the Qt options from it
+  const bool isStyleOverriddenByUser = is_style_overridden_by_user(argc, argv);
+
   i32 opt;
   while ((opt = getopt(argc, argv, "P:")) != -1)
   {
@@ -130,6 +172,11 @@ i32 main(i32 argc, char** argv)
   Settings::Storage::instance(dabSettings03.get()); // create instance of settingstorage
 
   QApplication a(argc, argv);
+
+  if (!isStyleOverriddenByUser)
+  {
+    set_preferred_style(); // before setting the stylesheet and the palette, as setStyle() resets the palette
+  }
 
   if (qgetenv("QT_MESSAGE_PATTERN").isNull())
   {
