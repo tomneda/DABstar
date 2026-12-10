@@ -593,23 +593,37 @@ bool DabRadio::eventFilter(QObject* ipObj, QEvent* ipEvent)
 }
 
 
-QStringList DabRadio::_get_soft_bit_gen_names() const
+ESoftBitType DabRadio::_get_soft_bit_type() const
 {
-  QStringList sl;
-
-  // ATTENTION: use same sequence as in ESoftBitType
-  sl << "Coherent";                 // ESoftBitType::COHERENT
-  sl << "Differential, Optimal 3";  // ESoftBitType::SOFTDEC1
-  sl << "Differential, Optimal 2";  // ESoftBitType::SOFTDEC2
-  sl << "Differential, Optimal 1";  // ESoftBitType::SOFTDEC3
-  return sl;
+  return mpConfig->cbCoherentDemod->isChecked() ? ESoftBitType::COHERENT : ESoftBitType::DIFF_OPTIMAL3;
 }
 
-void DabRadio::_slot_update_coherent_traffic_light(const i32 iSoftBitTypeIdx) const
+void DabRadio::_slot_handle_coherent_button()
 {
+  // the configuration checkbox is the master (stores the setting and updates the demodulator and this button)
+  mpConfig->cbCoherentDemod->setChecked(!mpConfig->cbCoherentDemod->isChecked());
+}
+
+void DabRadio::_slot_update_coherent_ui() const
+{
+  static const QString sCompactBtnStyle = QSL("QPushButton { padding: 0px; margin: 0px; }"); // needed to show the letter in the button
+  const bool isCoherent = (_get_soft_bit_type() == ESoftBitType::COHERENT);
+
+  if (isCoherent)
+  {
+    ui->btnCoherent->setText(QSL("C"));
+    ui->btnCoherent->setStyleSheet(get_bg_style_sheet(0x00A840) + sCompactBtnStyle); // green
+    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the differential demodulation (Optimal 3)</span></p><p>Current mode C: Coherent demodulation</p></body></html>"));
+  }
+  else
+  {
+    ui->btnCoherent->setText(QSL("D"));
+    ui->btnCoherent->setStyleSheet(get_bg_style_sheet(0x5060A0) + sCompactBtnStyle); // slate blue
+    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the coherent demodulation</span></p><p>Current mode D: Differential demodulation (Optimal 3)</p></body></html>"));
+  }
+  ui->btnCoherent->setFixedSize(QSize(14, 32));
+
   // The traffic light is disabled (shown off) if the coherent demodulation is not selected at all
-  const ESoftBitType softBitType = (ESoftBitType)iSoftBitTypeIdx;
-  const bool isCoherent = (softBitType == ESoftBitType::COHERENT);
   ui->tlCoherent->setEnabled(isCoherent);
   if (isCoherent)
   {
@@ -760,7 +774,7 @@ void DabRadio::_adapt_gui_for_eti_mode(const bool iEtiMode)
     mEtiHiddenWindows = {};
 
     _set_level_meter_mode(static_cast<ELevelMeterMode>(Settings::Main::varLevelMeterMode.read().toUInt()), false);
-    _slot_update_coherent_traffic_light(mpConfig->cmbSoftBitGen->currentIndex());
+    _slot_update_coherent_ui();
   }
 
   mSuppressVisibilityStore = false;
@@ -769,6 +783,7 @@ void DabRadio::_adapt_gui_for_eti_mode(const bool iEtiMode)
   ui->btnSpectrumScope->setEnabled(!iEtiMode);
   ui->btnMap->setEnabled(!iEtiMode && mChannelDesc.tiiFile);
   ui->btnToggleMeterMode->setEnabled(!iEtiMode);
+  ui->btnCoherent->setEnabled(!iEtiMode);
   _enable_dab_processor_dependent_buttons();
 }
 
@@ -851,6 +866,7 @@ void DabRadio::_slot_set_static_button_style()
   ui->btnFilePlayPause->setFixedSize(QSize(32, 32));
   ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));
   ui->btnAudioLeveling->setFixedSize(QSize(14, 32));
+  ui->btnCoherent->setFixedSize(QSize(14, 32));
   ui->btnDumpRaw->setFixedSize(QSize(32, 32));
   ui->btnDumpEti->setFixedSize(QSize(32, 32));
   ui->btnDumpFrame->setFixedSize(QSize(32, 32));

@@ -410,7 +410,7 @@ private:
   void _update_audio_data_addon(u32 iSId);
 
   // Utility Functions
-  QStringList _get_soft_bit_gen_names() const;
+  ESoftBitType _get_soft_bit_type() const;
   void _check_on_github_for_update(bool iShowStatus);
 
   void _initialize_traffic_lights() const;
@@ -567,7 +567,8 @@ private slots:
   void _slot_toggle_level_meter_mode();
   void _slot_handle_audio_leveling_button();
   void _slot_update_audio_leveling_button(bool iEnabled);
-  void _slot_update_coherent_traffic_light(i32 iSoftBitTypeIdx) const;
+  void _slot_handle_coherent_button();
+  void _slot_update_coherent_ui() const;
 
   // Application Control
   void _slot_terminate_process();

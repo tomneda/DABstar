@@ -518,23 +518,17 @@
           <string>Signal Processing</string>
          </property>
          <layout class="QGridLayout" name="gl_signal" columnstretch="0,1">
-          <item row="0" column="0">
-           <widget class="QLabel" name="lblSoftBitGen">
-            <property name="text">
-             <string>Demodulation:</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="1">
-           <widget class="QComboBox" name="cmbSoftBitGen">
+          <item row="0" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbCoherentDemod">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Select demodulation and soft bit generation type&lt;/span&gt;&lt;/p&gt;&lt;p&gt;
-                 &lt;b&gt;Differential&lt;/b&gt;: the previous symbol is the reference for the phase difference. The designations Optimal 1 to 3 of the soft bit generation refer to the document &quot;SOFT DECISIONS FOR DQPSK DEMODULATION FOR THE VITERBI DECODING OF THE CONVOLUTIONAL CODES&quot;.
-                 The use of an optimal soft decision algorithm compared to the conventional soft decision algorithm gives a performance improvement equivalent to an SNR gain of up to 5dB. 
-                 In a time invariant propagation environment, Optimal 3 gives the best performance whereas in time selective environment, Optimal 2 gives the best performance.&lt;/p&gt;&lt;p&gt;
-                 See the &amp;quot;Soft-bit weight (%)&amp;quot; of the Carrier Plot for the calculation results.&lt;/p&gt;&lt;p&gt;
-                 &lt;b&gt;Coherent&lt;/b&gt; (from welle.io) uses a channel estimate instead of the previous symbol as reference. It needs less SNR for weak, stationary signals: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.&lt;br/&gt;
-                 Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;The selection is stored persistently.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Differential, Optimal 3&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use the coherent demodulation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;
+                 &lt;b&gt;Checked&lt;/b&gt;: coherent demodulation (from welle.io). A channel estimate is used as phase reference instead of the previous symbol. It needs less SNR: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.
+                 Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;
+                 &lt;b&gt;Unchecked&lt;/b&gt;: differential demodulation, the previous symbol is the reference for the phase difference. The soft bit generation &amp;quot;Optimal 3&amp;quot; refers to the document &quot;SOFT DECISIONS FOR DQPSK DEMODULATION FOR THE VITERBI DECODING OF THE CONVOLUTIONAL CODES&quot;.&lt;/p&gt;&lt;p&gt;
+                 The button left of the traffic lights in the main window switches this setting too. The selection is stored persistently.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Coherent demodulation</string>
             </property>
            </widget>
           </item>

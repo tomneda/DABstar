@@ -46,14 +46,12 @@ enum class ECarrierPlotType
   DEFAULT = SB_WEIGHT  // use the first element for startup constellation
 };
 
-enum class ESoftBitType  // adapt DabRadio::_get_soft_bit_gen_names() too if changes made here
+enum class ESoftBitType
 {
-  COHERENT,  // coherent demodulation (see CoherentDemod, coherent_demod.h and coherent_demod_simd.h)
-  SOFTDEC1,
-  SOFTDEC2,
-  SOFTDEC3,
+  COHERENT,      // coherent demodulation (see CoherentDemod, coherent_demod.h and coherent_demod_simd.h)
+  DIFF_OPTIMAL3, // differential demodulation with the soft bit generation "Optimal 3"
 
-  DEFAULT = SOFTDEC1 // "Differential, Optimal 3"
+  DEFAULT = COHERENT
 };
 
 enum class EInfoReason // this is the info given back from DabRadio to the EnsembleList

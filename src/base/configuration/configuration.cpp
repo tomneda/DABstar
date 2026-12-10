@@ -91,6 +91,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::cbSaveSlidesFlatLink.register_widget_and_update_ui_from_setting(cbSaveSlidesFlatLink, 0);
   Settings::Config::cbSaveMotObjects.register_widget_and_update_ui_from_setting(cbSaveMotObjects, 0);
   Settings::Config::cbSaveEpgXmltv.register_widget_and_update_ui_from_setting(cbSaveEpgXmltv, 0);
+  Settings::Config::cbCoherentDemod.register_widget_and_update_ui_from_setting(cbCoherentDemod, 2);
   Settings::Config::cbUseDcAvoidance.register_widget_and_update_ui_from_setting(cbUseDcAvoidance, 0);
   Settings::Config::cbDoDcCorrOnly.register_widget_and_update_ui_from_setting(cbDoDcCorrOnly, 0);
   Settings::Config::cbDoDcAndIqCorr.register_widget_and_update_ui_from_setting(cbDoDcAndIqCorr, 0);
@@ -136,7 +137,6 @@ Configuration::Configuration(DabRadio* ipRI) :
   btnSetToDefaults->setStyleSheet(get_bg_style_sheet(0x9E3A3A, Qt::white));
 
   cmbSoundOutput->setStyleSheet(get_combo_style_sheet(0xB87828));        // amber  — audio output
-  cmbSoftBitGen->setStyleSheet(get_combo_style_sheet(0x5060A0));         // indigo — decoding algorithm
 }
 
 void Configuration::save_position_and_config()

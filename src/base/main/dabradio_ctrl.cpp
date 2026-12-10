@@ -36,7 +36,7 @@ void DabRadio::_create_and_init_dab_processor()
   mpDabProcessor->set_tii_processing(true);
   mpDabProcessor->set_tii_threshold(Settings::Config::sbTiiThreshold.read().toInt());
   mpDabProcessor->set_tii_sub_id(Settings::Config::sbTiiSubId.read().toInt());
-  mpDabProcessor->slot_soft_bit_gen_type((ESoftBitType)mpConfig->cmbSoftBitGen->currentIndex());
+  mpDabProcessor->slot_soft_bit_gen_type(_get_soft_bit_type());
 }
 
 void DabRadio::_delete_dab_processor()

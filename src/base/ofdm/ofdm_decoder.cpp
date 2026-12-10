@@ -173,7 +173,6 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iV, const u16 iCurOfdmSymbIdx, c
 
   const EIqPlotType iqPlotType = mIqPlotType.load(std::memory_order_relaxed);
   const ECarrierPlotType carrPlotType = mCarrierPlotType.load(std::memory_order_relaxed);
-  const ESoftBitType softBitType = mSoftBitType.load(std::memory_order_relaxed);
   const f32 invSqrtMeanPower = (mMeanPowerOvrAll > 0.0f) ? (1.0f / std::sqrt(mMeanPowerOvrAll)) : 1.0f;
   constexpr f32 cInvTu100 = 100.0f / (f32)cTu;
   const f32 cInvIqVectorSize = (mIqVector.size() > 1) ? (1.0f / (f32)(mIqVector.size() - 1)) : 1.0f;
@@ -256,30 +255,14 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iV, const u16 iCurOfdmSymbIdx, c
       f32 signalPower = meanPowerPerBinRef - mMeanNullPowerWithoutTII[fftIdx];
       if (signalPower <= 0.0f) signalPower = 0.1f;
 
-      // Calculate a soft-bit weight. The viterbi decoder will limit the soft-bit values to +/-127.
-      cf32 r1;
-      f32 w2;
-      if(softBitType == ESoftBitType::SOFTDEC3) //Optimal 1
-      {
-        r1 = fftBin * PhaseReferenceAbs; // input level
-        w2 = -140 / mMeanValue;
-      }
-      else if(softBitType == ESoftBitType::SOFTDEC2) //Optimal 2
-      {
-        f32 w1 = PhaseReferenceAbs / meanSigmaSqPerBinRef;
-        w1 /= (mMeanNullPowerWithoutTII[fftIdx] / signalPower) + 0.7f; // 1/SNR + 0.7
-        r1 = fftBin * w1;
-        w2 = -140 / mMeanValue;
-      }
-      else // Optimal 3 (also used for COHERENT until the channel estimate is ready)
-      {
-        const f32 fftBinAbs = std::sqrt(fftBinPower);
-        f32 w1 = std::sqrt(fftBinAbs * PhaseReferenceAbs) * meanLevelPerBinRef;
-        w1 /= (mMeanNullPowerWithoutTII[fftIdx] / signalPower) + 0.7f; // 1/SNR + 0.7
-        w1 /= meanSigmaSqPerBinRef * fftBinAbs;
-        r1 = fftBin * w1;
-        w2 = -100 / mMeanValue;
-      }
+      // Calculate a soft-bit weight ("Optimal 3", also used for COHERENT until the channel estimate is ready).
+      // The viterbi decoder will limit the soft-bit values to +/-127.
+      const f32 fftBinAbs = std::sqrt(fftBinPower);
+      f32 w1 = std::sqrt(fftBinAbs * PhaseReferenceAbs) * meanLevelPerBinRef;
+      w1 /= (mMeanNullPowerWithoutTII[fftIdx] / signalPower) + 0.7f; // 1/SNR + 0.7
+      w1 /= meanSigmaSqPerBinRef * fftBinAbs;
+      const cf32 r1 = fftBin * w1;
+      const f32 w2 = -100 / mMeanValue;
 
       // split the real and the imaginary part and scale it
       softBitReal = real(r1) * w2;

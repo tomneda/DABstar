@@ -221,25 +221,13 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iFftBuffer, const u16 iCurOfdmSy
     mSimdVecTemp2Float.modify_add_scalar_each_element(0.7f); // T2 += 0.7
     mSimdVecTemp1Float.set_magnitude_each_element(mSimdVecPhaseReference); // T1 = abs(phaseRef)
 
-    int factor;
-    if(mSoftBitType == ESoftBitType::SOFTDEC1) // Optimal 3
-    {
-      factor = -100;
-      mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecFftBinLevel);   // T1 /= abs(fftBin)
-      mSimdVecTemp1Float.modify_sqrt_each_element();                                         // T1 = sqrt(T1)
-      mSimdVecTemp2Float.set_multiply_each_element(mSimdVecTemp2Float, mSimdVecMeanSigmaSq); // T2 *= meanSigmaSqPerBinRef
-      mSimdVecTemp2Float.set_divide_each_element(mSimdVecMeanLevel, mSimdVecTemp2Float);     // T2 = meanLevelPerBinRef / T2;
-      mSimdVecTemp1Float.set_multiply_each_element(mSimdVecTemp1Float, mSimdVecTemp2Float);  // T1 *= T2
-    }
-    else
-    {
-      factor = -140;
-      if(mSoftBitType == ESoftBitType::SOFTDEC2) // Optimal 2
-      {
-        mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecTemp2Float);   // T1 /= T2
-        mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecMeanSigmaSq);  // T1 /= meanSigmaSqPerBinRef
-      }
-    }
+    // soft bit generation "Optimal 3" (also used for COHERENT until the channel estimate is ready)
+    constexpr i32 factor = -100;
+    mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecFftBinLevel);   // T1 /= abs(fftBin)
+    mSimdVecTemp1Float.modify_sqrt_each_element();                                         // T1 = sqrt(T1)
+    mSimdVecTemp2Float.set_multiply_each_element(mSimdVecTemp2Float, mSimdVecMeanSigmaSq); // T2 *= meanSigmaSqPerBinRef
+    mSimdVecTemp2Float.set_divide_each_element(mSimdVecMeanLevel, mSimdVecTemp2Float);     // T2 = meanLevelPerBinRef / T2;
+    mSimdVecTemp1Float.set_multiply_each_element(mSimdVecTemp1Float, mSimdVecTemp2Float);  // T1 *= T2
     mSimdVecDecodingReal.set_multiply_each_element(mSimdVecFftBinPhaseCorrReal, mSimdVecTemp1Float); // real *= T1
     mSimdVecDecodingImag.set_multiply_each_element(mSimdVecFftBinPhaseCorrImag, mSimdVecTemp1Float); // imag *= T1
 

@@ -170,13 +170,8 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   _get_local_position_from_config(mLocalPos);
   mpTiiManager->set_local_pos(mLocalPos);
 
-  mpConfig->cmbSoftBitGen->addItems(_get_soft_bit_gen_names()); // fill soft-bit-type combobox with text elements
-  // the items must exist before the registration, the setting is stored as text ("Differential, Optimal 3" is the default,
-  // also if the stored text is not available)
-  mpConfig->cmbSoftBitGen->setCurrentIndex((i32)ESoftBitType::DEFAULT);
-  Settings::Config::cmbSoftBitGen.register_widget_and_update_ui_from_setting(mpConfig->cmbSoftBitGen, "Differential, Optimal 3");
-  _slot_update_coherent_traffic_light(mpConfig->cmbSoftBitGen->currentIndex());
-  connect(mpConfig->cmbSoftBitGen, qOverload<i32>(&QComboBox::currentIndexChanged), this, &DabRadio::_slot_update_coherent_traffic_light);
+  _slot_update_coherent_ui();
+  connect(mpConfig->cbCoherentDemod, &QCheckBox::stateChangedSubst, this, &DabRadio::_slot_update_coherent_ui);
   mpServiceListHandler->reload_from_db();
 
 #ifdef DATA_STREAMER
@@ -578,7 +573,7 @@ void DabRadio::_connect_dab_processor_signals()
     connect(mpDabProcessor.get(), &DabProcessor::signal_dip_sync_found, this, &DabRadio::_slot_dip_sync_found),
     connect(mpSpectrumViewer.get(), &SpectrumViewer::signal_cmb_carrier_changed, mpDabProcessor.get(), &DabProcessor::slot_select_carrier_plot_type),
     connect(mpSpectrumViewer.get(), &SpectrumViewer::signal_cmb_iq_scope_changed, mpDabProcessor.get(), &DabProcessor::slot_select_iq_plot_type),
-    connect(mpConfig->cmbSoftBitGen, qOverload<i32>(&QComboBox::currentIndexChanged), mpDabProcessor.get(), [this](i32 idx) { mpDabProcessor->slot_soft_bit_gen_type((ESoftBitType)idx); })
+    connect(mpConfig->cbCoherentDemod, &QCheckBox::stateChangedSubst, mpDabProcessor.get(), [this]() { mpDabProcessor->slot_soft_bit_gen_type(_get_soft_bit_type()); })
   };
 }
 
@@ -1795,6 +1790,7 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(ui->btnOpenSlsFolder, &QPushButton::clicked, this, &DabRadio::_slot_handle_open_sls_folder_button);
   connect(ui->btnToggleMeterMode, &QPushButton::clicked, this, &DabRadio::_slot_toggle_level_meter_mode);
   connect(ui->btnAudioLeveling, &QPushButton::clicked, this, &DabRadio::_slot_handle_audio_leveling_button);
+  connect(ui->btnCoherent, &QPushButton::clicked, this, &DabRadio::_slot_handle_coherent_button);
 
   // configuration UI connections
   assert(mpConfig != nullptr);
