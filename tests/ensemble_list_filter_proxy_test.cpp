@@ -72,11 +72,21 @@ int main(int argc, char** argv)
 
   proxy.set_filter_text("");
   proxy.sort(0); // 11D, 12A, 5C
-  ok &= check("long note is shortened", proxy.data(proxy.index(2, cNoteCol)).toString() == "Good reception with ...");
+  ok &= check("long note is shortened", proxy.data(proxy.index(2, cNoteCol)).toString() == "Good reception w...");
   ok &= check("tooltip shows full note", proxy.data(proxy.index(2, cNoteCol), Qt::ToolTipRole).toString() == "Good reception with roof antenna only");
   ok &= check("short note is not shortened", proxy.data(proxy.index(1, cNoteCol)).toString() == "short note");
   ok &= check("empty note has no tooltip", !proxy.data(proxy.index(0, cNoteCol), Qt::ToolTipRole).isValid());
   ok &= check("other columns unchanged", proxy.data(proxy.index(2, 2)).toString() == "DR Deutschland");
+
+  QStandardItemModel noteBoundaryModel;
+  add_row(noteBoundaryModel, "", "", "", "", "1234567890123456");
+  add_row(noteBoundaryModel, "", "", "", "", "12345678901234567");
+  EnsembleListFilterProxy noteBoundaryProxy;
+  noteBoundaryProxy.setSourceModel(&noteBoundaryModel);
+  noteBoundaryProxy.set_note_column(cNoteCol);
+  ok &= check("note at display limit is not shortened", noteBoundaryProxy.data(noteBoundaryProxy.index(0, cNoteCol)).toString() == "1234567890123456");
+  ok &= check("note beyond display limit is shortened", noteBoundaryProxy.data(noteBoundaryProxy.index(1, cNoteCol)).toString() == "1234567890123456...");
+  ok &= check("shortened note tooltip shows full text", noteBoundaryProxy.data(noteBoundaryProxy.index(1, cNoteCol), Qt::ToolTipRole).toString() == "12345678901234567");
 
   proxy.set_filter_text("antenna");
   ok &= check("filter matches text beyond the shortened note", proxy.rowCount() == 1 && proxy.data(proxy.index(0, 0)).toString() == "5C");
