@@ -1,10 +1,10 @@
 /*
  * Test of the coherent demodulation (CoherentDemod) with synthetic DAB mode I frames.
  *
- * The channel has two paths like a single frequency network: a main path and an echo within the guard interval. In the
- * static case the channel stays the same; in the drifting case the phase of the echo against the main path changes from
- * frame to frame (transmitters not exactly on the same frequency). The coherent demodulation has to be better than the
- * plain differential demodulation in both cases.
+ * The channel has two paths like a single frequency network: a main path and an echo. In the static case the channel
+ * stays the same; in the drifting case the phase of the echo against the main path changes from frame to frame
+ * (transmitters not exactly on the same frequency). The long pre-echo arrives more than cTu/4 before the main path.
+ * The coherent demodulation has to be better than the plain differential demodulation in all cases.
  */
 #include "coherent_demod.h"
 #include "phasetable.h"
@@ -20,8 +20,6 @@ namespace
 {
 constexpr i32 cFrames = 60;
 constexpr i32 cWarmupFrames = 5;   // frames to build up the channel estimate, not counted
-constexpr f32 cEchoLevel = 0.6f;   // about -4.4 dB
-constexpr i32 cEchoDelay = 249;    // samples (about 120 us)
 constexpr f32 cSnrDb = 10.0f;      // per carrier
 
 class TestPrs : public PhaseTable
@@ -65,13 +63,13 @@ struct SBitErrors
 bool bit_real(const i32 iN) { return iN == 1 || iN == 2; }
 bool bit_imag(const i32 iN) { return iN == 2 || iN == 3; }
 
-SBitErrors run(const f32 iEchoPhaseStepDeg)
+SBitErrors run(const f32 iEchoLevel, const i32 iEchoDelay, const f32 iEchoPhaseStepDeg)
 {
   const TestPrs prs;
   CoherentDemod demod;
   GaussRandom rnd(4711);
 
-  const f32 meanPower = 1.0f + cEchoLevel * cEchoLevel;
+  const f32 meanPower = 1.0f + iEchoLevel * iEchoLevel;
   const f32 noiseSigma = std::sqrt(meanPower * std::pow(10.0f, -cSnrDb / 10.0f));
 
   std::vector<i32> carrierBins;
@@ -99,7 +97,7 @@ SBitErrors run(const f32 iEchoPhaseStepDeg)
     for (const i32 bin : carrierBins)
     {
       const i32 k = (bin < cTu / 2 ? bin : bin - cTu);
-      channel[bin] = cf32(1.0f, 0.0f) + cEchoLevel * cmplx_from_phase(echoPhase - F_2_M_PI * (f32)(k * cEchoDelay) / (f32)cTu);
+      channel[bin] = cf32(1.0f, 0.0f) + iEchoLevel * cmplx_from_phase(echoPhase - F_2_M_PI * (f32)(k * iEchoDelay) / (f32)cTu);
       tx[bin] = prs.get(bin);
       rx[bin] = channel[bin] * tx[bin] + rnd.complex_gauss(noiseSigma);
     }
@@ -133,14 +131,15 @@ SBitErrors run(const f32 iEchoPhaseStepDeg)
   return errors;
 }
 
-bool check(const char* const iName, const f32 iEchoPhaseStepDeg)
+bool check(const char* const iName, const f32 iEchoLevel, const i32 iEchoDelay, const f32 iEchoPhaseStepDeg)
 {
-  const SBitErrors e = run(iEchoPhaseStepDeg);
+  const SBitErrors e = run(iEchoLevel, iEchoDelay, iEchoPhaseStepDeg);
   const f32 berCoherent = (f32)e.coherent / (f32)e.bits;
   const f32 berDifferential = (f32)e.differential / (f32)e.bits;
   std::printf("%s: BER coherent %.4f, differential %.4f\n", iName, berCoherent, berDifferential);
 
-  // Before the adaptive channel averaging the coherent BER of the drifting channel was about 1.16 times the differential one
+  // Before the adaptive channel averaging the coherent BER of the drifting channel was about 1.16 times the differential
+  // one, before the tap window covered the whole impulse response that of the long pre-echo about 4.8 times
   constexpr f32 cMaxBerRatio = 0.9f;
   if (e.bits == 0 || berCoherent >= cMaxBerRatio * berDifferential)
   {
@@ -153,7 +152,10 @@ bool check(const char* const iName, const f32 iEchoPhaseStepDeg)
 
 int main()
 {
-  bool ok = check("static SFN channel", 0.0f);
-  ok &= check("drifting SFN channel", 40.0f);
+  // echo of about -4.4 dB 249 samples (about 120 us) after the main path
+  bool ok = check("static SFN channel", 0.6f, 249, 0.0f);
+  ok &= check("drifting SFN channel", 0.6f, 249, 40.0f);
+  // echo of about -8 dB 651 samples (about 318 us) before the main path
+  ok &= check("long pre-echo channel", 0.4f, -651, 0.0f);
   return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 }

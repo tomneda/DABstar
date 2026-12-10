@@ -262,7 +262,7 @@ f32 CoherentDemod::_timing_rotation()
 
 void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
 {
-  // Taps above the noise within +-cTu/4 of the strongest one, plus a margin
+  // Taps above the noise anywhere in the cyclic impulse response, each with a margin (see coherent_demod.cpp)
   for (i32 n = 0; n < cTu; ++n)
   {
     mTapPower[n] = std::norm(iTime[n]);
@@ -272,23 +272,16 @@ void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
 
-  i32 first = 0;
-  i32 last = 0;
-  for (i32 d = -cTu / 4; d < cTu / 4; ++d)
-  {
-    if (mTapPower[(peak + d + cTu) % cTu] > threshold)
-    {
-      first = std::min(first, d);
-      last = std::max(last, d);
-    }
-  }
-  first -= cTapMargin;
-  last += cTapMargin;
-
   mTapInWindow.fill(false);
-  for (i32 d = first; d <= last; ++d)
+  for (i32 n = 0; n < cTu; ++n)
   {
-    mTapInWindow[(peak + d + cTu) % cTu] = true;
+    if (mTapPower[n] > threshold || n == peak)
+    {
+      for (i32 d = -cTapMargin; d <= cTapMargin; ++d)
+      {
+        mTapInWindow[(n + d + cTu) % cTu] = true;
+      }
+    }
   }
 }
 

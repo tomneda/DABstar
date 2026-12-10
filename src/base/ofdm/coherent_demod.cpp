@@ -22,8 +22,8 @@ constexpr f32 cNoiseAlpha = 0.2f;
 // The noise power of a carrier is averaged over this many neighbours on each side
 constexpr i32 cNoiseSmoothing = 8;
 // Taps of the impulse response that are kept: above this many times the median tap power (noise), and margin taps
-// before and after. A lower threshold lets single noise taps far from the paths widen the window
-// (7D recording at 3 dB SNR: 15 % less audio with 16 than with 64).
+// before and after. A lower threshold keeps more noise taps (7D recording at 3 dB SNR: 15 % less audio with 16 than
+// with 64).
 constexpr f32 cTapThreshold = 64.0f;
 constexpr i32 cTapMargin = 16;
 // A frame whose PRS power differs from the average by more than this factor, or whose correlation with the average
@@ -265,7 +265,12 @@ f32 CoherentDemod::_timing_rotation()
 
 void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
 {
-  // Taps above this many times the median tap power (noise) within +-cTu/4 of the strongest one, plus a margin
+  /*
+   * Taps above this many times the median tap power (noise), each with cTapMargin taps before and after. The paths
+   * can be anywhere in the cyclic impulse response: an echo longer than cTu/4 (7A recording: -8 dB, 318 us before the
+   * strongest path) is part of the channel. Only the clusters of taps are kept, not the whole span between them,
+   * which removes more noise if the paths are far apart.
+   */
   for (i32 n = 0; n < cTu; ++n)
   {
     mTapPower[n] = std::norm(iTime[n]);
@@ -275,23 +280,16 @@ void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
 
-  i32 first = 0;
-  i32 last = 0;
-  for (i32 d = -cTu / 4; d < cTu / 4; ++d)
-  {
-    if (mTapPower[(peak + d + cTu) % cTu] > threshold)
-    {
-      first = std::min(first, d);
-      last = std::max(last, d);
-    }
-  }
-  first -= cTapMargin;
-  last += cTapMargin;
-
   mTapInWindow.fill(false);
-  for (i32 d = first; d <= last; ++d)
+  for (i32 n = 0; n < cTu; ++n)
   {
-    mTapInWindow[(peak + d + cTu) % cTu] = true;
+    if (mTapPower[n] > threshold || n == peak)
+    {
+      for (i32 d = -cTapMargin; d <= cTapMargin; ++d)
+      {
+        mTapInWindow[(n + d + cTu) % cTu] = true;
+      }
+    }
   }
 }
 
