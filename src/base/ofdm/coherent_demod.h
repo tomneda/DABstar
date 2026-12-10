@@ -79,6 +79,7 @@ private:
   std::array<f32, cTu> mTapPower{};
   std::array<f32, cTu> mTapPowerSorted{};
   std::array<bool, cTu> mTapInWindow{};
+  i32 mTapPeak = 0; // strongest tap of the last _find_tap_window()
 
   std::array<f32, cTu> mSoftBitRe{};
   std::array<f32, cTu> mSoftBitIm{};

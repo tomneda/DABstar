@@ -4,6 +4,7 @@
  * The channel has two paths like a single frequency network: a main path and an echo. In the static case the channel
  * stays the same; in the drifting case the phase of the echo against the main path changes from frame to frame
  * (transmitters not exactly on the same frequency). The long pre-echo arrives more than cTu/4 before the main path.
+ * In the last case the FFT window does not start at a path but some samples before the main path.
  * The coherent demodulation has to be better than the plain differential demodulation in all cases.
  */
 #include "coherent_demod.h"
@@ -20,7 +21,6 @@ namespace
 {
 constexpr i32 cFrames = 60;
 constexpr i32 cWarmupFrames = 5;   // frames to build up the channel estimate, not counted
-constexpr f32 cSnrDb = 10.0f;      // per carrier
 
 class TestPrs : public PhaseTable
 {
@@ -52,6 +52,16 @@ private:
   std::mt19937 mGen;
 };
 
+struct SChannel
+{
+  f32 echoLevel = 0.0f;         // relative to the main path
+  i32 echoDelay = 0;            // samples after the main path
+  f32 echoPhaseStepDeg = 0.0f;  // standard deviation of the change of the echo phase from frame to frame
+  i32 mainDelay = 0;            // samples between the start of the FFT window and the main path
+  f32 snrDb = 10.0f;            // per carrier
+  f32 maxBerRatio = 0.9f;       // largest allowed coherent BER relative to the differential one
+};
+
 struct SBitErrors
 {
   i32 coherent = 0;
@@ -63,14 +73,14 @@ struct SBitErrors
 bool bit_real(const i32 iN) { return iN == 1 || iN == 2; }
 bool bit_imag(const i32 iN) { return iN == 2 || iN == 3; }
 
-SBitErrors run(const f32 iEchoLevel, const i32 iEchoDelay, const f32 iEchoPhaseStepDeg)
+SBitErrors run(const SChannel& iChannel)
 {
   const TestPrs prs;
   CoherentDemod demod;
   GaussRandom rnd(4711);
 
-  const f32 meanPower = 1.0f + iEchoLevel * iEchoLevel;
-  const f32 noiseSigma = std::sqrt(meanPower * std::pow(10.0f, -cSnrDb / 10.0f));
+  const f32 meanPower = 1.0f + iChannel.echoLevel * iChannel.echoLevel;
+  const f32 noiseSigma = std::sqrt(meanPower * std::pow(10.0f, -iChannel.snrDb / 10.0f));
 
   std::vector<i32> carrierBins;
   for (i32 k = -cK / 2; k <= cK / 2; ++k)
@@ -92,12 +102,13 @@ SBitErrors run(const f32 iEchoLevel, const i32 iEchoDelay, const f32 iEchoPhaseS
   for (i32 frame = 0; frame < cFrames; ++frame)
   {
     // the phase of the echo changes randomly from frame to frame by about iEchoPhaseStepDeg
-    echoPhase += rnd.gauss() * iEchoPhaseStepDeg * F_RAD_PER_DEG;
+    echoPhase += rnd.gauss() * iChannel.echoPhaseStepDeg * F_RAD_PER_DEG;
 
     for (const i32 bin : carrierBins)
     {
       const i32 k = (bin < cTu / 2 ? bin : bin - cTu);
-      channel[bin] = cf32(1.0f, 0.0f) + iEchoLevel * cmplx_from_phase(echoPhase - F_2_M_PI * (f32)(k * iEchoDelay) / (f32)cTu);
+      const cf32 echo = iChannel.echoLevel * cmplx_from_phase(echoPhase - F_2_M_PI * (f32)(k * iChannel.echoDelay) / (f32)cTu);
+      channel[bin] = (cf32(1.0f, 0.0f) + echo) * cmplx_from_phase(-F_2_M_PI * (f32)(k * iChannel.mainDelay) / (f32)cTu);
       tx[bin] = prs.get(bin);
       rx[bin] = channel[bin] * tx[bin] + rnd.complex_gauss(noiseSigma);
     }
@@ -131,17 +142,17 @@ SBitErrors run(const f32 iEchoLevel, const i32 iEchoDelay, const f32 iEchoPhaseS
   return errors;
 }
 
-bool check(const char* const iName, const f32 iEchoLevel, const i32 iEchoDelay, const f32 iEchoPhaseStepDeg)
+bool check(const char* const iName, const SChannel& iChannel)
 {
-  const SBitErrors e = run(iEchoLevel, iEchoDelay, iEchoPhaseStepDeg);
+  const SBitErrors e = run(iChannel);
   const f32 berCoherent = (f32)e.coherent / (f32)e.bits;
   const f32 berDifferential = (f32)e.differential / (f32)e.bits;
   std::printf("%s: BER coherent %.4f, differential %.4f\n", iName, berCoherent, berDifferential);
 
   // Before the adaptive channel averaging the coherent BER of the drifting channel was about 1.16 times the differential
-  // one, before the tap window covered the whole impulse response that of the long pre-echo about 4.8 times
-  constexpr f32 cMaxBerRatio = 0.9f;
-  if (e.bits == 0 || berCoherent >= cMaxBerRatio * berDifferential)
+  // one, before the tap window covered the whole impulse response that of the long pre-echo about 4.8 times, and before
+  // the band edge correction followed the strongest path that of the FFT window before the main path about 1.26 times
+  if (e.bits == 0 || berCoherent >= iChannel.maxBerRatio * berDifferential)
   {
     std::fprintf(stderr, "%s: the coherent demodulation is not clearly better than the differential one\n", iName);
     return false;
@@ -153,9 +164,12 @@ bool check(const char* const iName, const f32 iEchoLevel, const i32 iEchoDelay, 
 int main()
 {
   // echo of about -4.4 dB 249 samples (about 120 us) after the main path
-  bool ok = check("static SFN channel", 0.6f, 249, 0.0f);
-  ok &= check("drifting SFN channel", 0.6f, 249, 40.0f);
+  bool ok = check("static SFN channel", { .echoLevel = 0.6f, .echoDelay = 249 });
+  ok &= check("drifting SFN channel", { .echoLevel = 0.6f, .echoDelay = 249, .echoPhaseStepDeg = 40.0f });
   // echo of about -8 dB 651 samples (about 318 us) before the main path
-  ok &= check("long pre-echo channel", 0.4f, -651, 0.0f);
+  ok &= check("long pre-echo channel", { .echoLevel = 0.4f, .echoDelay = -651 });
+  // the static SFN channel at a low SNR, the FFT window starts 22 samples before the main path (the coherent gain is
+  // smaller at this SNR)
+  ok &= check("FFT window before the main path", { .echoLevel = 0.6f, .echoDelay = 249, .mainDelay = 22, .snrDb = 3.0f, .maxBerRatio = 0.95f });
   return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 }

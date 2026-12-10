@@ -268,6 +268,7 @@ void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
     mTapPower[n] = std::norm(iTime[n]);
   }
   const i32 peak = (i32)(std::ranges::max_element(mTapPower) - mTapPower.begin());
+  mTapPeak = peak;
   mTapPowerSorted = mTapPower;
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
@@ -373,11 +374,13 @@ void CoherentDemod::_smooth_channel()
     mHSmooth[i] = mFftOutBuffer[mFftBin[i]];
   }
 
-  // Divide by the response of a flat channel to the same window (band edges and the centre carrier)
+  // Divide by the response of a single path at the strongest tap to the same window (band edges and the centre
+  // carrier, see coherent_demod.cpp)
   mFftInBuffer.fill(cf32(0.0f, 0.0f));
   for (i32 i = 0; i < cK; ++i)
   {
-    mFftInBuffer[mFftBin[i]] = cf32(1.0f, 0.0f);
+    mPhasor[i] = cmplx_from_phase(-F_2_M_PI * (f32)((mFftBin[i] * mTapPeak) % cTu) / (f32)cTu);
+    mFftInBuffer[mFftBin[i]] = mPhasor[i];
   }
   _ifft();
   for (i32 n = 0; n < cTu; ++n)
@@ -387,7 +390,7 @@ void CoherentDemod::_smooth_channel()
   fftwf_execute(mFftPlanFwd);
   for (i32 i = 0; i < cK; ++i)
   {
-    const f32 flat = std::real(mFftOutBuffer[mFftBin[i]]);
+    const f32 flat = std::real(mFftOutBuffer[mFftBin[i]] * std::conj(mPhasor[i]));
     if (flat > 0.1f)
     {
       mHSmooth[i] /= flat;

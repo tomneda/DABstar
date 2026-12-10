@@ -276,6 +276,7 @@ void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
     mTapPower[n] = std::norm(iTime[n]);
   }
   const i32 peak = (i32)(std::ranges::max_element(mTapPower) - mTapPower.begin());
+  mTapPeak = peak;
   mTapPowerSorted = mTapPower;
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
@@ -390,12 +391,18 @@ void CoherentDemod::_smooth_channel()
     mHSmooth[c] = mFftOutBuffer[mFftBin[c]];
   }
 
-  // The window also smooths the edges of the band and the unused centre carrier into their empty neighbours.
-  // Divide by the response of a flat channel to the same window.
+  /*
+   * The window also smooths the edges of the band and the unused centre carrier into their empty neighbours.
+   * Divide by the response of a single path to the same window. The path is put at the strongest tap: a path at tap 0
+   * (a flat channel) is only right if the window covers tap 0. If the FFT window does not start at a path (7A
+   * recording: the window 20 samples before the strongest path), the response is small but above the limit below, and
+   * the division multiplies the estimate of many carriers by up to 10.
+   */
   mFftInBuffer.fill(cf32(0.0f, 0.0f));
   for (i32 c = 0; c < cK; ++c)
   {
-    mFftInBuffer[mFftBin[c]] = cf32(1.0f, 0.0f);
+    mRotations[c] = cmplx_from_phase(-F_2_M_PI * (f32)((mFftBin[c] * mTapPeak) % cTu) / (f32)cTu);
+    mFftInBuffer[mFftBin[c]] = mRotations[c];
   }
   _ifft();
   for (i32 n = 0; n < cTu; ++n)
@@ -405,7 +412,7 @@ void CoherentDemod::_smooth_channel()
   fftwf_execute(mFftPlanFwd);
   for (i32 c = 0; c < cK; ++c)
   {
-    const f32 flat = std::real(mFftOutBuffer[mFftBin[c]]);
+    const f32 flat = std::real(mFftOutBuffer[mFftBin[c]] * std::conj(mRotations[c]));
     if (flat > 0.1f)
     {
       mHSmooth[c] /= flat;
