@@ -337,7 +337,7 @@
           <item>
            <widget class="QCheckBox" name="cbUrlClickable">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Homepage from dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If the service sends no homepage via Dynamic Label Plus (DL+), the dynamic label text is scanned for a web or e-mail address. The first one found is shown as clickable homepage below the dynamic label text.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Homepage from dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If the service sends no homepage via Dynamic Label Plus (DL+), the dynamic label text is scanned for a web address. The first one found is shown as clickable homepage below the dynamic label text.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Homepage from dyn. label</string>

@@ -309,6 +309,10 @@ QString find_first_link_word(const QString& iText)
 
   for (const QString& word : wordList)
   {
+    if (word.contains('@')) // e-mail addresses are no homepage
+    {
+      continue;
+    }
     if (regexLink.match(word).hasMatch())
     {
       return word;

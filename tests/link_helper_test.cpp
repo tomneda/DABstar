@@ -27,7 +27,8 @@ int main()
   ok &= check("url in the middle", find_first_link_word(QStringLiteral("More at www.radio.de and on air")) == QStringLiteral("www.radio.de"));
   ok &= check("first of two", find_first_link_word(QStringLiteral("ab.de cd.com")) == QStringLiteral("ab.de"));
   ok &= check("upper case", find_first_link_word(QStringLiteral("JETZT AUF RADIO.DE")) == QStringLiteral("RADIO.DE"));
-  ok &= check("e-mail word", find_first_link_word(QStringLiteral("Mail to studio@radio.de")) == QStringLiteral("studio@radio.de"));
+  ok &= check("e-mail word", find_first_link_word(QStringLiteral("Mail to studio@radio.de")).isEmpty());
+  ok &= check("e-mail before url", find_first_link_word(QStringLiteral("studio@radio.de or www.radio.de")) == QStringLiteral("www.radio.de"));
   ok &= check("no link", find_first_link_word(QStringLiteral("Queen - Bohemian Rhapsody")).isEmpty());
   ok &= check("null characters", find_first_link_word(QStringLiteral("www.radio.de") + QChar('\0') + QChar('\0')) == QStringLiteral("www.radio.de"));
   ok &= check("empty", find_first_link_word(QString()).isEmpty());
