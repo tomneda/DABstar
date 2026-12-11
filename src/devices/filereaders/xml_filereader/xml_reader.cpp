@@ -423,7 +423,7 @@ void XmlReader::readElements_QI(FILE* theFile, const std::span<cf32>& oBuffer)
     fread_chk(lbuf, 1, 2 * amount, theFile);
     for (i32 i = 0; i < amount; i++)
     {
-      buffer[i] = cf32(mapTable[2 * i + 1], mapTable[2 * i]);
+      buffer[i] = cf32(mapTable[lbuf[2 * i + 1]], mapTable[lbuf[2 * i]]);
     }
     return;
   }
