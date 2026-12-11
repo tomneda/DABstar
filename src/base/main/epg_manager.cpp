@@ -51,6 +51,7 @@ void EpgManager::clear()
   mNumOutdatedProgrammes = 0;
   mLogos.clear();
   mServiceLabels.clear();
+  mAudioSIds.clear();
   mCurrentTimeUtc = QDateTime();
   mLtoMinutes = 0;
   mHasEnsembleTime = false;
@@ -62,14 +63,20 @@ void EpgManager::clear()
 void EpgManager::set_service_list(const std::vector<SServiceId>& iServiceList)
 {
   std::map<u32, QString> labels;
+  std::set<u32> audioSIds;
   for (const auto& sl : iServiceList)
   {
     labels[sl.SId] = sl.serviceLabel.trimmed();
+    if (sl.isAudioChannel)
+    {
+      audioSIds.insert(sl.SId);
+    }
   }
 
-  if (labels != mServiceLabels)
+  if (labels != mServiceLabels || audioSIds != mAudioSIds)
   {
     mServiceLabels = std::move(labels);
+    mAudioSIds = std::move(audioSIds);
     _notify_change();
   }
 }
@@ -421,11 +428,37 @@ std::vector<u32> EpgManager::get_service_ids(const EData iData) const
     SIds.push_back(SId);
   }
 
-  std::ranges::sort(SIds, [this](const u32 iA, const u32 iB)
+  _sort_by_label(SIds);
+  return SIds;
+}
+
+std::vector<u32> EpgManager::get_selectable_service_ids(const EData iData) const
+{
+  const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
+  std::set<u32> SIdSet = mAudioSIds;
+  for (const auto& SId : programmeMap | std::views::keys)
+  {
+    SIdSet.insert(SId);
+  }
+
+  std::vector<u32> SIds(SIdSet.cbegin(), SIdSet.cend());
+  _sort_by_label(SIds);
+  return SIds;
+}
+
+bool EpgManager::has_programmes(const u32 iSId, const EData iData) const
+{
+  const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
+  const auto it = programmeMap.find(iSId);
+  return it != programmeMap.end() && !it->second.empty();
+}
+
+void EpgManager::_sort_by_label(std::vector<u32>& ioSIds) const
+{
+  std::ranges::sort(ioSIds, [this](const u32 iA, const u32 iB)
   {
     return get_service_label(iA).compare(get_service_label(iB), Qt::CaseInsensitive) < 0;
   });
-  return SIds;
 }
 
 QString EpgManager::get_service_label(const u32 iSId) const

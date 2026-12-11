@@ -32,7 +32,8 @@ class QTableWidget;
 class QTextBrowser;
 
 // EPG window: the services with programme data on the left, the programmes of the selected service and day on the right.
-// Besides the current ensemble the (cached) EPG of other ensembles can be shown, the services are grouped by the ensembles.
+// Besides the current ensemble the other ensembles of the service list (with their cached EPG) can be shown, the services
+// are grouped by the ensembles. All audio services are shown, the ones without programmes are greyed.
 // Closing the window only hides it.
 class EpgViewer : public QWidget
 {
@@ -41,8 +42,7 @@ class EpgViewer : public QWidget
 public:
   struct SOtherEnsemble
   {
-    QString key;           // of the EpgCache
-    QString channel;
+    QString channel;       // identifies the ensemble
     QString ensembleLabel; // empty if not known
     std::unique_ptr<EpgManager> pEpgManager;
   };
@@ -50,8 +50,8 @@ public:
   explicit EpgViewer(const EpgManager* ipEpgManager); // the EPG of the current ensemble
   ~EpgViewer() override;
 
-  void set_current_ensemble(const QString& iKey, const QString& iChannel, const QString& iEnsembleLabel);
-  void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without current programmes are not shown
+  void set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel);
+  void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without selectable services are not shown
   [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
   void set_current_service(u32 iSId); // preselects the service of the current ensemble (e.g. the currently played audio service)
   void show_and_raise();
@@ -65,10 +65,12 @@ protected:
 private:
   static constexpr i32 cHighlightUpdateIntervalMs = 20'000;
   static constexpr i32 cLogoSize = 32;
+  static constexpr u32 cHeaderBgColor = 0x3A4250;         // ensemble header in the service list
+  static constexpr u32 cHeaderTextColor = 0xFFFFFF;
+  static constexpr u32 cNoProgrammesTextColor = 0x808690; // services without programme information
 
   struct SEnsemble
   {
-    QString key;
     QString channel;
     QString ensembleLabel;
     const EpgManager* pEpgManager = nullptr;

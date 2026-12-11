@@ -538,6 +538,26 @@ ServiceListHandler::TSIdList ServiceListHandler::get_list_of_SId_in_channel(cons
   return sl;
 }
 
+ServiceListHandler::TChannelList ServiceListHandler::get_list_of_channels() const
+{
+  const QAbstractItemModel* const pModel = mProxyModel.sourceModel(); // consider also the entries hidden by the filter text
+  assert(pModel != nullptr);
+
+  TChannelList channels;
+
+  for (i32 rowIdx = 0; rowIdx < pModel->rowCount(); ++rowIdx)
+  {
+    const QString channel = pModel->data(pModel->index(rowIdx, ServiceDB::CI_Channel)).toString();
+    if (!channel.isEmpty() && !channels.contains(channel))
+    {
+      channels << channel;
+    }
+  }
+
+  std::ranges::sort(channels);
+  return channels;
+}
+
 std::vector<SServiceId> ServiceListHandler::get_services_in_channel(const QString& iChannel) const
 {
   std::vector<SServiceId> services;

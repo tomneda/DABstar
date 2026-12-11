@@ -70,6 +70,7 @@
 #include <array>
 #include <algorithm>
 #include <iterator>
+#include <map>
 #include <span>
 
 #if defined(_WIN32)
@@ -1287,8 +1288,9 @@ void DabRadio::_update_other_ensembles_epg_state()
   _update_epg_button();
 }
 
-// The cached objects of each other ensemble are decoded by an own EpgManager. The service labels are taken from the
-// service list, as the FIC of these ensembles is not available.
+// All ensembles of the service list are shown in the viewer (only while receiving live, as only their services can be
+// selected). The cached objects of each other ensemble are decoded by an own EpgManager. The service labels are taken
+// from the service list, as the FIC of these ensembles is not available.
 void DabRadio::_update_epg_viewer_ensembles()
 {
   if (mpEpgViewer == nullptr)
@@ -1297,54 +1299,88 @@ void DabRadio::_update_epg_viewer_ensembles()
   }
 
   std::vector<EpgViewer::SOtherEnsemble> others;
-  const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
-  const std::vector<EpgCache::SEnsembleInfo> ensembles = (mIsFileMode ? std::vector<EpgCache::SEnsembleInfo>() : mpEpgCache->get_live_ensembles());
 
-  for (const EpgCache::SEnsembleInfo& info : ensembles)
+  if (!mIsFileMode)
   {
-    if (mpEpgCache->is_open_for(info.key))
-    {
-      continue;
-    }
+    const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
 
-    const std::vector<SMotSpiObject> objects = mpEpgCache->load_ensemble(info.key, nowUtc);
-    QString channel = info.channel;
-
-    if (channel.isEmpty()) // cached by an older version without the channel, find it via the services of the ensemble
+    // channel -> cached ensemble (the objects are loaded already if the channel had to be found via the services)
+    struct SCached
     {
-      EpgManager epgManager;
-      for (const auto& object : objects)
+      QString key;
+      QString ensembleLabel;
+      std::vector<SMotSpiObject> objects;
+    };
+    std::map<QString, SCached> cachedEnsembles;
+
+    for (const EpgCache::SEnsembleInfo& info : mpEpgCache->get_live_ensembles())
+    {
+      if (mpEpgCache->is_open_for(info.key))
       {
-        epgManager.handle_spi_object(object);
+        continue;
       }
-      std::vector<u32> SIds = epgManager.get_service_ids(EpgManager::EData::Current);
-      std::ranges::copy(epgManager.get_service_ids(EpgManager::EData::Outdated), std::back_inserter(SIds));
-      channel = mpServiceListHandler->find_channel_of_SIds(std::span(SIds.data(), SIds.size()));
+
+      SCached cached{ .key = info.key, .ensembleLabel = info.ensembleLabel, .objects = {} };
+      QString channel = info.channel;
+
+      if (channel.isEmpty()) // cached by an older version without the channel, find it via the services of the ensemble
+      {
+        cached.objects = mpEpgCache->load_ensemble(info.key, nowUtc);
+        EpgManager epgManager;
+        for (const auto& object : cached.objects)
+        {
+          epgManager.handle_spi_object(object);
+        }
+        std::vector<u32> SIds = epgManager.get_service_ids(EpgManager::EData::Current);
+        std::ranges::copy(epgManager.get_service_ids(EpgManager::EData::Outdated), std::back_inserter(SIds));
+        channel = mpServiceListHandler->find_channel_of_SIds(std::span(SIds.data(), SIds.size()));
+      }
+
+      if (!channel.isEmpty())
+      {
+        cachedEnsembles.try_emplace(channel, std::move(cached)); // only one ensemble per channel
+      }
     }
 
-    const std::vector<SServiceId> services = mpServiceListHandler->get_services_in_channel(channel);
+    const QString curChannel = mChannelDesc.get_fId_or_ch();
 
-    if (services.empty()) // the ensemble is not known (anymore), so its services cannot be selected
+    for (const QString& channel : mpServiceListHandler->get_list_of_channels())
     {
-      continue;
-    }
+      if (channel == curChannel)
+      {
+        continue;
+      }
 
-    auto pEpgManager = std::make_unique<EpgManager>();
-    pEpgManager->set_service_list(services);
-    for (const auto& object : objects)
-    {
-      pEpgManager->handle_spi_object(object);
-    }
+      auto pEpgManager = std::make_unique<EpgManager>();
+      pEpgManager->set_service_list(mpServiceListHandler->get_services_in_channel(channel));
+      QString ensembleLabel;
 
-    if (pEpgManager->has_data())
-    {
-      others.push_back({ .key = info.key, .channel = channel, .ensembleLabel = info.ensembleLabel, .pEpgManager = std::move(pEpgManager) });
+      if (auto it = cachedEnsembles.find(channel); it != cachedEnsembles.end())
+      {
+        SCached& cached = it->second;
+        if (cached.objects.empty())
+        {
+          cached.objects = mpEpgCache->load_ensemble(cached.key, nowUtc);
+        }
+        for (const auto& object : cached.objects)
+        {
+          pEpgManager->handle_spi_object(object);
+        }
+        ensembleLabel = cached.ensembleLabel;
+      }
+
+      if (ensembleLabel.isEmpty())
+      {
+        ensembleLabel = mpEnsembleList->get_ensemble_name(channel);
+      }
+
+      others.push_back({ .channel = channel, .ensembleLabel = ensembleLabel, .pEpgManager = std::move(pEpgManager) });
     }
   }
 
-  qCInfo(sLogDabRadio) << "Loaded the cached EPG of" << others.size() << "other ensembles";
+  qCInfo(sLogDabRadio) << "Loaded the EPG of" << others.size() << "other ensembles";
 
-  mpEpgViewer->set_current_ensemble(mpEpgCache->get_key(), mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
+  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
   mpEpgViewer->set_other_ensembles(std::move(others));
 }
 

@@ -76,6 +76,19 @@ int main(int argc, char** argv)
   ok &= check("small logo by name", manager.get_logo(0xD210, 32).width() == 32);
   ok &= check("other SId", manager.get_logo(0xD230, 64).isNull());
 
+  // the audio services of the service list are selectable also without programmes, the data services not
+  {
+    EpgManager services;
+    services.set_service_list({ { .serviceLabel = "Zulu ", .SId = 0xD210, .isAudioChannel = true, .hasSpiEpgData = false },
+                                { .serviceLabel = "EPG", .SId = 0xE210, .isAudioChannel = false, .hasSpiEpgData = true },
+                                { .serviceLabel = "alpha", .SId = 0xD220, .isAudioChannel = true, .hasSpiEpgData = false } });
+    ok &= check("no services with programmes", services.get_service_ids().empty());
+    ok &= check("selectable audio services sorted by label", services.get_selectable_service_ids() == std::vector<u32>{ 0xD220, 0xD210 });
+    ok &= check("no programmes", !services.has_programmes(0xD210) && !services.has_programmes(0xD210, EpgManager::EData::Outdated));
+    services.clear();
+    ok &= check("no selectable services after clear", services.get_selectable_service_ids().empty());
+  }
+
   if (ok)
   {
     std::printf("all EpgManager tests passed\n");

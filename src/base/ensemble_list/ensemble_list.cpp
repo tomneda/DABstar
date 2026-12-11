@@ -966,3 +966,8 @@ void EnsembleList::_setup_filter_chip(QCheckBox* const ipCheckBox, const QColor&
                                 "QCheckBox:disabled { color: #606670; border-color: #3a3f48; }").arg(checkedColor, borderColor));
   ipCheckBox->setFocusPolicy(Qt::NoFocus);
 }
+
+QString EnsembleList::get_ensemble_name(const QString& iFIdOrCh) const
+{
+  return mpDbHandler->get_entry(iFIdOrCh).S2MedRun.ensembleName.trimmed();
+}

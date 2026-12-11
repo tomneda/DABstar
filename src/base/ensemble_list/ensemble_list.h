@@ -65,7 +65,8 @@ public:
   void init_after_connect();
   void set_show_current_fid_or_ch_only(bool iShowOnly); // like the check box, e.g. from the filter chips of the service list
   void set_device_available(bool iIsAvailable); // only relevant in device mode, the auto scan is possible only with a selected device
-  bool add_paths_and_play_first(const QStringList& iPaths); // file mode only, files like "Add a single file and play...", folders like "Add files in path", returns true if a file is played
+  bool add_paths_and_play_first(const QStringList& iPaths);
+  [[nodiscard]] QString get_ensemble_name(const QString& iFIdOrCh) const; // empty if not known // file mode only, files like "Add a single file and play...", folders like "Add files in path", returns true if a file is played
 
 private:
   static constexpr u32 cBgColorAutoScanInactive = 0x4858C8;

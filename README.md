@@ -297,7 +297,7 @@ Journaline is supported as a separate data service and also when it is transmitt
 
 ![](res/for_readme/epg.png)
 
-Shows the programme guide of the current ensemble and the cached programme guides of the other ensembles, see [EPG](#epg-electronic-programme-guide).
+Shows the programme guide of the current ensemble and the cached programme guides of the other ensembles of the service list, see [EPG](#epg-electronic-programme-guide).
 
 ### TII-list window which shows received transmitter details
 
@@ -536,7 +536,7 @@ This is always active (the EPG is not received while scanning). The SPI is recei
 
 | Area           | Description                                                                                                                         |
 |----------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| Service list   | The services with programme data (with logos, if transmitted, otherwise a placeholder with the initials), grouped by ensemble: the current ensemble first, then the other ensembles with cached current programmes. The currently played service is preselected. Double-click a service to select (play) it, a service of another ensemble switches the channel. |
+| Service list   | All audio services of the service list (with logos, if transmitted, otherwise a placeholder with the initials), grouped by ensemble: the current ensemble first, then the other ensembles. Services without programme data are greyed, the programme list stays empty for them. The currently played service is preselected. Double-click a service to select (play) it, a service of another ensemble switches the channel. |
 | Day tabs       | Select the day of the shown programmes ("Today" and "Tomorrow" refer to the system date).                                          |
 | Programme list | Start time, duration and title of each programme. The currently running programme is highlighted, past programmes are dimmed.      |
 | Details        | Times, short and long description of the selected programme.                                                                       |
@@ -548,7 +548,7 @@ The times are shown in the local time of the ensemble (as the programmes are bil
 The received EPG data are cached, so the last known EPG of an ensemble (or of a played file) is shown directly when it is selected again,
 also after a restart. Cached data not received again within 14 days are deleted.
 The cache is stored in `~/.cache/dabstar/epg_cache/` (station logos in `~/.cache/dabstar/station_logos/`).
-The EPG window also shows the cached EPG of the other ensembles received live (not while playing a file). Their service names are taken from the service list,
+The EPG window also shows the other ensembles of the service list with their cached EPG (not while playing a file). Their service names are taken from the service list,
 so ensembles which are no longer in the service list are not shown.
 
 Optionally, the EPG of each ensemble can be saved as [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd) file to the `XMLTV/` folder

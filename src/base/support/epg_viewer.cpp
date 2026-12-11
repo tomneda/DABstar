@@ -23,7 +23,11 @@
 #include <QTableWidget>
 #include <QTextBrowser>
 #include <QTimeZone>
+#include <QApplication>
+#include <QStyledItemDelegate>
 #include <QVBoxLayout>
+#include <optional>
+#include <utility>
 
 namespace
 {
@@ -33,6 +37,48 @@ enum EColumn : i32
   ColDuration,
   ColTitle,
   ColNum
+};
+
+// The global style sheet sets the text color of the list items (and their background), so the colors set to the items
+// would be ignored. This delegate draws the text (and background) of not selected items with own colors itself.
+class ServiceItemDelegate : public QStyledItemDelegate
+{
+public:
+  using QStyledItemDelegate::QStyledItemDelegate;
+
+  void paint(QPainter* const ipPainter, const QStyleOptionViewItem& iOption, const QModelIndex& iIndex) const override
+  {
+    const QVariant foreground = iIndex.data(Qt::ForegroundRole);
+    const QVariant background = iIndex.data(Qt::BackgroundRole);
+
+    if ((!foreground.isValid() && !background.isValid()) || (iOption.state & QStyle::State_Selected))
+    {
+      QStyledItemDelegate::paint(ipPainter, iOption, iIndex);
+      return;
+    }
+
+    QStyleOptionViewItem opt(iOption);
+    initStyleOption(&opt, iIndex);
+    const QWidget* const pWidget = opt.widget;
+    QStyle* const pStyle = (pWidget != nullptr ? pWidget->style() : QApplication::style());
+    const QRect textRect = pStyle->subElementRect(QStyle::SE_ItemViewItemText, &opt, pWidget);
+    const QString text = opt.text;
+    opt.text.clear();
+
+    pStyle->drawControl(QStyle::CE_ItemViewItem, &opt, ipPainter, pWidget); // background (of the style sheet) and icon
+
+    if (background.isValid()) // only used for items without icon (the ensemble headers)
+    {
+      ipPainter->fillRect(opt.rect, background.value<QBrush>());
+    }
+
+    ipPainter->save();
+    ipPainter->setFont(opt.font);
+    ipPainter->setPen(foreground.isValid() ? foreground.value<QBrush>().color() : opt.palette.color(QPalette::Text));
+    const QFontMetrics fm(opt.font);
+    ipPainter->drawText(textRect, (i32)(opt.displayAlignment | Qt::AlignVCenter), fm.elidedText(text, opt.textElideMode, textRect.width()));
+    ipPainter->restore();
+  }
 };
 }
 
@@ -52,6 +98,7 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   mpServiceList = new QListWidget(this);
   mpServiceList->setIconSize(QSize(cLogoSize, cLogoSize));
   mpServiceList->setMinimumWidth(120);
+  mpServiceList->setItemDelegate(new ServiceItemDelegate(mpServiceList));
 
   mpDayBar = new QTabBar(this);
   mpDayBar->setExpanding(false);
@@ -143,9 +190,8 @@ void EpgViewer::show_and_raise()
   mHighlightTimer.start(cHighlightUpdateIntervalMs);
 }
 
-void EpgViewer::set_current_ensemble(const QString& iKey, const QString& iChannel, const QString& iEnsembleLabel)
+void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel)
 {
-  mEnsembles.front().key = iKey;
   mEnsembles.front().channel = iChannel;
   mEnsembles.front().ensembleLabel = iEnsembleLabel.trimmed();
   set_other_ensembles(std::move(mOtherEnsembles)); // the current ensemble is not shown as other ensemble
@@ -153,7 +199,7 @@ void EpgViewer::set_current_ensemble(const QString& iKey, const QString& iChanne
 
 void EpgViewer::set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles)
 {
-  const QString selectedKey = mEnsembles[mSelectedEnsembleIdx].key;
+  const QString selectedChannel = mEnsembles[mSelectedEnsembleIdx].channel;
   const bool wasCurrentSelected = (mSelectedEnsembleIdx == 0);
 
   if (&iEnsembles != &mOtherEnsembles)
@@ -164,17 +210,17 @@ void EpgViewer::set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles)
 
   // keep the selected ensemble if it is still shown (a former other ensemble can be the current one now)
   mSelectedEnsembleIdx = 0;
-  if (!wasCurrentSelected && !selectedKey.isEmpty())
+  if (!wasCurrentSelected && !selectedChannel.isEmpty())
   {
     for (usize idx = 0; idx < mEnsembles.size(); ++idx)
     {
-      if (mEnsembles[idx].key == selectedKey)
+      if (mEnsembles[idx].channel == selectedChannel)
       {
         mSelectedEnsembleIdx = idx;
         break;
       }
     }
-    if (mEnsembles[mSelectedEnsembleIdx].key != selectedKey)
+    if (mEnsembles[mSelectedEnsembleIdx].channel != selectedChannel)
     {
       mSelectedSId = 0; // select the first service
     }
@@ -185,7 +231,7 @@ void EpgViewer::set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles)
 
 void EpgViewer::_update_ensembles()
 {
-  SEnsemble current{ .key = QString(), .channel = QString(), .ensembleLabel = QString(), .pEpgManager = mpEpgManager };
+  SEnsemble current{ .channel = QString(), .ensembleLabel = QString(), .pEpgManager = mpEpgManager };
   if (!mEnsembles.empty())
   {
     current = mEnsembles.front();
@@ -196,12 +242,12 @@ void EpgViewer::_update_ensembles()
 
   for (const SOtherEnsemble& other : mOtherEnsembles)
   {
-    if (other.pEpgManager == nullptr || !other.pEpgManager->has_data() || (!mEnsembles.front().key.isEmpty() && other.key == mEnsembles.front().key))
+    if (other.pEpgManager == nullptr || other.pEpgManager->get_selectable_service_ids().empty() || other.channel == mEnsembles.front().channel)
     {
       continue;
     }
 
-    mEnsembles.push_back({ .key = other.key, .channel = other.channel, .ensembleLabel = other.ensembleLabel, .pEpgManager = other.pEpgManager.get() });
+    mEnsembles.push_back({ .channel = other.channel, .ensembleLabel = other.ensembleLabel, .pEpgManager = other.pEpgManager.get() });
   }
 
   std::sort(mEnsembles.begin() + 1, mEnsembles.end(), [](const SEnsemble& iA, const SEnsemble& iB)
@@ -294,27 +340,43 @@ void EpgViewer::_update_service_list()
 
   for (usize idx = 0; idx < mEnsembles.size(); ++idx)
   {
-    SIdsOfEnsembles[idx] = mEnsembles[idx].pEpgManager->get_service_ids(_get_shown_data(idx));
+    SIdsOfEnsembles[idx] = mEnsembles[idx].pEpgManager->get_selectable_service_ids(_get_shown_data(idx));
     if (!SIdsOfEnsembles[idx].empty())
     {
       ++numEnsemblesWithServices;
     }
   }
 
-  // keep the current selection if possible, else take the first service
+  // keep the current selection if possible, else take the first service with programmes (or the first service at all)
   if (const auto& SIds = SIdsOfEnsembles[mSelectedEnsembleIdx];
       std::ranges::find(SIds, mSelectedSId) == SIds.cend())
   {
-    for (usize idx = 0; idx < SIdsOfEnsembles.size(); ++idx)
+    std::optional<std::pair<usize, u32>> first;
+    std::optional<std::pair<usize, u32>> firstWithProgrammes;
+
+    for (usize idx = 0; idx < SIdsOfEnsembles.size() && !firstWithProgrammes.has_value(); ++idx)
     {
-      if (!SIdsOfEnsembles[idx].empty())
+      for (const u32 SId : SIdsOfEnsembles[idx])
       {
-        mSelectedEnsembleIdx = idx;
-        mSelectedSId = SIdsOfEnsembles[idx].front();
-        mSelectedDay = QDate();
-        mScrollToCurrent = true;
-        break;
+        if (!first.has_value())
+        {
+          first = { idx, SId };
+        }
+        if (mEnsembles[idx].pEpgManager->has_programmes(SId, _get_shown_data(idx)))
+        {
+          firstWithProgrammes = { idx, SId };
+          break;
+        }
       }
+    }
+
+    if (const auto selected = (firstWithProgrammes.has_value() ? firstWithProgrammes : first);
+        selected.has_value())
+    {
+      mSelectedEnsembleIdx = selected->first;
+      mSelectedSId = selected->second;
+      mSelectedDay = QDate();
+      mScrollToCurrent = true;
     }
     _update_outdated_hint(); // the selected ensemble could have changed
   }
@@ -337,7 +399,8 @@ void EpgViewer::_update_service_list()
       QFont font = pHeader->font();
       font.setBold(true);
       pHeader->setFont(font);
-      pHeader->setBackground(mpServiceList->palette().color(QPalette::AlternateBase));
+      pHeader->setBackground(QColor(cHeaderBgColor));
+      pHeader->setForeground(QColor(cHeaderTextColor));
     }
 
     for (const u32 SId : SIdsOfEnsembles[idx])
@@ -347,7 +410,12 @@ void EpgViewer::_update_service_list()
       pItem->setData(cRoleEnsembleIdx, (qulonglong)idx);
       const QString sidHex = QString::number(SId, 16).toUpper();
       pItem->setToolTip(QString("<html><head/><body><p><span style=\"font-weight:700;\">SId 0x%1</span></p>"
-                                "<p>Double-click to select this service.</p></body></html>").arg(sidHex));
+                                "<p>Double-click to select this service.<br>Grey: no programme information received yet.</p></body></html>").arg(sidHex));
+
+      if (!epgManager.has_programmes(SId, _get_shown_data(idx)))
+      {
+        pItem->setForeground(QColor(cNoProgrammesTextColor));
+      }
 
       if (const QPixmap logo = epgManager.get_logo(SId, cLogoSize); !logo.isNull())
       {

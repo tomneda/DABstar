@@ -225,6 +225,7 @@ EnsembleListDB::SDbEntryData EnsembleListDB::get_entry(const QString& iFIdOrCh) 
                 sTeFIdOrCh          + "," +
                 sTeFilePath         + "," +
                 sTeFileName         + "," +
+                sTeEnsembleName     + "," +
                 sTeLastPlayedSId    +
                 " FROM " + sTabEnsList + " WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch");
   query.bindValue(":mode", _cur_mode());
@@ -238,6 +239,7 @@ EnsembleListDB::SDbEntryData EnsembleListDB::get_entry(const QString& iFIdOrCh) 
     entryData.S0Ws.filePath  = query.value(sTeFilePath).toString();
     entryData.S0Ws.fileName  = query.value(sTeFileName).toString();
     entryData.S0Ws.sIdPlayed = query.value(sTeLastPlayedSId).toString();
+    entryData.S2MedRun.ensembleName = query.value(sTeEnsembleName).toString();
   }
 
   return entryData;
