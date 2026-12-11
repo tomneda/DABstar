@@ -31,8 +31,10 @@
 
 #include "phasetable.h"
 #include <array>
+#include <cassert>
 
-static const std::array<PhaseTable::SPhaseTableElement, 49> modeI_table {{
+// Mode I, EN 300 401 table 39. Each row covers 32 carriers: k' = kmin, the phase is pi/2 * (h[i][k - k'] + n).
+static constexpr std::array<PhaseTable::SPhaseTableElement, 48> cModeI_table {{
   { -768,  -737,  0, 1 },
   { -736,  -705,  1, 2 },
   { -704,  -673,  2, 0 },
@@ -80,56 +82,40 @@ static const std::array<PhaseTable::SPhaseTableElement, 49> modeI_table {{
   { 641,   672,   0, 3 },
   { 673,   704,   3, 0 },
   { 705,   736,   2, 1 },
-  { 737,   768,   1, 1 },
-  { -1000, -1000, 0, 0 }
+  { 737,   768,   1, 1 }
 }};
 
+// EN 300 401 table 40, values in units of pi/2
+static constexpr i8 cH[4][32] = {
+  { 0, 2, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 2, 2, 1, 1, 0, 2, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 2, 2, 1, 1 },
+  { 0, 3, 2, 3, 0, 1, 3, 0, 2, 1, 2, 3, 2, 3, 3, 0, 0, 3, 2, 3, 0, 1, 3, 0, 2, 1, 2, 3, 2, 3, 3, 0 },
+  { 0, 0, 0, 2, 0, 2, 1, 3, 2, 2, 0, 2, 2, 0, 1, 3, 0, 0, 0, 2, 0, 2, 1, 3, 2, 2, 0, 2, 2, 0, 1, 3 },
+  { 0, 1, 2, 1, 0, 3, 3, 2, 2, 3, 2, 1, 2, 1, 3, 2, 0, 1, 2, 1, 0, 3, 3, 2, 2, 3, 2, 1, 2, 1, 3, 2 }
+};
+
+// exp(j * q * pi/2) for q = 0..3, exact values without trigonometry
+static constexpr cf32 cQpsk[4] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+
 PhaseTable::PhaseTable()
-  : mpCurrentTable(modeI_table.data())
 {
-  // mRefTable is in the frequency domain
-  for (i32 i = 0; i < cTu; i++)
-  {
-    mRefTable[i] = cf32(0, 0);
-  }
+  // mRefTable is in the frequency domain, DC and the unused carriers stay zero
+  mRefTable.fill(cf32(0, 0));
 
   for (i32 i = 1; i <= cK / 2; i++) // skip DC
   {
-    mRefTable[0   + i] = cmplx_from_phase(get_phi(i));
-    mRefTable[cTu - i] = cmplx_from_phase(get_phi(-i));
+    mRefTable[0   + i] = cQpsk[get_quadrant(i)];
+    mRefTable[cTu - i] = cQpsk[get_quadrant(-i)];
   }
 }
 
-static const i8 h0[32] = { 0, 2, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 2, 2, 1, 1, 0, 2, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 2, 2, 1, 1 };
-static const i8 h1[32] = { 0, 3, 2, 3, 0, 1, 3, 0, 2, 1, 2, 3, 2, 3, 3, 0, 0, 3, 2, 3, 0, 1, 3, 0, 2, 1, 2, 3, 2, 3, 3, 0 };
-static const i8 h2[32] = { 0, 0, 0, 2, 0, 2, 1, 3, 2, 2, 0, 2, 2, 0, 1, 3, 0, 0, 0, 2, 0, 2, 1, 3, 2, 2, 0, 2, 2, 0, 1, 3 };
-static const i8 h3[32] = { 0, 1, 2, 1, 0, 3, 3, 2, 2, 3, 2, 1, 2, 1, 3, 2, 0, 1, 2, 1, 0, 3, 3, 2, 2, 3, 2, 1, 2, 1, 3, 2 };
-
-i32 PhaseTable::h_table(const i32 i, const i32 j) const
+i32 PhaseTable::get_quadrant(const i32 iK) const
 {
-  assert(j < 32);
-  switch (i)
-  {
-  case 0:  return h0[j];
-  case 1:  return h1[j];
-  case 2:  return h2[j];
-  case 3:  return h3[j];
-  default: assert(0);
-  }
-  return 0;
-}
+  assert(iK != 0 && iK >= -cK / 2 && iK <= cK / 2);
 
-f32 PhaseTable::get_phi(const i32 k) const
-{
-  for (i32 j = 0; mpCurrentTable[j].kmin != -1000; j++)
-  {
-    if (mpCurrentTable[j].kmin <= k && k <= mpCurrentTable[j].kmax)
-    {
-      const i32 k_prime = mpCurrentTable[j].kmin;
-      const i32 i = mpCurrentTable[j].i;
-      const i32 n = mpCurrentTable[j].n;
-      return F_M_PI_2 * (f32)(h_table(i, k - k_prime) + n);
-    }
-  }
-  return 0;
+  // the carrier k = 0 is not in the table, so the rows for k > 0 start at k = 1
+  const i32 row = (iK < 0 ? (iK + cK / 2) / 32 : cK / 64 + (iK - 1) / 32);
+  const SPhaseTableElement& e = cModeI_table[row];
+  assert(e.kmin <= iK && iK <= e.kmax);
+
+  return (cH[e.i][iK - e.kmin] + e.n) & 3;
 }

@@ -120,3 +120,8 @@ add_executable(coherent_demod_test coherent_demod_test.cpp ${PROJECT_SOURCE_DIR}
 target_include_directories(coherent_demod_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ofdm ${PROJECT_SOURCE_DIR}/src/common ${FFTW3F_INCLUDE_DIRS})
 target_link_libraries(coherent_demod_test PRIVATE Qt6::Core ${FFTW3F_LIBRARIES})
 add_test(NAME coherent_demod_test COMMAND coherent_demod_test)
+
+add_executable(phasetable_test phasetable_test.cpp ${PROJECT_SOURCE_DIR}/src/base/ofdm/phasetable.cpp)
+target_include_directories(phasetable_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ofdm ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(phasetable_test PRIVATE Qt6::Core)
+add_test(NAME phasetable_test COMMAND phasetable_test)
