@@ -151,27 +151,24 @@ void CoherentDemod::process_prs(const SimdVec<cf32>& iV)
   }
 
   // Equal weights for the first frames, then exponential with a weight that follows the changes of the channel
-  // (once per frame, a simple loop is enough)
   const f32 channelAlpha = _channel_alpha(commonRotation);
   const f32 alpha = std::max(channelAlpha, 1.0f / (f32)(mFrames + 1));
   const f32 remaining = std::max(channelAlpha / (2.0f - channelAlpha), 1.0f / (f32)mFrames);
   const f32 noiseScale = 1.0f / (1.0f + remaining);
   const f32 beta = std::max(cNoiseAlpha, 1.0f / (f32)mFrames);
-  for (i32 i = 0; i < cK; ++i)
+  mHAvg.modify_multiply_scalar_each_element(commonRotation);
+  mTmpCmplx.set_subtract_each_element(mHRaw, mHAvg);
+  mTmp1.set_squared_magnitude_each_element(mTmpCmplx);
+  mTmp1.modify_multiply_scalar_each_element(noiseScale); // noise power of the difference of the new and the averaged estimate
+  if (mFrames == 1)
   {
-    cf32& hAvg = mHAvg[i];
-    hAvg *= commonRotation;
-    const f32 e = std::norm(mHRaw[i] - hAvg) * noiseScale;
-    if (mFrames == 1)
-    {
-      mNoiseVar[i] = e;
-    }
-    else
-    {
-      mean_filter(mNoiseVar[i], e, beta);
-    }
-    mean_filter(hAvg, mHRaw[i], alpha);
+    mNoiseVar.set_copy(mTmp1);
   }
+  else
+  {
+    mNoiseVar.modify_mean_filter_each_element(mTmp1, beta);
+  }
+  mHAvg.modify_mean_filter_each_element(mHRaw, alpha);
   ++mFrames;
 
   _smooth_channel();

@@ -519,6 +519,23 @@ public:
 #endif
   }
 
+  // iVec1 - iVec2 (a complex vector is an interleaved real vector of twice the length)
+  inline void set_subtract_each_element(const SimdVec<cf32>& iVec1, const SimdVec<cf32>& iVec2) requires std::is_same_v<T, cf32>
+  {
+    volk_32f_x2_subtract_32f_a((f32*)mVolkVec, (const f32*)iVec1.mVolkVec, (const f32*)iVec2.mVolkVec, 2 * cK);
+  }
+
+  // this += iAlpha * (iVec - this) (a complex vector is an interleaved real vector of twice the length)
+  inline void modify_mean_filter_each_element(const SimdVec<cf32>& iVec, const f32 iAlpha) requires std::is_same_v<T, cf32>
+  {
+    assert(mVolkTempCmplx1Vec != nullptr);
+
+    f32* const temp = (f32*)mVolkTempCmplx1Vec;
+    volk_32f_x2_subtract_32f_a(temp, (const f32*)iVec.mVolkVec, (const f32*)mVolkVec, 2 * cK); // temp = (iVec - this)
+    volk_32f_s32f_multiply_32f_a(temp, temp, iAlpha, 2 * cK);                                   // temp = alpha * temp
+    volk_32f_x2_add_32f_a((f32*)mVolkVec, (const f32*)mVolkVec, temp, 2 * cK);                 // this += temp
+  }
+
   // exp(j * iPhaseVec) of each element
   inline void set_unit_phasor_each_element(const SimdVec<f32>& iPhaseVec) requires std::is_same_v<T, cf32>
   {

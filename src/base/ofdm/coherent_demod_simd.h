@@ -86,11 +86,11 @@ private:
   // ---- channel estimate (per frame)
   i32 mFrames = 0;
   SimdVec<cf32> mHRaw{0};       // estimate of the last PRS only
-  SimdVec<cf32> mHAvg{0};       // averaged over frames
+  SimdVec<cf32> mHAvg{0, 1};    // averaged over frames
   SimdVec<cf32> mHSmooth{0};    // mHAvg smoothed in the time domain
   SimdVec<cf32> mReference{0};  // conj(mHSmooth * mPrs)
   SimdVec<cf32> mCross{0};      // mHRaw * conj(mHAvg)
-  SimdVec<f32> mNoiseVar{0};    // noise power of every carrier
+  SimdVec<f32> mNoiseVar{1};    // noise power of every carrier
   SimdVec<f32> mWeight{0};      // 2 / mNoiseVar, smoothed
   SimdVec<f32> mH2{0};          // |mHSmooth|^2
   SimdVec<f32> mErrScale{0};    // mWeight / (2 mH2) for the noise of the data symbols, 0 for unusable carriers
