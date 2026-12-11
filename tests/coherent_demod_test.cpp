@@ -4,8 +4,10 @@
  * The channel has two paths like a single frequency network: a main path and an echo. In the static case the channel
  * stays the same; in the drifting case the phase of the echo against the main path changes from frame to frame
  * (transmitters not exactly on the same frequency). The long pre-echo arrives more than cTu/4 before the main path.
- * In the last case the FFT window does not start at a path but some samples before the main path.
- * The coherent demodulation has to be better than the plain differential demodulation in all cases.
+ * In the fourth case the FFT window does not start at a path but some samples before the main path.
+ * The coherent demodulation has to be better than the plain differential demodulation in these cases.
+ * The last case is an artificial recording: the PRS repeats exactly (no noise), the data symbols have a little noise
+ * and a random level each. Almost no soft bit may be close to zero there.
  */
 #include "coherent_demod.h"
 #include "phasetable.h"
@@ -54,6 +56,8 @@ struct SChannel
   i32 mainDelay = 0;            // samples between the start of the FFT window and the main path
   f32 snrDb = 10.0f;            // per carrier
   f32 maxBerRatio = 0.9f;       // largest allowed coherent BER relative to the differential one
+  bool noiseFreePrs = false;    // the PRS has no noise (artificial recording)
+  f32 symbolLevelSpread = 0.0f; // the level of each data symbol is 1 minus up to this (random)
 };
 
 struct SBitErrors
@@ -61,7 +65,10 @@ struct SBitErrors
   i32 coherent = 0;
   i32 differential = 0;
   i32 bits = 0;
+  i32 weakSoftBits = 0;         // coherent soft bits below cWeakSoftBit
 };
+
+constexpr f32 cWeakSoftBit = 8.0f;
 
 // Phase difference pi/4 + iN pi/2 (iN = 0 .. 3) -> the two bits (see CoherentDemod: > 0 of the soft bit is bit 1)
 bool bit_real(const i32 iN) { return iN == 1 || iN == 2; }
@@ -103,18 +110,19 @@ SBitErrors run(const SChannel& iChannel)
       const cf32 echo = iChannel.echoLevel * cmplx_from_phase(echoPhase - F_2_M_PI * (f32)(k * iChannel.echoDelay) / (f32)cTu);
       channel[bin] = (cf32(1.0f, 0.0f) + echo) * cmplx_from_phase(-F_2_M_PI * (f32)(k * iChannel.mainDelay) / (f32)cTu);
       tx[bin] = PhaseTable::cRefTable[bin];
-      rx[bin] = channel[bin] * tx[bin] + rnd.complex_gauss(noiseSigma);
+      rx[bin] = channel[bin] * tx[bin] + (iChannel.noiseFreePrs ? cf32(0.0f, 0.0f) : rnd.complex_gauss(noiseSigma));
     }
     demod.process_prs(rx);
 
     for (i32 symbIdx = 1; symbIdx < cL; ++symbIdx)
     {
       rxPrev = rx;
+      const f32 level = 1.0f - iChannel.symbolLevelSpread * (f32)(rnd.next() & 0xFFFF) / 65536.0f;
       for (const i32 bin : carrierBins)
       {
         data[bin] = (i32)(rnd.next() & 3);
         tx[bin] *= cmplx_from_phase(F_M_PI_4 + (f32)data[bin] * F_M_PI_2);
-        rx[bin] = channel[bin] * tx[bin] + rnd.complex_gauss(noiseSigma);
+        rx[bin] = level * channel[bin] * tx[bin] + rnd.complex_gauss(noiseSigma);
       }
       demod.demodulate(rx, symbIdx, cf32(1.0f, 0.0f), false);
 
@@ -129,6 +137,7 @@ SBitErrors run(const SChannel& iChannel)
         errors.differential += ((diff.real() < 0.0f) != bit_real(data[bin])) + ((diff.imag() < 0.0f) != bit_imag(data[bin]));
         errors.coherent += ((demod.get_soft_bit_real(bin) > 0.0f) != bit_real(data[bin])) + ((demod.get_soft_bit_imag(bin) > 0.0f) != bit_imag(data[bin]));
         errors.bits += 2;
+        errors.weakSoftBits += (std::abs(demod.get_soft_bit_real(bin)) < cWeakSoftBit) + (std::abs(demod.get_soft_bit_imag(bin)) < cWeakSoftBit);
       }
     }
   }
@@ -152,6 +161,23 @@ bool check(const char* const iName, const SChannel& iChannel)
   }
   return true;
 }
+
+bool check_noise_free_prs(const char* const iName, const SChannel& iChannel)
+{
+  const SBitErrors e = run(iChannel);
+  const f32 berCoherent = (f32)e.coherent / (f32)e.bits;
+  const f32 berDifferential = (f32)e.differential / (f32)e.bits;
+  const f32 weak = (f32)e.weakSoftBits / (f32)e.bits;
+  std::printf("%s: BER coherent %.4f, differential %.4f, weak soft bits %.4f\n", iName, berCoherent, berDifferential, weak);
+
+  // Before the noise power had a lower limit, about 40 % of the soft bits were weak (no audio from such a recording)
+  if (e.bits == 0 || berCoherent > berDifferential || weak > 0.01f)
+  {
+    std::fprintf(stderr, "%s: the soft bits of the coherent demodulation are not reliable\n", iName);
+    return false;
+  }
+  return true;
+}
 }
 
 int main()
@@ -164,5 +190,7 @@ int main()
   // the static SFN channel at a low SNR, the FFT window starts 22 samples before the main path (the coherent gain is
   // smaller at this SNR)
   ok &= check("FFT window before the main path", { .echoLevel = 0.6f, .echoDelay = 249, .mainDelay = 22, .snrDb = 3.0f, .maxBerRatio = 0.95f });
+  // flat channel, the PRS without noise, the data symbols at 25 dB SNR and with levels from 1 down to 0.7
+  ok &= check_noise_free_prs("noise-free PRS", { .snrDb = 25.0f, .noiseFreePrs = true, .symbolLevelSpread = 0.3f });
   return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 }

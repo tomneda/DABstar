@@ -19,6 +19,12 @@ constexpr f32 cChannelAlpha = 0.15f;
 constexpr f32 cChannelChangeAlpha = 0.3f;
 constexpr f32 cNoiseAlpha = 0.2f;
 constexpr i32 cNoiseSmoothing = 8;
+// Lower limit of the noise power: the mean channel power divided by this (40 dB SNR). The PRS of an artificial
+// recording without noise repeats exactly, its noise estimate is only rounding noise, which differs by orders of
+// magnitude from carrier to carrier: the weights of the carriers would be random, and the noise of the data symbols
+// (relative to the PRS noise) would be dominated by the carriers with the smallest estimate, so that most soft bits
+// would be almost zero (2026-01-29_171239_12A.uff: 40 % below 8, no audio).
+constexpr f32 cMaxSnr = 1.0e4f;
 constexpr f32 cTapThreshold = 64.0f;
 constexpr i32 cTapMargin = 16;
 constexpr f32 cMaxPowerChange = 4.0f;
@@ -184,13 +190,18 @@ void CoherentDemod::_update_weights()
   mH2.set_squared_magnitude_each_element(mHSmooth);
 
   f32 signalSum = 0.0f;
+  for (i32 i = 0; i < cK; ++i)
+  {
+    signalSum += mH2[i];
+  }
+  const f32 minNoise = signalSum / ((f32)cK * cMaxSnr); // see cMaxSnr
   f32 noiseSum = 0.0f;
   mErrCount = 0;
   for (i32 c = 0; c < cK; ++c)
   {
     const i32 first = std::max(0, c - cNoiseSmoothing);
     const i32 last = std::min(cK - 1, c + cNoiseSmoothing);
-    const f32 n = (f32)((mNoisePrefixSum[last + 1] - mNoisePrefixSum[first]) / (f64)(last - first + 1));
+    const f32 n = std::max((f32)((mNoisePrefixSum[last + 1] - mNoisePrefixSum[first]) / (f64)(last - first + 1)), minNoise);
     const i16 i = mFreqToNom[c];
     const f32 w = (n > 0.0f ? 2.0f / n : 0.0f);
     const f32 h2 = mH2[i];
@@ -204,7 +215,6 @@ void CoherentDemod::_update_weights()
     {
       mErrScale[i] = 0.0f;
     }
-    signalSum += h2;
     noiseSum += n;
   }
   mSnr = (noiseSum > 0.0f ? signalSum / noiseSum : 0.0f);

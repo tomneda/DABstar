@@ -21,6 +21,12 @@ constexpr f32 cChannelChangeAlpha = 0.3f;
 constexpr f32 cNoiseAlpha = 0.2f;
 // The noise power of a carrier is averaged over this many neighbours on each side
 constexpr i32 cNoiseSmoothing = 8;
+// Lower limit of the noise power: the mean channel power divided by this (40 dB SNR). The PRS of an artificial
+// recording without noise repeats exactly, its noise estimate is only rounding noise, which differs by orders of
+// magnitude from carrier to carrier: the weights of the carriers would be random, and the noise of the data symbols
+// (relative to the PRS noise) would be dominated by the carriers with the smallest estimate, so that most soft bits
+// would be almost zero (2026-01-29_171239_12A.uff: 40 % below 8, no audio).
+constexpr f32 cMaxSnr = 1.0e4f;
 // Taps of the impulse response that are kept: above this many times the median tap power (noise), and margin taps
 // before and after. A lower threshold keeps more noise taps (7D recording at 3 dB SNR: 15 % less audio with 16 than
 // with 64).
@@ -181,8 +187,13 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
 
   _smooth_channel();
 
-  // Noise power, averaged over neighbouring carriers. The soft bits of a carrier are weighted with 2 / noise power.
+  // Noise power, averaged over neighbouring carriers, not below cMaxSnr. The soft bits of a carrier are weighted with 2 / noise power.
   f32 signalSum = 0.0f;
+  for (i32 c = 0; c < cK; ++c)
+  {
+    signalSum += std::norm(mHSmooth[c]);
+  }
+  const f32 minNoise = signalSum / ((f32)cK * cMaxSnr);
   f32 noiseSum = 0.0f;
   for (i32 c = 0; c < cK; ++c)
   {
@@ -193,9 +204,8 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
     {
       sum += mNoiseVar[j];
     }
-    const f32 n = sum / (f32)(last - first + 1);
+    const f32 n = std::max(sum / (f32)(last - first + 1), minNoise);
     mWeight[c] = (n > 0.0f ? 2.0f / n : 0.0f);
-    signalSum += std::norm(mHSmooth[c]);
     noiseSum += n;
   }
   mSnr = (noiseSum > 0.0f ? signalSum / noiseSum : 0.0f);
