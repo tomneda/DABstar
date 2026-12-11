@@ -3,11 +3,15 @@
  *
  * Every carrier holds exactly one of 1, j, -1, -j (QPSK), DC and the unused carriers are exactly zero.
  * The checksums were taken from the former implementation (phase with cos/sin, linear search in the table).
+ * The table has to be a compile time constant.
  */
 #include "phasetable.h"
 
 #include <cstdio>
 #include <cstdlib>
+
+static_assert(PhaseTable::mRefTable[0] == cf32(0, 0));
+static_assert(PhaseTable::mRefTable[1] == cf32(0, -1)); // k = 1: h[0][0] + n = 3
 
 namespace
 {

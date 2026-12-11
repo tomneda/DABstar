@@ -425,7 +425,6 @@ SOURCES += \
     src/base/main/tii_manager.cpp \
     src/base/ofdm/freq_interleaver.cpp \
     src/base/ofdm/phasereference.cpp \
-    src/base/ofdm/phasetable.cpp \
     src/base/ofdm/sample_reader.cpp \
     src/base/ofdm/tii_detector.cpp \
     src/base/ofdm/timesyncer.cpp \

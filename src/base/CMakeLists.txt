@@ -265,7 +265,6 @@ set(${baseLibName}_SRCS
         eti_handler/eti_generator.cpp
         ofdm/sample_reader.cpp
         ofdm/phasereference.cpp
-        ofdm/phasetable.cpp
         ofdm/freq_interleaver.cpp
         decoder/fib_config_fig0.cpp
         decoder/fib_config_fig1.cpp
