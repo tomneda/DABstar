@@ -13,6 +13,7 @@
 #include "cir_viewer.h"
 #include "epg_manager.h"
 #include "epg_viewer.h"
+#include "epg_cache.h"
 #include <QTimeZone>
 #include "configuration.h"
 #include "gui_helpers.h"
@@ -707,12 +708,12 @@ void DabRadio::_initialize_ensemble_labels() const
   ui->lblEnsDetails->setFixedWidth(width);
 }
 
-// The EPG button is enabled if programmes are available. It is red if only outdated programmes are available
-// (e.g. of an old recording), the viewer shows them then.
+// The EPG button is enabled if programmes of the current or of other ensembles are available. It is red if only outdated
+// programmes of the current ensemble are available (e.g. of an old recording), the viewer shows them then.
 void DabRadio::_update_epg_button() const
 {
   const bool outdatedOnly = mpEpgManager->has_outdated_data_only();
-  ui->btnEpg->setEnabled(mpEpgManager->has_data() || outdatedOnly);
+  ui->btnEpg->setEnabled(mpEpgManager->has_data() || outdatedOnly || mHasOtherEnsemblesEpg);
   ui->btnEpg->setStyleSheet(get_bg_style_sheet(outdatedOnly ? cEpgOutdatedColor : cEpgColor));
   ui->btnEpg->setFixedSize(QSize(32, 32));
 }
@@ -1576,6 +1577,10 @@ void DabRadio::slot_name_of_ensemble(const i32 iEId, const QString& iEnsName, co
   mChannelDesc.ensembleNameShort = iEnsNameShort;
   mChannelDesc.Eid = iEId;
   mpEpgMotHandler->set_channel_info(mChannelDesc.get_fId_or_ch_descr(), iEnsName);
+  if (!mIsFileMode)
+  {
+    mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), iEnsName); // only stored if the cache is opened for the ensemble
+  }
   mpTiiManager->set_channel_info(mChannelDesc.get_fId_or_ch(),
                                  mChannelDesc.Eid,
                                  mChannelDesc.deferredData.countryName.value_or("-"),

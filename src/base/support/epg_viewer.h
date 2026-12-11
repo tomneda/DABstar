@@ -18,6 +18,7 @@
 #include <QPixmap>
 #include <QTimer>
 #include <QWidget>
+#include <memory>
 #include <vector>
 
 #include "epg_manager.h"
@@ -31,16 +32,28 @@ class QTableWidget;
 class QTextBrowser;
 
 // EPG window: the services with programme data on the left, the programmes of the selected service and day on the right.
+// Besides the current ensemble the (cached) EPG of other ensembles can be shown, the services are grouped by the ensembles.
 // Closing the window only hides it.
 class EpgViewer : public QWidget
 {
   Q_OBJECT
 
 public:
-  explicit EpgViewer(const EpgManager* ipEpgManager);
+  struct SOtherEnsemble
+  {
+    QString key;           // of the EpgCache
+    QString channel;
+    QString ensembleLabel; // empty if not known
+    std::unique_ptr<EpgManager> pEpgManager;
+  };
+
+  explicit EpgViewer(const EpgManager* ipEpgManager); // the EPG of the current ensemble
   ~EpgViewer() override;
 
-  void set_current_service(u32 iSId); // preselects the service (e.g. the currently played audio service)
+  void set_current_ensemble(const QString& iKey, const QString& iChannel, const QString& iEnsembleLabel);
+  void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without current programmes are not shown
+  [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
+  void set_current_service(u32 iSId); // preselects the service of the current ensemble (e.g. the currently played audio service)
   void show_and_raise();
 
 public slots:
@@ -53,7 +66,20 @@ private:
   static constexpr i32 cHighlightUpdateIntervalMs = 20'000;
   static constexpr i32 cLogoSize = 32;
 
-  const EpgManager* const mpEpgManager;
+  struct SEnsemble
+  {
+    QString key;
+    QString channel;
+    QString ensembleLabel;
+    const EpgManager* pEpgManager = nullptr;
+  };
+
+  static constexpr i32 cRoleSId = Qt::UserRole;
+  static constexpr i32 cRoleEnsembleIdx = Qt::UserRole + 1;
+
+  const EpgManager* const mpEpgManager; // of the current ensemble
+  std::vector<SOtherEnsemble> mOtherEnsembles;
+  std::vector<SEnsemble> mEnsembles; // the current ensemble first, then the other ensembles with programmes
   QLabel* mpOutdatedHint = nullptr;
   QListWidget* mpServiceList = nullptr;
   QTabBar* mpDayBar = nullptr;
@@ -63,14 +89,19 @@ private:
   QSplitter* mpSplitterV = nullptr;
   QTimer mHighlightTimer;
 
+  usize mSelectedEnsembleIdx = 0; // index in mEnsembles
   u32 mSelectedSId = 0;
   QDate mSelectedDay;
   std::vector<QDate> mDays;
   std::vector<Spi::SProgramme> mShownProgrammes;
   bool mScrollToCurrent = true;
   bool mIsUpdating = false;
-  EpgManager::EData mShownData = EpgManager::EData::Current; // the outdated programmes are shown if no current ones are available
+  EpgManager::EData mShownData = EpgManager::EData::Current; // of the selected ensemble, the outdated programmes are shown if no current ones are available
 
+  void _update_ensembles();
+  [[nodiscard]] const EpgManager& _selected_epg_manager() const { return *mEnsembles[mSelectedEnsembleIdx].pEpgManager; }
+  [[nodiscard]] EpgManager::EData _get_shown_data(usize iEnsembleIdx) const;
+  [[nodiscard]] static QString _get_ensemble_title(const SEnsemble& iEnsemble);
   [[nodiscard]] QDateTime _to_display_time(const QDateTime& iUtc) const;
   void _update_outdated_hint();
   void _update_service_list();
@@ -88,5 +119,6 @@ private slots:
   void _slot_programme_selected();
 
 signals:
-  void signal_service_selected(u32 oSId); // the user wants to listen to this service
+  void signal_service_selected(u32 oSId); // the user wants to listen to this service of the current ensemble
+  void signal_service_of_other_ensemble_selected(const QString& oChannel, u32 oSId); // the user wants to listen to this service of another ensemble
 };

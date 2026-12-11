@@ -13,12 +13,15 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include "dab_constants.h"
 #include "service_db.h"
 #include "ensemble_list/ensemble_list_filter_proxy.h"
 #include <QObject>
 #include <QStyledItemDelegate>
 #include <QImage>
 #include <functional>
+#include <span>
+#include <vector>
 
 static constexpr bool cShowSIdInServiceList = false;
 
@@ -90,6 +93,8 @@ public:
   void jump_entries(i32 iSteps); // typ -1/+1, with wrap around
   void set_filter_text(const QString& iText); // shows only services containing the text in the service name or channel
   TSIdList get_list_of_SId_in_channel(const QString& iChannel) const;
+  [[nodiscard]] std::vector<SServiceId> get_services_in_channel(const QString& iChannel) const; // only SId and label are set
+  [[nodiscard]] QString find_channel_of_SIds(const std::span<const u32>& iSIds) const; // the channel containing the most of the services, empty if none
   void set_logo_provider(const CustomItemDelegate::TLogoProvider& iProvider) { mCustomItemDelegate.set_logo_provider(iProvider); }
   void set_programme_provider(const CustomItemDelegate::TProgrammeProvider& iProvider) { mCustomItemDelegate.set_programme_provider(iProvider); }
   void update_view() const; // repaints the rows, e.g. after new logos or programmes are received

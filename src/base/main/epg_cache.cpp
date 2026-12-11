@@ -33,6 +33,8 @@ constexpr u16 cFormatVersion = 1;
 const QString cFileSuffix = QSL(".spi");
 const QString cLiveDir = QSL("live");
 const QString cFilesDir = QSL("files");
+const QString cInfoFileName = QSL("ensemble.info");
+constexpr i64 cMaxInfoFileSize = 1024;
 }
 
 EpgCache::EpgCache(const QString& iDirPath)
@@ -50,17 +52,90 @@ std::vector<SMotSpiObject> EpgCache::open_ensemble(const QString& iKey, const QD
 {
   close_ensemble();
 
-  std::vector<SMotSpiObject> objects;
-
   if (mDirPath.isEmpty() || iKey.isEmpty())
   {
-    return objects;
+    return {};
   }
 
   mKey = iKey;
   mEnsembleDirPath = QDir(mDirPath).filePath(iKey);
 
-  const QDir dir(mEnsembleDirPath);
+  std::vector<SMotSpiObject> objects = _read_objects(mEnsembleDirPath, iNowUtc, &mEntries);
+
+  const SEnsembleInfo info = _read_ensemble_info(mEnsembleDirPath);
+  mStoredChannel = info.channel;
+  mStoredEnsembleLabel = info.ensembleLabel;
+
+  qCDebug(sLogEpgCache) << "Opened" << mEnsembleDirPath << "with" << objects.size() << "objects";
+  return objects;
+}
+
+void EpgCache::close_ensemble()
+{
+  mKey.clear();
+  mEnsembleDirPath.clear();
+  mEntries.clear();
+  mChannel.clear();
+  mEnsembleLabel.clear();
+  mStoredChannel.clear();
+  mStoredEnsembleLabel.clear();
+}
+
+void EpgCache::set_ensemble_info(const QString& iChannel, const QString& iEnsembleLabel)
+{
+  if (!is_open())
+  {
+    return;
+  }
+
+  mChannel = iChannel.trimmed();
+  mEnsembleLabel = iEnsembleLabel.trimmed();
+  _store_ensemble_info();
+}
+
+std::vector<EpgCache::SEnsembleInfo> EpgCache::get_live_ensembles() const
+{
+  std::vector<SEnsembleInfo> ensembles;
+
+  if (mDirPath.isEmpty())
+  {
+    return ensembles;
+  }
+
+  const QDir liveDir(QDir(mDirPath).filePath(cLiveDir));
+  const QStringList dirNames = liveDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+
+  for (const QString& dirName : dirNames)
+  {
+    const QString ensembleDirPath = liveDir.filePath(dirName);
+
+    if (QDir(ensembleDirPath).entryList({ QSL("*") + cFileSuffix }, QDir::Files).isEmpty())
+    {
+      continue;
+    }
+
+    SEnsembleInfo info = _read_ensemble_info(ensembleDirPath);
+    info.key = cLiveDir + "/" + dirName;
+    ensembles.emplace_back(std::move(info));
+  }
+
+  return ensembles;
+}
+
+std::vector<SMotSpiObject> EpgCache::load_ensemble(const QString& iKey, const QDateTime& iNowUtc) const
+{
+  if (mDirPath.isEmpty() || iKey.isEmpty())
+  {
+    return {};
+  }
+
+  return _read_objects(QDir(mDirPath).filePath(iKey), iNowUtc, nullptr);
+}
+
+std::vector<SMotSpiObject> EpgCache::_read_objects(const QString& iEnsembleDirPath, const QDateTime& iNowUtc, QHash<QString, SEntry>* const opEntries)
+{
+  std::vector<SMotSpiObject> objects;
+  const QDir dir(iEnsembleDirPath);
   const QFileInfoList files = dir.entryInfoList({ QSL("*") + cFileSuffix }, QDir::Files, QDir::Name);
 
   for (const QFileInfo& fi : files)
@@ -92,19 +167,55 @@ std::vector<SMotSpiObject> EpgCache::open_ensemble(const QString& iKey, const QD
       continue;
     }
 
-    mEntries.insert(fi.fileName(), { _hash(data), fileTimeUtc });
+    if (opEntries != nullptr)
+    {
+      opEntries->insert(fi.fileName(), { _hash(data), fileTimeUtc });
+    }
     objects.emplace_back(std::move(*object));
   }
 
-  qCDebug(sLogEpgCache) << "Opened" << mEnsembleDirPath << "with" << objects.size() << "objects";
   return objects;
 }
 
-void EpgCache::close_ensemble()
+// The info file contains the channel in the first and the ensemble label in the second line (UTF-8).
+EpgCache::SEnsembleInfo EpgCache::_read_ensemble_info(const QString& iEnsembleDirPath)
 {
-  mKey.clear();
-  mEnsembleDirPath.clear();
-  mEntries.clear();
+  SEnsembleInfo info;
+  QFile file(QDir(iEnsembleDirPath).filePath(cInfoFileName));
+
+  if (!file.open(QIODevice::ReadOnly))
+  {
+    return info;
+  }
+
+  const QStringList lines = QString::fromUtf8(file.read(cMaxInfoFileSize)).split('\n');
+  info.channel = lines.value(0).trimmed();
+  info.ensembleLabel = lines.value(1).trimmed();
+  return info;
+}
+
+// The info file is only written if the ensemble has cached objects, so no directories without objects are created.
+void EpgCache::_store_ensemble_info()
+{
+  if (!is_open() || mChannel.isEmpty() || mEntries.isEmpty()
+      || (mChannel == mStoredChannel && mEnsembleLabel == mStoredEnsembleLabel))
+  {
+    return;
+  }
+
+  const QString path = QDir(mEnsembleDirPath).filePath(cInfoFileName);
+  const QByteArray data = (mChannel + "\n" + mEnsembleLabel + "\n").toUtf8();
+  QSaveFile file(path);
+
+  if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
+  {
+    qCWarning(sLogEpgCache) << "Could not write" << path;
+    return;
+  }
+
+  mStoredChannel = mChannel;
+  mStoredEnsembleLabel = mEnsembleLabel;
+  qCDebug(sLogEpgCache) << "Stored ensemble info" << mChannel << mEnsembleLabel << "as" << path;
 }
 
 bool EpgCache::store(const SMotSpiObject& iObject, const QDateTime& iNowUtc)
@@ -146,6 +257,7 @@ bool EpgCache::store(const SMotSpiObject& iObject, const QDateTime& iNowUtc)
   _set_file_time(path, iNowUtc);
   mEntries.insert(fileName, { hash, iNowUtc });
   qCDebug(sLogEpgCache) << "Stored object" << iObject.contentName << "as" << path;
+  _store_ensemble_info(); // if it is the first object of the ensemble
   return true;
 }
 
@@ -175,7 +287,15 @@ void EpgCache::remove_expired(const QDateTime& iNowUtc) const
 
   while (itDirs.hasNext())
   {
-    dirs << itDirs.next();
+    const QString dirPath = itDirs.next();
+    const QDir dir(dirPath);
+    dirs << dirPath;
+
+    // the info file of an ensemble without objects is not needed anymore
+    if (dir.exists(cInfoFileName) && dir.entryList({ QSL("*") + cFileSuffix }, QDir::Files).isEmpty())
+    {
+      QFile::remove(dir.filePath(cInfoFileName));
+    }
   }
 
   std::ranges::sort(dirs, [](const QString& iA, const QString& iB) { return iA.size() > iB.size(); });

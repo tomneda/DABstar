@@ -9,6 +9,7 @@
 #include "map_viewer.h"
 #include "epg_manager.h"
 #include "epg_cache.h"
+#include "epg_viewer.h"
 #include "setting_helper.h"
 #include "techdata.h"
 #include "ui_dabradio.h"
@@ -266,6 +267,11 @@ void DabRadio::_stop_channel()
 
   mpEpgManager->clear(); // the EPG data belong to the ensemble
   mpEpgCache->close_ensemble();
+  _update_other_ensembles_epg_state();
+  if (mpEpgViewer != nullptr && mpEpgViewer->isVisible())
+  {
+    _update_epg_viewer_ensembles(); // the left ensemble is shown as other ensemble now
+  }
   mpInputDevice->stopReader();
   mpDabProcessor->stop();
   usleep(1000); // minimum task-switch time on Windows; lets the processor threads wind down

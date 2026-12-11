@@ -112,6 +112,7 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   connect(mpProgrammeTable, &QTableWidget::itemSelectionChanged, this, &EpgViewer::_slot_programme_selected);
   connect(&mHighlightTimer, &QTimer::timeout, this, &EpgViewer::_update_highlight);
 
+  _update_ensembles();
   slot_update();
 }
 
@@ -142,13 +143,98 @@ void EpgViewer::show_and_raise()
   mHighlightTimer.start(cHighlightUpdateIntervalMs);
 }
 
+void EpgViewer::set_current_ensemble(const QString& iKey, const QString& iChannel, const QString& iEnsembleLabel)
+{
+  mEnsembles.front().key = iKey;
+  mEnsembles.front().channel = iChannel;
+  mEnsembles.front().ensembleLabel = iEnsembleLabel.trimmed();
+  set_other_ensembles(std::move(mOtherEnsembles)); // the current ensemble is not shown as other ensemble
+}
+
+void EpgViewer::set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles)
+{
+  const QString selectedKey = mEnsembles[mSelectedEnsembleIdx].key;
+  const bool wasCurrentSelected = (mSelectedEnsembleIdx == 0);
+
+  if (&iEnsembles != &mOtherEnsembles)
+  {
+    mOtherEnsembles = std::move(iEnsembles);
+  }
+  _update_ensembles();
+
+  // keep the selected ensemble if it is still shown (a former other ensemble can be the current one now)
+  mSelectedEnsembleIdx = 0;
+  if (!wasCurrentSelected && !selectedKey.isEmpty())
+  {
+    for (usize idx = 0; idx < mEnsembles.size(); ++idx)
+    {
+      if (mEnsembles[idx].key == selectedKey)
+      {
+        mSelectedEnsembleIdx = idx;
+        break;
+      }
+    }
+    if (mEnsembles[mSelectedEnsembleIdx].key != selectedKey)
+    {
+      mSelectedSId = 0; // select the first service
+    }
+  }
+
+  slot_update();
+}
+
+void EpgViewer::_update_ensembles()
+{
+  SEnsemble current{ .key = QString(), .channel = QString(), .ensembleLabel = QString(), .pEpgManager = mpEpgManager };
+  if (!mEnsembles.empty())
+  {
+    current = mEnsembles.front();
+  }
+
+  mEnsembles.clear();
+  mEnsembles.emplace_back(std::move(current));
+
+  for (const SOtherEnsemble& other : mOtherEnsembles)
+  {
+    if (other.pEpgManager == nullptr || !other.pEpgManager->has_data() || (!mEnsembles.front().key.isEmpty() && other.key == mEnsembles.front().key))
+    {
+      continue;
+    }
+
+    mEnsembles.push_back({ .key = other.key, .channel = other.channel, .ensembleLabel = other.ensembleLabel, .pEpgManager = other.pEpgManager.get() });
+  }
+
+  std::sort(mEnsembles.begin() + 1, mEnsembles.end(), [](const SEnsemble& iA, const SEnsemble& iB)
+  {
+    return _get_ensemble_title(iA).compare(_get_ensemble_title(iB), Qt::CaseInsensitive) < 0;
+  });
+
+  mSelectedEnsembleIdx = std::min(mSelectedEnsembleIdx, mEnsembles.size() - 1);
+}
+
+// the outdated programmes are only shown for the current ensemble (if no current ones are available)
+EpgManager::EData EpgViewer::_get_shown_data(const usize iEnsembleIdx) const
+{
+  return (iEnsembleIdx == 0 && mpEpgManager->has_outdated_data_only() ? EpgManager::EData::Outdated : EpgManager::EData::Current);
+}
+
+QString EpgViewer::_get_ensemble_title(const SEnsemble& iEnsemble)
+{
+  if (iEnsemble.ensembleLabel.isEmpty())
+  {
+    return iEnsemble.channel.isEmpty() ? QString("Current ensemble") : iEnsemble.channel;
+  }
+  return iEnsemble.channel.isEmpty() ? iEnsemble.ensembleLabel : QString("%1 (%2)").arg(iEnsemble.ensembleLabel, iEnsemble.channel);
+}
+
 void EpgViewer::set_current_service(const u32 iSId)
 {
-  if (iSId == 0 || iSId == mSelectedSId)
+  if (iSId == 0 || (mSelectedEnsembleIdx == 0 && iSId == mSelectedSId))
   {
     return;
   }
 
+  mSelectedEnsembleIdx = 0;
   mSelectedSId = iSId;
   mSelectedDay = QDate();
   mScrollToCurrent = true;
@@ -177,12 +263,12 @@ QDateTime EpgViewer::_to_display_time(const QDateTime& iUtc) const
     return iUtc.toTimeZone(QTimeZone::UTC);
   }
   // show the times in the local time of the ensemble, as the programmes are billed in this time
-  return iUtc.toTimeZone(QTimeZone::fromSecondsAheadOfUtc(mpEpgManager->get_lto_minutes() * 60));
+  return iUtc.toTimeZone(QTimeZone::fromSecondsAheadOfUtc(_selected_epg_manager().get_lto_minutes() * 60));
 }
 
 void EpgViewer::_update_outdated_hint()
 {
-  const EpgManager::EData shownData = (mpEpgManager->has_outdated_data_only() ? EpgManager::EData::Outdated : EpgManager::EData::Current);
+  const EpgManager::EData shownData = _get_shown_data(mSelectedEnsembleIdx);
   if (shownData != mShownData)
   {
     mShownData = shownData;
@@ -197,48 +283,86 @@ void EpgViewer::_update_outdated_hint()
   }
 
   mpOutdatedHint->setText(QString("No current programme information received, only outdated one (ensemble time %1). It is shown here for information.")
-                            .arg(_to_display_time(mpEpgManager->get_current_time()).toString("ddd dd.MM.yyyy hh:mm")));
+                            .arg(_to_display_time(_selected_epg_manager().get_current_time()).toString("ddd dd.MM.yyyy hh:mm")));
   mpOutdatedHint->setVisible(true);
 }
 
 void EpgViewer::_update_service_list()
 {
-  const std::vector<u32> SIds = mpEpgManager->get_service_ids(mShownData);
+  std::vector<std::vector<u32>> SIdsOfEnsembles(mEnsembles.size());
+  usize numEnsemblesWithServices = 0;
+
+  for (usize idx = 0; idx < mEnsembles.size(); ++idx)
+  {
+    SIdsOfEnsembles[idx] = mEnsembles[idx].pEpgManager->get_service_ids(_get_shown_data(idx));
+    if (!SIdsOfEnsembles[idx].empty())
+    {
+      ++numEnsemblesWithServices;
+    }
+  }
 
   // keep the current selection if possible, else take the first service
-  if (std::ranges::find(SIds, mSelectedSId) == SIds.cend())
+  if (const auto& SIds = SIdsOfEnsembles[mSelectedEnsembleIdx];
+      std::ranges::find(SIds, mSelectedSId) == SIds.cend())
   {
-    if (!SIds.empty())
+    for (usize idx = 0; idx < SIdsOfEnsembles.size(); ++idx)
     {
-      mSelectedSId = SIds.front();
-      mSelectedDay = QDate();
-      mScrollToCurrent = true;
+      if (!SIdsOfEnsembles[idx].empty())
+      {
+        mSelectedEnsembleIdx = idx;
+        mSelectedSId = SIdsOfEnsembles[idx].front();
+        mSelectedDay = QDate();
+        mScrollToCurrent = true;
+        break;
+      }
     }
+    _update_outdated_hint(); // the selected ensemble could have changed
   }
 
   mpServiceList->clear();
 
-  for (const u32 SId : SIds)
+  for (usize idx = 0; idx < mEnsembles.size(); ++idx)
   {
-    auto* const pItem = new QListWidgetItem(mpEpgManager->get_service_label(SId), mpServiceList);
-    pItem->setData(Qt::UserRole, SId);
-    const QString sidHex = QString::number(SId, 16).toUpper();
-    pItem->setToolTip(QString("<html><head/><body><p><span style=\"font-weight:700;\">SId 0x%1</span></p>"
-                              "<p>Double-click to select this service.</p></body></html>").arg(sidHex));
+    const EpgManager& epgManager = *mEnsembles[idx].pEpgManager;
 
-    if (const QPixmap logo = mpEpgManager->get_logo(SId, cLogoSize); !logo.isNull())
+    if (SIdsOfEnsembles[idx].empty())
     {
-      pItem->setIcon(QIcon(logo.scaled(cLogoSize, cLogoSize, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
-    }
-    else // placeholder with the initials (like in the service list) as long as no logo is available
-    {
-      pItem->setIcon(QIcon(_create_logo_placeholder(pItem->text())));
+      continue;
     }
 
-    if (SId == mSelectedSId)
+    if (numEnsemblesWithServices > 1) // the services are grouped by the ensembles
     {
-      pItem->setSelected(true);
-      mpServiceList->setCurrentItem(pItem);
+      auto* const pHeader = new QListWidgetItem(_get_ensemble_title(mEnsembles[idx]), mpServiceList);
+      pHeader->setFlags(Qt::ItemIsEnabled); // not selectable
+      QFont font = pHeader->font();
+      font.setBold(true);
+      pHeader->setFont(font);
+      pHeader->setBackground(mpServiceList->palette().color(QPalette::AlternateBase));
+    }
+
+    for (const u32 SId : SIdsOfEnsembles[idx])
+    {
+      auto* const pItem = new QListWidgetItem(epgManager.get_service_label(SId), mpServiceList);
+      pItem->setData(cRoleSId, SId);
+      pItem->setData(cRoleEnsembleIdx, (qulonglong)idx);
+      const QString sidHex = QString::number(SId, 16).toUpper();
+      pItem->setToolTip(QString("<html><head/><body><p><span style=\"font-weight:700;\">SId 0x%1</span></p>"
+                                "<p>Double-click to select this service.</p></body></html>").arg(sidHex));
+
+      if (const QPixmap logo = epgManager.get_logo(SId, cLogoSize); !logo.isNull())
+      {
+        pItem->setIcon(QIcon(logo.scaled(cLogoSize, cLogoSize, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+      }
+      else // placeholder with the initials (like in the service list) as long as no logo is available
+      {
+        pItem->setIcon(QIcon(_create_logo_placeholder(pItem->text())));
+      }
+
+      if (idx == mSelectedEnsembleIdx && SId == mSelectedSId)
+      {
+        pItem->setSelected(true);
+        mpServiceList->setCurrentItem(pItem);
+      }
     }
   }
 }
@@ -258,7 +382,7 @@ QPixmap EpgViewer::_create_logo_placeholder(const QString& iServiceLabel) const
 
 void EpgViewer::_update_day_bar()
 {
-  mShownProgrammes = mpEpgManager->get_programmes(mSelectedSId, mShownData);
+  mShownProgrammes = _selected_epg_manager().get_programmes(mSelectedSId, mShownData);
 
   mDays.clear();
   for (const auto& p : mShownProgrammes)
@@ -270,7 +394,7 @@ void EpgViewer::_update_day_bar()
     }
   }
 
-  const QDate today = _to_display_time(mpEpgManager->get_current_time()).date();
+  const QDate today = _to_display_time(_selected_epg_manager().get_current_time()).date();
 
   if (std::ranges::find(mDays, mSelectedDay) == mDays.cend())
   {
@@ -370,7 +494,7 @@ void EpgViewer::_update_programme_table()
 
 void EpgViewer::_update_highlight()
 {
-  const QDateTime now = mpEpgManager->get_current_time();
+  const QDateTime now = _selected_epg_manager().get_current_time();
   const QPalette pal = mpProgrammeTable->palette();
   i32 currentRow = -1;
 
@@ -477,17 +601,20 @@ void EpgViewer::_slot_service_selected()
     return;
   }
 
-  const u32 SId = items.front()->data(Qt::UserRole).toUInt();
-  if (SId == mSelectedSId)
+  const u32 SId = items.front()->data(cRoleSId).toUInt();
+  const usize ensembleIdx = items.front()->data(cRoleEnsembleIdx).toULongLong();
+  if ((SId == mSelectedSId && ensembleIdx == mSelectedEnsembleIdx) || ensembleIdx >= mEnsembles.size())
   {
     return;
   }
 
+  mSelectedEnsembleIdx = ensembleIdx;
   mSelectedSId = SId;
   mSelectedDay = QDate();
   mScrollToCurrent = true;
 
   mIsUpdating = true;
+  _update_outdated_hint();
   _update_day_bar();
   _update_programme_table();
   mIsUpdating = false;
@@ -495,9 +622,21 @@ void EpgViewer::_slot_service_selected()
 
 void EpgViewer::_slot_service_double_clicked(const QListWidgetItem* const ipItem)
 {
-  if (ipItem != nullptr)
+  if (ipItem == nullptr || !ipItem->data(cRoleSId).isValid()) // e.g. the header of an ensemble
   {
-    emit signal_service_selected(ipItem->data(Qt::UserRole).toUInt());
+    return;
+  }
+
+  const u32 SId = ipItem->data(cRoleSId).toUInt();
+  const usize ensembleIdx = ipItem->data(cRoleEnsembleIdx).toULongLong();
+
+  if (ensembleIdx == 0)
+  {
+    emit signal_service_selected(SId);
+  }
+  else if (ensembleIdx < mEnsembles.size() && !mEnsembles[ensembleIdx].channel.isEmpty())
+  {
+    emit signal_service_of_other_ensemble_selected(mEnsembles[ensembleIdx].channel, SId);
   }
 }
 

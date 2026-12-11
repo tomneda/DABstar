@@ -69,6 +69,8 @@
 #include <QPushButton>
 #include <array>
 #include <algorithm>
+#include <iterator>
+#include <span>
 
 #if defined(_WIN32)
   #include <windows.h>
@@ -1258,12 +1260,92 @@ void DabRadio::_load_epg_cache()
 
   const std::vector<SMotSpiObject> objects = mpEpgCache->open_ensemble(key);
 
+  if (!mIsFileMode) // the channel is needed to show the EPG of this ensemble when another one is selected
+  {
+    mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
+  }
+
   for (const auto& object : objects)
   {
     mpEpgManager->handle_spi_object(object);
   }
 
   qCInfo(sLogDabRadio).nospace() << "Loaded " << objects.size() << " cached EPG objects (" << key << ")";
+
+  _update_other_ensembles_epg_state();
+  if (mpEpgViewer != nullptr && mpEpgViewer->isVisible())
+  {
+    _update_epg_viewer_ensembles();
+  }
+}
+
+// The EPG of the other ensembles is only offered while receiving live, as only their services can be selected.
+void DabRadio::_update_other_ensembles_epg_state()
+{
+  const std::vector<EpgCache::SEnsembleInfo> ensembles = (mIsFileMode ? std::vector<EpgCache::SEnsembleInfo>() : mpEpgCache->get_live_ensembles());
+  mHasOtherEnsemblesEpg = std::ranges::any_of(ensembles, [this](const EpgCache::SEnsembleInfo& iInfo) { return !mpEpgCache->is_open_for(iInfo.key); });
+  _update_epg_button();
+}
+
+// The cached objects of each other ensemble are decoded by an own EpgManager. The service labels are taken from the
+// service list, as the FIC of these ensembles is not available.
+void DabRadio::_update_epg_viewer_ensembles()
+{
+  if (mpEpgViewer == nullptr)
+  {
+    return;
+  }
+
+  std::vector<EpgViewer::SOtherEnsemble> others;
+  const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+  const std::vector<EpgCache::SEnsembleInfo> ensembles = (mIsFileMode ? std::vector<EpgCache::SEnsembleInfo>() : mpEpgCache->get_live_ensembles());
+
+  for (const EpgCache::SEnsembleInfo& info : ensembles)
+  {
+    if (mpEpgCache->is_open_for(info.key))
+    {
+      continue;
+    }
+
+    const std::vector<SMotSpiObject> objects = mpEpgCache->load_ensemble(info.key, nowUtc);
+    QString channel = info.channel;
+
+    if (channel.isEmpty()) // cached by an older version without the channel, find it via the services of the ensemble
+    {
+      EpgManager epgManager;
+      for (const auto& object : objects)
+      {
+        epgManager.handle_spi_object(object);
+      }
+      std::vector<u32> SIds = epgManager.get_service_ids(EpgManager::EData::Current);
+      std::ranges::copy(epgManager.get_service_ids(EpgManager::EData::Outdated), std::back_inserter(SIds));
+      channel = mpServiceListHandler->find_channel_of_SIds(std::span(SIds.data(), SIds.size()));
+    }
+
+    const std::vector<SServiceId> services = mpServiceListHandler->get_services_in_channel(channel);
+
+    if (services.empty()) // the ensemble is not known (anymore), so its services cannot be selected
+    {
+      continue;
+    }
+
+    auto pEpgManager = std::make_unique<EpgManager>();
+    pEpgManager->set_service_list(services);
+    for (const auto& object : objects)
+    {
+      pEpgManager->handle_spi_object(object);
+    }
+
+    if (pEpgManager->has_data())
+    {
+      others.push_back({ .key = info.key, .channel = channel, .ensembleLabel = info.ensembleLabel, .pEpgManager = std::move(pEpgManager) });
+    }
+  }
+
+  qCInfo(sLogDabRadio) << "Loaded the cached EPG of" << others.size() << "other ensembles";
+
+  mpEpgViewer->set_current_ensemble(mpEpgCache->get_key(), mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
+  mpEpgViewer->set_other_ensembles(std::move(others));
 }
 
 void DabRadio::_slot_handle_epg_button()
@@ -1280,6 +1362,10 @@ void DabRadio::_slot_handle_epg_button()
         slot_handle_fib_content_selector(iSId);
       }
     });
+    connect(mpEpgViewer.get(), &EpgViewer::signal_service_of_other_ensemble_selected, this, [this](const QString& iChannel, const u32 iSId)
+    {
+      _slot_service_changed(iChannel, QString(), iSId); // like a selection in the service list
+    });
     WindowVisibilityWatcher::bind(mpEpgViewer.get(), ui->btnEpg); // the viewer is created on demand, so bind it here
   }
   else if (mpEpgViewer->isVisible()) // the button toggles the window like the other window buttons
@@ -1287,6 +1373,8 @@ void DabRadio::_slot_handle_epg_button()
     mpEpgViewer->hide();
     return;
   }
+
+  _update_epg_viewer_ensembles(); // the cache could have changed since the last opening
 
   mpEpgViewer->set_current_service(mCurPrimaryAudioService.SId);
   mpEpgViewer->show_and_raise();
@@ -1424,7 +1512,8 @@ void DabRadio::_initialize_epg()
     _update_epg_button();
 
     // no EPG data (e.g. after an ensemble change) -> close the viewer, it can be reopened with the button when new data arrive
-    if (!iAvailable && mpEpgViewer != nullptr && mpEpgViewer->isVisible())
+    // (it is kept open if it shows the EPG of other ensembles)
+    if (!iAvailable && mpEpgViewer != nullptr && mpEpgViewer->isVisible() && !mpEpgViewer->has_other_ensembles())
     {
       mpEpgViewer->hide();
     }

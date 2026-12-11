@@ -28,9 +28,18 @@
 // live reception do not mix up. When the ensemble or file is selected again, the objects are given back to the EpgManager,
 // so they are decoded the same way as received objects.
 // The modification time of a file is the time the object was received the last time, it is used for the expiry.
+// The channel and the label of an ensemble are stored in an info file in its directory, so the EPG of all received
+// ensembles can be shown (see get_live_ensembles() and load_ensemble()).
 class EpgCache
 {
 public:
+  struct SEnsembleInfo
+  {
+    QString key;           // see live_key()
+    QString channel;       // empty if not known (e.g. cached by an older version)
+    QString ensembleLabel; // empty if not known
+  };
+
   static constexpr i32 cMaxAgeDays = 14;        // objects not received again within this time are deleted
   static constexpr i32 cRefreshTimeSec = 3600;  // the file time of unchanged objects is updated at most in this interval
 
@@ -43,6 +52,16 @@ public:
   void close_ensemble();
   [[nodiscard]] bool is_open() const { return !mKey.isEmpty(); }
   [[nodiscard]] bool is_open_for(const QString& iKey) const { return is_open() && mKey == iKey; }
+  [[nodiscard]] const QString& get_key() const { return mKey; } // of the opened ensemble, empty if no ensemble is opened
+
+  // Sets the channel and the label of the opened ensemble, they are stored together with its objects
+  void set_ensemble_info(const QString& iChannel, const QString& iEnsembleLabel);
+
+  // the ensembles received live which have cached objects, sorted by their key
+  [[nodiscard]] std::vector<SEnsembleInfo> get_live_ensembles() const;
+
+  // returns the cached objects of the ensemble without opening it (expired and invalid objects are deleted)
+  [[nodiscard]] std::vector<SMotSpiObject> load_ensemble(const QString& iKey, const QDateTime& iNowUtc = QDateTime::currentDateTimeUtc()) const;
 
   // stores the object for the opened ensemble if it is new or changed, returns true in this case
   bool store(const SMotSpiObject& iObject, const QDateTime& iNowUtc = QDateTime::currentDateTimeUtc());
@@ -68,7 +87,14 @@ private:
   QString mKey;             // relative directory of the opened ensemble, empty if no ensemble is opened
   QString mEnsembleDirPath;
   QHash<QString, SEntry> mEntries; // file name -> entry, of the opened ensemble
+  QString mChannel;                // of the opened ensemble, see set_ensemble_info()
+  QString mEnsembleLabel;
+  QString mStoredChannel;          // as stored in the info file of the opened ensemble
+  QString mStoredEnsembleLabel;
 
+  [[nodiscard]] static std::vector<SMotSpiObject> _read_objects(const QString& iEnsembleDirPath, const QDateTime& iNowUtc, QHash<QString, SEntry>* opEntries);
+  [[nodiscard]] static SEnsembleInfo _read_ensemble_info(const QString& iEnsembleDirPath);
+  void _store_ensemble_info();
   [[nodiscard]] static bool _is_expired(const QDateTime& iFileTimeUtc, const QDateTime& iNowUtc);
   [[nodiscard]] static QByteArray _hash(const QByteArray& iData);
   static void _set_file_time(const QString& iPath, const QDateTime& iTimeUtc);

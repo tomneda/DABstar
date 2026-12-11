@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QTemporaryDir>
 #include <cstdio>
+#include <tuple>
 
 namespace
 {
@@ -150,6 +151,66 @@ int main(int argc, char** argv)
     ok &= check("file dir kept", QDir(dir).exists(fileKey));
     cache.remove_expired(now.addDays(EpgCache::cMaxAgeDays + 2));
     ok &= check("expired file dir removed", !QDir(dir).exists("files") && QDir(dir).exists());
+  }
+
+  {
+    // ensemble info and access to the other ensembles
+    const QString dir2 = tmpDir.filePath("epg_cache2");
+    const QString keyA = EpgCache::live_key(0xE0, 0x1001);
+    const QString keyB = EpgCache::live_key(0xE0, 0x1002);
+    const QString keyC = EpgCache::live_key(0xE0, 0x1003);
+
+    EpgCache cache(dir2);
+    ok &= check("no live ensembles", cache.get_live_ensembles().empty());
+
+    std::ignore = cache.open_ensemble(keyA, now);
+    ok &= check("get key", cache.get_key() == keyA);
+    cache.set_ensemble_info("5C", " Ensemble A ");
+    ok &= check("no info without objects", !QDir(QDir(dir2).filePath(keyA)).exists());
+    ok &= check("store A", cache.store(pi, now)); // stores also the info
+    ok &= check("store A logo", cache.store(logo, now));
+
+    std::ignore = cache.open_ensemble(keyB, now); // without info (like of an older version)
+    ok &= check("store B", cache.store(si, now));
+
+    std::ignore = cache.open_ensemble(keyC, now); // info but no objects
+    cache.set_ensemble_info("11D", "Ensemble C");
+    cache.close_ensemble();
+    ok &= check("closed key", cache.get_key().isEmpty());
+
+    const std::vector<EpgCache::SEnsembleInfo> ensembles = cache.get_live_ensembles();
+    ok &= check("two live ensembles", ensembles.size() == 2);
+    if (ensembles.size() == 2)
+    {
+      ok &= check("info A", ensembles[0].key == keyA && ensembles[0].channel == "5C" && ensembles[0].ensembleLabel == "Ensemble A");
+      ok &= check("info B", ensembles[1].key == keyB && ensembles[1].channel.isEmpty() && ensembles[1].ensembleLabel.isEmpty());
+    }
+
+    const std::vector<SMotSpiObject> objectsA = cache.load_ensemble(keyA, now);
+    ok &= check("load A", objectsA.size() == 2 && find(objectsA, pi.contentName) != nullptr && equal(*find(objectsA, pi.contentName), pi));
+    ok &= check("load does not open", !cache.is_open());
+    ok &= check("load unknown", cache.load_ensemble(EpgCache::live_key(0xE0, 0x1009), now).empty());
+
+    // the info is updated if it changes
+    std::ignore = cache.open_ensemble(keyA, now);
+    cache.set_ensemble_info("5C", "Ensemble A new");
+    ok &= check("info updated", cache.get_live_ensembles().front().ensembleLabel == "Ensemble A new");
+
+    // the info of an ensemble with objects is stored directly
+    std::ignore = cache.open_ensemble(keyB, now);
+    cache.set_ensemble_info("8A", "Ensemble B");
+    ok &= check("info B stored", cache.get_live_ensembles().back().channel == "8A");
+    cache.close_ensemble();
+
+    // a played file is not a live ensemble
+    std::ignore = cache.open_ensemble(fileKey, now);
+    ok &= check("store file", cache.store(pi, now));
+    cache.close_ensemble();
+    ok &= check("file not live", cache.get_live_ensembles().size() == 2);
+
+    // the info file is deleted together with the expired objects
+    cache.remove_expired(now.addDays(EpgCache::cMaxAgeDays + 2));
+    ok &= check("expired ensembles removed", cache.get_live_ensembles().empty() && !QDir(dir2).exists("live"));
   }
 
   if (!ok)

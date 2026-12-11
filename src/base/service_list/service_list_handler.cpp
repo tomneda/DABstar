@@ -25,6 +25,8 @@
 #include <QToolTip>
 #include <QTimer>
 #include <QLoggingCategory>
+#include <QHash>
+#include <algorithm>
 
 // Q_LOGGING_CATEGORY(sLogServiceListHandler, "ServiceListHandler", QtDebugMsg)
 Q_LOGGING_CATEGORY(sLogServiceListHandler, "ServiceListHandler", QtWarningMsg)
@@ -534,6 +536,64 @@ ServiceListHandler::TSIdList ServiceListHandler::get_list_of_SId_in_channel(cons
   }
 
   return sl;
+}
+
+std::vector<SServiceId> ServiceListHandler::get_services_in_channel(const QString& iChannel) const
+{
+  std::vector<SServiceId> services;
+
+  if (iChannel.isEmpty())
+  {
+    return services;
+  }
+
+  const QAbstractItemModel* const pModel = mProxyModel.sourceModel(); // consider also the entries hidden by the filter text
+  assert(pModel != nullptr);
+
+  for (i32 rowIdx = 0; rowIdx < pModel->rowCount(); ++rowIdx)
+  {
+    if (pModel->data(pModel->index(rowIdx, ServiceDB::CI_Channel)).toString() == iChannel)
+    {
+      services.push_back({ .serviceLabel = pModel->data(pModel->index(rowIdx, ServiceDB::CI_Service)).toString(),
+                           .SId = pModel->data(pModel->index(rowIdx, ServiceDB::CI_SId)).toUInt(),
+                           .isAudioChannel = true,
+                           .hasSpiEpgData = false });
+    }
+  }
+
+  return services;
+}
+
+QString ServiceListHandler::find_channel_of_SIds(const std::span<const u32>& iSIds) const
+{
+  const QAbstractItemModel* const pModel = mProxyModel.sourceModel(); // consider also the entries hidden by the filter text
+  assert(pModel != nullptr);
+
+  QHash<QString, i32> numFound; // channel -> number of found services
+
+  for (i32 rowIdx = 0; rowIdx < pModel->rowCount(); ++rowIdx)
+  {
+    const u32 SId = pModel->data(pModel->index(rowIdx, ServiceDB::CI_SId)).toUInt();
+
+    if (std::ranges::find(iSIds, SId) != iSIds.end())
+    {
+      ++numFound[pModel->data(pModel->index(rowIdx, ServiceDB::CI_Channel)).toString()];
+    }
+  }
+
+  QString channel;
+  i32 maxFound = 0;
+
+  for (auto it = numFound.cbegin(); it != numFound.cend(); ++it)
+  {
+    if (it.value() > maxFound || (it.value() == maxFound && it.key() < channel)) // deterministic if equal
+    {
+      maxFound = it.value();
+      channel = it.key();
+    }
+  }
+
+  return channel;
 }
 
 void ServiceListHandler::_jump_to_list_entry_and_emit_fav_status(const i32 iSkipOffset /*= 0*/, const bool iCenterContent /*= false*/)

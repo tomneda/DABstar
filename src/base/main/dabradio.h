@@ -271,6 +271,7 @@ private:
   QString mFileTotalTimeText;
   bool mUsingFileDevice = false;
   bool mMutingActive = false;
+  bool mHasOtherEnsemblesEpg = false;     // the EPG cache contains programmes of other ensembles received live
 
   // Atomic booleans
   std::atomic<bool> mIsChannelRunning{false};
@@ -437,6 +438,8 @@ private:
   void _initialize_epg();
   void _start_epg_services();
   void _load_epg_cache();
+  void _update_other_ensembles_epg_state();
+  void _update_epg_viewer_ensembles(); // loads the cached EPG of the other ensembles into the viewer
   void _initialize_version_and_copyright_info();
   void _show_copyright_window();
   void _initialize_and_start_timers();

@@ -157,7 +157,7 @@ The tool buttons on the right side of the slide are grouped and labeled with sho
 
 | Group        | Button | Function                                                                                                                                    |
 |--------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| SERVICE DATA | EPG    | Open the programme guide (see [EPG](#epg-electronic-programme-guide)). Enabled if programme data are received, red if only outdated data are available |
+| SERVICE DATA | EPG    | Open the programme guide (see [EPG](#epg-electronic-programme-guide)). Enabled if programme data of the current or of other ensembles are available, red if only outdated data of the current ensemble are available |
 |              | JRN    | Open the [Journaline](#journaline-window) window, enabled if Journaline data are received                                                   |
 |              | SLS    | Open the folder with the saved slides (see [Saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg)). If a slide is shown, its folder is opened and the slide is selected |
 | RECORDING    | AAC    | Save the audio frames (AAC or MP2) to a file                                                                                                |
@@ -297,7 +297,7 @@ Journaline is supported as a separate data service and also when it is transmitt
 
 ![](res/for_readme/epg.png)
 
-Shows the programme guide of the current ensemble, see [EPG](#epg-electronic-programme-guide).
+Shows the programme guide of the current ensemble and the cached programme guides of the other ensembles, see [EPG](#epg-electronic-programme-guide).
 
 ### TII-list window which shows received transmitter details
 
@@ -530,13 +530,13 @@ DABstar receives it **in the background**, independent of the selected audio ser
 This is always active (the EPG is not received while scanning). The SPI is received from data services and also from the X-PAD of audio services.
 
 - The **EPG**, **SI** and **LOGO** indicators in the header flicker while programme information, service information or station logos are received.
-- The **EPG** button in the main window gets enabled as soon as programme data of the ensemble are available. Its tooltip shows the time range of the received programmes.
+- The **EPG** button in the main window gets enabled as soon as programme data of the ensemble (or cached ones of other ensembles) are available. Its tooltip shows the time range of the received programmes.
   If only outdated programme data are available (e.g. with an old recording), the button is red and the EPG window shows them with a hint.
 - Click **EPG** to open (or close) the EPG window:
 
 | Area           | Description                                                                                                                         |
 |----------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| Service list   | The services with programme data (with logos, if transmitted, otherwise a placeholder with the initials). The currently played service is preselected. Double-click a service to select (play) it. |
+| Service list   | The services with programme data (with logos, if transmitted, otherwise a placeholder with the initials), grouped by ensemble: the current ensemble first, then the other ensembles with cached current programmes. The currently played service is preselected. Double-click a service to select (play) it, a service of another ensemble switches the channel. |
 | Day tabs       | Select the day of the shown programmes ("Today" and "Tomorrow" refer to the system date).                                          |
 | Programme list | Start time, duration and title of each programme. The currently running programme is highlighted, past programmes are dimmed.      |
 | Details        | Times, short and long description of the selected programme.                                                                       |
@@ -548,6 +548,8 @@ The times are shown in the local time of the ensemble (as the programmes are bil
 The received EPG data are cached, so the last known EPG of an ensemble (or of a played file) is shown directly when it is selected again,
 also after a restart. Cached data not received again within 14 days are deleted.
 The cache is stored in `~/.cache/dabstar/epg_cache/` (station logos in `~/.cache/dabstar/station_logos/`).
+The EPG window also shows the cached EPG of the other ensembles received live (not while playing a file). Their service names are taken from the service list,
+so ensembles which are no longer in the service list are not shown.
 
 Optionally, the EPG of each ensemble can be saved as [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd) file to the `XMLTV/` folder
 below the [base path for SLS/MOT/EPG](#saving-slides-mot-objects-and-epg) (see "Save EPG as XMLTV file per ensemble" in the configuration window), e.g. to use it in Kodi or Tvheadend.
