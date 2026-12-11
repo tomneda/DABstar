@@ -1,9 +1,13 @@
 /*
  * This file is adapted by Thomas Neder (https://github.com/tomneda)
  *
- * The coherent demodulator was taken over from the project welle.io (https://github.com/AlbrechtL/welle.io),
- * file src/backend/ofdm-decoder.cpp/.h, class CoherentDemodulator. Many thanks to the welle.io team for this
- * contribution! It was adapted to the programming style and the data structures of DABstar.
+ * The coherent demodulator is based on the class CoherentDemodulator of the project welle.io
+ * (https://github.com/AlbrechtL/welle.io, file src/backend/ofdm-decoder.cpp/.h). Many thanks to the welle.io team for
+ * this contribution, which was the starting point!
+ * In DABstar it was adapted to the programming style and the data structures and extended considerably: the channel
+ * averaging follows the changes of the channel from frame to frame (Kalman gain), the impulse response window covers
+ * all paths (also long pre-echoes), the band edge correction follows the strongest path, the noise estimate has a
+ * lower limit (noise-free recordings) and there is a SIMD version.
  *
  * The original copyright is acknowledged.
  */

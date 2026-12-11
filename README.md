@@ -51,6 +51,7 @@
 * [ETI file playback](#eti-file-playback)
 * [Drag and drop](#drag-and-drop)
 * [Coherent demodulation](#coherent-demodulation)
+    * [How the channel averaging works (Kalman gain)](#how-the-channel-averaging-works-kalman-gain)
 * [Iterative Viterbi and Reed-Solomon decoding (DAB+)](#iterative-viterbi-and-reed-solomon-decoding-dab)
 * [Automatic volume leveling](#automatic-volume-leveling)
 * [Configuration and Data Files](#configuration-and-data-files)
@@ -597,8 +598,40 @@ It is the default. Switch it with the "Coherent demodulation" checkbox in the co
 With coherent demodulation, the channel estimate of the phase reference symbol is averaged over several frames, and the phase and timing drift is tracked within the frame.
 Until the channel estimate is ready, "Differential, Optimal 3" is used. The **COH** traffic light in the main window shows the current state.
 
-The coherent demodulation was taken from [welle.io](https://github.com/AlbrechtL/welle.io).
-Many thanks to the welle.io developers for this great work!
+The coherent demodulation is based on the one of [welle.io](https://github.com/AlbrechtL/welle.io).
+Many thanks to the welle.io developers for this great work, which was the starting point!
+In DABstar it was extended considerably, so that it also works in difficult reception situations:
+
+- The averaging of the channel estimate follows how fast the channel changes from frame to frame (e.g. transmitters of a single frequency network that are not exactly on the same frequency).
+- The impulse response window covers all paths, also long pre-echoes.
+- The correction at the band edges follows the strongest path, so an FFT window that starts before the main path does no harm.
+- The noise estimate has a lower limit, so noise-free (artificially generated) recordings are decoded too.
+
+### How the channel averaging works (Kalman gain)
+
+Each frame, the phase reference symbol (PRS) gives a new, noisy measurement of the channel (amplitude and phase of every carrier).
+The averaged estimate is updated with it:
+
+```
+average = average + alpha * (measurement - average)
+```
+
+The weight `alpha` decides how much the new measurement is trusted.
+A small `alpha` averages over many frames and removes the noise, but follows changes of the channel only slowly.
+A large `alpha` follows changes at once, but keeps more noise.
+The best value depends on which of both is larger, and the Kalman filter gives exactly this trade-off:
+
+- The difference between the new measurement and the average (the "innovation") contains two parts:
+  the noise of the measurement (`r`) and the real change of the channel since the last frames.
+  Its power `s` is the sum of both.
+- If the channel does not change, `s` is about `r`: the difference is only noise, the new measurement is trusted little.
+- If the channel changes a lot (e.g. drifting transmitters of a single frequency network), `s` is much larger than `r`: the new measurement is trusted more.
+- The Kalman gain is then `alpha = 1 - r / s`.
+
+Both powers are measured in the impulse response (time domain) of the channel:
+`r` from the taps outside the impulse response window, which contain only noise,
+and `s` from the taps of the difference inside the window, smoothed over a few frames.
+`alpha` is limited to 0.15 .. 1, and the first frames are averaged with equal weights until the estimate is built up.
 
 ## Iterative Viterbi and Reed-Solomon decoding (DAB+)
 

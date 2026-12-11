@@ -522,7 +522,7 @@
            <widget class="QCheckBox" name="cbCoherentDemod">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use the coherent demodulation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;
-                 &lt;b&gt;Checked&lt;/b&gt;: coherent demodulation (from welle.io). A channel estimate is used as phase reference instead of the previous symbol. It needs less SNR: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.
+                 &lt;b&gt;Checked&lt;/b&gt;: coherent demodulation (based on welle.io, considerably extended in DABstar). A channel estimate is used as phase reference instead of the previous symbol. It needs less SNR: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.
                  Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;
                  &lt;b&gt;Unchecked&lt;/b&gt;: differential demodulation, the previous symbol is the reference for the phase difference. The soft bit generation &amp;quot;Optimal 3&amp;quot; refers to the document &quot;SOFT DECISIONS FOR DQPSK DEMODULATION FOR THE VITERBI DECODING OF THE CONVOLUTIONAL CODES&quot;.&lt;/p&gt;&lt;p&gt;
                  The button left of the traffic lights in the main window switches this setting too. The selection is stored persistently.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>

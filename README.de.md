@@ -54,6 +54,7 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 * [ETI-Dateiwiedergabe](#eti-dateiwiedergabe)
 * [Drag and Drop](#drag-and-drop)
 * [Kohärente Demodulation](#kohärente-demodulation)
+    * [So funktioniert die Mittelung des Kanals (Kalman-Gewicht)](#so-funktioniert-die-mittelung-des-kanals-kalman-gewicht)
 * [Iterative Viterbi- und Reed-Solomon-Dekodierung (DAB+)](#iterative-viterbi--und-reed-solomon-dekodierung-dab)
 * [Automatische Lautstärkeanpassung](#automatische-lautstärkeanpassung)
 * [Konfigurations- und Datendateien](#konfigurations--und-datendateien)
@@ -193,7 +194,7 @@ Die Ampelanzeigen liefern in Echtzeit Diagnoseinformationen zu Signalqualität, 
 
 | Anzeige   | Bedeutung | Details / Schwellwerte |
 |-----------|-----------|------------------------|
-| **COH**   | Zustandsanzeige der kohärenten Demodulation *(nur aktiv, wenn in der Einstellung „Demodulation“ „Coherent“ gewählt ist)* | **Grün**: Kanalschätzung bereit, kohärente Demodulation in Verwendung<br>**Rotgelb**: Kanalschätzung noch nicht bereit, differentielle Demodulation („Differential, Optimal 3“) in Verwendung<br>**Aus**: Differentielle Demodulation gewählt |
+| **COH**   | Zustandsanzeige der kohärenten Demodulation *(nur aktiv, wenn die kohärente Demodulation gewählt ist)* | **Grün**: Kanalschätzung bereit, kohärente Demodulation in Verwendung<br>**Rotgelb**: Kanalschätzung noch nicht bereit, differentielle Demodulation („Differential, Optimal 3“) in Verwendung<br>**Aus**: Differentielle Demodulation gewählt |
 | **FIC**   | Qualitätsanzeige für FIC/FIB (Fast Information Channel/Block) | **Grün**: ≥ 95 % FIB-CRC erfolgreich<br>**Gelbgrün**: ≥ 85 % FIB-CRC erfolgreich<br>**Gelb**: ≥ 65 % FIB-CRC erfolgreich<br>**Rotgelb**: ≥ 45 % FIB-CRC erfolgreich<br>**Rot**: < 45 % FIB-CRC erfolgreich *(wenn nicht grün, ist ein Empfang sehr unwahrscheinlich)* |
 | **FRM**   | Qualitätsanzeige für Frame-/Superframe-Synchronisation und Fire-Code-Header | **Grün**: 0 Frame-/Superframe-Fehler<br>**Gelbgrün**: 1 Fehler<br>**Gelb**: 2–3 Fehler<br>**Rotgelb**: 4–5 Fehler<br>**Rot**: > 5 Fehler |
 | **RSC**   | Anzeige für Reed-Solomon-/CRC-Fehler *(nur DAB+)* | **Grün**: Fehlerfreier Empfang (keine RS- oder CRC-Fehler)<br>**Gelb**: Fehler erkannt, aber durch Reed-Solomon erfolgreich korrigiert<br>**Rot**: Nicht korrigierbare Fehler (hörbare Aussetzer im Audio) |
@@ -590,18 +591,50 @@ und spielt die erste gültige Datei ab. Während eines Suchlaufs werden abgelegt
 ## Kohärente Demodulation
 
 Neben der klassischen differentiellen Demodulation (DQPSK, das vorherige OFDM-Symbol dient als Phasenreferenz) bietet DABstar eine **kohärente Demodulation**.
-Sie wird im Konfigurationsfenster über die Einstellung „Demodulation“ gewählt:
+Sie ist voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coherent demodulation“ im Konfigurationsfenster oder mit der kleinen Schaltfläche **C**/**D** links neben den Ampelanzeigen im Hauptfenster:
 
-| Einstellung                    | Beschreibung                                                                                                                      |
+| Modus                          | Beschreibung                                                                                                                      |
 |--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Coherent                       | Verwendet statt des vorherigen Symbols eine Kanalschätzung als Phasenreferenz. Benötigt bei schwachen, stationären Signalen weniger SNR. |
-| Differential, Optimal 1 bis 3  | Differentielle Demodulation mit unterschiedlicher Soft-Bit-Erzeugung (Standard ist „Differential, Optimal 3“)                     |
+| C: Kohärent (Standard)         | Verwendet statt des vorherigen Symbols eine Kanalschätzung als Phasenreferenz. Benötigt weniger SNR, auch bei langen Echos.       |
+| D: Differentiell, Optimal 3    | Differentielle Demodulation mit der Soft-Bit-Erzeugung „Optimal 3“                                                                |
 
 Bei der kohärenten Demodulation wird die Kanalschätzung aus dem Phasenreferenzsymbol über mehrere Rahmen gemittelt, und die Phasen- und Zeitdrift wird innerhalb des Rahmens nachgeführt.
 Solange die Kanalschätzung noch nicht bereit ist, wird „Differential, Optimal 3“ verwendet. Die Ampelanzeige **COH** im Hauptfenster zeigt den aktuellen Zustand.
 
-Die kohärente Demodulation wurde von [welle.io](https://github.com/AlbrechtL/welle.io) übernommen.
-Vielen Dank an die Entwickler von welle.io für diese großartige Arbeit!
+Die kohärente Demodulation basiert auf der von [welle.io](https://github.com/AlbrechtL/welle.io).
+Vielen Dank an die Entwickler von welle.io für diese großartige Arbeit, die der Ausgangspunkt war!
+In DABstar wurde sie deutlich erweitert, damit sie auch in schwierigen Empfangssituationen funktioniert:
+
+- Die Mittelung der Kanalschätzung folgt, wie schnell sich der Kanal von Rahmen zu Rahmen ändert (z. B. Sender eines Gleichwellennetzes, die nicht exakt auf derselben Frequenz liegen).
+- Das Fenster der Impulsantwort erfasst alle Pfade, auch lange Vorechos.
+- Die Korrektur an den Bandrändern folgt dem stärksten Pfad, sodass ein FFT-Fenster, das vor dem Hauptpfad beginnt, nicht schadet.
+- Die Rauschschätzung hat eine Untergrenze, sodass auch rauschfreie (künstlich erzeugte) Aufnahmen dekodiert werden.
+
+### So funktioniert die Mittelung des Kanals (Kalman-Gewicht)
+
+In jedem Rahmen liefert das Phasenreferenzsymbol (PRS) eine neue, verrauschte Messung des Kanals (Amplitude und Phase jedes Trägers).
+Damit wird die gemittelte Schätzung aktualisiert:
+
+```
+Mittelwert = Mittelwert + alpha * (Messung - Mittelwert)
+```
+
+Das Gewicht `alpha` bestimmt, wie sehr der neuen Messung vertraut wird.
+Ein kleines `alpha` mittelt über viele Rahmen und entfernt das Rauschen, folgt Änderungen des Kanals aber nur langsam.
+Ein großes `alpha` folgt Änderungen sofort, behält aber mehr Rauschen.
+Der beste Wert hängt davon ab, was von beiden überwiegt, und genau diesen Kompromiss liefert der Kalman-Filter:
+
+- Der Unterschied zwischen neuer Messung und Mittelwert (die „Innovation“) besteht aus zwei Teilen:
+  dem Rauschen der Messung (`r`) und der echten Änderung des Kanals seit den letzten Rahmen.
+  Seine Leistung `s` ist die Summe aus beidem.
+- Ändert sich der Kanal nicht, ist `s` etwa gleich `r`: Der Unterschied ist nur Rauschen, der neuen Messung wird wenig vertraut.
+- Ändert sich der Kanal stark (z. B. driftende Sender eines Gleichwellennetzes), ist `s` viel größer als `r`: Der neuen Messung wird mehr vertraut.
+- Das Kalman-Gewicht ist dann `alpha = 1 - r / s`.
+
+Beide Leistungen werden in der Impulsantwort (Zeitbereich) des Kanals gemessen:
+`r` aus den Abgriffen außerhalb des Fensters der Impulsantwort, die nur Rauschen enthalten,
+und `s` aus den Abgriffen des Unterschieds innerhalb des Fensters, über einige Rahmen geglättet.
+`alpha` ist auf 0,15 .. 1 begrenzt, und die ersten Rahmen werden mit gleichen Gewichten gemittelt, bis die Schätzung aufgebaut ist.
 
 ## Iterative Viterbi- und Reed-Solomon-Dekodierung (DAB+)
 
