@@ -44,7 +44,7 @@
 
 class DabRadio;
 
-class OfdmDecoder : public QObject, private PhaseTable
+class OfdmDecoder : public QObject
 {
 Q_OBJECT
 public:

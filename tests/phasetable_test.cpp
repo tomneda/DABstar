@@ -10,17 +10,11 @@
 #include <cstdio>
 #include <cstdlib>
 
-static_assert(PhaseTable::mRefTable[0] == cf32(0, 0));
-static_assert(PhaseTable::mRefTable[1] == cf32(0, -1)); // k = 1: h[0][0] + n = 3
+static_assert(PhaseTable::cRefTable[0] == cf32(0, 0));
+static_assert(PhaseTable::cRefTable[1] == cf32(0, -1)); // k = 1: h[0][0] + n = 3
 
 namespace
 {
-class TestPrs : public PhaseTable
-{
-public:
-  [[nodiscard]] cf32 get(const i32 iFftBin) const { return mRefTable[iFftBin]; }
-};
-
 // quadrant 0..3 of an exact QPSK value, -1 if it is not one
 i32 quadrant_of(const cf32 iVal)
 {
@@ -40,13 +34,12 @@ bool check(const bool iOk, const char * const iText)
 
 int main()
 {
-  const TestPrs prs;
   bool ok = true;
 
-  bool unusedZero = (prs.get(0) == cf32(0, 0));
+  bool unusedZero = (PhaseTable::cRefTable[0] == cf32(0, 0));
   for (i32 bin = cK / 2 + 1; bin < cTu - cK / 2; bin++)
   {
-    unusedZero &= (prs.get(bin) == cf32(0, 0));
+    unusedZero &= (PhaseTable::cRefTable[bin] == cf32(0, 0));
   }
   ok &= check(unusedZero, "DC and unused carriers are exactly zero");
 
@@ -60,7 +53,7 @@ int main()
     {
       continue;
     }
-    const i32 q = quadrant_of(prs.get((k + cTu) % cTu));
+    const i32 q = quadrant_of(PhaseTable::cRefTable[(k + cTu) % cTu]);
     allQpsk &= (q >= 0);
     sumQ += q;
     sumQk += (i64)q * k;

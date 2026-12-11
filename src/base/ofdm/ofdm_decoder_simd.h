@@ -27,7 +27,7 @@
 
 class DabRadio;
 
-class OfdmDecoder : public QObject, private PhaseTable
+class OfdmDecoder : public QObject
 {
 Q_OBJECT
 public:
@@ -104,7 +104,7 @@ private:
   SimdVec<f32> mSimdVecPhaseErr{0};
   SimdVec<f32> mSimdVecPhaseConst{0};
 
-  CoherentDemod mCoherentDemod; // uses mFreqInterleaver and the PhaseTable, has to be constructed after them
+  CoherentDemod mCoherentDemod; // uses mFreqInterleaver, has to be constructed after it
   bool mCoherentFrame = false;  // coherent demodulation selected for the current frame (chosen at its PRS)
 
   f32 mMeanPowerOvrAll = 1.0f;

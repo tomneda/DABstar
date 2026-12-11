@@ -22,12 +22,6 @@ namespace
 constexpr i32 cFrames = 60;
 constexpr i32 cWarmupFrames = 5;   // frames to build up the channel estimate, not counted
 
-class TestPrs : public PhaseTable
-{
-public:
-  [[nodiscard]] cf32 get(const i32 iFftBin) const { return mRefTable[iFftBin]; }
-};
-
 class GaussRandom
 {
 public:
@@ -75,7 +69,6 @@ bool bit_imag(const i32 iN) { return iN == 2 || iN == 3; }
 
 SBitErrors run(const SChannel& iChannel)
 {
-  const TestPrs prs;
   CoherentDemod demod;
   GaussRandom rnd(4711);
 
@@ -109,7 +102,7 @@ SBitErrors run(const SChannel& iChannel)
       const i32 k = (bin < cTu / 2 ? bin : bin - cTu);
       const cf32 echo = iChannel.echoLevel * cmplx_from_phase(echoPhase - F_2_M_PI * (f32)(k * iChannel.echoDelay) / (f32)cTu);
       channel[bin] = (cf32(1.0f, 0.0f) + echo) * cmplx_from_phase(-F_2_M_PI * (f32)(k * iChannel.mainDelay) / (f32)cTu);
-      tx[bin] = prs.get(bin);
+      tx[bin] = PhaseTable::cRefTable[bin];
       rx[bin] = channel[bin] * tx[bin] + rnd.complex_gauss(noiseSigma);
     }
     demod.process_prs(rx);

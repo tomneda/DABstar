@@ -48,7 +48,6 @@ constexpr f32 cMaxTimingRate = 0.001f;
 constexpr f32 cLlrScale = 16.0f;
 
 CoherentDemod::CoherentDemod()
-  : PhaseTable()
 {
   // FFTW_MEASURE overwrites the buffers while planning, so the plans have to be created before the buffers are used
   // (the same plans as in PhaseReference, so they are taken from the FFTW wisdom)
@@ -61,7 +60,7 @@ CoherentDemod::CoherentDemod()
     if (k == 0) continue;
     mCarrier[c] = k;
     mFftBin[c] = (k + cTu) % cTu;
-    mPrs[c] = PhaseTable::mRefTable[mFftBin[c]];
+    mPrs[c] = PhaseTable::cRefTable[mFftBin[c]];
     ++c;
   }
   assert(c == cK);

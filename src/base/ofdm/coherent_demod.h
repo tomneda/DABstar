@@ -28,7 +28,7 @@
  * and the audio need up to 2 dB less SNR than with the differential demodulation (more with echoes). A channel that
  * changes within a frame (mobile reception) makes it worse.
  */
-class CoherentDemod : private PhaseTable
+class CoherentDemod
 {
 public:
   CoherentDemod();

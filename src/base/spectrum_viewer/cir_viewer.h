@@ -18,7 +18,7 @@ class QSettings;
 class QLabel;
 class DabRadio;
 
-class CirViewer : public QObject, private Ui_cirWidget, private PhaseTable
+class CirViewer : public QObject, private Ui_cirWidget
 {
 Q_OBJECT
 public:

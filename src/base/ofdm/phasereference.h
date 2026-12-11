@@ -43,7 +43,7 @@
 class DabRadio;
 
 
-class PhaseReference : public QObject, public PhaseTable
+class PhaseReference : public QObject
 {
 Q_OBJECT
 public:

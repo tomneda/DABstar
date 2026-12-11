@@ -21,11 +21,10 @@ constexpr f32 cMinNoiseLevel = 1.0f / 32767.0f; // assuming 16 bit sample
 constexpr f32 cMinNoisePower = cMinNoiseLevel * cMinNoiseLevel;
 
 OfdmDecoder::OfdmDecoder(DabRadio* ipMr, RingBuffer<cf32>* ipIqBuffer, RingBuffer<f32>* ipCarrBuffer)
-  : PhaseTable()
-  , mpRadioInterface(ipMr)
+  : mpRadioInterface(ipMr)
   , mpIqBuffer(ipIqBuffer)
   , mpCarrBuffer(ipCarrBuffer)
-  , mCoherentDemod(mFreqInterleaver, PhaseTable::mRefTable)
+  , mCoherentDemod(mFreqInterleaver, PhaseTable::cRefTable)
 {
   mIqVector.resize(cK);
   mCarrVector.resize(cK);
@@ -119,7 +118,7 @@ void OfdmDecoder::store_reference_symbol_0(const TArrayTu& iFftBuffer)
     mSimdVecPhaseReference[nomCarrIdx] = iFftBuffer[fftIdx];
     if (mCarrierPlotType == ECarrierPlotType::PRS_PHASE || mCarrierPlotType == ECarrierPlotType::PRS_PHASE_UNWRAP)
     {
-      mPRSBuffer[nomCarrIdx] = iFftBuffer[fftIdx] * std::conj(PhaseTable::mRefTable[fftIdx]);
+      mPRSBuffer[nomCarrIdx] = iFftBuffer[fftIdx] * std::conj(PhaseTable::cRefTable[fftIdx]);
     }
   }
 

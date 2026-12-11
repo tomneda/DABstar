@@ -139,5 +139,5 @@ namespace PhaseTableDetail
 class PhaseTable
 {
 public:
-  alignas(64) static constexpr TArrayTu mRefTable = PhaseTableDetail::make_ref_table();
+  alignas(64) static constexpr TArrayTu cRefTable = PhaseTableDetail::make_ref_table();
 };
