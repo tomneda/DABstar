@@ -595,6 +595,9 @@ It is the default. Switch it with the "Coherent demodulation" checkbox in the co
 | C: Coherent (default)          | Uses a channel estimate as phase reference instead of the previous symbol. Needs less SNR, also with long echoes.                 |
 | D: Differential, Optimal 3     | Differential demodulation with the soft bit generation "Optimal 3"                                                                |
 
+The name "Optimal 3" refers to the paper "Soft decisions for DQPSK demodulation for the Viterbi decoding of the convolutional codes", which compares the conventional soft decision with three optimal ones ("Optimal 1" to "Optimal 3").
+"Optimal 3" gives the best results with a stationary channel.
+
 With coherent demodulation, the channel estimate of the phase reference symbol is averaged over several frames, and the phase and timing drift is tracked within the frame.
 Until the channel estimate is ready, "Differential, Optimal 3" is used. The **COH** traffic light in the main window shows the current state.
 

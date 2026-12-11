@@ -598,6 +598,9 @@ Sie ist voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coher
 | C: Kohärent (Standard)         | Verwendet statt des vorherigen Symbols eine Kanalschätzung als Phasenreferenz. Benötigt weniger SNR, auch bei langen Echos.       |
 | D: Differentiell, Optimal 3    | Differentielle Demodulation mit der Soft-Bit-Erzeugung „Optimal 3“                                                                |
 
+Der Name „Optimal 3“ stammt aus der Veröffentlichung „Soft decisions for DQPSK demodulation for the Viterbi decoding of the convolutional codes“, die die herkömmliche Soft-Decision mit drei optimalen Verfahren („Optimal 1“ bis „Optimal 3“) vergleicht.
+„Optimal 3“ liefert bei einem zeitlich stabilen Kanal die besten Ergebnisse.
+
 Bei der kohärenten Demodulation wird die Kanalschätzung aus dem Phasenreferenzsymbol über mehrere Rahmen gemittelt, und die Phasen- und Zeitdrift wird innerhalb des Rahmens nachgeführt.
 Solange die Kanalschätzung noch nicht bereit ist, wird „Differential, Optimal 3“ verwendet. Die Ampelanzeige **COH** im Hauptfenster zeigt den aktuellen Zustand.
 
