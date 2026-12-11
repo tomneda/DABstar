@@ -23,6 +23,7 @@ QString get_bg_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColo
 // Like get_bg_style_sheet() but the background is filled horizontally like a progress bar (iProgress: 0.0 .. 1.0).
 QString get_progress_bg_style_sheet(const QColor& iBgBaseColor, f32 iProgress, const QColor& iFgBaseColor = Qt::white, f32 iRefLuminance = 0.55f);
 QString get_active_dump_style_sheet();
+QString get_filter_chip_style_sheet(); // checkable rounded QPushButton, like the filter chips above the service list
 QString get_combo_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor = Qt::white, f32 iRefLuminance = 0.55f);
 void open_folder_and_select_file(const QString& iFilePath, const QString& iFallbackDir);
 

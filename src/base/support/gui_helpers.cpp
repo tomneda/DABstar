@@ -133,6 +133,13 @@ QString get_active_dump_style_sheet()
   return get_bg_style_sheet(0xFF3C3C);
 }
 
+QString get_filter_chip_style_sheet()
+{
+  return QSL("QPushButton { background-color: #2a2e36; color: #a0a6b0; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
+             "QPushButton:checked { background-color: #3d5f8a; color: white; border-color: #3d5f8a; }"
+             "QPushButton:hover { border-color: #6c9bd2; }");
+}
+
 QString get_combo_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor /*= Qt::white*/, f32 iRefLuminance /*= 0.60f*/)
 {
   QColor bgBaseColor1, bgBaseColor2, bgDisabled1, bgDisabled2;

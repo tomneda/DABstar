@@ -128,6 +128,7 @@ CATEGORY_BEGIN(EpgViewer)
   DEFINE_POS_SIZE(EpgViewer)
   DEFINE_VARIANT(EpgViewer, varSplitterStateH, QByteArray())
   DEFINE_VARIANT(EpgViewer, varSplitterStateV, QByteArray())
+  DEFINE_VARIANT(EpgViewer, varEpgOnly, false)
 CATEGORY_END(EpgViewer)
 
 CATEGORY_BEGIN(ServiceList)

@@ -17,6 +17,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QListWidget>
+#include <QPushButton>
 #include <QPainter>
 #include <QSplitter>
 #include <QTabBar>
@@ -25,6 +26,7 @@
 #include <QTimeZone>
 #include <QApplication>
 #include <QStyledItemDelegate>
+#include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <optional>
 #include <utility>
@@ -95,6 +97,13 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   mpOutdatedHint->setStyleSheet("QLabel { background-color: #A03030; color: white; padding: 4px; border-radius: 3px; }");
   mpOutdatedHint->setVisible(false);
 
+  mpBtnEpgOnly = new QPushButton("EPG only", this);
+  mpBtnEpgOnly->setCheckable(true);
+  mpBtnEpgOnly->setChecked(Settings::EpgViewer::varEpgOnly.read().toBool());
+  mpBtnEpgOnly->setStyleSheet(get_filter_chip_style_sheet());
+  mpBtnEpgOnly->setFocusPolicy(Qt::NoFocus);
+  mpBtnEpgOnly->setToolTip("Show only the services with programme information");
+
   mpServiceList = new QListWidget(this);
   mpServiceList->setIconSize(QSize(cLogoSize, cLogoSize));
   mpServiceList->setMinimumWidth(120);
@@ -132,8 +141,19 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   pRightLayout->addWidget(mpDayBar);
   pRightLayout->addWidget(mpSplitterV);
 
+  auto* const pChipLayout = new QHBoxLayout();
+  pChipLayout->setContentsMargins(0, 0, 0, 0);
+  pChipLayout->addWidget(mpBtnEpgOnly);
+  pChipLayout->addStretch();
+
+  auto* const pLeft = new QWidget(this);
+  auto* const pLeftLayout = new QVBoxLayout(pLeft);
+  pLeftLayout->setContentsMargins(0, 0, 0, 0);
+  pLeftLayout->addLayout(pChipLayout);
+  pLeftLayout->addWidget(mpServiceList);
+
   mpSplitterH = new QSplitter(Qt::Horizontal, this);
-  mpSplitterH->addWidget(mpServiceList);
+  mpSplitterH->addWidget(pLeft);
   mpSplitterH->addWidget(pRight);
   mpSplitterH->setStretchFactor(0, 0);
   mpSplitterH->setStretchFactor(1, 1);
@@ -153,6 +173,11 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   }
   mpSplitterV->restoreState(Settings::EpgViewer::varSplitterStateV.read().toByteArray());
 
+  connect(mpBtnEpgOnly, &QPushButton::toggled, this, [this](const bool iChecked)
+  {
+    Settings::EpgViewer::varEpgOnly.write(iChecked);
+    slot_update();
+  });
   connect(mpServiceList, &QListWidget::itemSelectionChanged, this, &EpgViewer::_slot_service_selected);
   connect(mpServiceList, &QListWidget::itemDoubleClicked, this, &EpgViewer::_slot_service_double_clicked);
   connect(mpDayBar, &QTabBar::currentChanged, this, &EpgViewer::_slot_day_selected);
@@ -340,7 +365,9 @@ void EpgViewer::_update_service_list()
 
   for (usize idx = 0; idx < mEnsembles.size(); ++idx)
   {
-    SIdsOfEnsembles[idx] = mEnsembles[idx].pEpgManager->get_selectable_service_ids(_get_shown_data(idx));
+    const EpgManager& epgManager = *mEnsembles[idx].pEpgManager;
+    const EpgManager::EData shownData = _get_shown_data(idx);
+    SIdsOfEnsembles[idx] = (mpBtnEpgOnly->isChecked() ? epgManager.get_service_ids(shownData) : epgManager.get_selectable_service_ids(shownData));
     if (!SIdsOfEnsembles[idx].empty())
     {
       ++numEnsemblesWithServices;

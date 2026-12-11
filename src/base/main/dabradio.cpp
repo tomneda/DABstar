@@ -1576,9 +1576,7 @@ void DabRadio::_initialize_epg()
 // The filter chips above the service list, they can be combined ("All" resets them)
 void DabRadio::_initialize_service_filter()
 {
-  const QString chipStyle = QSL("QPushButton { background-color: #2a2e36; color: #a0a6b0; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
-                                "QPushButton:checked { background-color: #3d5f8a; color: white; border-color: #3d5f8a; }"
-                                "QPushButton:hover { border-color: #6c9bd2; }");
+  const QString chipStyle = get_filter_chip_style_sheet();
   for (QPushButton* const pChip : { ui->btnFilterAll, ui->btnFilterFav, ui->btnFilterChannel, ui->btnTargetService })
   {
     pChip->setStyleSheet(chipStyle);

@@ -26,6 +26,7 @@
 class QListWidget;
 class QLabel;
 class QListWidgetItem;
+class QPushButton;
 class QSplitter;
 class QTabBar;
 class QTableWidget;
@@ -83,6 +84,7 @@ private:
   std::vector<SOtherEnsemble> mOtherEnsembles;
   std::vector<SEnsemble> mEnsembles; // the current ensemble first, then the other ensembles with programmes
   QLabel* mpOutdatedHint = nullptr;
+  QPushButton* mpBtnEpgOnly = nullptr; // filter chip: only services with programmes
   QListWidget* mpServiceList = nullptr;
   QTabBar* mpDayBar = nullptr;
   QTableWidget* mpProgrammeTable = nullptr;
