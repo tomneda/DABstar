@@ -601,6 +601,9 @@ Sie ist voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coher
 Bei der kohärenten Demodulation wird die Kanalschätzung aus dem Phasenreferenzsymbol über mehrere Rahmen gemittelt, und die Phasen- und Zeitdrift wird innerhalb des Rahmens nachgeführt.
 Solange die Kanalschätzung noch nicht bereit ist, wird „Differential, Optimal 3“ verwendet. Die Ampelanzeige **COH** im Hauptfenster zeigt den aktuellen Zustand.
 
+Die kohärente Demodulation benötigt spürbar mehr Rechenleistung als die differentielle.
+Auf einem aktuellen PC spielt das keine Rolle; wenn Sie aber eine zu hohe Prozessorlast vermuten (z. B. auf einem kleinen Einplatinenrechner), schalten Sie auf die differentielle Demodulation zurück.
+
 Die kohärente Demodulation basiert auf der von [welle.io](https://github.com/AlbrechtL/welle.io).
 Vielen Dank an die Entwickler von welle.io für diese großartige Arbeit, die der Ausgangspunkt war!
 In DABstar wurde sie deutlich erweitert, damit sie auch in schwierigen Empfangssituationen funktioniert:

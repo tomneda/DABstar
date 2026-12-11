@@ -598,6 +598,9 @@ It is the default. Switch it with the "Coherent demodulation" checkbox in the co
 With coherent demodulation, the channel estimate of the phase reference symbol is averaged over several frames, and the phase and timing drift is tracked within the frame.
 Until the channel estimate is ready, "Differential, Optimal 3" is used. The **COH** traffic light in the main window shows the current state.
 
+The coherent demodulation needs noticeably more computing power than the differential one.
+On a current PC this does not matter, but if you suspect a too high processor load (e.g. on a small single-board computer), switch back to the differential demodulation.
+
 The coherent demodulation is based on the one of [welle.io](https://github.com/AlbrechtL/welle.io).
 Many thanks to the welle.io developers for this great work, which was the starting point!
 In DABstar it was extended considerably, so that it also works in difficult reception situations:
