@@ -189,11 +189,7 @@ void CoherentDemod::_update_weights()
 
   mH2.set_squared_magnitude_each_element(mHSmooth);
 
-  f32 signalSum = 0.0f;
-  for (i32 i = 0; i < cK; ++i)
-  {
-    signalSum += mH2[i];
-  }
+  const f32 signalSum = mH2.get_sum_of_elements();
   const f32 minNoise = signalSum / ((f32)cK * cMaxSnr); // see cMaxSnr
   f32 noiseSum = 0.0f;
   mErrCount = 0;
