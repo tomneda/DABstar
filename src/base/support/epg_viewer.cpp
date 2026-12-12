@@ -215,9 +215,10 @@ void EpgViewer::show_and_raise()
   mHighlightTimer.start(cHighlightUpdateIntervalMs);
 }
 
-void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel)
+void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel, const EEpgService iEpgService)
 {
   mEnsembles.front().channel = iChannel;
+  mEnsembles.front().epgService = iEpgService;
   mEnsembles.front().ensembleLabel = iEnsembleLabel.trimmed();
   set_other_ensembles(std::move(mOtherEnsembles)); // the current ensemble is not shown as other ensemble
 }
@@ -256,7 +257,7 @@ void EpgViewer::set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles)
 
 void EpgViewer::_update_ensembles()
 {
-  SEnsemble current{ .channel = QString(), .ensembleLabel = QString(), .pEpgManager = mpEpgManager };
+  SEnsemble current{ .channel = QString(), .ensembleLabel = QString(), .epgService = EEpgService::Unknown, .pEpgManager = mpEpgManager };
   if (!mEnsembles.empty())
   {
     current = mEnsembles.front();
@@ -272,7 +273,7 @@ void EpgViewer::_update_ensembles()
       continue;
     }
 
-    mEnsembles.push_back({ .channel = other.channel, .ensembleLabel = other.ensembleLabel, .pEpgManager = other.pEpgManager.get() });
+    mEnsembles.push_back({ .channel = other.channel, .ensembleLabel = other.ensembleLabel, .epgService = other.epgService, .pEpgManager = other.pEpgManager.get() });
   }
 
   std::sort(mEnsembles.begin() + 1, mEnsembles.end(), [](const SEnsemble& iA, const SEnsemble& iB)
@@ -421,7 +422,8 @@ void EpgViewer::_update_service_list()
 
     if (numEnsemblesWithServices > 1) // the services are grouped by the ensembles
     {
-      auto* const pHeader = new QListWidgetItem(_get_ensemble_title(mEnsembles[idx]), mpServiceList);
+      const bool noEpgService = (mEnsembles[idx].epgService == EEpgService::None);
+      auto* const pHeader = new QListWidgetItem(_get_ensemble_title(mEnsembles[idx]) + (noEpgService ? " (no EPG)" : ""), mpServiceList);
       pHeader->setFlags(Qt::ItemIsEnabled); // not selectable
       QFont font = pHeader->font();
       font.setBold(true);
@@ -437,11 +439,22 @@ void EpgViewer::_update_service_list()
       pItem->setData(cRoleEnsembleIdx, (qulonglong)idx);
       const QString sidHex = QString::number(SId, 16).toUpper();
       pItem->setToolTip(QString("<html><head/><body><p><span style=\"font-weight:700;\">SId 0x%1</span></p>"
-                                "<p>Double-click to select this service.<br>Grey: no programme information received yet.</p></body></html>").arg(sidHex));
+                                "<p>Double-click to select this service.<br>Grey: no programme information received yet.<br>"
+                                "Dark grey italic: the ensemble carries no EPG service.</p></body></html>").arg(sidHex));
 
       if (!epgManager.has_programmes(SId, _get_shown_data(idx)))
       {
-        pItem->setForeground(QColor(cNoProgrammesTextColor));
+        if (mEnsembles[idx].epgService == EEpgService::None)
+        {
+          pItem->setForeground(QColor(cNoEpgServiceTextColor));
+          QFont font = pItem->font();
+          font.setItalic(true);
+          pItem->setFont(font);
+        }
+        else
+        {
+          pItem->setForeground(QColor(cNoProgrammesTextColor));
+        }
       }
 
       if (const QPixmap logo = epgManager.get_logo(SId, cLogoSize); !logo.isNull())
@@ -582,7 +595,9 @@ void EpgViewer::_update_programme_table()
     mpDetails->clear();
     if (mShownProgrammes.empty())
     {
-      mpDetails->setText("No programme information received yet.");
+      mpDetails->setText(mEnsembles[mSelectedEnsembleIdx].epgService == EEpgService::None
+                         ? "This ensemble carries no EPG service (at the last reception), so no programme information is expected."
+                         : "No programme information received yet.");
     }
   }
 }

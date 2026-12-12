@@ -1354,9 +1354,13 @@ void DabRadio::_update_epg_viewer_ensembles()
       auto pEpgManager = std::make_unique<EpgManager>();
       pEpgManager->set_service_list(mpServiceListHandler->get_services_in_channel(channel));
       QString ensembleLabel;
+      const std::optional<bool> hasSpiPacketService = mpEnsembleList->has_spi_packet_service(channel);
+      EpgViewer::EEpgService epgService = (!hasSpiPacketService.has_value() ? EpgViewer::EEpgService::Unknown
+                                                                             : (*hasSpiPacketService ? EpgViewer::EEpgService::Available : EpgViewer::EEpgService::None));
 
       if (auto it = cachedEnsembles.find(channel); it != cachedEnsembles.end())
       {
+        epgService = EpgViewer::EEpgService::Available; // e.g. also via the X-PAD of an audio service, which is not contained in the FIB data of the ensemble list
         SCached& cached = it->second;
         if (cached.objects.empty())
         {
@@ -1374,13 +1378,56 @@ void DabRadio::_update_epg_viewer_ensembles()
         ensembleLabel = mpEnsembleList->get_ensemble_name(channel);
       }
 
-      others.push_back({ .channel = channel, .ensembleLabel = ensembleLabel, .pEpgManager = std::move(pEpgManager) });
+      others.push_back({ .channel = channel, .ensembleLabel = ensembleLabel, .epgService = epgService, .pEpgManager = std::move(pEpgManager) });
     }
   }
 
   qCInfo(sLogDabRadio) << "Loaded the EPG of" << others.size() << "other ensembles";
 
-  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
+  // Whether the current ensemble carries an EPG service, via packet data or in the X-PAD of an audio service. This is only
+  // known after the packet data of the FIB are loaded (then the EPG cache is opened, see _load_epg_cache()).
+  const auto getCurrentEpgService = [this]() -> EpgViewer::EEpgService
+  {
+    if (mpEpgManager->has_data() || mpEpgManager->has_outdated_data_only() || !mCurGlobalServiceVec.empty())
+    {
+      return EpgViewer::EEpgService::Available;
+    }
+
+    if (!mpEpgCache->is_open() || mpDabProcessor == nullptr)
+    {
+      return EpgViewer::EEpgService::Unknown;
+    }
+
+    const IFibDecoder* const pFibDecoder = mpDabProcessor->get_fib_decoder();
+
+    if (!pFibDecoder->get_spi_packet_services().empty())
+    {
+      return EpgViewer::EEpgService::Available;
+    }
+
+    for (const SServiceId& service : mServiceList)
+    {
+      if (!service.isAudioChannel)
+      {
+        continue;
+      }
+
+      const std::vector<SXPadUserApp> userApps = pFibDecoder->get_xpad_user_apps_of_audio_service(service.SId);
+      const bool hasSpi = std::ranges::any_of(userApps, [](const SXPadUserApp& iUA)
+      {
+        return iUA.DataGroupsUsed && iUA.UserAppType == cUserAppTypeSpi && iUA.DSCTy == cDSCTyMot;
+      });
+
+      if (hasSpi)
+      {
+        return EpgViewer::EEpgService::Available;
+      }
+    }
+
+    return EpgViewer::EEpgService::None;
+  };
+
+  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName, getCurrentEpgService());
   mpEpgViewer->set_other_ensembles(std::move(others));
 }
 

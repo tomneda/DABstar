@@ -971,3 +971,18 @@ QString EnsembleList::get_ensemble_name(const QString& iFIdOrCh) const
 {
   return mpDbHandler->get_entry(iFIdOrCh).S2MedRun.ensembleName.trimmed();
 }
+
+// The DSCTy and AppType of the packet data services are stored like "5[1098]|60[7]" ("-" if there are none), SPI is
+// carried via MOT. SPI in the X-PAD of an audio service is not contained.
+std::optional<bool> EnsembleList::has_spi_packet_service(const QString& iFIdOrCh) const
+{
+  const QString dscTyAppTy = mpDbHandler->get_entry(iFIdOrCh).S1Fib.dscTyAppTy.trimmed();
+
+  if (dscTyAppTy.isEmpty())
+  {
+    return std::nullopt;
+  }
+
+  const QString spiEntry = QSL("%1[%2]").arg(cDSCTyMot).arg(cUserAppTypeSpi);
+  return dscTyAppTy.split('|').contains(spiEntry);
+}

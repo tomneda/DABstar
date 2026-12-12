@@ -41,17 +41,25 @@ class EpgViewer : public QWidget
   Q_OBJECT
 
 public:
+  enum class EEpgService
+  {
+    Unknown,  // e.g. the FIB was not fully received yet
+    None,     // the ensemble carries no EPG service, so no programme information is expected
+    Available
+  };
+
   struct SOtherEnsemble
   {
     QString channel;       // identifies the ensemble
     QString ensembleLabel; // empty if not known
+    EEpgService epgService = EEpgService::Unknown;
     std::unique_ptr<EpgManager> pEpgManager;
   };
 
   explicit EpgViewer(const EpgManager* ipEpgManager); // the EPG of the current ensemble
   ~EpgViewer() override;
 
-  void set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel);
+  void set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel, EEpgService iEpgService);
   void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without selectable services are not shown
   [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
   void set_current_service(u32 iSId); // preselects the service of the current ensemble (e.g. the currently played audio service)
@@ -69,11 +77,13 @@ private:
   static constexpr u32 cHeaderBgColor = 0x3A4250;         // ensemble header in the service list
   static constexpr u32 cHeaderTextColor = 0xFFFFFF;
   static constexpr u32 cNoProgrammesTextColor = 0x808690; // services without programme information
+  static constexpr u32 cNoEpgServiceTextColor = 0x5C616B; // services of ensembles without EPG service (in italic)
 
   struct SEnsemble
   {
     QString channel;
     QString ensembleLabel;
+    EEpgService epgService = EEpgService::Unknown;
     const EpgManager* pEpgManager = nullptr;
   };
 
