@@ -57,16 +57,6 @@ constexpr f32 cMaxTimingRate = 0.001f;
 // The log-likelihood ratios are scaled with this factor to the range of the soft bits
 constexpr f32 cLlrScale = 16.0f;
 
-// Turns iV by a multiple of pi/2 into the sector -pi/4 .. pi/4 around the positive real axis
-static cf32 fold_to_positive_real_axis(const cf32& iV)
-{
-  if (std::abs(iV.real()) >= std::abs(iV.imag()))
-  {
-    return (iV.real() > 0.0f ? iV : -iV);
-  }
-  return (iV.imag() > 0.0f ? cf32(iV.imag(), -iV.real()) : cf32(-iV.imag(), iV.real()));
-}
-
 CoherentDemod::CoherentDemod()
 {
   // FFTW_MEASURE overwrites the buffers while planning, so the plans have to be created before the buffers are used

@@ -256,6 +256,17 @@ inline cf32 turn_complex_phase_to_first_quadrant(const cf32& iValue)
   }
 }
 
+// turns the given complex point by a multiple of 90° into the sector -45° ... 45° around the positive real axis
+// (removes a QPSK decision on the axes, see also simd_fold_to_positive_real_axis())
+inline cf32 fold_to_positive_real_axis(const cf32& iValue)
+{
+  if (std::abs(real(iValue)) >= std::abs(imag(iValue)))
+  {
+    return (real(iValue) > 0.0f ? iValue : -iValue);
+  }
+  return (imag(iValue) > 0.0f ? cf32(imag(iValue), -real(iValue)) : cf32(-imag(iValue), real(iValue)));
+}
+
 template<typename T> inline T calc_adaptive_alpha(const T iAlphaBegin, const T iAlphaFinal, const T iCurValNormed)
 {
   assert(iAlphaBegin > 0 && iAlphaFinal > 0);
