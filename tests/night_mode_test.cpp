@@ -1,0 +1,212 @@
+#include "night_mode.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <numbers>
+#include <vector>
+
+namespace
+{
+constexpr i32 cSampleRate = 48000;
+
+// iSideOnly == true: right channel is the inverted left channel (pure side signal)
+std::vector<i16> make_stereo_sine(const f64 iAmplitudeDbfs, const f64 iSeconds, const f64 iFreqHz = 1000.0, const bool iSideOnly = false)
+{
+  const f64 amp = 32767.0 * std::pow(10.0, iAmplitudeDbfs / 20.0);
+  const i32 numPairs = (i32)(iSeconds * cSampleRate);
+  std::vector<i16> data((usize)numPairs * 2);
+  for (i32 n = 0; n < numPairs; ++n)
+  {
+    const i16 val = (i16)std::lround(amp * std::sin(2.0 * std::numbers::pi * iFreqHz * (f64)n / (f64)cSampleRate));
+    data[2 * n + 0] = val;
+    data[2 * n + 1] = (iSideOnly ? (i16)-val : val);
+  }
+  return data;
+}
+
+bool check(const char* const iName, const f32 iActual, const f32 iExpected, const f32 iTolerance)
+{
+  if (std::abs(iActual - iExpected) <= iTolerance)
+  {
+    return true;
+  }
+  std::fprintf(stderr, "%s: got %.4f, expected %.4f (tolerance %.4f)\n", iName, iActual, iExpected, iTolerance);
+  return false;
+}
+
+bool check_true(const char* const iName, const bool iCond, const f32 iValue)
+{
+  if (!iCond)
+  {
+    std::fprintf(stderr, "%s: failed (value %.4f)\n", iName, iValue);
+  }
+  return iCond;
+}
+
+void run_night_mode(NightMode& ioNightMode, std::vector<i16>& ioData, const usize iChunkSize = 8192)
+{
+  for (usize idx = 0; idx < ioData.size(); idx += iChunkSize)
+  {
+    ioNightMode.process(std::span<i16>(ioData.data() + idx, std::min(iChunkSize, ioData.size() - idx)));
+  }
+}
+
+// RMS level of the left channel of the last second, converted to the peak level of a sine (dBFS)
+f32 tail_sine_level_db(const std::vector<i16>& iData)
+{
+  const usize numPairs = iData.size() / 2;
+  const usize start = numPairs - std::min<usize>(numPairs, cSampleRate);
+  f64 sum = 0.0;
+  for (usize n = start; n < numPairs; ++n)
+  {
+    const f64 v = iData[2 * n];
+    sum += v * v;
+  }
+  const f64 rms = std::sqrt(sum / (f64)(numPairs - start));
+  return (f32)(20.0 * std::log10(std::max<f64>(rms * std::sqrt(2.0), 1e-3) / 32767.0));
+}
+
+NightMode make_night_mode(const ENightModeStrength iStrength)
+{
+  NightMode nightMode;
+  nightMode.set_sample_rate(cSampleRate);
+  nightMode.set_params({ true, iStrength });
+  nightMode.reset(); // starts fully active, without crossfade
+  return nightMode;
+}
+
+f32 process_sine(const f64 iAmplitudeDbfs, const ENightModeStrength iStrength, const f64 iFreqHz = 1000.0, const bool iSideOnly = false)
+{
+  NightMode nightMode = make_night_mode(iStrength);
+  std::vector<i16> data = make_stereo_sine(iAmplitudeDbfs, 3.0, iFreqHz, iSideOnly);
+  run_night_mode(nightMode, data);
+  return tail_sine_level_db(data);
+}
+}
+
+int main()
+{
+  bool ok = true;
+
+  // disabled: samples are untouched
+  {
+    NightMode nightMode;
+    nightMode.set_sample_rate(cSampleRate);
+    const std::vector<i16> ref = make_stereo_sine(-3.0, 2.0);
+    std::vector<i16> data = ref;
+    run_night_mode(nightMode, data);
+    if (data != ref)
+    {
+      std::fprintf(stderr, "disabled: samples were changed\n");
+      ok = false;
+    }
+  }
+
+  // dynamic range gets reduced, the stronger the more
+  f32 lastRangeDb = 30.0f;
+  for (const ENightModeStrength strength : { ENightModeStrength::Light, ENightModeStrength::Medium, ENightModeStrength::Strong })
+  {
+    const f32 rangeDb = process_sine(-6.0, strength) - process_sine(-36.0, strength); // input range is 30 dB
+    ok &= check_true("dynamic range reduced", rangeDb < 0.75f * 30.0f, rangeDb);
+    ok &= check_true("stronger compresses more", rangeDb < lastRangeDb, rangeDb);
+    lastRangeDb = rangeDb;
+  }
+
+  // the pivot level keeps (nearly) unchanged
+  for (const ENightModeStrength strength : { ENightModeStrength::Light, ENightModeStrength::Medium, ENightModeStrength::Strong })
+  {
+    ok &= check("pivot level", process_sine(-12.0, strength), -12.0f, 1.5f);
+  }
+
+  // expected levels of the medium preset (3:1 above -30 dBFS, 12 dB makeup gain)
+  ok &= check("medium loud", process_sine(-6.0, ENightModeStrength::Medium), -10.0f, 1.0f);
+  ok &= check("medium quiet", process_sine(-36.0, ENightModeStrength::Medium), -24.0f, 1.0f);
+
+  // the noise floor is not lifted
+  for (const ENightModeStrength strength : { ENightModeStrength::Light, ENightModeStrength::Medium, ENightModeStrength::Strong })
+  {
+    const f32 out = process_sine(-70.0, strength);
+    ok &= check_true("noise floor not lifted", out < -70.0f, out);
+  }
+
+  // bass and treble are lowered relative to 1 kHz
+  {
+    const f32 ref = process_sine(-40.0, ENightModeStrength::Medium); // below the threshold, constant gain
+    const f32 bass = process_sine(-40.0, ENightModeStrength::Medium, 60.0);
+    const f32 treble = process_sine(-40.0, ENightModeStrength::Medium, 10000.0);
+    ok &= check_true("bass lowered", ref - bass > 4.0f, ref - bass);
+    ok &= check_true("treble lowered", ref - treble > 3.0f, ref - treble);
+  }
+
+  // stereo narrowing: a side signal is lowered by the width factor (below the threshold, constant gain)
+  {
+    const f32 mid = process_sine(-40.0, ENightModeStrength::Medium);
+    const f32 side = process_sine(-40.0, ENightModeStrength::Medium, 1000.0, true);
+    const f32 expected = 20.0f * std::log10(NightMode::get_preset(ENightModeStrength::Medium).width);
+    ok &= check("stereo narrowing", side - mid, expected, 0.3f);
+  }
+
+  // a sudden full scale signal after a quiet passage does not clip
+  {
+    NightMode nightMode = make_night_mode(ENightModeStrength::Strong);
+    std::vector<i16> data = make_stereo_sine(-45.0, 2.0);
+    const std::vector<i16> loud = make_stereo_sine(0.0, 1.0, 200.0);
+    data.insert(data.end(), loud.begin(), loud.end());
+    run_night_mode(nightMode, data);
+    const i32 maxAbs = std::abs((i32)*std::max_element(data.begin(), data.end(), [](i16 a, i16 b) { return std::abs((i32)a) < std::abs((i32)b); }));
+    ok &= check_true("no clipping", maxAbs <= 29300, (f32)maxAbs);
+  }
+
+  // the chunk size must not matter
+  {
+    NightMode nm1 = make_night_mode(ENightModeStrength::Medium);
+    NightMode nm2 = make_night_mode(ENightModeStrength::Medium);
+    std::vector<i16> data1 = make_stereo_sine(-20.0, 2.0, 440.0);
+    std::vector<i16> data2 = data1;
+    run_night_mode(nm1, data1, 1000);
+    run_night_mode(nm2, data2, 32768);
+    if (data1 != data2)
+    {
+      std::fprintf(stderr, "chunk size changes the result\n");
+      ok = false;
+    }
+  }
+
+  // switching on and off is a smooth crossfade and returns to bypass afterwards
+  {
+    NightMode nightMode;
+    nightMode.set_sample_rate(cSampleRate);
+    const std::vector<i16> ref = make_stereo_sine(-3.0, 3.0);
+    std::vector<i16> data = ref;
+    const usize third = (data.size() / 3) & ~(usize)1;
+
+    nightMode.process(std::span<i16>(data.data(), third));
+    nightMode.set_params({ true, ENightModeStrength::Strong });
+    nightMode.process(std::span<i16>(data.data() + third, third));
+    nightMode.set_params({ false, ENightModeStrength::Strong });
+    nightMode.process(std::span<i16>(data.data() + 2 * third, third)); // the fade out takes only 100 ms
+    ok &= check_true("inactive after fade out", !nightMode.is_active(), 0.0f);
+    nightMode.process(std::span<i16>(data.data() + 3 * third, data.size() - 3 * third));
+
+    // a 1 kHz sine at 48 kHz changes at most by amp * 2 * pi / 48 per sample, a click would be much larger
+    const f32 amp = 32767.0f * std::pow(10.0f, -3.0f / 20.0f);
+    i32 maxStep = 0;
+    for (usize n = 2; n < data.size(); n += 2)
+    {
+      maxStep = std::max(maxStep, std::abs((i32)data[n] - (i32)data[n - 2]));
+    }
+    ok &= check_true("no clicks while switching", (f32)maxStep < 0.15f * amp, (f32)maxStep);
+
+    const bool tailUntouched = std::equal(data.begin() + 3 * third, data.end(), ref.begin() + 3 * third);
+    ok &= check_true("bypass after switching off", tailUntouched, 0.0f);
+  }
+
+  if (ok)
+  {
+    std::printf("night_mode_test passed\n");
+    return EXIT_SUCCESS;
+  }
+  return EXIT_FAILURE;
+}

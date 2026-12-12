@@ -1,0 +1,245 @@
+/*
+ * Copyright (c) 2026 by Thomas Neder (https://github.com/tomneda)
+ *
+ * DABstar is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2 of the License, or any later version.
+ *
+ * DABstar is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with DABstar. If not, write to the Free Software
+ * Foundation, Inc. 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+
+#include "night_mode.h"
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <numbers>
+
+namespace
+{
+constexpr f32 cPivotDb        = -12.0f; // envelope level (dBFS) which keeps its loudness, below it is lifted, above it is lowered
+constexpr f32 cKneeWidthDb    =   6.0f; // soft knee width of the compressor
+constexpr f32 cExpanderDb     = -55.0f; // below this envelope level the downward expander starts
+constexpr f32 cExpanderSlope  =   2.0f; // additional gain reduction in dB per dB below cExpanderDb
+constexpr f32 cMinGainDb      = -40.0f;
+constexpr f32 cFullScale      = 32768.0f;
+constexpr f32 cMinEnvelope    =   1.0f; // avoids log10(0)
+
+constexpr std::array<NightMode::SPreset, 3> cPresets
+{{
+  // threshold, ratio, low-shelf, high-shelf, width
+  { -24.0f, 2.0f,  -4.0f, -3.0f, 0.85f }, // Light
+  { -30.0f, 3.0f,  -7.0f, -5.0f, 0.70f }, // Medium
+  { -36.0f, 5.0f, -10.0f, -8.0f, 0.55f }, // Strong
+}};
+}
+
+NightMode::NightMode()
+{
+  set_sample_rate(48000);
+}
+
+const NightMode::SPreset& NightMode::get_preset(const ENightModeStrength iStrength)
+{
+  const usize idx = std::min((usize)iStrength, cPresets.size() - 1);
+  return cPresets[idx];
+}
+
+f32 NightMode::get_static_gain_db(const SPreset& iPreset, const f32 iLevelDb)
+{
+  const f32 slope = 1.0f / iPreset.ratio - 1.0f; // negative, gain reduction per dB above threshold
+  const f32 halfKnee = cKneeWidthDb / 2.0f;
+  f32 gainDb = 0.0f;
+
+  if (iLevelDb >= iPreset.thresholdDb + halfKnee)
+  {
+    gainDb = slope * (iLevelDb - iPreset.thresholdDb);
+  }
+  else if (iLevelDb > iPreset.thresholdDb - halfKnee)
+  {
+    const f32 d = iLevelDb - iPreset.thresholdDb + halfKnee;
+    gainDb = slope * d * d / (2.0f * cKneeWidthDb);
+  }
+
+  gainDb -= slope * (cPivotDb - iPreset.thresholdDb); // makeup gain, the pivot level keeps unchanged
+
+  if (iLevelDb < cExpanderDb)
+  {
+    gainDb -= cExpanderSlope * (cExpanderDb - iLevelDb);
+  }
+
+  return std::max(gainDb, cMinGainDb);
+}
+
+void NightMode::set_sample_rate(const i32 iSampleRate)
+{
+  mSampleRate = (f32)std::max(iSampleRate, 8000);
+  mAttackCoef = 1.0f - std::exp(-1.0f / (cAttackS * mSampleRate));
+  mReleaseCoef = 1.0f - std::exp(-1.0f / (cReleaseS * mSampleRate));
+  mLimiterReleaseCoef = std::exp(-1.0f / (cLimiterReleaseS * mSampleRate));
+  mCeiling = 32767.0f * std::pow(10.0f, cCeilingDbfs / 20.0f);
+  mMixStep = 1.0f / (cCrossfadeS * mSampleRate);
+  _update_coefficients();
+  reset();
+}
+
+void NightMode::set_params(const SNightModeParams& iParams)
+{
+  const bool strengthChanged = (iParams.strength != mParams.strength);
+  mParams = iParams;
+
+  if (strengthChanged)
+  {
+    _update_coefficients(); // the filter states are kept, the envelope smoothing avoids gain jumps
+  }
+}
+
+void NightMode::reset()
+{
+  mLowShelfState = {};
+  mHighShelfState = {};
+  mEnvelope = 0.0f;
+  mEnvelopeValid = false;
+  mLimiterGain = 1.0f;
+  mMix = (mParams.enabled ? 1.0f : 0.0f); // no crossfade after a reset (e.g. service change)
+}
+
+void NightMode::_update_coefficients()
+{
+  mpPreset = &get_preset(mParams.strength);
+  mLowShelf = _make_shelf(false, cLowShelfFreqHz, mpPreset->lowShelfDb, mSampleRate);
+  mHighShelf = _make_shelf(true, std::min(cHighShelfFreqHz, 0.4f * mSampleRate), mpPreset->highShelfDb, mSampleRate);
+  mWidth = mpPreset->width;
+}
+
+// shelving filter according to the "Audio EQ Cookbook" (R. Bristow-Johnson) with shelf slope S = 1
+NightMode::SBiquad NightMode::_make_shelf(const bool iIsHighShelf, const f32 iFreqHz, const f32 iGainDb, const f32 iSampleRate)
+{
+  const f64 A = std::pow(10.0, (f64)iGainDb / 40.0);
+  const f64 w0 = 2.0 * std::numbers::pi * (f64)iFreqHz / (f64)iSampleRate;
+  const f64 cosW = std::cos(w0);
+  const f64 alpha = std::sin(w0) / 2.0 * std::sqrt(2.0);
+  const f64 sqA2Alpha = 2.0 * std::sqrt(A) * alpha;
+  const f64 sign = (iIsHighShelf ? -1.0 : 1.0);
+
+  const f64 b0 =         A * ((A + 1) - sign * (A - 1) * cosW + sqA2Alpha);
+  const f64 b1 =  2 * sign * A * ((A - 1) - sign * (A + 1) * cosW);
+  const f64 b2 =         A * ((A + 1) - sign * (A - 1) * cosW - sqA2Alpha);
+  const f64 a0 =              (A + 1) + sign * (A - 1) * cosW + sqA2Alpha;
+  const f64 a1 = -2 * sign *  ((A - 1) + sign * (A + 1) * cosW);
+  const f64 a2 =              (A + 1) + sign * (A - 1) * cosW - sqA2Alpha;
+
+  SBiquad bq;
+  bq.b0 = (f32)(b0 / a0);
+  bq.b1 = (f32)(b1 / a0);
+  bq.b2 = (f32)(b2 / a0);
+  bq.a1 = (f32)(a1 / a0);
+  bq.a2 = (f32)(a2 / a0);
+  return bq;
+}
+
+f32 NightMode::_filter(const SBiquad& iCoef, SBiquadState& ioState, const f32 iIn)
+{
+  // transposed direct form II
+  const f32 out = iCoef.b0 * iIn + ioState.z1;
+  ioState.z1 = iCoef.b1 * iIn - iCoef.a1 * out + ioState.z2;
+  ioState.z2 = iCoef.b2 * iIn - iCoef.a2 * out;
+  return out;
+}
+
+void NightMode::process(const std::span<i16>& ioData)
+{
+  const usize numPairs = ioData.size() / 2;
+
+  if (numPairs == 0 || !is_active())
+  {
+    return; // bypass, samples are left untouched
+  }
+
+  constexpr f32 cMinVal = (f32)std::numeric_limits<i16>::min();
+  constexpr f32 cMaxVal = (f32)std::numeric_limits<i16>::max();
+  const f32 targetMix = (mParams.enabled ? 1.0f : 0.0f);
+  i16* const pData = ioData.data();
+
+  for (usize n = 0; n < numPairs; ++n)
+  {
+    const f32 dryLeft  = (f32)pData[2 * n + 0];
+    const f32 dryRight = (f32)pData[2 * n + 1];
+
+    // tone shaping
+    f32 left  = _filter(mHighShelf, mHighShelfState[0], _filter(mLowShelf, mLowShelfState[0], dryLeft));
+    f32 right = _filter(mHighShelf, mHighShelfState[1], _filter(mLowShelf, mLowShelfState[1], dryRight));
+
+    // stereo narrowing
+    const f32 mid  = 0.5f * (left + right);
+    const f32 side = 0.5f * (left - right) * mWidth;
+    left  = mid + side;
+    right = mid - side;
+
+    // stereo linked envelope
+    const f32 peak = std::max(std::abs(left), std::abs(right));
+
+    if (!mEnvelopeValid)
+    {
+      mEnvelope = peak; // avoids a gain burst after a reset
+      mEnvelopeValid = true;
+    }
+
+    mEnvelope += (peak > mEnvelope ? mAttackCoef : mReleaseCoef) * (peak - mEnvelope);
+
+    const f32 levelDb = 20.0f * std::log10(std::max(mEnvelope, cMinEnvelope) / cFullScale);
+    const f32 gain = std::pow(10.0f, get_static_gain_db(*mpPreset, levelDb) / 20.0f);
+    left  *= gain;
+    right *= gain;
+
+    // peak limiter for transients the envelope attack cannot follow
+    const f32 outPeak = std::max(std::abs(left), std::abs(right));
+    mLimiterGain = 1.0f - (1.0f - mLimiterGain) * mLimiterReleaseCoef;
+
+    if (outPeak * mLimiterGain > mCeiling)
+    {
+      mLimiterGain = mCeiling / outPeak; // instant attack
+    }
+
+    left  *= mLimiterGain;
+    right *= mLimiterGain;
+
+    // crossfade between dry and processed signal
+    if (mMix < targetMix)
+    {
+      mMix = std::min(mMix + mMixStep, targetMix);
+    }
+    else if (mMix > targetMix)
+    {
+      mMix = std::max(mMix - mMixStep, targetMix);
+    }
+
+    pData[2 * n + 0] = (i16)std::lround(std::clamp(dryLeft  + mMix * (left  - dryLeft),  cMinVal, cMaxVal));
+    pData[2 * n + 1] = (i16)std::lround(std::clamp(dryRight + mMix * (right - dryRight), cMinVal, cMaxVal));
+  }
+
+  if (mMix == 0.0f && !mParams.enabled)
+  {
+    reset(); // fully faded out, start clean on the next switch on
+  }
+  else
+  {
+    // flush tiny filter states to zero to avoid slow denormal numbers on silence
+    for (std::array<SBiquadState, 2>* const pStates : { &mLowShelfState, &mHighShelfState })
+    {
+      for (SBiquadState& state : *pStates)
+      {
+        if (std::abs(state.z1) < 1e-20f)
+        {
+          state.z1 = 0.0f;
+        }
+        if (std::abs(state.z2) < 1e-20f)
+        {
+          state.z2 = 0.0f;
+        }
+      }
+    }
+  }
+}

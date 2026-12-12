@@ -406,3 +406,9 @@ void AudioPipeline::slot_set_audio_leveler_params(const SAudioLevelerParams& iPa
   assert(mpAudioOutput != nullptr);
   mpAudioOutput->slot_set_audio_leveler_params(iParams);
 }
+
+void AudioPipeline::slot_set_night_mode_params(const SNightModeParams& iParams)
+{
+  assert(mpAudioOutput != nullptr);
+  mpAudioOutput->slot_set_night_mode_params(iParams);
+}

@@ -95,6 +95,8 @@ CATEGORY_BEGIN_NEW_NAME(Config, "Configuration")  // provide the name "Configura
   DEFINE_WIDGET(Config, sbLevelingMaxBoost)
   DEFINE_WIDGET(Config, sbLevelingMaxCut)
   DEFINE_WIDGET(Config, sbLevelingAdaptTime)
+  DEFINE_WIDGET(Config, cbNightMode)
+  DEFINE_WIDGET(Config, cmbNightModeStrength)
 CATEGORY_END(Config)
 
 CATEGORY_BEGIN(SpectrumViewer)

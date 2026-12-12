@@ -199,6 +199,7 @@ HEADERS += \
     src/base/audio/audioiodevice.h \
     src/base/audio/loudness_analyzer.h \
     src/base/audio/audio_leveler.h \
+    src/base/audio/night_mode.h \
     src/base/audio/audiooutput_if.h \
     src/base/audio/audiooutputqt.h \
     src/base/audio/delay_line.h \
@@ -361,6 +362,7 @@ SOURCES += \
     src/base/audio/audioiodevice.cpp \
     src/base/audio/loudness_analyzer.cpp \
     src/base/audio/audio_leveler.cpp \
+    src/base/audio/night_mode.cpp \
     src/base/audio/audiooutputqt.cpp \
     src/base/audio/test_tone.cpp \
     src/base/backend/backend.cpp \

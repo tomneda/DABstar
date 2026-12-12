@@ -78,6 +78,7 @@ public slots:
   void slot_set_mute(bool iMuteActive) override;
   void slot_set_peak_level_delay(i32 iDelaySteps) override;
   void slot_set_audio_leveler_params(const SAudioLevelerParams& iParams) override;
+  void slot_set_night_mode_params(const SNightModeParams& iParams) override;
   void slot_set_test_tone(bool iActive) override;
   void slot_set_volume(i32 iLogVolVal) override;
   void slot_set_audio_device(const QByteArray& iDeviceId) override;

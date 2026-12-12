@@ -574,6 +574,8 @@ private slots:
   void _slot_toggle_level_meter_mode();
   void _slot_handle_audio_leveling_button();
   void _slot_update_audio_leveling_button(bool iEnabled);
+  void _slot_handle_night_mode_button();
+  void _slot_update_night_mode_button(bool iEnabled);
   void _slot_handle_coherent_button();
   void _slot_update_coherent_ui() const;
 

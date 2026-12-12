@@ -217,6 +217,51 @@
             </property>
            </widget>
           </item>
+          <item row="9" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbNightMode">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Modeled on the night mode of older surround amplifiers. When &lt;b&gt;enabled&lt;/b&gt;, the dynamic range is compressed: loud passages are lowered and quiet passages are lifted, so the volume does not need to be adjusted at low listening levels. Silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;In addition, bass and treble are lowered and the stereo image is narrowed. This gives the typical &amp;quot;distant&amp;quot; sound and avoids booming bass at night.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The night mode works after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Night mode</string>
+            </property>
+           </widget>
+          </item>
+          <item row="10" column="0">
+           <widget class="QLabel" name="lblNightModeStrength">
+            <property name="text">
+             <string>Strength:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="10" column="1">
+           <widget class="QComboBox" name="cmbNightModeStrength">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Strength of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;- Light: gentle compression (2:1), slightly lowered bass and treble&lt;br/&gt;- Medium: noticeable compression (3:1), clearly lowered bass and treble, narrower stereo image&lt;br/&gt;- Strong: heavy compression (5:1), strongly lowered bass and treble, narrow stereo image&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Medium&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="currentIndex">
+             <number>1</number>
+            </property>
+            <item>
+             <property name="text">
+              <string>Light</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Medium</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Strong</string>
+             </property>
+            </item>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>

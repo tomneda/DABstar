@@ -95,6 +95,10 @@ add_executable(audio_leveler_test audio_leveler_test.cpp ${PROJECT_SOURCE_DIR}/s
 target_include_directories(audio_leveler_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME audio_leveler_test COMMAND audio_leveler_test)
 
+add_executable(night_mode_test night_mode_test.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/night_mode.cpp)
+target_include_directories(night_mode_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
+add_test(NAME night_mode_test COMMAND night_mode_test)
+
 add_executable(epg_manager_test epg_manager_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_manager.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp)
 target_include_directories(epg_manager_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common ${PROJECT_SOURCE_DIR}/src/base)
 find_package(ZLIB REQUIRED)

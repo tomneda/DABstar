@@ -261,6 +261,7 @@ void DabRadio::_initialize_ui_elements()
   const auto levelMeterMode = static_cast<ELevelMeterMode>(Settings::Main::varLevelMeterMode.read().toUInt());
   _set_level_meter_mode(levelMeterMode);
   _slot_update_audio_leveling_button(mpConfig->cbAudioLeveling->isChecked());
+  _slot_update_night_mode_button(mpConfig->cbNightMode->isChecked());
 
   _initialize_clock_label();
   _initialize_ensemble_labels();
@@ -866,7 +867,8 @@ void DabRadio::_slot_set_static_button_style()
   ui->btnFilePlayPause->setIconSize(QSize(24, 24));
   ui->btnFilePlayPause->setFixedSize(QSize(32, 32));
   ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));
-  ui->btnAudioLeveling->setFixedSize(QSize(14, 32));
+  ui->btnAudioLeveling->setFixedSize(QSize(14, 16));
+  ui->btnNightMode->setFixedSize(QSize(14, 16));
   ui->btnCoherent->setFixedSize(QSize(14, 32));
   ui->btnDumpRaw->setFixedSize(QSize(32, 32));
   ui->btnDumpEti->setFixedSize(QSize(32, 32));
@@ -894,7 +896,20 @@ void DabRadio::_slot_update_audio_leveling_button(const bool iEnabled)
 {
   static const QString sCompactBtnStyle = QSL("QPushButton { padding: 0px; margin: 0px; }"); // needed to show the letter in the button
   ui->btnAudioLeveling->setStyleSheet(get_bg_style_sheet(iEnabled ? 0x30A0C0 : 0x606060) + sCompactBtnStyle); // cyan (like the leveling gain display) or gray
-  ui->btnAudioLeveling->setFixedSize(QSize(14, 32));
+  ui->btnAudioLeveling->setFixedSize(QSize(14, 16));
+}
+
+void DabRadio::_slot_handle_night_mode_button()
+{
+  // the configuration checkbox is the master (stores the setting and updates the night mode and this button)
+  mpConfig->cbNightMode->setChecked(!mpConfig->cbNightMode->isChecked());
+}
+
+void DabRadio::_slot_update_night_mode_button(const bool iEnabled)
+{
+  static const QString sCompactBtnStyle = QSL("QPushButton { padding: 0px; margin: 0px; }"); // needed to show the letter in the button
+  ui->btnNightMode->setStyleSheet(get_bg_style_sheet(iEnabled ? 0x8060C0 : 0x606060) + sCompactBtnStyle); // violet or gray
+  ui->btnNightMode->setFixedSize(QSize(14, 16));
 }
 
 void DabRadio::_set_level_meter_mode(const ELevelMeterMode iMode, const bool iStoreSetting /*= true*/)
