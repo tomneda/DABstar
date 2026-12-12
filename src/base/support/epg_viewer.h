@@ -64,6 +64,7 @@ public:
   [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
   void set_current_service(u32 iSId); // the currently played audio service of the current ensemble, it is preselected
   void show_and_raise();
+  void set_frozen(bool iFrozen); // a frozen viewer is shown disabled and not updated (e.g. while the new ensemble is loaded)
 
 public slots:
   void slot_update();
@@ -113,6 +114,7 @@ private:
   std::vector<Spi::SProgramme> mShownProgrammes;
   bool mScrollToCurrent = true;
   bool mIsUpdating = false;
+  bool mIsFrozen = false;
   EpgManager::EData mShownData = EpgManager::EData::Current; // of the selected ensemble, the outdated programmes are shown if no current ones are available
 
   void _update_ensembles();

@@ -268,10 +268,7 @@ void DabRadio::_stop_channel()
   mpEpgManager->clear(); // the EPG data belong to the ensemble
   mpEpgCache->close_ensemble();
   _update_other_ensembles_epg_state();
-  if (mpEpgViewer != nullptr && mpEpgViewer->isVisible())
-  {
-    _update_epg_viewer_ensembles(); // the left ensemble is shown as other ensemble now
-  }
+  _freeze_epg_viewer(); // until the new ensemble is loaded, then the left ensemble is shown as other ensemble
   mpInputDevice->stopReader();
   mpDabProcessor->stop();
   usleep(1000); // minimum task-switch time on Windows; lets the processor threads wind down

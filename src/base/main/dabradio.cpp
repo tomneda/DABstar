@@ -1118,6 +1118,7 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
     {
       _load_epg_cache(); // before the EPG services start, so the received objects replace the cached ones
       _start_epg_services();
+      _unfreeze_epg_viewer(); // all services of the new ensemble are known now
 
       // u32 sId = mChannelDesc.get_sId_next();
       //
@@ -1274,10 +1275,33 @@ void DabRadio::_load_epg_cache()
   qCInfo(sLogDabRadio).nospace() << "Loaded " << objects.size() << " cached EPG objects (" << key << ")";
 
   _update_other_ensembles_epg_state();
-  if (mpEpgViewer != nullptr && mpEpgViewer->isVisible())
+}
+
+// While the new ensemble is loaded after a channel change (its services come in one after another), the EPG viewer is
+// frozen (shown disabled and not updated), so its list does not change several times.
+void DabRadio::_freeze_epg_viewer()
+{
+  mEpgViewerFreezeTimer.start();
+  if (mpEpgViewer != nullptr)
+  {
+    mpEpgViewer->set_frozen(true);
+  }
+}
+
+// Called when the FIB of the new ensemble is loaded or with the timeout (e.g. no signal)
+void DabRadio::_unfreeze_epg_viewer()
+{
+  mEpgViewerFreezeTimer.stop();
+  if (mpEpgViewer == nullptr)
+  {
+    return;
+  }
+
+  if (mpEpgViewer->isVisible())
   {
     _update_epg_viewer_ensembles();
   }
+  mpEpgViewer->set_frozen(false);
 }
 
 // The EPG of the other ensembles is only offered while receiving live, as only their services can be selected.
@@ -1453,6 +1477,7 @@ void DabRadio::_slot_handle_epg_button()
       _slot_service_changed(iChannel, QString(), iSId); // like a selection in the service list
     });
     WindowVisibilityWatcher::bind(mpEpgViewer.get(), ui->btnEpg); // the viewer is created on demand, so bind it here
+    mpEpgViewer->set_frozen(mEpgViewerFreezeTimer.isActive());
   }
   else if (mpEpgViewer->isVisible()) // the button toggles the window like the other window buttons
   {
@@ -1819,6 +1844,11 @@ void DabRadio::_initialize_and_start_timers()
   mDisplayTimer.setInterval(cDisplayTimeoutMs);
   connect(&mDisplayTimer, &QTimer::timeout, this, &DabRadio::_slot_update_time_display);
   mDisplayTimer.start(cDisplayTimeoutMs);
+
+  // the EPG viewer is frozen after a channel change until the FIB is loaded, at the latest until this timeout
+  mEpgViewerFreezeTimer.setSingleShot(true);
+  mEpgViewerFreezeTimer.setInterval(cEpgViewerFreezeTimeoutMs);
+  connect(&mEpgViewerFreezeTimer, &QTimer::timeout, this, &DabRadio::_unfreeze_epg_viewer);
 
   // timer for scanning
   mScanSecurityTimer.setSingleShot(true);

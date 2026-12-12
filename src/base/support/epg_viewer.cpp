@@ -226,6 +226,22 @@ void EpgViewer::show_and_raise()
   mHighlightTimer.start(cHighlightUpdateIntervalMs);
 }
 
+void EpgViewer::set_frozen(const bool iFrozen)
+{
+  if (iFrozen == mIsFrozen)
+  {
+    return;
+  }
+
+  mIsFrozen = iFrozen;
+  mpSplitterH->setEnabled(!iFrozen); // the window itself can still be moved and closed
+
+  if (!iFrozen)
+  {
+    slot_update();
+  }
+}
+
 void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel, const EEpgService iEpgService)
 {
   mEnsembles.front().channel = iChannel;
@@ -345,7 +361,7 @@ void EpgViewer::set_current_service(const u32 iSId)
 
 void EpgViewer::slot_update()
 {
-  if (mIsUpdating)
+  if (mIsUpdating || mIsFrozen) // a frozen viewer is updated when it is unfrozen
   {
     return;
   }

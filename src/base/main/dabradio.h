@@ -147,6 +147,7 @@ private:
   static constexpr i32 cDisplayTimeoutMs     = 1000;
   static constexpr i32 cScanningTimeoutMs    = 6000; // max. waiting time for signal and FIB audio data while scanning
   static constexpr i32 cClockResetTimeoutMs  = 5000;
+  static constexpr i32 cEpgViewerFreezeTimeoutMs = 10000; // max. time the EPG viewer is frozen after a channel change (if the FIB is not loaded)
   static constexpr i32 cJournalineActivityMs = 300;  // shown time of the data receiving indicator on the JRN button
   static constexpr i32 cSpiActivityMs        = 100;  // shown time of the SPI data receiving indicators in the status bar (like SLS)
 
@@ -258,6 +259,7 @@ private:
   QTimer mScanSecurityTimer;
   QTimer mClockResetTimer;
   QTimer mEnsListRetriggerTimer; // if some data still missing (e.g., DateTime and EnsembleName to give more time)
+  QTimer mEpgViewerFreezeTimer;  // the EPG viewer is frozen while it is active, see _freeze_epg_viewer()
   std::array<QTimer, Spi::cNumContentKinds> mSpiActivityTimers; // index Spi::EContentKind, switch off the SPI receiving indicators
 
   // Booleans
@@ -440,6 +442,8 @@ private:
   void _load_epg_cache();
   void _update_other_ensembles_epg_state();
   void _update_epg_viewer_ensembles(); // loads the cached EPG of the other ensembles into the viewer
+  void _freeze_epg_viewer();
+  void _unfreeze_epg_viewer();
   void _initialize_version_and_copyright_info();
   void _show_copyright_window();
   void _initialize_and_start_timers();
