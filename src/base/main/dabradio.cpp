@@ -1491,7 +1491,22 @@ void DabRadio::_update_epg_viewer_ensembles()
   // the label of the ensemble list until the ensemble name is received, so the ensemble keeps its position in the viewer
   const QString curLabel = (mChannelDesc.ensembleName.trimmed().isEmpty() ? mpEnsembleList->get_ensemble_name(mChannelDesc.get_fId_or_ch())
                                                                           : mChannelDesc.ensembleName);
-  const QString curLocation = (mIsFileMode ? QFileInfo(mChannelDesc.get_device_or_file_name()).fileName() : mChannelDesc.get_fId_or_ch());
+  QString curLocation = mChannelDesc.get_fId_or_ch(); // the channel, or for played files the file name (like for the other files)
+
+  if (mIsFileMode)
+  {
+    if (const QString fileName = QFileInfo(mChannelDesc.get_ident_info().absPath).fileName();
+        !fileName.isEmpty())
+    {
+      curLocation = fileName;
+    }
+    else if (const QString dbFileName = mpEnsembleList->get_file_name(curLocation);
+             !dbFileName.isEmpty())
+    {
+      curLocation = dbFileName;
+    }
+  }
+
   mpEpgViewer->set_show_all_services(!mIsFileMode); // the played files show only the services with programmes
   mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), curLocation, curLabel, getCurrentEpgService());
   mpEpgViewer->set_other_ensembles(std::move(others));
