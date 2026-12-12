@@ -17,6 +17,7 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <cstdio>
+#include <zlib.h>
 
 namespace
 {
@@ -27,6 +28,21 @@ bool check(const char* const iName, const bool iCondition)
     std::fprintf(stderr, "failed: %s\n", iName);
   }
   return iCondition;
+}
+
+QByteArray compress_gzip(const QByteArray& iData)
+{
+  z_stream stream{};
+  deflateInit2(&stream, Z_DEFAULT_COMPRESSION, Z_DEFLATED, 15 + 16, 8, Z_DEFAULT_STRATEGY); // +16: GZIP header
+  QByteArray output(compressBound((uLong)iData.size()) + 32, '\0');
+  stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(iData.constData()));
+  stream.avail_in = (uInt)iData.size();
+  stream.next_out = reinterpret_cast<Bytef*>(output.data());
+  stream.avail_out = (uInt)output.size();
+  deflate(&stream, Z_FINISH);
+  output.resize((qsizetype)stream.total_out);
+  deflateEnd(&stream);
+  return output;
 }
 
 bool check_name(const char* const iName, const QString& iContentName, const u32 iSId, const u16 iWidth, const u16 iHeight)
@@ -75,6 +91,21 @@ int main(int argc, char** argv)
   ok &= check("logo by name", manager.get_logo(0xD210, 100).width() == 128);
   ok &= check("small logo by name", manager.get_logo(0xD210, 32).width() == 32);
   ok &= check("other SId", manager.get_logo(0xD230, 64).isNull());
+
+  // GZIP compressed SPI objects (ETSI TS 102 371, 6.4.4)
+  {
+    QByteArray data;
+    for (i32 i = 0; i < 5000; ++i)
+    {
+      data.append(QByteArray::number(i)); // larger than the internal buffer of the decompression
+    }
+    const QByteArray compressed = compress_gzip(data);
+    const std::optional<QByteArray> decompressed = EpgManager::decompress_gzip(compressed);
+    ok &= check("gzip round trip", decompressed.has_value() && *decompressed == data && compressed.size() < data.size());
+    ok &= check("gzip truncated", !EpgManager::decompress_gzip(compressed.left(compressed.size() / 2)).has_value());
+    ok &= check("gzip garbage", !EpgManager::decompress_gzip(QByteArray("no gzip data")).has_value());
+    ok &= check("gzip empty", !EpgManager::decompress_gzip(QByteArray()).has_value());
+  }
 
   // the audio services of the service list are selectable also without programmes, the data services not
   {

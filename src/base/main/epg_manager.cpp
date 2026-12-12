@@ -17,7 +17,9 @@
 #include <QRegularExpression>
 #include <QTimeZone>
 #include <algorithm>
+#include <array>
 #include <limits>
+#include <zlib.h>
 
 Q_LOGGING_CATEGORY(sLogEpgManager, "EpgManager", QtInfoMsg)
 
@@ -125,20 +127,29 @@ void EpgManager::handle_spi_object(const SMotSpiObject& iObject)
     return;
   }
 
+  // the objects can be GZIP compressed (MOT parameter CompressionType, ETSI TS 102 371, 6.4.4)
+  QByteArray body = iObject.body;
+
   if (iObject.isCompressed)
   {
-    // only "Advanced" profile objects can be compressed (ETSI TS 102 371, 6.4.4), the "Basic" ones contain the main data
-    qCWarning(sLogEpgManager) << "Compressed SPI object" << iObject.contentName << "is not supported and ignored";
-    return;
+    std::optional<QByteArray> decompressed = decompress_gzip(iObject.body);
+
+    if (!decompressed.has_value())
+    {
+      qCWarning(sLogEpgManager) << "Could not decompress SPI object" << iObject.contentName << "with" << iObject.body.size() << "bytes";
+      return;
+    }
+
+    body = std::move(*decompressed);
   }
 
   const bool isAdvanced = !iObject.profileSubset.isEmpty() && !iObject.profileSubset.contains((char)cProfileIdBasic);
-  const std::span<const u8> data(reinterpret_cast<const u8*>(iObject.body.constData()), (usize)iObject.body.size());
+  const std::span<const u8> data(reinterpret_cast<const u8*>(body.constData()), (usize)body.size());
   Spi::SResult result;
 
   if (!mDecoder.decode(data, result))
   {
-    qCWarning(sLogEpgManager) << "Could not decode SPI object" << iObject.contentName << "with" << iObject.body.size() << "bytes";
+    qCWarning(sLogEpgManager) << "Could not decode SPI object" << iObject.contentName << "with" << body.size() << "bytes";
     return;
   }
 
@@ -459,6 +470,41 @@ void EpgManager::_sort_by_label(std::vector<u32>& ioSIds) const
   {
     return get_service_label(iA).compare(get_service_label(iB), Qt::CaseInsensitive) < 0;
   });
+}
+
+std::optional<QByteArray> EpgManager::decompress_gzip(const QByteArray& iData)
+{
+  z_stream stream{};
+
+  if (inflateInit2(&stream, 15 + 32) != Z_OK) // 15: max. window size, +32: detect the GZIP (or zlib) header automatically
+  {
+    return std::nullopt;
+  }
+
+  stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(iData.constData()));
+  stream.avail_in = (uInt)iData.size();
+
+  QByteArray output;
+  std::array<char, 16 * 1024> buffer{};
+  i32 ret = Z_OK;
+
+  while (ret != Z_STREAM_END)
+  {
+    stream.next_out = reinterpret_cast<Bytef*>(buffer.data());
+    stream.avail_out = (uInt)buffer.size();
+    ret = inflate(&stream, Z_NO_FLUSH);
+
+    if ((ret != Z_OK && ret != Z_STREAM_END) || output.size() + (i64)(buffer.size() - stream.avail_out) > cMaxDecompressedSize)
+    {
+      inflateEnd(&stream);
+      return std::nullopt; // e.g. invalid or truncated data (Z_BUF_ERROR if no input is left)
+    }
+
+    output.append(buffer.data(), (qsizetype)(buffer.size() - stream.avail_out));
+  }
+
+  inflateEnd(&stream);
+  return output;
 }
 
 QString EpgManager::get_service_label(const u32 iSId) const

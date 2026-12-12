@@ -73,6 +73,7 @@ public:
   [[nodiscard]] std::optional<Spi::SProgramme> get_current_programme(u32 iSId) const; // the programme running at the current time
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
   [[nodiscard]] static SLogoName parse_logo_name(const QString& iContentName);
+  [[nodiscard]] static std::optional<QByteArray> decompress_gzip(const QByteArray& iData); // empty if the data are invalid or too large
   [[nodiscard]] QDateTime get_current_time() const; // UTC, of the ensemble if known, else of the system
   [[nodiscard]] i32 get_lto_minutes() const; // local time offset of the ensemble if known, else of the system
 
@@ -84,6 +85,7 @@ private:
   static constexpr i32 cChangeNotifyDelayMs = 500;
   static constexpr i32 cKeepPastProgrammesSec = 6 * 3600; // keep programmes this long after their end
   static constexpr usize cMaxLogos = 256;
+  static constexpr i64 cMaxDecompressedSize = 16 * 1024 * 1024; // limit of a decompressed SPI object
 
   SpiDecoder mDecoder;
   std::map<u32, SService> mServices;                              // SId -> service information

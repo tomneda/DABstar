@@ -97,7 +97,8 @@ add_test(NAME audio_leveler_test COMMAND audio_leveler_test)
 
 add_executable(epg_manager_test epg_manager_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_manager.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp)
 target_include_directories(epg_manager_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common ${PROJECT_SOURCE_DIR}/src/base)
-target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets)
+find_package(ZLIB REQUIRED)
+target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets ZLIB::ZLIB)
 add_test(NAME epg_manager_test COMMAND epg_manager_test)
 set_tests_properties(epg_manager_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
