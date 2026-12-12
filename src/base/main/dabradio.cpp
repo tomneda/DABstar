@@ -1427,7 +1427,10 @@ void DabRadio::_update_epg_viewer_ensembles()
     return EpgViewer::EEpgService::None;
   };
 
-  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName, getCurrentEpgService());
+  // the label of the ensemble list until the ensemble name is received, so the ensemble keeps its position in the viewer
+  const QString curLabel = (mChannelDesc.ensembleName.trimmed().isEmpty() && !mIsFileMode ? mpEnsembleList->get_ensemble_name(mChannelDesc.get_fId_or_ch())
+                                                                                          : mChannelDesc.ensembleName);
+  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), curLabel, getCurrentEpgService());
   mpEpgViewer->set_other_ensembles(std::move(others));
 }
 

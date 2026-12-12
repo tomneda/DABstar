@@ -75,6 +75,7 @@ private:
   static constexpr i32 cHighlightUpdateIntervalMs = 20'000;
   static constexpr i32 cLogoSize = 32;
   static constexpr u32 cHeaderBgColor = 0x3A4250;         // ensemble header in the service list
+  static constexpr u32 cCurHeaderBgColor = 0x3D5F8A;      // header of the current ensemble (like a checked filter chip)
   static constexpr u32 cHeaderTextColor = 0xFFFFFF;
   static constexpr u32 cNoProgrammesTextColor = 0x808690; // services without programme information
   static constexpr u32 cNoEpgServiceTextColor = 0x5C616B; // services of ensembles without EPG service (in italic)
@@ -92,7 +93,7 @@ private:
 
   const EpgManager* const mpEpgManager; // of the current ensemble
   std::vector<SOtherEnsemble> mOtherEnsembles;
-  std::vector<SEnsemble> mEnsembles; // the current ensemble first, then the other ensembles with programmes
+  std::vector<SEnsemble> mEnsembles; // the current ensemble first, then the other ensembles (see _get_display_order() for the shown order)
   QLabel* mpOutdatedHint = nullptr;
   QPushButton* mpBtnEpgOnly = nullptr; // filter chip: only services with programmes
   QPushButton* mpBtnTarget = nullptr;  // chip: selects the played service and scrolls the service list to it
@@ -118,6 +119,7 @@ private:
   [[nodiscard]] const EpgManager& _selected_epg_manager() const { return *mEnsembles[mSelectedEnsembleIdx].pEpgManager; }
   [[nodiscard]] EpgManager::EData _get_shown_data(usize iEnsembleIdx) const;
   [[nodiscard]] static QString _get_ensemble_title(const SEnsemble& iEnsemble);
+  [[nodiscard]] std::vector<usize> _get_display_order() const;
   [[nodiscard]] QDateTime _to_display_time(const QDateTime& iUtc) const;
   void _update_outdated_hint();
   void _update_service_list();

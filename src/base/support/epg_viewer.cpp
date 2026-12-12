@@ -279,18 +279,14 @@ void EpgViewer::_update_ensembles()
 
   for (const SOtherEnsemble& other : mOtherEnsembles)
   {
-    if (other.pEpgManager == nullptr || other.pEpgManager->get_selectable_service_ids().empty() || other.channel == mEnsembles.front().channel)
+    // an ensemble on the channel of the current ensemble is kept, it is shown until the current ensemble has services (see _update_service_list())
+    if (other.pEpgManager == nullptr || other.pEpgManager->get_selectable_service_ids().empty())
     {
       continue;
     }
 
     mEnsembles.push_back({ .channel = other.channel, .ensembleLabel = other.ensembleLabel, .epgService = other.epgService, .pEpgManager = other.pEpgManager.get() });
   }
-
-  std::sort(mEnsembles.begin() + 1, mEnsembles.end(), [](const SEnsemble& iA, const SEnsemble& iB)
-  {
-    return _get_ensemble_title(iA).compare(_get_ensemble_title(iB), Qt::CaseInsensitive) < 0;
-  });
 
   mSelectedEnsembleIdx = std::min(mSelectedEnsembleIdx, mEnsembles.size() - 1);
 }
@@ -299,6 +295,24 @@ void EpgViewer::_update_ensembles()
 EpgManager::EData EpgViewer::_get_shown_data(const usize iEnsembleIdx) const
 {
   return (iEnsembleIdx == 0 && mpEpgManager->has_outdated_data_only() ? EpgManager::EData::Outdated : EpgManager::EData::Current);
+}
+
+// The ensembles are shown sorted by their titles, the current ensemble is not moved to the top, so the ensemble blocks
+// keep their positions in the list when another ensemble is selected.
+std::vector<usize> EpgViewer::_get_display_order() const
+{
+  std::vector<usize> order(mEnsembles.size());
+  for (usize idx = 0; idx < order.size(); ++idx)
+  {
+    order[idx] = idx;
+  }
+
+  std::ranges::stable_sort(order, [this](const usize iA, const usize iB)
+  {
+    const i32 cmp = _get_ensemble_title(mEnsembles[iA]).compare(_get_ensemble_title(mEnsembles[iB]), Qt::CaseInsensitive);
+    return cmp != 0 ? cmp < 0 : mEnsembles[iA].channel < mEnsembles[iB].channel;
+  });
+  return order;
 }
 
 QString EpgViewer::_get_ensemble_title(const SEnsemble& iEnsemble)
@@ -385,10 +399,23 @@ void EpgViewer::_update_service_list()
     const EpgManager& epgManager = *mEnsembles[idx].pEpgManager;
     const EpgManager::EData shownData = _get_shown_data(idx);
     SIdsOfEnsembles[idx] = (mpBtnEpgOnly->isChecked() ? epgManager.get_service_ids(shownData) : epgManager.get_selectable_service_ids(shownData));
+
+    // the (cached) other ensemble on the channel of the current ensemble is only shown until the current ensemble has services
+    if (idx > 0 && !mEnsembles[idx].channel.isEmpty() && mEnsembles[idx].channel == mEnsembles.front().channel
+        && !mEnsembles.front().pEpgManager->get_selectable_service_ids(_get_shown_data(0)).empty())
+    {
+      SIdsOfEnsembles[idx].clear();
+    }
     if (!SIdsOfEnsembles[idx].empty())
     {
       ++numEnsemblesWithServices;
     }
+  }
+
+  // the selected cached ensemble on the channel of the current ensemble is replaced by the current one
+  if (mSelectedEnsembleIdx > 0 && SIdsOfEnsembles[mSelectedEnsembleIdx].empty() && mEnsembles[mSelectedEnsembleIdx].channel == mEnsembles.front().channel)
+  {
+    mSelectedEnsembleIdx = 0;
   }
 
   // keep the current selection if possible, else take the first service with programmes (or the first service at all)
@@ -431,7 +458,7 @@ void EpgViewer::_update_service_list()
   mpServiceList->setAutoScroll(false);
   mpServiceList->clear();
 
-  for (usize idx = 0; idx < mEnsembles.size(); ++idx)
+  for (const usize idx : _get_display_order())
   {
     const EpgManager& epgManager = *mEnsembles[idx].pEpgManager;
 
@@ -448,7 +475,7 @@ void EpgViewer::_update_service_list()
       QFont font = pHeader->font();
       font.setBold(true);
       pHeader->setFont(font);
-      pHeader->setBackground(QColor(cHeaderBgColor));
+      pHeader->setBackground(QColor(idx == 0 ? cCurHeaderBgColor : cHeaderBgColor)); // the current ensemble is highlighted
       pHeader->setForeground(QColor(cHeaderTextColor));
     }
 
@@ -811,9 +838,9 @@ void EpgViewer::_slot_service_double_clicked(const QListWidgetItem* const ipItem
   const u32 SId = ipItem->data(cRoleSId).toUInt();
   const usize ensembleIdx = ipItem->data(cRoleEnsembleIdx).toULongLong();
 
-  if (ensembleIdx == 0)
+  if (ensembleIdx == 0 || (ensembleIdx < mEnsembles.size() && mEnsembles[ensembleIdx].channel == mEnsembles.front().channel))
   {
-    emit signal_service_selected(SId);
+    emit signal_service_selected(SId); // the current ensemble (or its cached data shown while the current one has no services yet)
   }
   else if (ensembleIdx < mEnsembles.size() && !mEnsembles[ensembleIdx].channel.isEmpty())
   {
