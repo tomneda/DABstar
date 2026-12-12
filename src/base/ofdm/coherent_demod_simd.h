@@ -28,7 +28,7 @@
  *
  * All carrier vectors are in the nominal (frequency de-interleaved) carrier order of the SIMD OfdmDecoder, so the
  * carriers already collected by it are used directly and the soft bits are delivered in its order. The few steps that
- * need the frequency order (timing from carriers in a fixed distance, noise averaged over neighbouring carriers) use
+ * need the frequency order (timing from carriers in a fixed distance, noise averaged over neighboring carriers) use
  * index maps.
  */
 class CoherentDemod

@@ -198,7 +198,7 @@ void CoherentDemod::process_prs(const SimdVec<cf32>& iV)
 
 void CoherentDemod::_update_weights()
 {
-  // Noise power, averaged over neighbouring carriers (in frequency order). The soft bits of a carrier are weighted with 2 / noise power.
+  // Noise power, averaged over neighboring carriers (in frequency order). The soft bits of a carrier are weighted with 2 / noise power.
   mNoisePrefixSum[0] = 0.0;
   for (i32 c = 0; c < cK; ++c)
   {
@@ -412,7 +412,7 @@ void CoherentDemod::_smooth_channel()
     mHSmooth[i] = mFftOutBuffer[mFftBin[i]];
   }
 
-  // Divide by the response of a single path at the strongest tap to the same window (band edges and the centre
+  // Divide by the response of a single path at the strongest tap to the same window (band edges and the center
   // carrier, see coherent_demod.cpp)
   mFftInBuffer.fill(cf32(0.0f, 0.0f));
   for (i32 i = 0; i < cK; ++i)

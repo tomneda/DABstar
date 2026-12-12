@@ -23,7 +23,7 @@ constexpr f32 cChannelAlpha = 0.15f;
 constexpr f32 cChannelChangeAlpha = 0.3f;
 // Weight of the newest PRS in the average of the noise power
 constexpr f32 cNoiseAlpha = 0.2f;
-// The noise power of a carrier is averaged over this many neighbours on each side
+// The noise power of a carrier is averaged over this many neighbors on each side
 constexpr i32 cNoiseSmoothing = 8;
 // Lower limit of the noise power: the mean channel power divided by this (40 dB SNR). The PRS of an artificial
 // recording without noise repeats exactly, its noise estimate is only rounding noise, which differs by orders of
@@ -64,7 +64,7 @@ CoherentDemod::CoherentDemod()
   mFftPlanFwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_FORWARD, FFTW_MEASURE);
   mFftPlanBwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_BACKWARD, FFTW_MEASURE);
 
-  // Table of the used carriers c = 0 .. cK-1: carrier number k (-cK/2 .. -1, 1 .. cK/2, the centre carrier is not
+  // Table of the used carriers c = 0 .. cK-1: carrier number k (-cK/2 .. -1, 1 .. cK/2, the center carrier is not
   // used), its FFT bin (negative k at the end of the FFT output) and its phase in the PRS
   i32 c = 0;
   for (i32 k = -cK / 2; k <= cK / 2; ++k)
@@ -101,7 +101,7 @@ void CoherentDemod::_rotation(const f32 iPhase, const f32 iSlope, TArrayK& oV) c
   // oV[c] = exp(-j (iPhase + iSlope * k)) with the carrier number k of carrier c. Multiplied with a carrier, it removes
   // a common phase (iPhase) and a phase growing linearly with the carrier number (iSlope, a timing offset of
   // iSlope * cTu / (2 pi) samples). Computed by repeated multiplication with exp(-j iSlope), one step per carrier
-  // number (also across the unused centre carrier), instead of a sine and cosine per carrier.
+  // number (also across the unused center carrier), instead of a sine and cosine per carrier.
   const cf32 step = cmplx_from_phase(-iSlope);
   cf32 r = cmplx_from_phase(-(iPhase + iSlope * (f32)mCarrier[0]));
   oV[0] = r;
@@ -210,7 +210,7 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
   // 7. Remove most of the noise of the average in the time domain: gives mHSmooth and mReference for the data symbols
   _smooth_channel();
 
-  // 8. Noise power, averaged over neighbouring carriers, not below cMaxSnr. The soft bits of a carrier are weighted with 2 / noise power.
+  // 8. Noise power, averaged over neighboring carriers, not below cMaxSnr. The soft bits of a carrier are weighted with 2 / noise power.
   f32 signalSum = 0.0f;
   for (i32 c = 0; c < cK; ++c)
   {
@@ -239,7 +239,7 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
 f32 CoherentDemod::_timing_rotation()
 {
   // Cross-spectrum of the new and the averaged estimate. A timing difference of d samples makes it turn by
-  // a = 2 pi d / cTu per carrier. The phase differences of neighbouring carriers would be biased by echoes whose
+  // a = 2 pi d / cTu per carrier. The phase differences of neighboring carriers would be biased by echoes whose
   // strength changes a little from frame to frame; the maximum of the cross-correlation is not.
   for (i32 c = 0; c < cK; ++c)
   {
@@ -440,7 +440,7 @@ void CoherentDemod::_smooth_channel()
   }
 
   /*
-   * The window also smooths the edges of the band and the unused centre carrier into their empty neighbours.
+   * The window also smooths the edges of the band and the unused center carrier into their empty neighbors.
    * Divide by the response of a single path to the same window. The path is put at the strongest tap: a path at tap 0
    * (a flat channel) is only right if the window covers tap 0. If the FFT window does not start at a path (7A
    * recording: the window 20 samples before the strongest path), the response is small but above the limit below, and
