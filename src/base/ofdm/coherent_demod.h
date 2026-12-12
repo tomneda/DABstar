@@ -113,6 +113,7 @@ private:
   f32 mDataNoise = 1.0f;
   TArrayK mSymbol{};           // carriers without channel and PRS
   TArrayK mResidual{};         // mSymbol without the decided phases
+  TArrayK mResidualFine{};     // mResidual after removing the timing measured with folding
   TArrayK mRotations{};        // see _rotation()
 
   void _smooth_channel();

@@ -119,6 +119,7 @@ private:
   SimdVec<cf32> mSymbol{0};     // carriers without channel and PRS
   SimdVec<cf32> mFolded{0};     // mSymbol (or mV) without the decided phases
   SimdVec<cf32> mResidual{0};   // mFolded weighted
+  SimdVec<cf32> mResidualFine{0}; // mResidual after removing the timing measured with folding
   SimdVec<cf32> mV{0};          // mSymbol with the tracked phase and timing removed
   SimdVec<cf32> mPairLow{0};    // carrier pairs of _slope(), the unused elements stay 0
   SimdVec<cf32> mPairHigh{0};
@@ -147,7 +148,7 @@ private:
   void _update_weights();
   [[nodiscard]] f32 _timing_rotation(); // Phase per carrier between the new and the averaged estimate
   void _phasor(f32 iPhase, f32 iSlope, SimdVec<cf32>& oV); // exp(j (iPhase + iSlope k)) for every carrier number k
-  [[nodiscard]] f32 _slope(const std::vector<i16>& iLow, const std::vector<i16>& iHigh, i32 iDistance); // timing from mResidual
+  [[nodiscard]] f32 _slope(const SimdVec<cf32>& iResidual, const std::vector<i16>& iLow, const std::vector<i16>& iHigh, i32 iDistance, bool iFold); // timing from iResidual
   void _calc_constellation();
   void _ifft(); // normalized backward FFT from mFftInBuffer to mFftOutBuffer
 };

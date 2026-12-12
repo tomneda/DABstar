@@ -407,15 +407,19 @@ void CoherentDemod::_smooth_channel()
   }
 }
 
-f32 CoherentDemod::_slope(const std::vector<i16>& iLow, const std::vector<i16>& iHigh, const i32 iDistance)
+f32 CoherentDemod::_slope(const SimdVec<cf32>& iResidual, const std::vector<i16>& iLow, const std::vector<i16>& iHigh, const i32 iDistance, const bool iFold)
 {
   // Mean phase difference of the carriers iDistance apart, per carrier. The unused end of mPairLow/mPairHigh stays 0.
-  // The phase difference of each pair is folded into +-pi/4 as well (see coherent_demod.cpp).
+  // iFold: the phase difference of each pair is folded into +-pi/4 as well (see coherent_demod.cpp).
   const u32 n = (u32)iLow.size();
   for (u32 j = 0; j < n; ++j)
   {
-    mPairLow[j] = mResidual[iLow[j]];
-    mPairHigh[j] = mResidual[iHigh[j]];
+    mPairLow[j] = iResidual[iLow[j]];
+    mPairHigh[j] = iResidual[iHigh[j]];
+  }
+  if (!iFold)
+  {
+    return std::arg(mPairHigh.get_conj_dot_product(mPairLow, n)) / (f32)iDistance;
   }
   mPairHigh.set_multiply_conj_each_element(mPairHigh, mPairLow);
   mPairHigh.set_fold_to_positive_real_axis_each_element(mPairHigh);
@@ -452,10 +456,17 @@ void CoherentDemod::demodulate(const SimdVec<cf32>& iV, const i32 iCurOfdmSymbId
   mResidual.set_multiply_real_each_element(mFolded, mWeight);
 
   // Timing: carriers far apart are precise, carriers closer together resolve the ambiguity of the decisions
-  const f32 coarse = _slope(mPairLowCoarse, mPairHighCoarse, cCoarseTrackingDistance);
+  const f32 coarse = _slope(mResidual, mPairLowCoarse, mPairHighCoarse, cCoarseTrackingDistance, true);
   constexpr f32 step = F_M_PI_2 / (f32)cTrackingDistance;
-  f32 measured = _slope(mPairLowFine, mPairHighFine, cTrackingDistance);
-  measured += step * std::round((coarse - measured) / step);
+  f32 measuredFolded = _slope(mResidual, mPairLowFine, mPairHighFine, cTrackingDistance, true);
+  measuredFolded += step * std::round((coarse - measuredFolded) / step);
+
+  // The rest after removing the measured timing again without folding (less noise at low SNR, see coherent_demod.cpp)
+  _phasor(0.0f, measuredFolded, mPhasor);
+  mTmpCmplx.set_multiply_conj_each_element(mSymbol, mPhasor);
+  mFolded.set_fold_to_positive_real_axis_each_element(mTmpCmplx);
+  mResidualFine.set_multiply_real_each_element(mFolded, mWeight);
+  const f32 measured = measuredFolded + _slope(mResidualFine, mPairLowFine, mPairHighFine, cTrackingDistance, false);
 
   // The timing changes slowly, its measurement is noisy at low SNR
   const f32 dataSnr = mSnr / std::max(1.0f, mDataNoise);
@@ -466,7 +477,7 @@ void CoherentDemod::demodulate(const SimdVec<cf32>& iV, const i32 iCurOfdmSymbId
 
   mTimingPhase += a;
   mCommonPhase += phase;
-  mTimingRate += reliability * cRateGain * measured;
+  mTimingRate += reliability * cRateGain * measuredFolded; // the rate follows the folded measurement only
   limit_symmetrically(mTimingRate, cMaxTimingRate);
 
   // v = mSymbol * exp(-j (phase + a k))

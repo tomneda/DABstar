@@ -478,12 +478,12 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
   /*
    * Timing: phase differences of carriers far apart are precise, but the decisions fold every phase into +-pi/4,
    * so a slope of pi/2 over the distance looks like none. Carriers closer together resolve this.
-   * The phase difference of each pair is folded as well: where a timing error turns the phases across a sector
+   * The phase difference of each pair is folded as well (iFold): where a timing error turns the phases across a sector
    * border between the two carriers, one of them is folded by pi/2 more than the other. Without folding these pairs
    * pull the sum towards 0 (and beyond), the measurement would see only a fraction of a larger timing error (sample
    * clock error of 65 ppm in 2025-01-25_190729_6B.uff: the timing rate ran to its limit with the wrong sign).
    */
-  auto slope = [this](const i32 iDistance)
+  auto slope = [this](const TArrayK& iResidual, const i32 iDistance, const bool iFold)
   {
     cf32 sum(0.0f, 0.0f);
     for (i32 c = 0; c + iDistance < cK; ++c)
@@ -491,16 +491,32 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
       const i32 c2 = c + iDistance;
       if (mCarrier[c2] - mCarrier[c] == iDistance)
       {
-        sum += fold_to_positive_real_axis(mResidual[c2] * std::conj(mResidual[c]));
+        const cf32 difference = iResidual[c2] * std::conj(iResidual[c]);
+        sum += (iFold ? fold_to_positive_real_axis(difference) : difference);
       }
     }
     return std::arg(sum) / (f32)iDistance;
   };
 
-  const f32 coarse = slope(cCoarseTrackingDistance);
+  const f32 coarse = slope(mResidual, cCoarseTrackingDistance, true);
   constexpr f32 step = F_M_PI_2 / (f32)cTrackingDistance;
-  f32 measured = slope(cTrackingDistance);
-  measured += step * std::round((coarse - measured) / step);
+  f32 measuredFolded = slope(mResidual, cTrackingDistance, true);
+  measuredFolded += step * std::round((coarse - measuredFolded) / step);
+
+  /*
+   * The folded differences are noisier at low SNR: a pair whose phase difference is beyond +-pi/4 only because of the
+   * noise is turned by pi/2. So the rest is measured again without folding, after removing the measured timing: the
+   * rest is small then, there are hardly any pairs across a sector border. The timing rate follows the folded
+   * measurement only, it would lock to a wrong rate otherwise (3 dB SNR with a sample clock error). Measuring with
+   * folding only gave about 15 % more uncorrectable Reed-Solomon code words in the audio of weak recordings with
+   * strong echoes (6C_NDR_NDS_BS_2026_10_31.raw, 7A_NDR_NDS_HAN_2026_10_31.raw).
+   */
+  _rotation(0.0f, measuredFolded, mRotations);
+  for (i32 c = 0; c < cK; ++c)
+  {
+    mResidualFine[c] = fold_to_positive_real_axis(mSymbol[c] * mRotations[c]) * mWeight[c];
+  }
+  const f32 measured = measuredFolded + slope(mResidualFine, cTrackingDistance, false);
 
   // The timing changes slowly, its measurement is noisy at low SNR: follow it slowly, otherwise the noise adds up from symbol to symbol
   const f32 dataSnr = mSnr / std::max(1.0f, mDataNoise);
@@ -516,7 +532,7 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
 
   mTimingPhase += a;
   mCommonPhase += phase;
-  mTimingRate += reliability * cRateGain * measured;
+  mTimingRate += reliability * cRateGain * measuredFolded;
   limit_symmetrically(mTimingRate, cMaxTimingRate);
 
   _rotation(phase, a, mRotations);

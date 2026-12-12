@@ -6,7 +6,8 @@
  * (transmitters not exactly on the same frequency). The long pre-echo arrives more than cTu/4 before the main path.
  * In the fourth case the FFT window does not start at a path but some samples before the main path.
  * The coherent demodulation has to be better than the plain differential demodulation in these cases.
- * In the fifth case the sample clock of the receiver is wrong: the data symbols move in time from symbol to symbol.
+ * In the fifth and sixth case the sample clock of the receiver is wrong: the data symbols move in time from symbol to
+ * symbol (at a normal and at a low SNR).
  * The last case is an artificial recording: the PRS repeats exactly (no noise), the data symbols have a little noise
  * and a random level each. Almost no soft bit may be close to zero there.
  */
@@ -198,6 +199,8 @@ int main()
   // the static SFN channel, the sample clock is 65 ppm wrong: the data symbols move by 0.17 samples per symbol
   // (2025-01-25_190729_6B.uff, about 13 samples until the end of the frame)
   ok &= check("sample clock error", { .echoLevel = 0.6f, .echoDelay = 249, .timingDrift = 0.17f });
+  // the same at a low SNR: the timing measured again without folding must not lead the timing rate to a wrong value
+  ok &= check("sample clock error at low SNR", { .echoLevel = 0.6f, .echoDelay = 249, .snrDb = 3.0f, .maxBerRatio = 0.95f, .timingDrift = 0.17f });
   // flat channel, the PRS without noise, the data symbols at 25 dB SNR and with levels from 1 down to 0.7
   ok &= check_noise_free_prs("noise-free PRS", { .snrDb = 25.0f, .noiseFreePrs = true, .symbolLevelSpread = 0.3f });
   return ok ? EXIT_SUCCESS : EXIT_FAILURE;
