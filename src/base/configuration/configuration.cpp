@@ -110,6 +110,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::sbLevelingAdaptTime.register_widget_and_update_ui_from_setting(sbLevelingAdaptTime, 5);
   Settings::Config::cbNightMode.register_widget_and_update_ui_from_setting(cbNightMode, 0);
   Settings::Config::cmbNightModeStrength.register_widget_and_update_ui_from_setting(cmbNightModeStrength, "Medium");
+  Settings::Config::sbNightModeReverb.register_widget_and_update_ui_from_setting(sbNightModeReverb, 0);
 
   const QString defaultBasePath = QDir(QDir::homePath()).filePath(PRJ_NAME"7") + "/";  // as the file structure with v7 has changed, add a "7" to the default path
   Settings::Config::varDataBasePath7.define_default_value(defaultBasePath);
@@ -159,8 +160,10 @@ void Configuration::_slot_update_audio_leveling_enabled(const bool iEnabled)
 
 void Configuration::_slot_update_night_mode_enabled(const bool iEnabled)
 {
-  lblNightModeStrength->setEnabled(iEnabled);
-  cmbNightModeStrength->setEnabled(iEnabled);
+  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblNightModeStrength, cmbNightModeStrength, lblNightModeReverb, sbNightModeReverb })
+  {
+    pW->setEnabled(iEnabled);
+  }
 }
 
 void Configuration::_slot_handle_dc_corr(const bool iChecked)

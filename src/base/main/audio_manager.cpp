@@ -92,6 +92,7 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
   connect(mpConfig->sbLevelingAdaptTime, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
   connect(mpConfig->cbNightMode, &QCheckBox::toggled, this, &AudioManager::slot_update_night_mode_params);
   connect(mpConfig->cmbNightModeStrength, &QComboBox::currentIndexChanged, this, &AudioManager::slot_update_night_mode_params);
+  connect(mpConfig->sbNightModeReverb, &QSpinBox::valueChanged, this, &AudioManager::slot_update_night_mode_params);
 
   Settings::Main::sliderVolume.register_widget_and_update_ui_from_setting(mpSliderVolume, 100);
 }
@@ -321,6 +322,7 @@ void AudioManager::slot_update_night_mode_params()
   SNightModeParams params;
   params.enabled  = mpConfig->cbNightMode->isChecked();
   params.strength = static_cast<ENightModeStrength>(std::clamp(mpConfig->cmbNightModeStrength->currentIndex(), 0, 2));
+  params.reverbLevel = (f32)mpConfig->sbNightModeReverb->value() / 100.0f;
   QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_night_mode_params, Qt::QueuedConnection, params);
 }
 

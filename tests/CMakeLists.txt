@@ -95,7 +95,7 @@ add_executable(audio_leveler_test audio_leveler_test.cpp ${PROJECT_SOURCE_DIR}/s
 target_include_directories(audio_leveler_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME audio_leveler_test COMMAND audio_leveler_test)
 
-add_executable(night_mode_test night_mode_test.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/night_mode.cpp)
+add_executable(night_mode_test night_mode_test.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/night_mode.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/reverb.cpp)
 target_include_directories(night_mode_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME night_mode_test COMMAND night_mode_test)
 

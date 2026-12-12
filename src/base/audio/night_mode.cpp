@@ -81,6 +81,8 @@ void NightMode::set_sample_rate(const i32 iSampleRate)
   mLimiterReleaseCoef = std::exp(-1.0f / (cLimiterReleaseS * mSampleRate));
   mCeiling = 32767.0f * std::pow(10.0f, cCeilingDbfs / 20.0f);
   mMixStep = 1.0f / (cCrossfadeS * mSampleRate);
+  mReverbGainCoef = 1.0f - std::exp(-1.0f / (cReverbGainTauS * mSampleRate));
+  mReverb.set_sample_rate((i32)mSampleRate);
   _update_coefficients();
   reset();
 }
@@ -104,6 +106,14 @@ void NightMode::reset()
   mEnvelopeValid = false;
   mLimiterGain = 1.0f;
   mMix = (mParams.enabled ? 1.0f : 0.0f); // no crossfade after a reset (e.g. service change)
+  mReverb.reset();
+  mReverbGain = _get_reverb_target_gain();
+  mReverbRunning = false;
+}
+
+f32 NightMode::_get_reverb_target_gain() const
+{
+  return cReverbMaxGain * std::clamp(mParams.reverbLevel, 0.0f, 1.0f);
 }
 
 void NightMode::_update_coefficients()
@@ -161,6 +171,7 @@ void NightMode::process(const std::span<i16>& ioData)
   constexpr f32 cMinVal = (f32)std::numeric_limits<i16>::min();
   constexpr f32 cMaxVal = (f32)std::numeric_limits<i16>::max();
   const f32 targetMix = (mParams.enabled ? 1.0f : 0.0f);
+  const f32 targetReverbGain = _get_reverb_target_gain();
   i16* const pData = ioData.data();
 
   for (usize n = 0; n < numPairs; ++n)
@@ -193,6 +204,25 @@ void NightMode::process(const std::span<i16>& ioData)
     const f32 gain = std::pow(10.0f, get_static_gain_db(*mpPreset, levelDb) / 20.0f);
     left  *= gain;
     right *= gain;
+
+    // reverb, fed with the compressed mid signal
+    mReverbGain += mReverbGainCoef * (targetReverbGain - mReverbGain);
+
+    if (targetReverbGain > 0.0f || mReverbGain > 1e-4f)
+    {
+      f32 revLeft;
+      f32 revRight;
+      mReverb.process(0.5f * (left + right), revLeft, revRight);
+      left  += mReverbGain * revLeft;
+      right += mReverbGain * revRight;
+      mReverbRunning = true;
+    }
+    else if (mReverbRunning)
+    {
+      mReverb.reset(); // faded out, start clean when switched on again
+      mReverbGain = 0.0f;
+      mReverbRunning = false;
+    }
 
     // peak limiter for transients the envelope attack cannot follow
     const f32 outPeak = std::max(std::abs(left), std::abs(right));

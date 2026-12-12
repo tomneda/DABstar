@@ -68,11 +68,23 @@ f32 tail_sine_level_db(const std::vector<i16>& iData)
   return (f32)(20.0 * std::log10(std::max<f64>(rms * std::sqrt(2.0), 1e-3) / 32767.0));
 }
 
-NightMode make_night_mode(const ENightModeStrength iStrength)
+// RMS level of the left channel of the stereo sample pairs [iBegin, iEnd) in dBFS
+f32 rms_db(const std::vector<i16>& iData, const usize iBegin, const usize iEnd)
+{
+  f64 sum = 0.0;
+  for (usize n = iBegin; n < iEnd; ++n)
+  {
+    const f64 v = iData[2 * n];
+    sum += v * v;
+  }
+  return (f32)(10.0 * std::log10(std::max<f64>(sum / (f64)(iEnd - iBegin), 1e-6) / (32767.0 * 32767.0)));
+}
+
+NightMode make_night_mode(const ENightModeStrength iStrength, const f32 iReverbLevel = 0.0f)
 {
   NightMode nightMode;
   nightMode.set_sample_rate(cSampleRate);
-  nightMode.set_params({ true, iStrength });
+  nightMode.set_params({ true, iStrength, iReverbLevel });
   nightMode.reset(); // starts fully active, without crossfade
   return nightMode;
 }
@@ -148,9 +160,42 @@ int main()
     ok &= check("stereo narrowing", side - mid, expected, 0.3f);
   }
 
-  // a sudden full scale signal after a quiet passage does not clip
+  // the reverb leaves a decaying tail after the signal stops, without reverb there is none
   {
-    NightMode nightMode = make_night_mode(ENightModeStrength::Strong);
+    for (const f32 reverbLevel : { 0.0f, 1.0f })
+    {
+      NightMode nightMode = make_night_mode(ENightModeStrength::Medium, reverbLevel);
+      std::vector<i16> data = make_stereo_sine(-12.0, 1.0, 440.0);
+      data.resize(data.size() * 2, 0); // one second silence
+      run_night_mode(nightMode, data);
+      const f32 tailDb = rms_db(data, cSampleRate + cSampleRate / 20, cSampleRate + cSampleRate / 4); // 50..250 ms after the end
+      const f32 lateTailDb = rms_db(data, cSampleRate + cSampleRate * 3 / 4, 2 * cSampleRate);     // 750..1000 ms after the end
+      if (reverbLevel > 0.0f)
+      {
+        ok &= check_true("reverb tail present", tailDb > -50.0f, tailDb);
+        ok &= check_true("reverb tail decays", lateTailDb < tailDb - 10.0f, lateTailDb);
+      }
+      else
+      {
+        ok &= check_true("no tail without reverb", tailDb < -90.0f, tailDb);
+      }
+    }
+  }
+
+  // the reverb is subtle: it raises the level only slightly
+  {
+    const f32 dry = process_sine(-12.0, ENightModeStrength::Medium);
+    NightMode nightMode = make_night_mode(ENightModeStrength::Medium, 1.0f);
+    std::vector<i16> data = make_stereo_sine(-12.0, 3.0);
+    run_night_mode(nightMode, data);
+    const f32 wet = tail_sine_level_db(data);
+    ok &= check_true("reverb is subtle", wet - dry > -1.0f && wet - dry < 2.0f, wet - dry);
+  }
+
+  // a sudden full scale signal after a quiet passage does not clip (also with reverb)
+  for (const f32 reverbLevel : { 0.0f, 1.0f })
+  {
+    NightMode nightMode = make_night_mode(ENightModeStrength::Strong, reverbLevel);
     std::vector<i16> data = make_stereo_sine(-45.0, 2.0);
     const std::vector<i16> loud = make_stereo_sine(0.0, 1.0, 200.0);
     data.insert(data.end(), loud.begin(), loud.end());
@@ -161,8 +206,8 @@ int main()
 
   // the chunk size must not matter
   {
-    NightMode nm1 = make_night_mode(ENightModeStrength::Medium);
-    NightMode nm2 = make_night_mode(ENightModeStrength::Medium);
+    NightMode nm1 = make_night_mode(ENightModeStrength::Medium, 0.5f);
+    NightMode nm2 = make_night_mode(ENightModeStrength::Medium, 0.5f);
     std::vector<i16> data1 = make_stereo_sine(-20.0, 2.0, 440.0);
     std::vector<i16> data2 = data1;
     run_night_mode(nm1, data1, 1000);

@@ -13,6 +13,7 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include "reverb.h"
 #include <array>
 #include <span>
 
@@ -22,12 +23,14 @@ struct SNightModeParams
 {
   bool enabled = false;
   ENightModeStrength strength = ENightModeStrength::Medium;
+  f32 reverbLevel = 0.0f; // 0 = no reverb, 1 = maximum (still subtle) reverb
 };
 
 // Night mode like known from older surround amplifiers, applied to interleaved stereo i16 samples:
 // - bass and treble are lowered by shelving filters and the stereo image is narrowed ("distant" sound)
 // - a stereo linked compressor reduces loud passages and lifts quiet ones (makeup gain around a pivot level)
 // - a downward expander avoids lifting of silence and noise
+// - an optional dark, subtle reverb gives the impression of hearing the music from behind a wall
 // - a peak limiter catches transients after quiet passages
 // - switching on/off is done with a short crossfade to avoid clicks
 class NightMode
@@ -72,6 +75,8 @@ private:
   static constexpr f32 cCrossfadeS      =  0.100f; // on/off crossfade time
   static constexpr f32 cCeilingDbfs     =  -1.0f;  // peak limiter ceiling
   static constexpr f32 cLimiterReleaseS =  0.050f; // peak limiter release time constant
+  static constexpr f32 cReverbMaxGain   =  0.5f;   // reverb gain at reverbLevel = 1 (-6 dB relative to the dry signal)
+  static constexpr f32 cReverbGainTauS  =  0.050f; // smoothing time constant of reverb level changes
 
   SNightModeParams mParams{};
   f32 mSampleRate = 48000.0f;
@@ -93,7 +98,13 @@ private:
   f32 mLimiterGain = 1.0f;
   f32 mMix = 0.0f;           // 0 = dry (bypass), 1 = full night mode
 
+  Reverb mReverb;
+  f32 mReverbGain = 0.0f;    // smoothed reverb gain
+  f32 mReverbGainCoef = 0.0f;
+  bool mReverbRunning = false;
+
   void _update_coefficients();
+  [[nodiscard]] f32 _get_reverb_target_gain() const;
   static SBiquad _make_shelf(bool iIsHighShelf, f32 iFreqHz, f32 iGainDb, f32 iSampleRate);
   static f32 _filter(const SBiquad& iCoef, SBiquadState& ioState, f32 iIn);
 };
