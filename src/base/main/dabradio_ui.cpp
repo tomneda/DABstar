@@ -54,10 +54,10 @@ QString make_clock_html(const QString& iTime, const QString& iDate, const bool i
   return html;
 }
 
-// localized date with short weekday name, e.g. "So., 22.11.26"
+// ISO date with localized short weekday name, e.g. "So., 2026-11-22"
 QString make_date_str(const QLocale& iLocale, const QDate& iDate)
 {
-  return iLocale.dayName(iDate.dayOfWeek(), QLocale::ShortFormat) + QSL(", ") + iLocale.toString(iDate, QLocale::ShortFormat);
+  return iLocale.dayName(iDate.dayOfWeek(), QLocale::ShortFormat) + QSL(", ") + iDate.toString(QSL("yyyy-MM-dd"));
 }
 } // namespace
 
