@@ -64,6 +64,8 @@ CoherentDemod::CoherentDemod()
   mFftPlanFwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_FORWARD, FFTW_MEASURE);
   mFftPlanBwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_BACKWARD, FFTW_MEASURE);
 
+  // Table of the used carriers c = 0 .. cK-1: carrier number k (-cK/2 .. -1, 1 .. cK/2, the centre carrier is not
+  // used), its FFT bin (negative k at the end of the FFT output) and its phase in the PRS
   i32 c = 0;
   for (i32 k = -cK / 2; k <= cK / 2; ++k)
   {
@@ -84,6 +86,7 @@ CoherentDemod::~CoherentDemod()
 
 void CoherentDemod::_ifft()
 {
+  // Backward FFT of mFftInBuffer to mFftOutBuffer, scaled with 1/cTu, so that it is the inverse of the forward FFT
   fftwf_execute(mFftPlanBwd);
 
   constexpr f32 cScale = 1.0f / (f32)cTu;
@@ -95,6 +98,10 @@ void CoherentDemod::_ifft()
 
 void CoherentDemod::_rotation(const f32 iPhase, const f32 iSlope, TArrayK& oV) const
 {
+  // oV[c] = exp(-j (iPhase + iSlope * k)) with the carrier number k of carrier c. Multiplied with a carrier, it removes
+  // a common phase (iPhase) and a phase growing linearly with the carrier number (iSlope, a timing offset of
+  // iSlope * cTu / (2 pi) samples). Computed by repeated multiplication with exp(-j iSlope), one step per carrier
+  // number (also across the unused centre carrier), instead of a sine and cosine per carrier.
   const cf32 step = cmplx_from_phase(-iSlope);
   cf32 r = cmplx_from_phase(-(iPhase + iSlope * (f32)mCarrier[0]));
   oV[0] = r;
@@ -110,6 +117,7 @@ void CoherentDemod::_rotation(const f32 iPhase, const f32 iSlope, TArrayK& oV) c
 
 void CoherentDemod::reset()
 {
+  // The next PRS starts a new channel estimate
   mFrames = 0;
   mTimingRate = 0.0f;
   mDataNoise = 1.0f;
@@ -122,6 +130,8 @@ bool CoherentDemod::is_ready() const
 
 void CoherentDemod::process_prs(const TArrayTu& iV)
 {
+  // 1. Raw channel estimate of every carrier: the received PRS divided by the known PRS (|PRS| = 1, so a multiplication
+  //    with its conjugate). The powers of the new and the averaged estimate are compared below.
   f32 rawPower = 0.0f;
   f32 avgPower = 0.0f;
   for (i32 c = 0; c < cK; ++c)
@@ -131,11 +141,14 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
     avgPower += std::norm(mHAvg[c]);
   }
 
+  // 2. A large change of the power (gain changed, other channel) starts a new average
   if (mFrames > 0 && (rawPower > cMaxPowerChange * avgPower || cMaxPowerChange * rawPower < avgPower))
   {
     mFrames = 0;
   }
 
+  // First frame of an average: the raw estimate is taken as it is. There is no noise estimate yet, so is_ready() stays
+  // false and the differential demodulation is used for this frame.
   if (mFrames == 0)
   {
     mHAvg = mHRaw;
@@ -144,7 +157,7 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
     return;
   }
 
-  // Turn the average to the timing and the phase of this frame: a different FFT window position gives a phase that
+  // 3. Turn the average to the timing and the phase of this frame: a different FFT window position gives a phase that
   // grows linearly with the carrier number, the oscillator a common phase
   const f32 phasePerCarrier = _timing_rotation();
   cf32 common(0.0f, 0.0f);
@@ -154,9 +167,10 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
     common += mHRaw[c] * std::conj(mHAvg[c]);
   }
 
+  // Phase between the new and the (timing corrected) averaged estimate: the oscillator phase changed since the last PRS
   const cf32 commonRotation = norm_to_length_one(common);
 
-  // A different channel (other ensemble, other antenna) hardly correlates with the average; at 0 dB SNR the correlation is still about 0.7
+  // 4. A different channel (other ensemble, other antenna) hardly correlates with the average; at 0 dB SNR the correlation is still about 0.7
   if (std::abs(common) < cMinCorrelation * std::sqrt(rawPower * avgPower))
   {
     mHAvg = mHRaw;
@@ -165,7 +179,7 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
     return;
   }
 
-  // Equal weights for the first frames, then exponential with a weight that follows the changes of the channel
+  // 5. Weights of the averages. Equal weights for the first frames, then exponential with a weight that follows the changes of the channel
   const f32 channelAlpha = _channel_alpha(commonRotation);
   const f32 alpha = std::max(channelAlpha, 1.0f / (f32)(mFrames + 1));
   // The difference between the new and the averaged estimate contains the noise of both: the average of n frames
@@ -173,10 +187,14 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
   const f32 remaining = std::max(channelAlpha / (2.0f - channelAlpha), 1.0f / (f32)mFrames);
   const f32 noiseScale = 1.0f / (1.0f + remaining);
   const f32 beta = std::max(cNoiseAlpha, 1.0f / (f32)mFrames);
+
+  // 6. Per carrier: turn the average to the oscillator phase of this frame, take the noise power from the difference
+  //    between the new and the averaged estimate (averaged over the frames with beta), then add the new estimate to
+  //    the average with the weight alpha
   for (i32 c = 0; c < cK; ++c)
   {
     mHAvg[c] *= commonRotation;
-    const f32 e = std::norm(mHRaw[c] - mHAvg[c]) * noiseScale;
+    const f32 e = std::norm(mHRaw[c] - mHAvg[c]) * noiseScale; // noise power of the new estimate alone
     if (mFrames == 1)
     {
       mNoiseVar[c] = e;
@@ -189,9 +207,10 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
   }
   ++mFrames;
 
+  // 7. Remove most of the noise of the average in the time domain: gives mHSmooth and mReference for the data symbols
   _smooth_channel();
 
-  // Noise power, averaged over neighbouring carriers, not below cMaxSnr. The soft bits of a carrier are weighted with 2 / noise power.
+  // 8. Noise power, averaged over neighbouring carriers, not below cMaxSnr. The soft bits of a carrier are weighted with 2 / noise power.
   f32 signalSum = 0.0f;
   for (i32 c = 0; c < cK; ++c)
   {
@@ -212,6 +231,7 @@ void CoherentDemod::process_prs(const TArrayTu& iV)
     mWeight[c] = (n > 0.0f ? 2.0f / n : 0.0f);
     noiseSum += n;
   }
+  // Mean SNR of the PRS (reliability of the timing measurement in demodulate()) and the scale of the constellation
   mSnr = (noiseSum > 0.0f ? signalSum / noiseSum : 0.0f);
   mInvRmsChannel = (signalSum > 0.0f ? 1.0f / std::sqrt(signalSum / (f32)cK) : 0.0f);
 }
@@ -226,6 +246,7 @@ f32 CoherentDemod::_timing_rotation()
     mCross[c] = mHRaw[c] * std::conj(mHAvg[c]);
   }
 
+  // The IFFT of the cross-spectrum is the cross-correlation of both impulse responses over the time lag
   mFftInBuffer.fill(cf32(0.0f, 0.0f));
   for (i32 c = 0; c < cK; ++c)
   {
@@ -233,6 +254,7 @@ f32 CoherentDemod::_timing_rotation()
   }
   _ifft();
 
+  // Lag with the largest correlation (whole samples)
   const TArrayTu& time = mFftOutBuffer;
   i32 peak = 0;
   for (i32 n = 1; n < cTu; ++n)
@@ -284,16 +306,20 @@ void CoherentDemod::_find_tap_window(const TArrayTu& iTime)
    * strongest path) is part of the channel. Only the clusters of taps are kept, not the whole span between them,
    * which removes more noise if the paths are far apart.
    */
+  // Power of every tap and the strongest tap
   for (i32 n = 0; n < cTu; ++n)
   {
     mTapPower[n] = std::norm(iTime[n]);
   }
   const i32 peak = (i32)(std::ranges::max_element(mTapPower) - mTapPower.begin());
   mTapPeak = peak;
+
+  // The median tap power is the noise level: most taps contain only noise
   mTapPowerSorted = mTapPower;
   std::nth_element(mTapPowerSorted.begin(), mTapPowerSorted.begin() + cTu / 2, mTapPowerSorted.end());
   const f32 threshold = cTapThreshold * mTapPowerSorted[cTu / 2];
 
+  // Mark every tap above the threshold (and the strongest one) together with its margin, cyclically
   mTapInWindow.fill(false);
   for (i32 n = 0; n < cTu; ++n)
   {
@@ -320,6 +346,8 @@ f32 CoherentDemod::_channel_alpha(const cf32& iCommonRotation)
    * change of the channel). Both are measured on the taps of the impulse response window, which the smoothing keeps:
    * r from the noise of the taps outside the window, s from the taps of the difference inside it.
    */
+
+  // Impulse response of the new estimate and its tap window
   mFftInBuffer.fill(cf32(0.0f, 0.0f));
   for (i32 c = 0; c < cK; ++c)
   {
@@ -328,6 +356,7 @@ f32 CoherentDemod::_channel_alpha(const cf32& iCommonRotation)
   _ifft();
   _find_tap_window(mFftOutBuffer);
 
+  // r: mean noise power per tap, from the taps outside the window
   f32 noise = 0.0f;
   i32 noiseTaps = 0;
   for (i32 n = 0; n < cTu; ++n)
@@ -339,6 +368,7 @@ f32 CoherentDemod::_channel_alpha(const cf32& iCommonRotation)
     }
   }
 
+  // s: mean power per tap of the difference between the new and the averaged estimate, within the window
   mFftInBuffer.fill(cf32(0.0f, 0.0f));
   for (i32 c = 0; c < cK; ++c)
   {
@@ -364,6 +394,7 @@ f32 CoherentDemod::_channel_alpha(const cf32& iCommonRotation)
   noise /= (f32)noiseTaps;
   change /= (f32)changeTaps;
 
+  // s is averaged over some frames, a single difference is too noisy
   if (mFrames == 1)
   {
     mChannelChange = change;
@@ -377,12 +408,15 @@ f32 CoherentDemod::_channel_alpha(const cf32& iCommonRotation)
   {
     return cChannelAlpha;
   }
+  // Kalman gain 1 - r / s: about 0 for a static channel (s is only noise, then cChannelAlpha), up to 1 if the channel
+  // changes much more than the noise
   return std::clamp(1.0f - noise / mChannelChange, cChannelAlpha, 1.0f);
 }
 
 void CoherentDemod::_smooth_channel()
 {
-  // The impulse response is short compared to cTu: keep only its taps, which removes most of the noise of the estimate
+  // The impulse response is short compared to cTu: keep only its taps, which removes most of the noise of the estimate.
+  // First the impulse response of the averaged estimate:
   mFftInBuffer.fill(cf32(0.0f, 0.0f));
   for (i32 c = 0; c < cK; ++c)
   {
@@ -398,6 +432,7 @@ void CoherentDemod::_smooth_channel()
     mFftInBuffer[n] = (mTapInWindow[n] ? time[n] : cf32(0.0f, 0.0f));
   }
 
+  // Back to the frequency domain: the smoothed channel estimate
   fftwf_execute(mFftPlanFwd);
   for (i32 c = 0; c < cK; ++c)
   {
@@ -430,6 +465,7 @@ void CoherentDemod::_smooth_channel()
     {
       mHSmooth[c] /= flat;
     }
+    // Multiplied with a received carrier, this removes the channel phase and the PRS phase (and weights with |H|^2)
     mReference[c] = std::conj(mHSmooth[c] * mPrs[c]);
   }
 }
@@ -441,6 +477,7 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
     return; // the differential demodulation is used until the channel estimate is ready
   }
 
+  // Start of the frame (first data symbol after the PRS)
   if (iCurOfdmSymbIdx == 1)
   {
     // The previous symbol is the PRS, it is known
@@ -464,10 +501,16 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
    * difference would be wrong. So the phase rate comes from the correlation of the guard intervals of this frame,
    * which has no such ambiguity. The timing rate (sample clock) is the same in every frame and is averaged.
    */
+
+  // 1. Prediction for this symbol: the guard interval correlation of the frame so far gives the phase change per
+  //    sample (residual frequency offset), times the symbol duration cTs the common phase change per symbol. The
+  //    timing grows by the timing rate.
   mCommonPhase += std::arg(iGuardCorrSum) * (f32)cTs / (f32)cTu;
   mTimingPhase += mTimingRate;
   _rotation(mCommonPhase + (f32)iCurOfdmSymbIdx * F_M_PI_4, mTimingPhase, mRotations);
 
+  // 2. Remove the channel, the PRS, iCurOfdmSymbIdx * pi/4 and the predicted drift. mSymbol is |H|^2 times one of the
+  //    four absolute phases plus noise. mResidual is what is left after removing the nearest of these phases.
   for (i32 c = 0; c < cK; ++c)
   {
     mSymbol[c] = iV[mFftBin[c]] * mReference[c] * mRotations[c];
@@ -476,6 +519,7 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
   }
 
   /*
+   * 3. Measure the rest of the timing (the error of the prediction).
    * Timing: phase differences of carriers far apart are precise, but the decisions fold every phase into +-pi/4,
    * so a slope of pi/2 over the distance looks like none. Carriers closer together resolve this.
    * The phase difference of each pair is folded as well (iFold): where a timing error turns the phases across a sector
@@ -498,12 +542,14 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
     return std::arg(sum) / (f32)iDistance;
   };
 
+  // The coarse measurement (32 carriers apart) decides the multiple of the ambiguity step of the fine one (256 apart)
   const f32 coarse = slope(mResidual, cCoarseTrackingDistance, true);
   constexpr f32 step = F_M_PI_2 / (f32)cTrackingDistance;
   f32 measuredFolded = slope(mResidual, cTrackingDistance, true);
   measuredFolded += step * std::round((coarse - measuredFolded) / step);
 
   /*
+   * 4. Refine the measurement.
    * The folded differences are noisier at low SNR: a pair whose phase difference is beyond +-pi/4 only because of the
    * noise is turned by pi/2. So the rest is measured again without folding, after removing the measured timing: the
    * rest is small then, there are hardly any pairs across a sector border. The timing rate follows the folded
@@ -518,10 +564,12 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
   }
   const f32 measured = measuredFolded + slope(mResidualFine, cTrackingDistance, false);
 
+  // 5. Track the timing and the common phase.
   // The timing changes slowly, its measurement is noisy at low SNR: follow it slowly, otherwise the noise adds up from symbol to symbol
   const f32 dataSnr = mSnr / std::max(1.0f, mDataNoise);
   const f32 reliability = dataSnr / (dataSnr + 2.0f);
   const f32 a = reliability * cTimingGain * measured;
+  // Rest of the common phase: mean phase of the residuals after removing the timing correction a
   _rotation(0.0f, a, mRotations);
   cf32 common(0.0f, 0.0f);
   for (i32 c = 0; c < cK; ++c)
@@ -530,14 +578,16 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
   }
   const f32 phase = std::arg(common);
 
+  // Both corrections are kept for the following symbols of this frame, the timing rate also for the following frames
   mTimingPhase += a;
   mCommonPhase += phase;
   mTimingRate += reliability * cRateGain * measuredFolded;
   limit_symmetrically(mTimingRate, cMaxTimingRate);
 
+  // Rotation that removes the measured rest of this symbol (applied to mSymbol below)
   _rotation(phase, a, mRotations);
 
-  // The noise of the PRS doesn't contain the interference between symbols (echoes longer than the guard interval):
+  // 6. The noise of the PRS doesn't contain the interference between symbols (echoes longer than the guard interval):
   // the PRS follows the almost empty null symbol. Measure the noise of the data symbols as the distance to the nearest
   // phases, relative to the noise of the PRS, and use the larger of both.
   const f32 noiseFactor = std::max(1.0f, mDataNoise);
@@ -548,11 +598,15 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
   static const cf32 toDifference[4] = { {  F_SQRT1_2,  F_SQRT1_2 }, {  F_SQRT1_2, -F_SQRT1_2 },
                                         { -F_SQRT1_2, -F_SQRT1_2 }, { -F_SQRT1_2,  F_SQRT1_2 } };
 
+  // 7. Soft bits of every carrier
   for (i32 c = 0; c < cK; ++c)
   {
+    // v ~ |H|^2 times the absolute phase 0, pi/2, pi or 3 pi/2 of this carrier, plus noise
     const cf32 v = mSymbol[c] * mRotations[c];
+    // Weight 2 / noise power, lower if the data symbols are noisier than the PRS
     const f32 w = mWeight[c] / noiseFactor;
 
+    // Distance to the nearest phase (for the noise of the data symbols)
     const f32 h2 = std::norm(mHSmooth[c]);
     if (h2 > 0.0f && mWeight[c] > 0.0f)
     {
@@ -585,7 +639,9 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
       pm = std::max(pm * norm, cMinProbability);
     }
 
-    // Phase difference n * pi/2 + pi/4 to the previous symbol
+    // Probabilities of the phase differences n * pi/2 + pi/4 to the previous symbol (which is what DQPSK transmits):
+    // sum over the absolute phases m of the previous symbol with the probabilities q[m]. A previous symbol that was
+    // uncertain makes the difference uncertain as well, there are no hard decisions.
     const auto& q = mPrevious[c];
     f32 pd[4];
     for (i32 n = 0; n < 4; ++n)
@@ -620,9 +676,11 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
       }
     }
 
+    // The absolute phase probabilities of this symbol are the reference of the next symbol
     mPrevious[c] = p;
   }
 
+  // 8. Noise of the data symbols relative to the PRS, averaged over the symbols (used from the next symbol on)
   if (counted > 0)
   {
     mean_filter(mDataNoise, relativeError / (f32)counted, cDataNoiseAlpha);
