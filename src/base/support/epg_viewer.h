@@ -62,7 +62,7 @@ public:
   void set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel, EEpgService iEpgService);
   void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without selectable services are not shown
   [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
-  void set_current_service(u32 iSId); // preselects the service of the current ensemble (e.g. the currently played audio service)
+  void set_current_service(u32 iSId); // the currently played audio service of the current ensemble, it is preselected
   void show_and_raise();
 
 public slots:
@@ -95,6 +95,7 @@ private:
   std::vector<SEnsemble> mEnsembles; // the current ensemble first, then the other ensembles with programmes
   QLabel* mpOutdatedHint = nullptr;
   QPushButton* mpBtnEpgOnly = nullptr; // filter chip: only services with programmes
+  QPushButton* mpBtnTarget = nullptr;  // chip: selects the played service and scrolls the service list to it
   QListWidget* mpServiceList = nullptr;
   QTabBar* mpDayBar = nullptr;
   QTableWidget* mpProgrammeTable = nullptr;
@@ -103,6 +104,7 @@ private:
   QSplitter* mpSplitterV = nullptr;
   QTimer mHighlightTimer;
 
+  u32 mPlayedSId = 0;             // of the current ensemble, see set_current_service()
   usize mSelectedEnsembleIdx = 0; // index in mEnsembles
   u32 mSelectedSId = 0;
   QDate mSelectedDay;
@@ -119,6 +121,8 @@ private:
   [[nodiscard]] QDateTime _to_display_time(const QDateTime& iUtc) const;
   void _update_outdated_hint();
   void _update_service_list();
+  void _scroll_to_selected_service() const;
+  [[nodiscard]] QListWidgetItem* _find_service_item(usize iEnsembleIdx, u32 iSId) const;
   QPixmap _create_logo_placeholder(const QString& iServiceLabel) const;
   void _update_day_bar();
   void _update_programme_table();
@@ -128,6 +132,7 @@ private:
 
 private slots:
   void _slot_service_selected();
+  void _slot_target_played_service();
   void _slot_service_double_clicked(const QListWidgetItem* ipItem);
   void _slot_day_selected(i32 iIdx);
   void _slot_programme_selected();

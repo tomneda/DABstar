@@ -18,6 +18,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QPainter>
 #include <QSplitter>
 #include <QTabBar>
@@ -104,6 +105,13 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   mpBtnEpgOnly->setFocusPolicy(Qt::NoFocus);
   mpBtnEpgOnly->setToolTip("Show only the services with programme information");
 
+  mpBtnTarget = new QPushButton(this);
+  mpBtnTarget->setIcon(QIcon(":/res/icons/target.svg"));
+  mpBtnTarget->setIconSize(QSize(14, 14));
+  mpBtnTarget->setStyleSheet(get_filter_chip_style_sheet());
+  mpBtnTarget->setFocusPolicy(Qt::NoFocus);
+  mpBtnTarget->setToolTip("Select the currently played service and scroll the service list to show it in the center");
+
   mpServiceList = new QListWidget(this);
   mpServiceList->setIconSize(QSize(cLogoSize, cLogoSize));
   mpServiceList->setMinimumWidth(120);
@@ -145,6 +153,7 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   pChipLayout->setContentsMargins(0, 0, 0, 0);
   pChipLayout->addWidget(mpBtnEpgOnly);
   pChipLayout->addStretch();
+  pChipLayout->addWidget(mpBtnTarget);
 
   auto* const pLeft = new QWidget(this);
   auto* const pLeftLayout = new QVBoxLayout(pLeft);
@@ -178,6 +187,7 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
     Settings::EpgViewer::varEpgOnly.write(iChecked);
     slot_update();
   });
+  connect(mpBtnTarget, &QPushButton::clicked, this, &EpgViewer::_slot_target_played_service);
   connect(mpServiceList, &QListWidget::itemSelectionChanged, this, &EpgViewer::_slot_service_selected);
   connect(mpServiceList, &QListWidget::itemDoubleClicked, this, &EpgViewer::_slot_service_double_clicked);
   connect(mpDayBar, &QTabBar::currentChanged, this, &EpgViewer::_slot_day_selected);
@@ -210,6 +220,7 @@ void EpgViewer::show_and_raise()
   mScrollToCurrent = true;
   slot_update();
   show();
+  _scroll_to_selected_service();
   raise();
   activateWindow();
   mHighlightTimer.start(cHighlightUpdateIntervalMs);
@@ -301,6 +312,11 @@ QString EpgViewer::_get_ensemble_title(const SEnsemble& iEnsemble)
 
 void EpgViewer::set_current_service(const u32 iSId)
 {
+  if (iSId != 0)
+  {
+    mPlayedSId = iSId;
+  }
+
   if (iSId == 0 || (mSelectedEnsembleIdx == 0 && iSId == mSelectedSId))
   {
     return;
@@ -409,6 +425,10 @@ void EpgViewer::_update_service_list()
     _update_outdated_hint(); // the selected ensemble could have changed
   }
 
+  // The list is rebuilt with each EPG update, so keep the scroll position (the user could scroll in the list right now).
+  // Setting the current item would scroll to it, so the auto scroll is switched off while rebuilding.
+  const i32 scrollPos = mpServiceList->verticalScrollBar()->value();
+  mpServiceList->setAutoScroll(false);
   mpServiceList->clear();
 
   for (usize idx = 0; idx < mEnsembles.size(); ++idx)
@@ -472,6 +492,33 @@ void EpgViewer::_update_service_list()
         mpServiceList->setCurrentItem(pItem);
       }
     }
+  }
+
+  mpServiceList->setAutoScroll(true);
+  mpServiceList->doItemsLayout(); // else the scroll range is not updated yet and the position would be limited to 0
+  mpServiceList->verticalScrollBar()->setValue(scrollPos);
+}
+
+QListWidgetItem* EpgViewer::_find_service_item(const usize iEnsembleIdx, const u32 iSId) const
+{
+  for (i32 row = 0; row < mpServiceList->count(); ++row)
+  {
+    QListWidgetItem* const pItem = mpServiceList->item(row);
+    if (pItem->data(cRoleSId).isValid() && pItem->data(cRoleSId).toUInt() == iSId
+        && pItem->data(cRoleEnsembleIdx).toULongLong() == iEnsembleIdx)
+    {
+      return pItem;
+    }
+  }
+  return nullptr;
+}
+
+void EpgViewer::_scroll_to_selected_service() const
+{
+  if (QListWidgetItem* const pItem = mpServiceList->currentItem();
+      pItem != nullptr)
+  {
+    mpServiceList->scrollToItem(pItem, QAbstractItemView::PositionAtCenter);
   }
 }
 
@@ -728,6 +775,30 @@ void EpgViewer::_slot_service_selected()
   _update_day_bar();
   _update_programme_table();
   mIsUpdating = false;
+}
+
+// The played service is always of the current ensemble (index 0). It is not selected if it is not shown (e.g. filtered).
+void EpgViewer::_slot_target_played_service()
+{
+  if (mPlayedSId == 0 || _find_service_item(0, mPlayedSId) == nullptr)
+  {
+    return;
+  }
+
+  if (mSelectedEnsembleIdx != 0 || mSelectedSId != mPlayedSId)
+  {
+    mSelectedEnsembleIdx = 0;
+    mSelectedSId = mPlayedSId;
+    mSelectedDay = QDate();
+    mScrollToCurrent = true;
+    slot_update();
+  }
+
+  if (QListWidgetItem* const pItem = _find_service_item(0, mPlayedSId);
+      pItem != nullptr)
+  {
+    mpServiceList->scrollToItem(pItem, QAbstractItemView::PositionAtCenter);
+  }
 }
 
 void EpgViewer::_slot_service_double_clicked(const QListWidgetItem* const ipItem)
