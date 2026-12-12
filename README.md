@@ -182,7 +182,7 @@ Buttons whose function is not usable in the current state (e.g. no running chann
 
 ![](res/for_readme/mainwidget_snr_mer.png)
 
-From left to right: traffic light indicators, the Reed-Solomon decoding meter, the **A/Q** toggle, the level meter, the **L** button,
+From left to right: the **C**/**D** button (switches between [coherent and differential demodulation](#coherent-demodulation)), traffic light indicators, the Reed-Solomon decoding meter, the **A/Q** toggle, the level meter, the **L** button,
 the loudness/correlation meter, mute, volume and the configuration button.
 
 ##### Traffic Light indicators
@@ -616,6 +616,7 @@ In DABstar it was extended considerably, so that it also works in difficult rece
 - The impulse response window covers all paths, also long pre-echoes.
 - The correction at the band edges follows the strongest path, so an FFT window that starts before the main path does no harm.
 - The noise estimate has a lower limit, so noise-free (artificially generated) recordings are decoded too.
+- The timing tracking within the frame also follows a large error of the sample clock of the receiver (e.g. 65 ppm) and stays stable at a low SNR.
 
 ### How the channel averaging works (Kalman gain)
 

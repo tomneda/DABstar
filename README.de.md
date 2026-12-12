@@ -160,7 +160,7 @@ Die Werkzeug-Schaltflächen rechts neben dem Slide sind gruppiert und mit Kurzte
 
 | Gruppe       | Schaltfläche | Funktion                                                                                                                              |
 |--------------|--------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| SERVICE DATA | EPG          | Öffnet den Programmführer (siehe [EPG](#epg-elektronischer-programmführer)). Aktiv, wenn Programmdaten empfangen werden, rot, wenn nur veraltete Daten vorliegen |
+| SERVICE DATA | EPG          | Öffnet den Programmführer (siehe [EPG](#epg-elektronischer-programmführer)). Aktiv, wenn Programmdaten des aktuellen oder anderer Ensembles vorliegen, rot, wenn nur veraltete Daten des aktuellen Ensembles vorliegen |
 |              | JRN          | Öffnet das [Journaline](#journaline-fenster)-Fenster, aktiv, sobald Journaline-Daten empfangen werden                                 |
 |              | SLS          | Öffnet den Ordner mit den gespeicherten Slides (siehe [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg)). Wird gerade ein Slide angezeigt, wird dessen Ordner geöffnet und der Slide ausgewählt |
 | RECORDING    | AAC          | Speichert die Audio-Frames (AAC oder MP2) in eine Datei                                                                               |
@@ -185,7 +185,7 @@ Schaltflächen, deren Funktion im aktuellen Zustand nicht nutzbar ist (z. B. kei
 
 ![](res/for_readme/mainwidget_snr_mer.png)
 
-Von links nach rechts: Ampelanzeigen, die Reed-Solomon-Dekodieranzeige, der Umschalter **A/Q**, die Pegelanzeige, die Schaltfläche **L**,
+Von links nach rechts: die Schaltfläche **C**/**D** (schaltet zwischen [kohärenter und differentieller Demodulation](#kohärente-demodulation) um), Ampelanzeigen, die Reed-Solomon-Dekodieranzeige, der Umschalter **A/Q**, die Pegelanzeige, die Schaltfläche **L**,
 die Lautheits-/Korrelationsanzeige, Stummschaltung, Lautstärke und die Konfigurationsschaltfläche.
 
 ##### Ampelanzeigen
@@ -300,7 +300,7 @@ Journaline wird als eigenständiger Datendienst unterstützt und ebenso, wenn es
 
 ![](res/for_readme/epg.png)
 
-Zeigt den Programmführer des aktuellen Ensembles, siehe [EPG](#epg-elektronischer-programmführer).
+Zeigt den Programmführer des aktuellen Ensembles und die zwischengespeicherten Programmführer der anderen Ensembles der Dienstliste, siehe [EPG](#epg-elektronischer-programmführer).
 
 ### TII-Liste mit Details der empfangenen Sender
 
@@ -533,13 +533,13 @@ DABstar empfängt ihn **im Hintergrund**, unabhängig vom gewählten Audiodienst
 Dies ist immer aktiv (während eines Suchlaufs wird kein EPG empfangen). Die SPI wird aus Datendiensten und auch aus dem X-PAD von Audiodiensten empfangen.
 
 - Die Anzeigen **EPG**, **SI** und **LOGO** in der Kopfzeile flackern, während Programminformationen, Dienstinformationen oder Senderlogos empfangen werden.
-- Die Schaltfläche **EPG** im Hauptfenster wird aktiv, sobald Programmdaten des Ensembles verfügbar sind. Ihr Tooltip zeigt den Zeitraum der empfangenen Sendungen.
+- Die Schaltfläche **EPG** im Hauptfenster wird aktiv, sobald Programmdaten des Ensembles (oder zwischengespeicherte anderer Ensembles) verfügbar sind. Ihr Tooltip zeigt den Zeitraum der empfangenen Sendungen.
   Liegen nur veraltete Programmdaten vor (z. B. bei einer alten Aufnahme), ist die Schaltfläche rot, und das EPG-Fenster zeigt sie mit einem Hinweis an.
 - Klicken Sie auf **EPG**, um das EPG-Fenster zu öffnen (oder zu schließen):
 
 | Bereich        | Beschreibung                                                                                                                        |
 |----------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| Dienstliste    | Die Dienste mit Programmdaten (mit Logos, sofern übertragen, sonst ein Platzhalter mit den Initialen). Der gerade gespielte Dienst ist vorausgewählt. Ein Doppelklick auf einen Dienst wählt ihn aus (und spielt ihn ab). |
+| Dienstliste    | Alle Audiodienste der Dienstliste (mit Logos, sofern übertragen, sonst ein Platzhalter mit den Initialen), nach Ensembles gruppiert und nach den Ensemblenamen sortiert (die Überschrift des aktuellen Ensembles ist blau hervorgehoben, die Blöcke behalten ihre Position, wenn ein anderes Ensemble gewählt wird). Nach einem Kanalwechsel ist das Fenster gesperrt, bis alle Dienste des neuen Ensembles empfangen sind (höchstens 10 s). Dienste ohne Programmdaten sind ausgegraut, die Sendungsliste bleibt für sie leer. Dienste von Ensembles ohne EPG-Dienst (laut letztem Empfang) werden dunkelgrau und kursiv angezeigt, ihre Ensemble-Überschrift ist mit „(no EPG)“ markiert, und der Detailbereich zeigt einen Hinweis. Der Chip **EPG only** über der Liste zeigt nur die Dienste mit Programmdaten. Der Ziel-Chip wählt den gerade gespielten Dienst aus und scrollt die Liste zu ihm. Das geschieht auch, wenn ein anderer Dienst gespielt wird. Der gerade gespielte Dienst ist vorausgewählt. Ein Doppelklick auf einen Dienst wählt ihn aus (und spielt ihn ab), ein Dienst eines anderen Ensembles wechselt den Kanal. |
 | Tages-Tabs     | Wahl des Tages der angezeigten Sendungen („Today“ und „Tomorrow“ beziehen sich auf das Systemdatum).                               |
 | Sendungsliste  | Startzeit, Dauer und Titel jeder Sendung. Die gerade laufende Sendung ist hervorgehoben, vergangene Sendungen sind abgeblendet.     |
 | Details        | Zeiten, Kurz- und Langbeschreibung der gewählten Sendung.                                                                           |
@@ -551,6 +551,9 @@ Die Zeiten werden in der Ortszeit des Ensembles angezeigt (da die Sendungen in d
 Die empfangenen EPG-Daten werden zwischengespeichert, sodass der zuletzt bekannte EPG eines Ensembles (oder einer abgespielten Datei) bei erneuter Auswahl sofort angezeigt wird,
 auch nach einem Neustart. Zwischengespeicherte Daten, die 14 Tage lang nicht erneut empfangen wurden, werden gelöscht.
 Der Cache liegt in `~/.cache/dabstar/epg_cache/` (Senderlogos in `~/.cache/dabstar/station_logos/`).
+Das EPG-Fenster zeigt auch die anderen Ensembles der Dienstliste mit ihrem zwischengespeicherten EPG. Beim Abspielen von Dateien werden nur die anderen Dateien mit zwischengespeichertem EPG und nur deren Dienste mit Sendungen angezeigt
+(der Chip „EPG only“ ist dann ausgeblendet); da ihre Sendungen meist veraltet sind, werden sie mit dem Hinweis angezeigt. Ihre Dienstnamen stammen aus der Dienstliste,
+daher werden Ensembles, die nicht mehr in der Dienstliste stehen, nicht angezeigt.
 
 Optional kann der EPG jedes Ensembles als [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd)-Datei im Ordner `XMLTV/`
 unterhalb des [Basispfads für SLS/MOT/EPG](#speichern-von-slides-mot-objekten-und-epg) gespeichert werden (siehe „Save EPG as XMLTV file per ensemble“ im Konfigurationsfenster), z. B. zur Verwendung in Kodi oder Tvheadend.
@@ -616,6 +619,7 @@ In DABstar wurde sie deutlich erweitert, damit sie auch in schwierigen Empfangss
 - Das Fenster der Impulsantwort erfasst alle Pfade, auch lange Vorechos.
 - Die Korrektur an den Bandrändern folgt dem stärksten Pfad, sodass ein FFT-Fenster, das vor dem Hauptpfad beginnt, nicht schadet.
 - Die Rauschschätzung hat eine Untergrenze, sodass auch rauschfreie (künstlich erzeugte) Aufnahmen dekodiert werden.
+- Die Zeitnachführung innerhalb des Rahmens folgt auch einem großen Fehler des Abtasttakts des Empfängers (z. B. 65 ppm) und bleibt bei niedrigem SNR stabil.
 
 ### So funktioniert die Mittelung des Kanals (Kalman-Gewicht)
 
