@@ -1262,10 +1262,8 @@ void DabRadio::_load_epg_cache()
 
   const std::vector<SMotSpiObject> objects = mpEpgCache->open_ensemble(key);
 
-  if (!mIsFileMode) // the channel is needed to show the EPG of this ensemble when another one is selected
-  {
-    mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
-  }
+  // the channel (or FId) is needed to show the EPG of this ensemble when another one is selected
+  mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
 
   for (const auto& object : objects)
   {
@@ -1304,16 +1302,16 @@ void DabRadio::_unfreeze_epg_viewer()
   mpEpgViewer->set_frozen(false);
 }
 
-// The EPG of the other ensembles is only offered while receiving live, as only their services can be selected.
+// The EPG of the other ensembles received live or of the other played files (depending on the mode)
 void DabRadio::_update_other_ensembles_epg_state()
 {
-  const std::vector<EpgCache::SEnsembleInfo> ensembles = (mIsFileMode ? std::vector<EpgCache::SEnsembleInfo>() : mpEpgCache->get_live_ensembles());
+  const std::vector<EpgCache::SEnsembleInfo> ensembles = (mIsFileMode ? mpEpgCache->get_file_ensembles() : mpEpgCache->get_live_ensembles());
   mHasOtherEnsemblesEpg = std::ranges::any_of(ensembles, [this](const EpgCache::SEnsembleInfo& iInfo) { return !mpEpgCache->is_open_for(iInfo.key); });
   _update_epg_button();
 }
 
-// All ensembles of the service list are shown in the viewer (only while receiving live, as only their services can be
-// selected). The cached objects of each other ensemble are decoded by an own EpgManager. The service labels are taken
+// While receiving live all ensembles of the service list are shown in the viewer, while playing files only the files with
+// cached EPG. The cached objects of each other ensemble are decoded by an own EpgManager. The service labels are taken
 // from the service list, as the FIC of these ensembles is not available.
 void DabRadio::_update_epg_viewer_ensembles()
 {
@@ -1402,7 +1400,46 @@ void DabRadio::_update_epg_viewer_ensembles()
         ensembleLabel = mpEnsembleList->get_ensemble_name(channel);
       }
 
-      others.push_back({ .channel = channel, .ensembleLabel = ensembleLabel, .epgService = epgService, .pEpgManager = std::move(pEpgManager) });
+      others.push_back({ .channel = channel, .location = channel, .ensembleLabel = ensembleLabel, .epgService = epgService, .pEpgManager = std::move(pEpgManager) });
+    }
+  }
+  else // only the played files with cached EPG are shown (their programmes are usually outdated)
+  {
+    const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+    const QString curFId = mChannelDesc.get_fId_or_ch();
+
+    for (const EpgCache::SEnsembleInfo& info : mpEpgCache->get_file_ensembles())
+    {
+      const QString& fId = info.channel;
+
+      if (fId == curFId || mpEpgCache->is_open_for(info.key))
+      {
+        continue;
+      }
+
+      const std::vector<SServiceId> services = mpServiceListHandler->get_services_in_channel(fId);
+
+      if (services.empty()) // the file is not in the service list (anymore), so its services cannot be selected
+      {
+        continue;
+      }
+
+      auto pEpgManager = std::make_unique<EpgManager>();
+      pEpgManager->set_service_list(services);
+      for (const auto& object : mpEpgCache->load_ensemble(info.key, nowUtc))
+      {
+        pEpgManager->handle_spi_object(object);
+      }
+
+      if (!pEpgManager->has_data() && !pEpgManager->has_outdated_data_only())
+      {
+        continue;
+      }
+
+      const QString ensembleLabel = (info.ensembleLabel.isEmpty() ? mpEnsembleList->get_ensemble_name(fId) : info.ensembleLabel);
+      const QString fileName = mpEnsembleList->get_file_name(fId);
+      others.push_back({ .channel = fId, .location = (fileName.isEmpty() ? fId : fileName), .ensembleLabel = ensembleLabel,
+                         .epgService = EpgViewer::EEpgService::Available, .pEpgManager = std::move(pEpgManager) });
     }
   }
 
@@ -1452,9 +1489,11 @@ void DabRadio::_update_epg_viewer_ensembles()
   };
 
   // the label of the ensemble list until the ensemble name is received, so the ensemble keeps its position in the viewer
-  const QString curLabel = (mChannelDesc.ensembleName.trimmed().isEmpty() && !mIsFileMode ? mpEnsembleList->get_ensemble_name(mChannelDesc.get_fId_or_ch())
-                                                                                          : mChannelDesc.ensembleName);
-  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), curLabel, getCurrentEpgService());
+  const QString curLabel = (mChannelDesc.ensembleName.trimmed().isEmpty() ? mpEnsembleList->get_ensemble_name(mChannelDesc.get_fId_or_ch())
+                                                                          : mChannelDesc.ensembleName);
+  const QString curLocation = (mIsFileMode ? QFileInfo(mChannelDesc.get_device_or_file_name()).fileName() : mChannelDesc.get_fId_or_ch());
+  mpEpgViewer->set_show_all_services(!mIsFileMode); // the played files show only the services with programmes
+  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), curLocation, curLabel, getCurrentEpgService());
   mpEpgViewer->set_other_ensembles(std::move(others));
 }
 

@@ -68,6 +68,7 @@ public:
   void set_device_available(bool iIsAvailable); // only relevant in device mode, the auto scan is possible only with a selected device
   bool add_paths_and_play_first(const QStringList& iPaths);
   [[nodiscard]] QString get_ensemble_name(const QString& iFIdOrCh) const; // empty if not known
+  [[nodiscard]] QString get_file_name(const QString& iFId) const;           // file mode only, empty if not known
   [[nodiscard]] std::optional<bool> has_spi_packet_service(const QString& iFIdOrCh) const; // from the FIB data of the last reception, empty if not known // file mode only, files like "Add a single file and play...", folders like "Add files in path", returns true if a file is played
 
 private:

@@ -50,7 +50,8 @@ public:
 
   struct SOtherEnsemble
   {
-    QString channel;       // identifies the ensemble
+    QString channel;       // identifies the ensemble (the FId for played files)
+    QString location;      // shown in the title: the channel or the file name
     QString ensembleLabel; // empty if not known
     EEpgService epgService = EEpgService::Unknown;
     std::unique_ptr<EpgManager> pEpgManager;
@@ -59,7 +60,8 @@ public:
   explicit EpgViewer(const EpgManager* ipEpgManager); // the EPG of the current ensemble
   ~EpgViewer() override;
 
-  void set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel, EEpgService iEpgService);
+  void set_current_ensemble(const QString& iChannel, const QString& iLocation, const QString& iEnsembleLabel, EEpgService iEpgService);
+  void set_show_all_services(bool iShowAll); // else only the services with programmes are shown (e.g. for the played files), the "EPG only" chip is hidden
   void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without selectable services are not shown
   [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
   void set_current_service(u32 iSId); // the currently played audio service of the current ensemble, it is selected and scrolled to
@@ -84,6 +86,7 @@ private:
   struct SEnsemble
   {
     QString channel;
+    QString location;
     QString ensembleLabel;
     EEpgService epgService = EEpgService::Unknown;
     const EpgManager* pEpgManager = nullptr;
@@ -115,6 +118,7 @@ private:
   bool mScrollToCurrent = true;
   bool mIsUpdating = false;
   bool mIsFrozen = false;
+  bool mShowAllServices = true;
   bool mScrollToPlayedPending = false; // a new played service was set while the viewer was frozen
   EpgManager::EData mShownData = EpgManager::EData::Current; // of the selected ensemble, the outdated programmes are shown if no current ones are available
 

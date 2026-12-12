@@ -548,7 +548,8 @@ The times are shown in the local time of the ensemble (as the programmes are bil
 The received EPG data are cached, so the last known EPG of an ensemble (or of a played file) is shown directly when it is selected again,
 also after a restart. Cached data not received again within 14 days are deleted.
 The cache is stored in `~/.cache/dabstar/epg_cache/` (station logos in `~/.cache/dabstar/station_logos/`).
-The EPG window also shows the other ensembles of the service list with their cached EPG (not while playing a file). Their service names are taken from the service list,
+The EPG window also shows the other ensembles of the service list with their cached EPG. While playing files, only the other files with cached EPG and only their services with programmes are shown
+(the "EPG only" chip is hidden then); as their programmes are usually outdated, they are shown with the hint. Their service names are taken from the service list,
 so ensembles which are no longer in the service list are not shown.
 
 Optionally, the EPG of each ensemble can be saved as [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd) file to the `XMLTV/` folder

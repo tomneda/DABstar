@@ -1577,10 +1577,7 @@ void DabRadio::slot_name_of_ensemble(const i32 iEId, const QString& iEnsName, co
   mChannelDesc.ensembleNameShort = iEnsNameShort;
   mChannelDesc.Eid = iEId;
   mpEpgMotHandler->set_channel_info(mChannelDesc.get_fId_or_ch_descr(), iEnsName);
-  if (!mIsFileMode)
-  {
-    mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), iEnsName); // only stored if the cache is opened for the ensemble
-  }
+  mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), iEnsName); // only stored if the cache is opened for the ensemble (channel or FId)
   mpTiiManager->set_channel_info(mChannelDesc.get_fId_or_ch(),
                                  mChannelDesc.Eid,
                                  mChannelDesc.deferredData.countryName.value_or("-"),

@@ -248,9 +248,22 @@ void EpgViewer::set_frozen(const bool iFrozen)
   }
 }
 
-void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel, const EEpgService iEpgService)
+void EpgViewer::set_show_all_services(const bool iShowAll)
+{
+  if (iShowAll == mShowAllServices)
+  {
+    return;
+  }
+
+  mShowAllServices = iShowAll;
+  mpBtnEpgOnly->setVisible(iShowAll);
+  slot_update();
+}
+
+void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iLocation, const QString& iEnsembleLabel, const EEpgService iEpgService)
 {
   mEnsembles.front().channel = iChannel;
+  mEnsembles.front().location = iLocation;
   mEnsembles.front().epgService = iEpgService;
   mEnsembles.front().ensembleLabel = iEnsembleLabel.trimmed();
   set_other_ensembles(std::move(mOtherEnsembles)); // the current ensemble is not shown as other ensemble
@@ -290,7 +303,7 @@ void EpgViewer::set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles)
 
 void EpgViewer::_update_ensembles()
 {
-  SEnsemble current{ .channel = QString(), .ensembleLabel = QString(), .epgService = EEpgService::Unknown, .pEpgManager = mpEpgManager };
+  SEnsemble current{ .channel = QString(), .location = QString(), .ensembleLabel = QString(), .epgService = EEpgService::Unknown, .pEpgManager = mpEpgManager };
   if (!mEnsembles.empty())
   {
     current = mEnsembles.front();
@@ -302,21 +315,21 @@ void EpgViewer::_update_ensembles()
   for (const SOtherEnsemble& other : mOtherEnsembles)
   {
     // an ensemble on the channel of the current ensemble is kept, it is shown until the current ensemble has services (see _update_service_list())
-    if (other.pEpgManager == nullptr || other.pEpgManager->get_selectable_service_ids().empty())
+    if (other.pEpgManager == nullptr || (other.pEpgManager->get_selectable_service_ids().empty() && !other.pEpgManager->has_outdated_data_only()))
     {
       continue;
     }
 
-    mEnsembles.push_back({ .channel = other.channel, .ensembleLabel = other.ensembleLabel, .epgService = other.epgService, .pEpgManager = other.pEpgManager.get() });
+    mEnsembles.push_back({ .channel = other.channel, .location = other.location, .ensembleLabel = other.ensembleLabel, .epgService = other.epgService, .pEpgManager = other.pEpgManager.get() });
   }
 
   mSelectedEnsembleIdx = std::min(mSelectedEnsembleIdx, mEnsembles.size() - 1);
 }
 
-// the outdated programmes are only shown for the current ensemble (if no current ones are available)
+// the outdated programmes are shown if no current ones are available (e.g. of old recordings)
 EpgManager::EData EpgViewer::_get_shown_data(const usize iEnsembleIdx) const
 {
-  return (iEnsembleIdx == 0 && mpEpgManager->has_outdated_data_only() ? EpgManager::EData::Outdated : EpgManager::EData::Current);
+  return (mEnsembles[iEnsembleIdx].pEpgManager->has_outdated_data_only() ? EpgManager::EData::Outdated : EpgManager::EData::Current);
 }
 
 // The ensembles are shown sorted by their titles, the current ensemble is not moved to the top, so the ensemble blocks
@@ -341,9 +354,9 @@ QString EpgViewer::_get_ensemble_title(const SEnsemble& iEnsemble)
 {
   if (iEnsemble.ensembleLabel.isEmpty())
   {
-    return iEnsemble.channel.isEmpty() ? QString("Current ensemble") : iEnsemble.channel;
+    return iEnsemble.location.isEmpty() ? QString("Current ensemble") : iEnsemble.location;
   }
-  return iEnsemble.channel.isEmpty() ? iEnsemble.ensembleLabel : QString("%1 (%2)").arg(iEnsemble.ensembleLabel, iEnsemble.channel);
+  return iEnsemble.location.isEmpty() ? iEnsemble.ensembleLabel : QString("%1 (%2)").arg(iEnsemble.ensembleLabel, iEnsemble.location);
 }
 
 // Selects the newly played service and scrolls the list to it (like the target chip), a frozen viewer does this when it is unfrozen
@@ -425,8 +438,15 @@ void EpgViewer::_update_outdated_hint()
     return;
   }
 
-  mpOutdatedHint->setText(QString("No current programme information received, only outdated one (ensemble time %1). It is shown here for information.")
-                            .arg(_to_display_time(_selected_epg_manager().get_current_time()).toString("ddd dd.MM.yyyy hh:mm")));
+  if (mSelectedEnsembleIdx == 0)
+  {
+    mpOutdatedHint->setText(QString("No current programme information received, only outdated one (ensemble time %1). It is shown here for information.")
+                              .arg(_to_display_time(_selected_epg_manager().get_current_time()).toString("ddd dd.MM.yyyy hh:mm")));
+  }
+  else
+  {
+    mpOutdatedHint->setText("Only outdated programme information of this ensemble is cached. It is shown here for information.");
+  }
   mpOutdatedHint->setVisible(true);
 }
 
@@ -439,7 +459,8 @@ void EpgViewer::_update_service_list()
   {
     const EpgManager& epgManager = *mEnsembles[idx].pEpgManager;
     const EpgManager::EData shownData = _get_shown_data(idx);
-    SIdsOfEnsembles[idx] = (mpBtnEpgOnly->isChecked() ? epgManager.get_service_ids(shownData) : epgManager.get_selectable_service_ids(shownData));
+    const bool epgOnly = (!mShowAllServices || mpBtnEpgOnly->isChecked());
+    SIdsOfEnsembles[idx] = (epgOnly ? epgManager.get_service_ids(shownData) : epgManager.get_selectable_service_ids(shownData));
 
     // the (cached) other ensemble on the channel of the current ensemble is only shown until the current ensemble has services
     if (idx > 0 && !mEnsembles[idx].channel.isEmpty() && mEnsembles[idx].channel == mEnsembles.front().channel

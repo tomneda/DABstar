@@ -207,6 +207,13 @@ int main(int argc, char** argv)
     ok &= check("store file", cache.store(pi, now));
     cache.close_ensemble();
     ok &= check("file not live", cache.get_live_ensembles().size() == 2);
+    ok &= check("file ensemble without info", cache.get_file_ensembles().size() == 1 && cache.get_file_ensembles().front().key == fileKey
+                                             && cache.get_file_ensembles().front().channel == "3a4b5c6d"
+                                             && cache.get_file_ensembles().front().ensembleLabel.isEmpty());
+    std::ignore = cache.open_ensemble(fileKey, now);
+    cache.set_ensemble_info("3a4b5c6d", "Ensemble F");
+    cache.close_ensemble();
+    ok &= check("file ensemble with info", cache.get_file_ensembles().size() == 1 && cache.get_file_ensembles().front().ensembleLabel == "Ensemble F");
 
     // the info file is deleted together with the expired objects
     cache.remove_expired(now.addDays(EpgCache::cMaxAgeDays + 2));

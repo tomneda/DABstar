@@ -95,6 +95,27 @@ void EpgCache::set_ensemble_info(const QString& iChannel, const QString& iEnsemb
 
 std::vector<EpgCache::SEnsembleInfo> EpgCache::get_live_ensembles() const
 {
+  return _get_ensembles(cLiveDir);
+}
+
+// The FId is the directory name, so it is known also without info file (cached by an older version).
+std::vector<EpgCache::SEnsembleInfo> EpgCache::get_file_ensembles() const
+{
+  std::vector<SEnsembleInfo> ensembles = _get_ensembles(cFilesDir);
+
+  for (SEnsembleInfo& info : ensembles)
+  {
+    if (info.channel.isEmpty())
+    {
+      info.channel = info.key.mid(cFilesDir.size() + 1);
+    }
+  }
+
+  return ensembles;
+}
+
+std::vector<EpgCache::SEnsembleInfo> EpgCache::_get_ensembles(const QString& iSubDir) const
+{
   std::vector<SEnsembleInfo> ensembles;
 
   if (mDirPath.isEmpty())
@@ -102,12 +123,12 @@ std::vector<EpgCache::SEnsembleInfo> EpgCache::get_live_ensembles() const
     return ensembles;
   }
 
-  const QDir liveDir(QDir(mDirPath).filePath(cLiveDir));
-  const QStringList dirNames = liveDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+  const QDir subDir(QDir(mDirPath).filePath(iSubDir));
+  const QStringList dirNames = subDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
 
   for (const QString& dirName : dirNames)
   {
-    const QString ensembleDirPath = liveDir.filePath(dirName);
+    const QString ensembleDirPath = subDir.filePath(dirName);
 
     if (QDir(ensembleDirPath).entryList({ QSL("*") + cFileSuffix }, QDir::Files).isEmpty())
     {
@@ -115,7 +136,7 @@ std::vector<EpgCache::SEnsembleInfo> EpgCache::get_live_ensembles() const
     }
 
     SEnsembleInfo info = _read_ensemble_info(ensembleDirPath);
-    info.key = cLiveDir + "/" + dirName;
+    info.key = iSubDir + "/" + dirName;
     ensembles.emplace_back(std::move(info));
   }
 
