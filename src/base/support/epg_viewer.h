@@ -62,7 +62,7 @@ public:
   void set_current_ensemble(const QString& iChannel, const QString& iEnsembleLabel, EEpgService iEpgService);
   void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without selectable services are not shown
   [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
-  void set_current_service(u32 iSId); // the currently played audio service of the current ensemble, it is preselected
+  void set_current_service(u32 iSId); // the currently played audio service of the current ensemble, it is selected and scrolled to
   void show_and_raise();
   void set_frozen(bool iFrozen); // a frozen viewer is shown disabled and not updated (e.g. while the new ensemble is loaded)
 
@@ -115,6 +115,7 @@ private:
   bool mScrollToCurrent = true;
   bool mIsUpdating = false;
   bool mIsFrozen = false;
+  bool mScrollToPlayedPending = false; // a new played service was set while the viewer was frozen
   EpgManager::EData mShownData = EpgManager::EData::Current; // of the selected ensemble, the outdated programmes are shown if no current ones are available
 
   void _update_ensembles();
@@ -126,6 +127,7 @@ private:
   void _update_outdated_hint();
   void _update_service_list();
   void _scroll_to_selected_service() const;
+  void _scroll_to_played_service() const;
   [[nodiscard]] QListWidgetItem* _find_service_item(usize iEnsembleIdx, u32 iSId) const;
   QPixmap _create_logo_placeholder(const QString& iServiceLabel) const;
   void _update_day_bar();

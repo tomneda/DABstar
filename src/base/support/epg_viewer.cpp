@@ -239,6 +239,12 @@ void EpgViewer::set_frozen(const bool iFrozen)
   if (!iFrozen)
   {
     slot_update();
+
+    if (mScrollToPlayedPending)
+    {
+      mScrollToPlayedPending = false;
+      _scroll_to_played_service();
+    }
   }
 }
 
@@ -340,23 +346,42 @@ QString EpgViewer::_get_ensemble_title(const SEnsemble& iEnsemble)
   return iEnsemble.channel.isEmpty() ? iEnsemble.ensembleLabel : QString("%1 (%2)").arg(iEnsemble.ensembleLabel, iEnsemble.channel);
 }
 
+// Selects the newly played service and scrolls the list to it (like the target chip), a frozen viewer does this when it is unfrozen
 void EpgViewer::set_current_service(const u32 iSId)
 {
-  if (iSId != 0)
-  {
-    mPlayedSId = iSId;
-  }
-
-  if (iSId == 0 || (mSelectedEnsembleIdx == 0 && iSId == mSelectedSId))
+  if (iSId == 0)
   {
     return;
   }
 
-  mSelectedEnsembleIdx = 0;
-  mSelectedSId = iSId;
-  mSelectedDay = QDate();
-  mScrollToCurrent = true;
-  slot_update();
+  mPlayedSId = iSId;
+
+  if (mSelectedEnsembleIdx != 0 || iSId != mSelectedSId)
+  {
+    mSelectedEnsembleIdx = 0;
+    mSelectedSId = iSId;
+    mSelectedDay = QDate();
+    mScrollToCurrent = true;
+    slot_update();
+  }
+
+  if (mIsFrozen)
+  {
+    mScrollToPlayedPending = true;
+  }
+  else
+  {
+    _scroll_to_played_service();
+  }
+}
+
+void EpgViewer::_scroll_to_played_service() const
+{
+  if (QListWidgetItem* const pItem = _find_service_item(0, mPlayedSId);
+      pItem != nullptr)
+  {
+    mpServiceList->scrollToItem(pItem, QAbstractItemView::PositionAtCenter);
+  }
 }
 
 void EpgViewer::slot_update()
@@ -837,11 +862,7 @@ void EpgViewer::_slot_target_played_service()
     slot_update();
   }
 
-  if (QListWidgetItem* const pItem = _find_service_item(0, mPlayedSId);
-      pItem != nullptr)
-  {
-    mpServiceList->scrollToItem(pItem, QAbstractItemView::PositionAtCenter);
-  }
+  _scroll_to_played_service();
 }
 
 void EpgViewer::_slot_service_double_clicked(const QListWidgetItem* const ipItem)
