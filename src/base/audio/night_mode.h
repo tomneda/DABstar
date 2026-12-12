@@ -17,7 +17,7 @@
 #include <array>
 #include <span>
 
-enum class ENightModeStrength { Light = 0, Medium = 1, Strong = 2 };
+enum class ENightModeStrength { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and tone shaping, only the reverb
 
 struct SNightModeParams
 {
@@ -48,7 +48,7 @@ public:
   struct SPreset
   {
     f32 thresholdDb;  // compressor threshold (dBFS of the envelope)
-    f32 ratio;        // compressor ratio
+    f32 ratio;        // compressor ratio (1 = no compression and no expander)
     f32 lowShelfDb;   // bass gain
     f32 highShelfDb;  // treble gain
     f32 width;        // stereo width (1 = unchanged, 0 = mono)

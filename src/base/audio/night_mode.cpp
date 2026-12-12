@@ -27,9 +27,10 @@ constexpr f32 cMinGainDb      = -40.0f;
 constexpr f32 cFullScale      = 32768.0f;
 constexpr f32 cMinEnvelope    =   1.0f; // avoids log10(0)
 
-constexpr std::array<NightMode::SPreset, 3> cPresets
+constexpr std::array<NightMode::SPreset, 4> cPresets
 {{
   // threshold, ratio, low-shelf, high-shelf, width
+  {   0.0f, 1.0f,   0.0f,  0.0f, 1.00f }, // Off
   { -24.0f, 2.0f,  -4.0f, -3.0f, 0.85f }, // Light
   { -30.0f, 3.0f,  -7.0f, -5.0f, 0.70f }, // Medium
   { -36.0f, 5.0f, -10.0f, -8.0f, 0.55f }, // Strong
@@ -49,6 +50,11 @@ const NightMode::SPreset& NightMode::get_preset(const ENightModeStrength iStreng
 
 f32 NightMode::get_static_gain_db(const SPreset& iPreset, const f32 iLevelDb)
 {
+  if (iPreset.ratio <= 1.0f)
+  {
+    return 0.0f; // no dynamic processing at all (also no expander)
+  }
+
   const f32 slope = 1.0f / iPreset.ratio - 1.0f; // negative, gain reduction per dB above threshold
   const f32 halfKnee = cKneeWidthDb / 2.0f;
   f32 gainDb = 0.0f;

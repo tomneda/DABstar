@@ -321,7 +321,7 @@ void AudioManager::slot_update_night_mode_params()
 {
   SNightModeParams params;
   params.enabled  = mpConfig->cbNightMode->isChecked();
-  params.strength = static_cast<ENightModeStrength>(std::clamp(mpConfig->cmbNightModeStrength->currentIndex(), 0, 2));
+  params.strength = static_cast<ENightModeStrength>(std::clamp(mpConfig->cmbNightModeStrength->currentIndex(), 0, 3));
   params.reverbLevel = (f32)mpConfig->sbNightModeReverb->value() / 100.0f;
   QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_night_mode_params, Qt::QueuedConnection, params);
 }

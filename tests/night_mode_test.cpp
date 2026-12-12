@@ -136,6 +136,15 @@ int main()
   ok &= check("medium loud", process_sine(-6.0, ENightModeStrength::Medium), -10.0f, 1.0f);
   ok &= check("medium quiet", process_sine(-36.0, ENightModeStrength::Medium), -24.0f, 1.0f);
 
+  // strength "Off": no compression, no expander, no tone shaping, no narrowing
+  for (const f64 levelDb : { -6.0, -12.0, -36.0, -70.0 })
+  {
+    ok &= check("off: level unchanged", process_sine(levelDb, ENightModeStrength::Off), (f32)levelDb, 0.2f);
+  }
+  ok &= check("off: bass unchanged", process_sine(-20.0, ENightModeStrength::Off, 60.0), -20.0f, 0.2f);
+  ok &= check("off: treble unchanged", process_sine(-20.0, ENightModeStrength::Off, 10000.0), -20.0f, 0.2f);
+  ok &= check("off: side unchanged", process_sine(-20.0, ENightModeStrength::Off, 1000.0, true), -20.0f, 0.2f);
+
   // the noise floor is not lifted
   for (const ENightModeStrength strength : { ENightModeStrength::Light, ENightModeStrength::Medium, ENightModeStrength::Strong })
   {
