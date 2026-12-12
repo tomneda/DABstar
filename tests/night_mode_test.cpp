@@ -191,14 +191,36 @@ int main()
     }
   }
 
-  // the reverb is subtle: it raises the level only slightly
+  // the direct sound is crossfaded to the reverb, the loudness stays about the same
+  for (const f32 reverbLevel : { 0.5f, 1.0f })
   {
     const f32 dry = process_sine(-12.0, ENightModeStrength::Medium);
-    NightMode nightMode = make_night_mode(ENightModeStrength::Medium, 1.0f);
+    NightMode nightMode = make_night_mode(ENightModeStrength::Medium, reverbLevel);
     std::vector<i16> data = make_stereo_sine(-12.0, 3.0);
     run_night_mode(nightMode, data);
     const f32 wet = tail_sine_level_db(data);
-    ok &= check_true("reverb is subtle", wet - dry > -1.0f && wet - dry < 2.0f, wet - dry);
+    ok &= check_true("loudness kept with reverb", std::abs(wet - dry) < 3.0f, wet - dry);
+  }
+
+  // the direct sound part: 100 % reverb has none, 50 % reverb has it at -3 dB
+  // (measured within the reverb pre-delay after the signal onset, the strength "Off" avoids level changes by compression)
+  for (const f32 reverbLevel : { 0.5f, 1.0f })
+  {
+    NightMode nightMode = make_night_mode(ENightModeStrength::Off, reverbLevel);
+    std::vector<i16> data((usize)cSampleRate, 0); // 0.5 s silence
+    const std::vector<i16> sine = make_stereo_sine(-12.0, 0.5);
+    data.insert(data.end(), sine.begin(), sine.end());
+    run_night_mode(nightMode, data);
+    const usize onset = (usize)cSampleRate / 2;
+    const f32 directDb = rms_db(data, onset, onset + (usize)cSampleRate / 50) + 3.01f; // first 20 ms, converted from RMS to sine peak level
+    if (reverbLevel < 1.0f)
+    {
+      ok &= check("direct sound at 50 % reverb", directDb, -12.0f - 3.01f, 0.3f);
+    }
+    else
+    {
+      ok &= check_true("no direct sound at 100 % reverb", directDb < -80.0f, directDb);
+    }
   }
 
   // a sudden full scale signal after a quiet passage does not clip (also with reverb)

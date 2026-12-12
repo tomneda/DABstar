@@ -280,7 +280,7 @@
           <item row="11" column="1">
            <widget class="QSpinBox" name="sbNightModeReverb">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reverb of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Adds a dark, diffuse reverb (short pre-delay, strongly damped highs). Together with the lowered bass and treble it sounds as if the music is heard from behind a wall or a house.&lt;/p&gt;&lt;p&gt;0 % switches the reverb off. Even 100 % keeps the reverb clearly below the direct sound.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reverb of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Adds a dark, diffuse reverb (short pre-delay, strongly damped highs). Together with the lowered bass and treble it sounds as if the music is heard from behind a wall or a house.&lt;/p&gt;&lt;p&gt;With increasing value the direct sound is lowered and the reverb is raised, the loudness stays about the same. 0 % switches the reverb off, 50 % gives direct sound and reverb at the same level, 100 % plays only the reverb without any direct sound.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> %</string>

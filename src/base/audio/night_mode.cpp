@@ -114,12 +114,19 @@ void NightMode::reset()
   mMix = (mParams.enabled ? 1.0f : 0.0f); // no crossfade after a reset (e.g. service change)
   mReverb.reset();
   mReverbGain = _get_reverb_target_gain();
+  mDirectGain = _get_direct_target_gain();
   mReverbRunning = false;
 }
 
+// equal power crossfade between direct sound and reverb (both are uncorrelated, the reverb output is normalized to the input level)
 f32 NightMode::_get_reverb_target_gain() const
 {
-  return cReverbMaxGain * std::clamp(mParams.reverbLevel, 0.0f, 1.0f);
+  return std::sin(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
+}
+
+f32 NightMode::_get_direct_target_gain() const
+{
+  return std::cos(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
 }
 
 void NightMode::_update_coefficients()
@@ -178,6 +185,7 @@ void NightMode::process(const std::span<i16>& ioData)
   constexpr f32 cMaxVal = (f32)std::numeric_limits<i16>::max();
   const f32 targetMix = (mParams.enabled ? 1.0f : 0.0f);
   const f32 targetReverbGain = _get_reverb_target_gain();
+  const f32 targetDirectGain = _get_direct_target_gain();
   i16* const pData = ioData.data();
 
   for (usize n = 0; n < numPairs; ++n)
@@ -213,20 +221,22 @@ void NightMode::process(const std::span<i16>& ioData)
 
     // reverb, fed with the compressed mid signal
     mReverbGain += mReverbGainCoef * (targetReverbGain - mReverbGain);
+    mDirectGain += mReverbGainCoef * (targetDirectGain - mDirectGain);
 
     if (targetReverbGain > 0.0f || mReverbGain > 1e-4f)
     {
       f32 revLeft;
       f32 revRight;
       mReverb.process(0.5f * (left + right), revLeft, revRight);
-      left  += mReverbGain * revLeft;
-      right += mReverbGain * revRight;
+      left  = mDirectGain * left  + mReverbGain * revLeft;
+      right = mDirectGain * right + mReverbGain * revRight;
       mReverbRunning = true;
     }
     else if (mReverbRunning)
     {
       mReverb.reset(); // faded out, start clean when switched on again
       mReverbGain = 0.0f;
+      mDirectGain = 1.0f;
       mReverbRunning = false;
     }
 
