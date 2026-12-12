@@ -596,7 +596,7 @@ bool DabRadio::eventFilter(QObject* ipObj, QEvent* ipEvent)
 
 ESoftBitType DabRadio::_get_soft_bit_type() const
 {
-  return mpConfig->cbCoherentDemod->isChecked() ? ESoftBitType::COHERENT : ESoftBitType::DIFF_OPTIMAL3;
+  return mpConfig->cbCoherentDemod->isChecked() ? ESoftBitType::COHERENT : ESoftBitType::DIFFERENTIAL;
 }
 
 void DabRadio::_slot_handle_coherent_button()
@@ -614,13 +614,13 @@ void DabRadio::_slot_update_coherent_ui() const
   {
     ui->btnCoherent->setText(QSL("C"));
     ui->btnCoherent->setStyleSheet(get_bg_style_sheet(0x00A840) + sCompactBtnStyle); // green
-    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the differential demodulation (Optimal 3)</span></p><p>Current mode C: Coherent demodulation</p></body></html>"));
+    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the differential demodulation</span></p><p>Current mode C: Coherent demodulation</p></body></html>"));
   }
   else
   {
     ui->btnCoherent->setText(QSL("D"));
     ui->btnCoherent->setStyleSheet(get_bg_style_sheet(0x5060A0) + sCompactBtnStyle); // slate blue
-    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the coherent demodulation</span></p><p>Current mode D: Differential demodulation (Optimal 3)</p></body></html>"));
+    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the coherent demodulation</span></p><p>Current mode D: Differential demodulation</p></body></html>"));
   }
   ui->btnCoherent->setFixedSize(QSize(14, 32));
 

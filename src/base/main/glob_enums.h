@@ -49,7 +49,7 @@ enum class ECarrierPlotType
 enum class ESoftBitType
 {
   COHERENT,      // coherent demodulation (see CoherentDemod, coherent_demod.h and coherent_demod_simd.h)
-  DIFF_OPTIMAL3, // differential demodulation with the soft bit generation "Optimal 3"
+  DIFFERENTIAL,  // differential demodulation (soft bits: a compromise based on "Optimal 3", see ofdm_decoder.cpp)
 
   DEFAULT = COHERENT
 };

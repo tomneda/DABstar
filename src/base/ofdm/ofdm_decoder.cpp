@@ -254,7 +254,11 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iV, const u16 iCurOfdmSymbIdx, c
       f32 signalPower = meanPowerPerBinRef - mMeanNullPowerWithoutTII[fftIdx];
       if (signalPower <= 0.0f) signalPower = 0.1f;
 
-      // Calculate a soft-bit weight ("Optimal 3", also used for COHERENT until the channel estimate is ready).
+      // Calculate a soft-bit weight (also used for COHERENT until the channel estimate is ready).
+      // It is based on "Optimal 3" of the paper "Soft decisions for DQPSK demodulation for the Viterbi decoding of the
+      // convolutional codes", but not the exact one: that needs Bessel and exponential functions per carrier, which are
+      // too slow (also faster approximations of them). This compromise weights the phase difference with the level of
+      // the carrier, its noise and the SNR.
       // The viterbi decoder will limit the soft-bit values to +/-127.
       const f32 fftBinAbs = std::sqrt(fftBinPower);
       f32 w1 = std::sqrt(fftBinAbs * PhaseReferenceAbs) * meanLevelPerBinRef;

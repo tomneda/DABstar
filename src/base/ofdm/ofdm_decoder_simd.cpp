@@ -220,7 +220,8 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iFftBuffer, const u16 iCurOfdmSy
     mSimdVecTemp2Float.modify_add_scalar_each_element(0.7f); // T2 += 0.7
     mSimdVecTemp1Float.set_magnitude_each_element(mSimdVecPhaseReference); // T1 = abs(phaseRef)
 
-    // soft bit generation "Optimal 3" (also used for COHERENT until the channel estimate is ready)
+    // soft bit generation, a compromise based on "Optimal 3" (see ofdm_decoder.cpp; also used for COHERENT until the
+    // channel estimate is ready)
     constexpr i32 factor = -100;
     mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecFftBinLevel);   // T1 /= abs(fftBin)
     mSimdVecTemp1Float.modify_sqrt_each_element();                                         // T1 = sqrt(T1)

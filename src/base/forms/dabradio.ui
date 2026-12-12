@@ -1533,7 +1533,7 @@
            <enum>Qt::FocusPolicy::NoFocus</enum>
           </property>
           <property name="toolTip">
-           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the demodulation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;C: Coherent&lt;br/&gt;D: Differential (Optimal 3)&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the demodulation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;C: Coherent&lt;br/&gt;D: Differential&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>
           <property name="text">
            <string>C</string>

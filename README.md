@@ -191,7 +191,7 @@ The traffic light indicators provide real-time diagnostic information on signal 
 
 | Indicator | Meaning | Details / Thresholds |
 |-----------|---------|----------------------|
-| **COH**   | Coherent demodulation state indicator *(only active if the coherent demodulation is selected)* | **Green**: Channel estimate ready, coherent demodulation in use<br>**Red-Yellow**: Channel estimate not ready yet, differential demodulation ("Differential, Optimal 3") in use<br>**Off**: Differential demodulation selected |
+| **COH**   | Coherent demodulation state indicator *(only active if the coherent demodulation is selected)* | **Green**: Channel estimate ready, coherent demodulation in use<br>**Red-Yellow**: Channel estimate not ready yet, differential demodulation in use<br>**Off**: Differential demodulation selected |
 | **FIC**   | FIC/FIB (Fast Information Channel/Block) quality indicator | **Green**: ≥ 95% FIB CRC success<br>**Yellow-Green**: ≥ 85% FIB CRC success<br>**Yellow**: ≥ 65% FIB CRC success<br>**Red-Yellow**: ≥ 45% FIB CRC success<br>**Red**: < 45% FIB CRC success *(if not green, reception is very unlikely)* |
 | **FRM**   | Frame / superframe synchronization and Fire Code header quality indicator | **Green**: 0 frame / superframe errors<br>**Yellow-Green**: 1 error<br>**Yellow**: 2–3 errors<br>**Red-Yellow**: 4–5 errors<br>**Red**: > 5 errors |
 | **RSC**   | Reed-Solomon / CRC error indicator *(DAB+ only)* | **Green**: Error-free reception (no RS or CRC errors)<br>**Yellow**: Errors detected but successfully repaired by Reed-Solomon<br>**Red**: Uncorrectable errors (audible audio drops will occur) |
@@ -596,13 +596,14 @@ It is the default. Switch it with the "Coherent demodulation" checkbox in the co
 | Mode                           | Description                                                                                                                       |
 |--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
 | C: Coherent (default)          | Uses a channel estimate as phase reference instead of the previous symbol. Needs less SNR, also with long echoes.                 |
-| D: Differential, Optimal 3     | Differential demodulation with the soft bit generation "Optimal 3"                                                                |
+| D: Differential                | Classical differential demodulation (DQPSK), the previous symbol is the phase reference                                           |
 
-The name "Optimal 3" refers to the paper "Soft decisions for DQPSK demodulation for the Viterbi decoding of the convolutional codes", which compares the conventional soft decision with three optimal ones ("Optimal 1" to "Optimal 3").
-"Optimal 3" gives the best results with a stationary channel.
+The soft bit generation of the differential demodulation is based on "Optimal 3" from the paper "Soft decisions for DQPSK demodulation for the Viterbi decoding of the convolutional codes", which compares the conventional soft decision with three optimal ones ("Optimal 1" to "Optimal 3").
+The exact "Optimal 3" needs Bessel and exponential functions for every carrier, which were too slow (even faster approximations of them were still too slow).
+Therefore it is not implemented exactly, DABstar uses a compromise: the phase difference of each carrier is weighted with its level, its noise and the SNR.
 
 With coherent demodulation, the channel estimate of the phase reference symbol is averaged over several frames, and the phase and timing drift is tracked within the frame.
-Until the channel estimate is ready, "Differential, Optimal 3" is used. The **COH** traffic light in the main window shows the current state.
+Until the channel estimate is ready, the differential demodulation is used. The **COH** traffic light in the main window shows the current state.
 
 The coherent demodulation needs noticeably more computing power than the differential one.
 On a current PC this does not matter, but if you suspect a too high processor load (e.g. on a small single-board computer), switch back to the differential demodulation.

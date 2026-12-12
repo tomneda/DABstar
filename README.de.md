@@ -194,7 +194,7 @@ Die Ampelanzeigen liefern in Echtzeit Diagnoseinformationen zu Signalqualität, 
 
 | Anzeige   | Bedeutung | Details / Schwellwerte |
 |-----------|-----------|------------------------|
-| **COH**   | Zustandsanzeige der kohärenten Demodulation *(nur aktiv, wenn die kohärente Demodulation gewählt ist)* | **Grün**: Kanalschätzung bereit, kohärente Demodulation in Verwendung<br>**Rotgelb**: Kanalschätzung noch nicht bereit, differentielle Demodulation („Differential, Optimal 3“) in Verwendung<br>**Aus**: Differentielle Demodulation gewählt |
+| **COH**   | Zustandsanzeige der kohärenten Demodulation *(nur aktiv, wenn die kohärente Demodulation gewählt ist)* | **Grün**: Kanalschätzung bereit, kohärente Demodulation in Verwendung<br>**Rotgelb**: Kanalschätzung noch nicht bereit, differentielle Demodulation in Verwendung<br>**Aus**: Differentielle Demodulation gewählt |
 | **FIC**   | Qualitätsanzeige für FIC/FIB (Fast Information Channel/Block) | **Grün**: ≥ 95 % FIB-CRC erfolgreich<br>**Gelbgrün**: ≥ 85 % FIB-CRC erfolgreich<br>**Gelb**: ≥ 65 % FIB-CRC erfolgreich<br>**Rotgelb**: ≥ 45 % FIB-CRC erfolgreich<br>**Rot**: < 45 % FIB-CRC erfolgreich *(wenn nicht grün, ist ein Empfang sehr unwahrscheinlich)* |
 | **FRM**   | Qualitätsanzeige für Frame-/Superframe-Synchronisation und Fire-Code-Header | **Grün**: 0 Frame-/Superframe-Fehler<br>**Gelbgrün**: 1 Fehler<br>**Gelb**: 2–3 Fehler<br>**Rotgelb**: 4–5 Fehler<br>**Rot**: > 5 Fehler |
 | **RSC**   | Anzeige für Reed-Solomon-/CRC-Fehler *(nur DAB+)* | **Grün**: Fehlerfreier Empfang (keine RS- oder CRC-Fehler)<br>**Gelb**: Fehler erkannt, aber durch Reed-Solomon erfolgreich korrigiert<br>**Rot**: Nicht korrigierbare Fehler (hörbare Aussetzer im Audio) |
@@ -596,13 +596,14 @@ Sie ist voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coher
 | Modus                          | Beschreibung                                                                                                                      |
 |--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
 | C: Kohärent (Standard)         | Verwendet statt des vorherigen Symbols eine Kanalschätzung als Phasenreferenz. Benötigt weniger SNR, auch bei langen Echos.       |
-| D: Differentiell, Optimal 3    | Differentielle Demodulation mit der Soft-Bit-Erzeugung „Optimal 3“                                                                |
+| D: Differentiell               | Klassische differentielle Demodulation (DQPSK), das vorherige Symbol ist die Phasenreferenz                                       |
 
-Der Name „Optimal 3“ stammt aus der Veröffentlichung „Soft decisions for DQPSK demodulation for the Viterbi decoding of the convolutional codes“, die die herkömmliche Soft-Decision mit drei optimalen Verfahren („Optimal 1“ bis „Optimal 3“) vergleicht.
-„Optimal 3“ liefert bei einem zeitlich stabilen Kanal die besten Ergebnisse.
+Die Soft-Bit-Erzeugung der differentiellen Demodulation basiert auf „Optimal 3“ aus der Veröffentlichung „Soft decisions for DQPSK demodulation for the Viterbi decoding of the convolutional codes“, die die herkömmliche Soft-Decision mit drei optimalen Verfahren („Optimal 1“ bis „Optimal 3“) vergleicht.
+Das exakte „Optimal 3“ benötigt für jeden Träger Bessel- und Exponentialfunktionen, die zu langsam waren (auch schnellere Näherungen davon waren noch zu langsam).
+Es ist deshalb nicht exakt umgesetzt, DABstar verwendet einen Kompromiss: Die Phasendifferenz jedes Trägers wird mit seinem Pegel, seinem Rauschen und dem SNR gewichtet.
 
 Bei der kohärenten Demodulation wird die Kanalschätzung aus dem Phasenreferenzsymbol über mehrere Rahmen gemittelt, und die Phasen- und Zeitdrift wird innerhalb des Rahmens nachgeführt.
-Solange die Kanalschätzung noch nicht bereit ist, wird „Differential, Optimal 3“ verwendet. Die Ampelanzeige **COH** im Hauptfenster zeigt den aktuellen Zustand.
+Solange die Kanalschätzung noch nicht bereit ist, wird die differentielle Demodulation verwendet. Die Ampelanzeige **COH** im Hauptfenster zeigt den aktuellen Zustand.
 
 Die kohärente Demodulation benötigt spürbar mehr Rechenleistung als die differentielle.
 Auf einem aktuellen PC spielt das keine Rolle; wenn Sie aber eine zu hohe Prozessorlast vermuten (z. B. auf einem kleinen Einplatinenrechner), schalten Sie auf die differentielle Demodulation zurück.
