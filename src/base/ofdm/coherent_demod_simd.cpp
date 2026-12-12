@@ -83,6 +83,7 @@ CoherentDemod::CoherentDemod(const FreqInterleaver& iFreqInterleaver, const TArr
 
   mPairLow.fill_zeros();
   mPairHigh.fill_zeros();
+  mOnes.fill(cf32(1.0f, 0.0f));
   mHAvg.fill_zeros();
 }
 
@@ -409,13 +410,16 @@ void CoherentDemod::_smooth_channel()
 f32 CoherentDemod::_slope(const std::vector<i16>& iLow, const std::vector<i16>& iHigh, const i32 iDistance)
 {
   // Mean phase difference of the carriers iDistance apart, per carrier. The unused end of mPairLow/mPairHigh stays 0.
+  // The phase difference of each pair is folded into +-pi/4 as well (see coherent_demod.cpp).
   const u32 n = (u32)iLow.size();
   for (u32 j = 0; j < n; ++j)
   {
     mPairLow[j] = mResidual[iLow[j]];
     mPairHigh[j] = mResidual[iHigh[j]];
   }
-  return std::arg(mPairHigh.get_conj_dot_product(mPairLow, n)) / (f32)iDistance;
+  mPairHigh.set_multiply_conj_each_element(mPairHigh, mPairLow);
+  mPairHigh.set_fold_to_positive_real_axis_each_element(mPairHigh);
+  return std::arg(mPairHigh.get_conj_dot_product(mOnes, n)) / (f32)iDistance; // sum of the folded differences
 }
 
 void CoherentDemod::demodulate(const SimdVec<cf32>& iV, const i32 iCurOfdmSymbIdx, const cf32& iGuardCorrSum, const bool iCalcConstellation)

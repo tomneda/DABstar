@@ -6,6 +6,7 @@
  * (transmitters not exactly on the same frequency). The long pre-echo arrives more than cTu/4 before the main path.
  * In the fourth case the FFT window does not start at a path but some samples before the main path.
  * The coherent demodulation has to be better than the plain differential demodulation in these cases.
+ * In the fifth case the sample clock of the receiver is wrong: the data symbols move in time from symbol to symbol.
  * The last case is an artificial recording: the PRS repeats exactly (no noise), the data symbols have a little noise
  * and a random level each. Almost no soft bit may be close to zero there.
  */
@@ -58,6 +59,7 @@ struct SChannel
   f32 maxBerRatio = 0.9f;       // largest allowed coherent BER relative to the differential one
   bool noiseFreePrs = false;    // the PRS has no noise (artificial recording)
   f32 symbolLevelSpread = 0.0f; // the level of each data symbol is 1 minus up to this (random)
+  f32 timingDrift = 0.0f;       // samples per symbol that the data symbols move against the PRS (sample clock error)
 };
 
 struct SBitErrors
@@ -118,11 +120,13 @@ SBitErrors run(const SChannel& iChannel)
     {
       rxPrev = rx;
       const f32 level = 1.0f - iChannel.symbolLevelSpread * (f32)(rnd.next() & 0xFFFF) / 65536.0f;
+      const f32 delay = iChannel.timingDrift * (f32)symbIdx;
       for (const i32 bin : carrierBins)
       {
+        const i32 k = (bin < cTu / 2 ? bin : bin - cTu);
         data[bin] = (i32)(rnd.next() & 3);
         tx[bin] *= cmplx_from_phase(F_M_PI_4 + (f32)data[bin] * F_M_PI_2);
-        rx[bin] = level * channel[bin] * tx[bin] + rnd.complex_gauss(noiseSigma);
+        rx[bin] = level * channel[bin] * cmplx_from_phase(-F_2_M_PI * (f32)k * delay / (f32)cTu) * tx[bin] + rnd.complex_gauss(noiseSigma);
       }
       demod.demodulate(rx, symbIdx, cf32(1.0f, 0.0f), false);
 
@@ -152,8 +156,9 @@ bool check(const char* const iName, const SChannel& iChannel)
   std::printf("%s: BER coherent %.4f, differential %.4f\n", iName, berCoherent, berDifferential);
 
   // Before the adaptive channel averaging the coherent BER of the drifting channel was about 1.16 times the differential
-  // one, before the tap window covered the whole impulse response that of the long pre-echo about 4.8 times, and before
-  // the band edge correction followed the strongest path that of the FFT window before the main path about 1.26 times
+  // one, before the tap window covered the whole impulse response that of the long pre-echo about 4.8 times, before
+  // the band edge correction followed the strongest path that of the FFT window before the main path about 1.26 times,
+  // and before the phase differences of the timing measurement were folded that of the sample clock error about 3.2 times
   if (e.bits == 0 || berCoherent >= iChannel.maxBerRatio * berDifferential)
   {
     std::fprintf(stderr, "%s: the coherent demodulation is not clearly better than the differential one\n", iName);
@@ -190,6 +195,9 @@ int main()
   // the static SFN channel at a low SNR, the FFT window starts 22 samples before the main path (the coherent gain is
   // smaller at this SNR)
   ok &= check("FFT window before the main path", { .echoLevel = 0.6f, .echoDelay = 249, .mainDelay = 22, .snrDb = 3.0f, .maxBerRatio = 0.95f });
+  // the static SFN channel, the sample clock is 65 ppm wrong: the data symbols move by 0.17 samples per symbol
+  // (2025-01-25_190729_6B.uff, about 13 samples until the end of the frame)
+  ok &= check("sample clock error", { .echoLevel = 0.6f, .echoDelay = 249, .timingDrift = 0.17f });
   // flat channel, the PRS without noise, the data symbols at 25 dB SNR and with levels from 1 down to 0.7
   ok &= check_noise_free_prs("noise-free PRS", { .snrDb = 25.0f, .noiseFreePrs = true, .symbolLevelSpread = 0.3f });
   return ok ? EXIT_SUCCESS : EXIT_FAILURE;

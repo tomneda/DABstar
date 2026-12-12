@@ -57,6 +57,16 @@ constexpr f32 cMaxTimingRate = 0.001f;
 // The log-likelihood ratios are scaled with this factor to the range of the soft bits
 constexpr f32 cLlrScale = 16.0f;
 
+// Turns iV by a multiple of pi/2 into the sector -pi/4 .. pi/4 around the positive real axis
+static cf32 fold_to_positive_real_axis(const cf32& iV)
+{
+  if (std::abs(iV.real()) >= std::abs(iV.imag()))
+  {
+    return (iV.real() > 0.0f ? iV : -iV);
+  }
+  return (iV.imag() > 0.0f ? cf32(iV.imag(), -iV.real()) : cf32(-iV.imag(), iV.real()));
+}
+
 CoherentDemod::CoherentDemod()
 {
   // FFTW_MEASURE overwrites the buffers while planning, so the plans have to be created before the buffers are used
@@ -472,21 +482,17 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
   {
     mSymbol[c] = iV[mFftBin[c]] * mReference[c] * mRotations[c];
     // Remove the decided phase, weighted with the reliability
-    const cf32 v = mSymbol[c];
-    cf32 r;
-    if (std::abs(v.real()) >= std::abs(v.imag()))
-    {
-      r = (v.real() > 0.0f ? v : -v);
-    }
-    else
-    {
-      r = (v.imag() > 0.0f ? cf32(v.imag(), -v.real()) : cf32(-v.imag(), v.real()));
-    }
-    mResidual[c] = r * mWeight[c];
+    mResidual[c] = fold_to_positive_real_axis(mSymbol[c]) * mWeight[c];
   }
 
-  // Timing: phase differences of carriers far apart are precise, but the decisions fold every phase into +-pi/4,
-  // so a slope of pi/2 over the distance looks like none. Carriers closer together resolve this.
+  /*
+   * Timing: phase differences of carriers far apart are precise, but the decisions fold every phase into +-pi/4,
+   * so a slope of pi/2 over the distance looks like none. Carriers closer together resolve this.
+   * The phase difference of each pair is folded as well: where a timing error turns the phases across a sector
+   * border between the two carriers, one of them is folded by pi/2 more than the other. Without folding these pairs
+   * pull the sum towards 0 (and beyond), the measurement would see only a fraction of a larger timing error (sample
+   * clock error of 65 ppm in 2025-01-25_190729_6B.uff: the timing rate ran to its limit with the wrong sign).
+   */
   auto slope = [this](const i32 iDistance)
   {
     cf32 sum(0.0f, 0.0f);
@@ -495,7 +501,7 @@ void CoherentDemod::demodulate(const TArrayTu& iV, const i32 iCurOfdmSymbIdx, co
       const i32 c2 = c + iDistance;
       if (mCarrier[c2] - mCarrier[c] == iDistance)
       {
-        sum += mResidual[c2] * std::conj(mResidual[c]);
+        sum += fold_to_positive_real_axis(mResidual[c2] * std::conj(mResidual[c]));
       }
     }
     return std::arg(sum) / (f32)iDistance;

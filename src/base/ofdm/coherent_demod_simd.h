@@ -122,6 +122,7 @@ private:
   SimdVec<cf32> mV{0};          // mSymbol with the tracked phase and timing removed
   SimdVec<cf32> mPairLow{0};    // carrier pairs of _slope(), the unused elements stay 0
   SimdVec<cf32> mPairHigh{0};
+  SimdVec<cf32> mOnes{0};       // all 1 (sum of a vector as dot product)
   SimdVec<f32> mRe{0};
   SimdVec<f32> mIm{0};
   SimdVec<f32> mX{0};
