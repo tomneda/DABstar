@@ -186,7 +186,7 @@ void Configuration::_setup_audio_effects_presets()
   };
 
   i32 userSlot = 0;
-  for (QPushButton* const pButton : { btnAudioEffectsUser1, btnAudioEffectsUser2, btnAudioEffectsUser3 })
+  for (QPushButton* const pButton : { btnAudioEffectsUser1, btnAudioEffectsUser2, btnAudioEffectsUser3, btnAudioEffectsUser4, btnAudioEffectsUser5, btnAudioEffectsUser6 })
   {
     ++userSlot;
     mAudioEffectsPresets.push_back({ pButton, QSL("User %1").arg(userSlot), _load_user_preset(userSlot), userSlot });
@@ -271,7 +271,6 @@ void Configuration::_apply_audio_effects_values(const SAudioEffectsValues& iValu
 void Configuration::_update_audio_effects_preset_indication()
 {
   static const QString sChipStyle = QSL("QPushButton { border: 1px solid #505050; border-radius: 7px; padding: 1px 6px; }");
-  static const QString sEmptyChipStyle = QSL("QPushButton { border: 1px dashed #808080; border-radius: 7px; padding: 1px 6px; }");
 
   for (i32 idx = 0; idx < get_audio_effects_preset_count(); ++idx)
   {
@@ -279,7 +278,7 @@ void Configuration::_update_audio_effects_preset_indication()
 
     if (!is_audio_effects_preset_available(idx))
     {
-      pButton->setStyleSheet(get_bg_style_sheet(0x404040, 0xA0A0A0) + sEmptyChipStyle);
+      pButton->setStyleSheet(get_bg_style_sheet(0x606060, 0x9A9A9A) + sChipStyle); // empty user preset: grayed text
     }
     else
     {
@@ -365,7 +364,8 @@ void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
                                                            lblAudioEffectsTreble, sbAudioEffectsTreble, lblAudioEffectsWidth, sbAudioEffectsWidth,
                                                            lblAudioEffectsReverb, sbAudioEffectsReverb, btnAudioEffectsReset, btnAudioEffectsNight,
                                                            btnAudioEffectsMono, btnAudioEffectsSpeech, btnAudioEffectsDistant, btnAudioEffectsPunch,
-                                                           btnAudioEffectsUser1, btnAudioEffectsUser2, btnAudioEffectsUser3 })
+                                                           btnAudioEffectsUser1, btnAudioEffectsUser2, btnAudioEffectsUser3,
+                                                           btnAudioEffectsUser4, btnAudioEffectsUser5, btnAudioEffectsUser6 })
   {
     pW->setEnabled(iEnabled);
   }

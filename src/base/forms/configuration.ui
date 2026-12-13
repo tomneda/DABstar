@@ -228,7 +228,7 @@
             <item>
              <widget class="QCheckBox" name="cbAudioEffects">
               <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;The buttons right of this switch set all effect parameters to prepared presets (Reset, Night mode, Mono, Speech, Behind the house, Punch). The parameters can be changed afterwards. The buttons User 1 ... User 3 store own settings (right click to save). The preset matching the current settings is highlighted, no highlight means own settings.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;The buttons right of this switch set all effect parameters to prepared presets (Reset, Night mode, Mono, Speech, Behind the house, Punch). The parameters can be changed afterwards. The buttons User 1 ... User 6 store own settings (right click to save). The preset matching the current settings is highlighted, no highlight means own settings.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="text">
                <string>Audio effects</string>
@@ -351,7 +351,7 @@
                  </font>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 1&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with a dashed border. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 1&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>User 1</string>
@@ -366,7 +366,7 @@
                  </font>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 2&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with a dashed border. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 2&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>User 2</string>
@@ -381,7 +381,7 @@
                  </font>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 3&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with a dashed border. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 3&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>User 3</string>
@@ -389,17 +389,49 @@
                </widget>
               </item>
               <item>
-               <spacer name="sp_audio_effects_user_presets">
-                <property name="orientation">
-                 <enum>Qt::Orientation::Horizontal</enum>
+               <widget class="QPushButton" name="btnAudioEffectsUser4">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
                 </property>
-                <property name="sizeHint" stdset="0">
-                 <size>
-                  <width>0</width>
-                  <height>0</height>
-                 </size>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 4&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
-               </spacer>
+                <property name="text">
+                 <string>User 4</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser5">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 5&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 5</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser6">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 6&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 6</string>
+                </property>
+               </widget>
               </item>
              </layout>
             </item>
