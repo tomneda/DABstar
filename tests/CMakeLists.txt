@@ -101,8 +101,12 @@ add_test(NAME audio_effects_test COMMAND audio_effects_test)
 
 add_executable(epg_manager_test epg_manager_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_manager.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp)
 target_include_directories(epg_manager_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common ${PROJECT_SOURCE_DIR}/src/base)
-find_package(ZLIB REQUIRED)
-target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets ZLIB::ZLIB)
+# Use the same zlib lookup as src/base. A plain find_package(ZLIB) would pick up cmake/Modules/Findzlib.cmake on
+# case-insensitive file systems (Windows), which does not provide the ZLIB::ZLIB target.
+search_for_library(ZLIB zlib)
+target_include_directories(epg_manager_test PRIVATE ${ZLIB_INCLUDE_DIRS})
+target_link_directories(epg_manager_test PRIVATE ${ZLIB_LIBRARY_DIRS})
+target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets ${ZLIB_LIBRARIES})
 add_test(NAME epg_manager_test COMMAND epg_manager_test)
 set_tests_properties(epg_manager_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
