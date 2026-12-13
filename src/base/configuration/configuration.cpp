@@ -17,6 +17,7 @@
 #include "dabradio.h"
 #include "gui_helpers.h"
 #include "qt_compat.h"
+#include "audio_effects.h"
 #include <array>
 #include <cassert>
 #include <QDir>
@@ -133,6 +134,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   connect(cbAudioLeveling, &QCheckBox::toggled, this, &Configuration::_slot_update_audio_leveling_enabled);
   _slot_update_audio_effects_enabled(cbAudioEffects->isChecked());
   connect(cbAudioEffects, &QCheckBox::toggled, this, &Configuration::_slot_update_audio_effects_enabled);
+  connect(cmbAudioEffectsDynamics, &QComboBox::currentIndexChanged, this, [this]() { _slot_update_audio_effects_enabled(cbAudioEffects->isChecked()); });
   _setup_audio_effects_presets();
   connect(cbDoDcCorrOnly, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_corr);
   connect(cbDoDcAndIqCorr, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_and_iq_corr);
@@ -206,14 +208,21 @@ void Configuration::_apply_audio_effects_preset(const SAudioEffectsPreset& iPres
 
 void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
 {
-  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsThreshold, sbAudioEffectsThreshold,
-                                                           lblAudioEffectsAttack, sbAudioEffectsAttack, lblAudioEffectsRelease, sbAudioEffectsRelease,
-                                                           lblAudioEffectsBass, sbAudioEffectsBass,
+  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsBass, sbAudioEffectsBass,
                                                            lblAudioEffectsTreble, sbAudioEffectsTreble, lblAudioEffectsWidth, sbAudioEffectsWidth,
                                                            lblAudioEffectsReverb, sbAudioEffectsReverb, btnAudioEffectsReset, btnAudioEffectsNight,
                                                            btnAudioEffectsMono, btnAudioEffectsSpeech, btnAudioEffectsDistant, btnAudioEffectsPunch })
   {
     pW->setEnabled(iEnabled);
+  }
+
+  // threshold, attack and release work only with dynamic processing
+  const bool dynamicsEnabled = iEnabled && cmbAudioEffectsDynamics->currentIndex() != (i32)EAudioEffectsDynamics::Off;
+
+  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsThreshold, sbAudioEffectsThreshold, lblAudioEffectsAttack, sbAudioEffectsAttack,
+                                                           lblAudioEffectsRelease, sbAudioEffectsRelease })
+  {
+    pW->setEnabled(dynamicsEnabled);
   }
 }
 
