@@ -80,7 +80,7 @@ f32 rms_db(const std::vector<i16>& iData, const usize iBegin, const usize iEnd)
   return (f32)(10.0 * std::log10(std::max<f64>(sum / (f64)(iEnd - iBegin), 1e-6) / (32767.0 * 32767.0)));
 }
 
-// enabled audio effects with default tone shaping and stereo width
+// enabled audio effects with default tone shaping and stereo width (unchanged)
 SAudioEffectsParams make_params(const EAudioEffectsCompression iCompression, const f32 iReverbLevel = 0.0f)
 {
   SAudioEffectsParams params;
@@ -203,9 +203,11 @@ int main()
 
   // stereo narrowing: a side signal is lowered by the width factor (below the threshold, constant gain)
   {
-    const f32 mid = process_sine(-40.0, make_params(EAudioEffectsCompression::Medium));
-    const f32 side = process_sine(-40.0, make_params(EAudioEffectsCompression::Medium), 1000.0, true);
-    const f32 expected = 20.0f * std::log10(make_params(EAudioEffectsCompression::Medium).width);
+    SAudioEffectsParams params = make_params(EAudioEffectsCompression::Medium);
+    params.width = 0.7f;
+    const f32 mid = process_sine(-40.0, params);
+    const f32 side = process_sine(-40.0, params, 1000.0, true);
+    const f32 expected = 20.0f * std::log10(params.width);
     ok &= check("stereo narrowing", side - mid, expected, 0.3f);
   }
 

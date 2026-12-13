@@ -220,7 +220,7 @@
           <item row="9" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAudioEffects">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamic compression and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): compression 3:1, bass -7 dB, treble -5 dB, stereo width 70 % (the defaults). Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: compression Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamic compression and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): compression 3:1, bass -7 dB, treble -5 dB (the defaults) and stereo width 70 %. Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: compression Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Audio effects</string>
@@ -344,7 +344,7 @@
           <item row="13" column="1">
            <widget class="QSpinBox" name="sbAudioEffectsWidth">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stereo width&lt;/span&gt;&lt;/p&gt;&lt;p&gt;100 % leaves the stereo image unchanged, smaller values narrow it, 0 % gives mono. The reverb is not narrowed.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 70 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stereo width&lt;/span&gt;&lt;/p&gt;&lt;p&gt;100 % leaves the stereo image unchanged, smaller values narrow it, 0 % gives mono. The reverb is not narrowed.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 100 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> %</string>
@@ -359,7 +359,7 @@
              <number>10</number>
             </property>
             <property name="value">
-             <number>70</number>
+             <number>100</number>
             </property>
            </widget>
           </item>
@@ -388,7 +388,7 @@
              <number>100</number>
             </property>
             <property name="singleStep">
-             <number>10</number>
+             <number>5</number>
             </property>
             <property name="value">
              <number>0</number>

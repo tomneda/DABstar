@@ -25,7 +25,7 @@ struct SAudioEffectsParams
   EAudioEffectsCompression compression = EAudioEffectsCompression::Medium;
   f32 bassDb = -7.0f;     // gain of the bass shelving filter (0 = unchanged)
   f32 trebleDb = -5.0f;   // gain of the treble shelving filter (0 = unchanged)
-  f32 width = 0.7f;       // stereo width (1 = unchanged, 0 = mono)
+  f32 width = 1.0f;       // stereo width (1 = unchanged, 0 = mono)
   f32 reverbLevel = 0.0f; // 0 = only direct sound (no reverb), 1 = only reverb (no direct sound)
 };
 

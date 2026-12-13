@@ -112,7 +112,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::cmbAudioEffectsCompression.register_widget_and_update_ui_from_setting(cmbAudioEffectsCompression, "3:1");
   Settings::Config::sbAudioEffectsBass.register_widget_and_update_ui_from_setting(sbAudioEffectsBass, -7);
   Settings::Config::sbAudioEffectsTreble.register_widget_and_update_ui_from_setting(sbAudioEffectsTreble, -5);
-  Settings::Config::sbAudioEffectsWidth.register_widget_and_update_ui_from_setting(sbAudioEffectsWidth, 70);
+  Settings::Config::sbAudioEffectsWidth.register_widget_and_update_ui_from_setting(sbAudioEffectsWidth, 100);
   Settings::Config::sbAudioEffectsReverb.register_widget_and_update_ui_from_setting(sbAudioEffectsReverb, 0);
 
   const QString defaultBasePath = QDir(QDir::homePath()).filePath(PRJ_NAME"7") + "/";  // as the file structure with v7 has changed, add a "7" to the default path
