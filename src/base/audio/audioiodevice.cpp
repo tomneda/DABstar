@@ -33,7 +33,7 @@ void AudioIODevice::set_buffer(SAudioFifo* const iBuffer)
   mRmsAlpha = 5.0f / (f32)iBuffer->sampleRate;
   mLoudnessAnalyzer.set_sample_rate(iBuffer->sampleRate);
   mAudioLeveler.set_sample_rate((i32)iBuffer->sampleRate); // also resets the leveler (e.g. on service change)
-  mNightMode.set_sample_rate((i32)iBuffer->sampleRate);
+  mAudioEffects.set_sample_rate((i32)iBuffer->sampleRate);
   mTestTone.set_sample_rate(mSampleRateKHz);
 }
 
@@ -265,11 +265,11 @@ void AudioIODevice::set_audio_leveler_params(const SAudioLevelerParams& iParams)
   mLevelerParamsChanged = true;
 }
 
-void AudioIODevice::set_night_mode_params(const SNightModeParams& iParams)
+void AudioIODevice::set_audio_effects_params(const SAudioEffectsParams& iParams)
 {
-  const std::lock_guard lock(mNightModeParamsMutex);
-  mPendingNightModeParams = iParams;
-  mNightModeParamsChanged = true;
+  const std::lock_guard lock(mAudioEffectsParamsMutex);
+  mPendingAudioEffectsParams = iParams;
+  mAudioEffectsParamsChanged = true;
 }
 
 void AudioIODevice::_apply_audio_processing(const std::span<i16>& ioData)
@@ -280,14 +280,14 @@ void AudioIODevice::_apply_audio_processing(const std::span<i16>& ioData)
     mAudioLeveler.set_params(mPendingLevelerParams);
   }
 
-  if (mNightModeParamsChanged.exchange(false))
+  if (mAudioEffectsParamsChanged.exchange(false))
   {
-    const std::lock_guard lock(mNightModeParamsMutex);
-    mNightMode.set_params(mPendingNightModeParams);
+    const std::lock_guard lock(mAudioEffectsParamsMutex);
+    mAudioEffects.set_params(mPendingAudioEffectsParams);
   }
 
   mAudioLeveler.process(ioData);
-  mNightMode.process(ioData);
+  mAudioEffects.process(ioData);
 }
 
 void AudioIODevice::_eval_peak_audio_level(const std::span<const i16>& iData)

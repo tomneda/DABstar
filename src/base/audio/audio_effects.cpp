@@ -11,7 +11,7 @@
  * Foundation, Inc. 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "night_mode.h"
+#include "audio_effects.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -27,7 +27,7 @@ constexpr f32 cMinGainDb      = -40.0f;
 constexpr f32 cFullScale      = 32768.0f;
 constexpr f32 cMinEnvelope    =   1.0f; // avoids log10(0)
 
-constexpr std::array<NightMode::SCompressorPreset, 4> cCompressorPresets
+constexpr std::array<AudioEffects::SCompressorPreset, 4> cCompressorPresets
 {{
   // threshold, ratio
   {   0.0f, 1.0f }, // Off
@@ -37,18 +37,18 @@ constexpr std::array<NightMode::SCompressorPreset, 4> cCompressorPresets
 }};
 }
 
-NightMode::NightMode()
+AudioEffects::AudioEffects()
 {
   set_sample_rate(48000);
 }
 
-const NightMode::SCompressorPreset& NightMode::get_compressor_preset(const ENightModeCompression iCompression)
+const AudioEffects::SCompressorPreset& AudioEffects::get_compressor_preset(const EAudioEffectsCompression iCompression)
 {
   const usize idx = std::min((usize)iCompression, cCompressorPresets.size() - 1);
   return cCompressorPresets[idx];
 }
 
-f32 NightMode::get_static_gain_db(const SCompressorPreset& iPreset, const f32 iLevelDb)
+f32 AudioEffects::get_static_gain_db(const SCompressorPreset& iPreset, const f32 iLevelDb)
 {
   if (iPreset.ratio <= 1.0f)
   {
@@ -79,7 +79,7 @@ f32 NightMode::get_static_gain_db(const SCompressorPreset& iPreset, const f32 iL
   return std::max(gainDb, cMinGainDb);
 }
 
-void NightMode::set_sample_rate(const i32 iSampleRate)
+void AudioEffects::set_sample_rate(const i32 iSampleRate)
 {
   mSampleRate = (f32)std::max(iSampleRate, 8000);
   mAttackCoef = 1.0f - std::exp(-1.0f / (cAttackS * mSampleRate));
@@ -93,13 +93,13 @@ void NightMode::set_sample_rate(const i32 iSampleRate)
   reset();
 }
 
-void NightMode::set_params(const SNightModeParams& iParams)
+void AudioEffects::set_params(const SAudioEffectsParams& iParams)
 {
   mParams = iParams;
   _update_coefficients(); // the filter states are kept, the envelope and width smoothing avoid jumps
 }
 
-void NightMode::reset()
+void AudioEffects::reset()
 {
   mLowShelfState = {};
   mHighShelfState = {};
@@ -115,22 +115,22 @@ void NightMode::reset()
 }
 
 // equal power crossfade between direct sound and reverb (both are uncorrelated, the reverb output is normalized to the input level)
-f32 NightMode::_get_reverb_target_gain() const
+f32 AudioEffects::_get_reverb_target_gain() const
 {
   return std::sin(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
 }
 
-f32 NightMode::_get_target_width() const
+f32 AudioEffects::_get_target_width() const
 {
   return std::clamp(mParams.width, 0.0f, 1.0f);
 }
 
-f32 NightMode::_get_direct_target_gain() const
+f32 AudioEffects::_get_direct_target_gain() const
 {
   return std::cos(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
 }
 
-void NightMode::_update_coefficients()
+void AudioEffects::_update_coefficients()
 {
   mpCompressorPreset = &get_compressor_preset(mParams.compression);
   mLowShelf = _make_shelf(false, cLowShelfFreqHz, mParams.bassDb, mSampleRate);
@@ -138,7 +138,7 @@ void NightMode::_update_coefficients()
 }
 
 // shelving filter according to the "Audio EQ Cookbook" (R. Bristow-Johnson) with shelf slope S = 1
-NightMode::SBiquad NightMode::_make_shelf(const bool iIsHighShelf, const f32 iFreqHz, const f32 iGainDb, const f32 iSampleRate)
+AudioEffects::SBiquad AudioEffects::_make_shelf(const bool iIsHighShelf, const f32 iFreqHz, const f32 iGainDb, const f32 iSampleRate)
 {
   const f64 A = std::pow(10.0, (f64)iGainDb / 40.0);
   const f64 w0 = 2.0 * std::numbers::pi * (f64)iFreqHz / (f64)iSampleRate;
@@ -163,7 +163,7 @@ NightMode::SBiquad NightMode::_make_shelf(const bool iIsHighShelf, const f32 iFr
   return bq;
 }
 
-f32 NightMode::_filter(const SBiquad& iCoef, SBiquadState& ioState, const f32 iIn)
+f32 AudioEffects::_filter(const SBiquad& iCoef, SBiquadState& ioState, const f32 iIn)
 {
   // transposed direct form II
   const f32 out = iCoef.b0 * iIn + ioState.z1;
@@ -172,7 +172,7 @@ f32 NightMode::_filter(const SBiquad& iCoef, SBiquadState& ioState, const f32 iI
   return out;
 }
 
-void NightMode::process(const std::span<i16>& ioData)
+void AudioEffects::process(const std::span<i16>& ioData)
 {
   const usize numPairs = ioData.size() / 2;
 

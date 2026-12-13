@@ -2047,14 +2047,14 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(ui->btnOpenSlsFolder, &QPushButton::clicked, this, &DabRadio::_slot_handle_open_sls_folder_button);
   connect(ui->btnToggleMeterMode, &QPushButton::clicked, this, &DabRadio::_slot_toggle_level_meter_mode);
   connect(ui->btnAudioLeveling, &QPushButton::clicked, this, &DabRadio::_slot_handle_audio_leveling_button);
-  connect(ui->btnNightMode, &QPushButton::clicked, this, &DabRadio::_slot_handle_night_mode_button);
+  connect(ui->btnAudioEffects, &QPushButton::clicked, this, &DabRadio::_slot_handle_audio_effects_button);
   connect(ui->btnCoherent, &QPushButton::clicked, this, &DabRadio::_slot_handle_coherent_button);
 
   // configuration UI connections
   assert(mpConfig != nullptr);
   connect(mpConfig.get(), &Configuration::signal_handle_dc_and_iq_corr, this, &DabRadio::slot_handle_dc_and_iq_corr);
   connect(mpConfig->cbAudioLeveling, &QCheckBox::toggled, this, &DabRadio::_slot_update_audio_leveling_button);
-  connect(mpConfig->cbNightMode, &QCheckBox::toggled, this, &DabRadio::_slot_update_night_mode_button);
+  connect(mpConfig->cbAudioEffects, &QCheckBox::toggled, this, &DabRadio::_slot_update_audio_effects_button);
   connect(mpConfig->cbTestTone, &QPushButton::clicked, mpAudioManager.get(), &AudioManager::slot_set_test_tone);
   connect(mpConfig->sbPeakLevelDelay, &QSpinBox::valueChanged, mpAudioManager.get(), &AudioManager::slot_update_peak_level_delay);
   connect(mpConfig->btnResetSync, &QPushButton::clicked, this, &DabRadio::_slot_handle_reset_button);

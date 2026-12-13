@@ -17,7 +17,7 @@
 #include "wav_writer.h"
 #include "audiofifo.h"
 #include "audio_leveler.h"
-#include "night_mode.h"
+#include "audio_effects.h"
 #include <QObject>
 #include <QAudioDevice>
 #include <QString>
@@ -70,7 +70,7 @@ public slots:
   void slot_set_audio_device(const QByteArray& iDeviceId);
   void slot_set_peak_level_delay(i32 iDelaySteps);
   void slot_set_audio_leveler_params(const SAudioLevelerParams& iParams);
-  void slot_set_night_mode_params(const SNightModeParams& iParams);
+  void slot_set_audio_effects_params(const SAudioEffectsParams& iParams);
 
 signals:
   void signal_audio_devices_list(const QList<QAudioDevice>& iDeviceList);

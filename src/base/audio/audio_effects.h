@@ -17,19 +17,20 @@
 #include <array>
 #include <span>
 
-enum class ENightModeCompression { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and no expander
+enum class EAudioEffectsCompression { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and no expander
 
-struct SNightModeParams
+struct SAudioEffectsParams
 {
   bool enabled = false;
-  ENightModeCompression compression = ENightModeCompression::Medium;
+  EAudioEffectsCompression compression = EAudioEffectsCompression::Medium;
   f32 bassDb = -7.0f;     // gain of the bass shelving filter (0 = unchanged)
   f32 trebleDb = -5.0f;   // gain of the treble shelving filter (0 = unchanged)
   f32 width = 0.7f;       // stereo width (1 = unchanged, 0 = mono)
   f32 reverbLevel = 0.0f; // 0 = only direct sound (no reverb), 1 = only reverb (no direct sound)
 };
 
-// Night mode like known from older surround amplifiers, applied to interleaved stereo i16 samples:
+// Audio effects applied to interleaved stereo i16 samples, e.g. usable as night mode like known from older surround amplifiers
+// (compression, lowered bass and treble, narrowed stereo image, reverb) or as mono switch (stereo width 0):
 // - bass and treble are lowered by shelving filters and the stereo image is narrowed ("distant" sound)
 // - a stereo linked compressor reduces loud passages and lifts quiet ones (makeup gain around a pivot level)
 // - a downward expander avoids lifting of silence and noise
@@ -37,13 +38,13 @@ struct SNightModeParams
 //   the direct sound is crossfaded to the reverb (equal power) with increasing reverb level
 // - a peak limiter catches transients after quiet passages
 // - switching on/off is done with a short crossfade to avoid clicks
-class NightMode
+class AudioEffects
 {
 public:
-  NightMode();
+  AudioEffects();
 
-  void set_sample_rate(i32 iSampleRate); // also resets the night mode
-  void set_params(const SNightModeParams& iParams);
+  void set_sample_rate(i32 iSampleRate); // also resets the audio effects
+  void set_params(const SAudioEffectsParams& iParams);
   void reset();
   void process(const std::span<i16>& ioData); // interleaved stereo samples (L, R, L, R, ...), processed in place
 
@@ -55,7 +56,7 @@ public:
     f32 ratio;        // compressor ratio (1 = no compression and no expander)
   };
 
-  static const SCompressorPreset& get_compressor_preset(ENightModeCompression iCompression);
+  static const SCompressorPreset& get_compressor_preset(EAudioEffectsCompression iCompression);
   static f32 get_static_gain_db(const SCompressorPreset& iPreset, f32 iLevelDb); // static compressor/expander curve (incl. makeup gain)
 
 private:
@@ -78,7 +79,7 @@ private:
   static constexpr f32 cLimiterReleaseS =  0.050f; // peak limiter release time constant
   static constexpr f32 cParamSmoothTauS =  0.050f; // smoothing time constant of reverb level and stereo width changes
 
-  SNightModeParams mParams{};
+  SAudioEffectsParams mParams{};
   f32 mSampleRate = 48000.0f;
 
   SBiquad mLowShelf{};
@@ -96,7 +97,7 @@ private:
   f32 mEnvelope = 0.0f;      // envelope of the filtered signal (i16 sample units)
   bool mEnvelopeValid = false;
   f32 mLimiterGain = 1.0f;
-  f32 mMix = 0.0f;           // 0 = dry (bypass), 1 = full night mode
+  f32 mMix = 0.0f;           // 0 = dry (bypass), 1 = full effect
 
   Reverb mReverb;
   f32 mReverbGain = 0.0f;    // smoothed reverb gain

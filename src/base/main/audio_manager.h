@@ -129,7 +129,7 @@ public slots:
   void slot_set_audio_device(const QByteArray& iDeviceId);
   void slot_update_peak_level_delay(i32 iDelaySteps = -1);
   void slot_update_audio_leveler_params();
-  void slot_update_night_mode_params();
+  void slot_update_audio_effects_params();
 
 signals:
   void signal_audio_buffer_filled_state(i32 percent, i32 qualFillState, i32 corrDir);

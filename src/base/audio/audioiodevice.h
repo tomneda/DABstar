@@ -18,7 +18,7 @@
 #include "delay_line.h"
 #include "loudness_analyzer.h"
 #include "audio_leveler.h"
-#include "night_mode.h"
+#include "audio_effects.h"
 #include <QTimer>
 #include <mutex>
 #include <span>
@@ -41,7 +41,7 @@ public:
   void set_test_tone(bool iActive);
   void set_peak_level_delay(i32 iDelaySteps);
   void set_audio_leveler_params(const SAudioLevelerParams& iParams);
-  void set_night_mode_params(const SNightModeParams& iParams);
+  void set_audio_effects_params(const SAudioEffectsParams& iParams);
   bool is_muted() const { return mPlaybackState == EPlaybackState::Muted; }
 
 protected:
@@ -99,11 +99,11 @@ private:
   SAudioLevelerParams mPendingLevelerParams{};
   std::atomic<bool> mLevelerParamsChanged = false;
 
-  // night mode (dynamic compression and "distant" sound), parameters are handed over from another thread
-  NightMode mNightMode;
-  std::mutex mNightModeParamsMutex;
-  SNightModeParams mPendingNightModeParams{};
-  std::atomic<bool> mNightModeParamsChanged = false;
+  // audio effects (compression, tone shaping, stereo width, reverb), parameters are handed over from another thread
+  AudioEffects mAudioEffects;
+  std::mutex mAudioEffectsParamsMutex;
+  SAudioEffectsParams mPendingAudioEffectsParams{};
+  std::atomic<bool> mAudioEffectsParamsChanged = false;
 
   QTimer* mpTimerPeakLevel = nullptr;
 

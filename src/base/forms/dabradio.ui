@@ -1842,7 +1842,7 @@
          </layout>
         </item>
         <item>
-         <layout class="QVBoxLayout" name="vlAudioLevelingNightMode">
+         <layout class="QVBoxLayout" name="vlAudioLevelingAudioEffects">
           <property name="spacing">
            <number>0</number>
           </property>
@@ -1884,7 +1884,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QPushButton" name="btnNightMode">
+           <widget class="QPushButton" name="btnAudioEffects">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
               <horstretch>0</horstretch>
@@ -1913,10 +1913,10 @@
              <enum>Qt::FocusPolicy::NoFocus</enum>
             </property>
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the night mode on or off&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Same as the switch &amp;quot;Night mode&amp;quot; in the configuration. The night mode parameters are set there.&lt;/p&gt;&lt;p&gt;Violet: night mode on&lt;br/&gt;Gray: night mode off&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the audio effects on or off&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Same as the switch &amp;quot;Audio effects&amp;quot; in the configuration. The effect parameters are set there.&lt;/p&gt;&lt;p&gt;Violet: audio effects on&lt;br/&gt;Gray: audio effects off&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
-             <string>N</string>
+             <string>E</string>
             </property>
            </widget>
           </item>

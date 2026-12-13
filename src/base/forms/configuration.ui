@@ -218,17 +218,17 @@
            </widget>
           </item>
           <item row="9" column="0" colspan="2">
-           <widget class="QCheckBox" name="cbNightMode">
+           <widget class="QCheckBox" name="cbAudioEffects">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Modeled on the night mode of older surround amplifiers. When &lt;b&gt;enabled&lt;/b&gt;, the dynamic range is compressed: loud passages are lowered and quiet passages are lifted, so the volume does not need to be adjusted at low listening levels. Silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;In addition, bass and treble are lowered and the stereo image is narrowed. This gives the typical &amp;quot;distant&amp;quot; sound and avoids booming bass at night.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The night mode works after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamic compression and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): compression Medium, bass -7 dB, treble -5 dB, stereo width 70 % (the defaults). Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: compression Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
-             <string>Night mode</string>
+             <string>Audio effects</string>
             </property>
            </widget>
           </item>
           <item row="10" column="0">
-           <widget class="QLabel" name="lblNightModeCompression">
+           <widget class="QLabel" name="lblAudioEffectsCompression">
             <property name="text">
              <string>Compression:</string>
             </property>
@@ -238,9 +238,9 @@
            </widget>
           </item>
           <item row="10" column="1">
-           <widget class="QComboBox" name="cmbNightModeCompression">
+           <widget class="QComboBox" name="cmbAudioEffectsCompression">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic compression of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Loud passages are lowered and quiet passages are lifted, silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;- Off: no compression&lt;br/&gt;- Light: gentle compression (2:1)&lt;br/&gt;- Medium: noticeable compression (3:1)&lt;br/&gt;- Strong: heavy compression (5:1)&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Medium&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic compression&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Loud passages are lowered and quiet passages are lifted, silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;- Off: no compression&lt;br/&gt;- Light: gentle compression (2:1)&lt;br/&gt;- Medium: noticeable compression (3:1)&lt;br/&gt;- Strong: heavy compression (5:1)&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Medium&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="currentIndex">
              <number>2</number>
@@ -268,7 +268,7 @@
            </widget>
           </item>
           <item row="11" column="0">
-           <widget class="QLabel" name="lblNightModeBass">
+           <widget class="QLabel" name="lblAudioEffectsBass">
             <property name="text">
              <string>Bass:</string>
             </property>
@@ -278,9 +278,9 @@
            </widget>
           </item>
           <item row="11" column="1">
-           <widget class="QSpinBox" name="sbNightModeBass">
+           <widget class="QSpinBox" name="sbAudioEffectsBass">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bass of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the low frequencies (below about 150 Hz). Negative values lower the bass, this avoids booming bass at night and gives a more &amp;quot;distant&amp;quot; sound. 0 dB leaves the bass unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -7 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bass&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the low frequencies (below about 150 Hz). Negative values lower the bass, this avoids booming bass at night and gives a more &amp;quot;distant&amp;quot; sound. 0 dB leaves the bass unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -7 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> dB</string>
@@ -300,7 +300,7 @@
            </widget>
           </item>
           <item row="12" column="0">
-           <widget class="QLabel" name="lblNightModeTreble">
+           <widget class="QLabel" name="lblAudioEffectsTreble">
             <property name="text">
              <string>Treble:</string>
             </property>
@@ -310,9 +310,9 @@
            </widget>
           </item>
           <item row="12" column="1">
-           <widget class="QSpinBox" name="sbNightModeTreble">
+           <widget class="QSpinBox" name="sbAudioEffectsTreble">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Treble of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the high frequencies (above about 4.5 kHz). Negative values lower the treble, this gives a duller, more &amp;quot;distant&amp;quot; sound. 0 dB leaves the treble unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -5 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Treble&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the high frequencies (above about 4.5 kHz). Negative values lower the treble, this gives a duller, more &amp;quot;distant&amp;quot; sound. 0 dB leaves the treble unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -5 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> dB</string>
@@ -332,7 +332,7 @@
            </widget>
           </item>
           <item row="13" column="0">
-           <widget class="QLabel" name="lblNightModeWidth">
+           <widget class="QLabel" name="lblAudioEffectsWidth">
             <property name="text">
              <string>Stereo width:</string>
             </property>
@@ -342,9 +342,9 @@
            </widget>
           </item>
           <item row="13" column="1">
-           <widget class="QSpinBox" name="sbNightModeWidth">
+           <widget class="QSpinBox" name="sbAudioEffectsWidth">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stereo width of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;100 % leaves the stereo image unchanged, smaller values narrow it, 0 % gives mono. The reverb is not narrowed.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 70 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stereo width&lt;/span&gt;&lt;/p&gt;&lt;p&gt;100 % leaves the stereo image unchanged, smaller values narrow it, 0 % gives mono. The reverb is not narrowed.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 70 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> %</string>
@@ -364,7 +364,7 @@
            </widget>
           </item>
           <item row="14" column="0">
-           <widget class="QLabel" name="lblNightModeReverb">
+           <widget class="QLabel" name="lblAudioEffectsReverb">
             <property name="text">
              <string>Reverb:</string>
             </property>
@@ -374,9 +374,9 @@
            </widget>
           </item>
           <item row="14" column="1">
-           <widget class="QSpinBox" name="sbNightModeReverb">
+           <widget class="QSpinBox" name="sbAudioEffectsReverb">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reverb of the night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Adds a dark, diffuse reverb (short pre-delay, strongly damped highs). Together with the lowered bass and treble it sounds as if the music is heard from behind a wall or a house.&lt;/p&gt;&lt;p&gt;With increasing value the direct sound is lowered and the reverb is raised, the loudness stays about the same. 0 % switches the reverb off, 50 % gives direct sound and reverb at the same level, 100 % plays only the reverb without any direct sound.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reverb&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Adds a dark, diffuse reverb (short pre-delay, strongly damped highs). Together with the lowered bass and treble it sounds as if the music is heard from behind a wall or a house.&lt;/p&gt;&lt;p&gt;With increasing value the direct sound is lowered and the reverb is raised, the loudness stays about the same. 0 % switches the reverb off, 50 % gives direct sound and reverb at the same level, 100 % plays only the reverb without any direct sound.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> %</string>
