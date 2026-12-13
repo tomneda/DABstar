@@ -225,7 +225,7 @@ void Configuration::_setup_audio_effects_presets()
 
 QString Configuration::_get_user_preset_settings_group(const i32 iUserSlot)
 {
-  return QSL("AudioEffectsUserPresets/User%1").arg(iUserSlot);
+  return QSL("%1/User%2").arg(Settings::cAudioEffectsUserPresetsGroup).arg(iUserSlot);
 }
 
 std::optional<Configuration::SAudioEffectsValues> Configuration::_load_user_preset(const i32 iUserSlot)

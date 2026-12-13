@@ -307,6 +307,23 @@ std::vector<QString> get_window_geometry_keys()
   return keys;
 }
 
+std::vector<QString> get_group_keys(const QString& iGroup)
+{
+  std::vector<QString> keys;
+  const QString prefix = iGroup + "/";
+  const QStringList allKeys = Storage::instance().allKeys();
+
+  for (const QString& key : allKeys)
+  {
+    if (key.startsWith(prefix))
+    {
+      keys.emplace_back(key);
+    }
+  }
+
+  return keys;
+}
+
 void remove_keys(const std::vector<QString>& iKeys)
 {
   QSettings& settings = Storage::instance();

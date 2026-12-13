@@ -110,6 +110,7 @@ struct SSetToDefaultsOptions
 {
   bool resetWindowGeometry = false;
   bool resetHomeLocation = false;
+  bool resetAudioEffectsUserPresets = false;
   bool deleteFftwWisdom = true;
   bool resetSettings = true;
   bool deleteDatabase = false;

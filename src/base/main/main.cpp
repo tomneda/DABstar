@@ -264,15 +264,20 @@ i32 main(i32 argc, char** argv)
   {
     const std::vector<QString> homeLocationKeys = { Settings::Config::varLatitude.get_key(), Settings::Config::varLongitude.get_key() };
     const std::vector<QString> windowGeometryKeys = Settings::get_window_geometry_keys();
+    const std::vector<QString> userPresetKeys = Settings::get_group_keys(Settings::cAudioEffectsUserPresetsGroup);
 
     if (setToDefaultsOptions.resetSettings)
     {
-      // keep the (calibrated) peak level delay and, if not selected for reset, the home coordinates and the window geometries,
+      // keep the (calibrated) peak level delay and, if not selected for reset, the home coordinates, the audio effects user presets and the window geometries,
       // the TII database is a separate file and is not touched
       std::vector<QString> keepKeys = { Settings::Config::sbPeakLevelDelay.get_key() };
       if (!setToDefaultsOptions.resetHomeLocation)
       {
         keepKeys.insert(keepKeys.end(), homeLocationKeys.begin(), homeLocationKeys.end());
+      }
+      if (!setToDefaultsOptions.resetAudioEffectsUserPresets)
+      {
+        keepKeys.insert(keepKeys.end(), userPresetKeys.begin(), userPresetKeys.end());
       }
       if (!setToDefaultsOptions.resetWindowGeometry)
       {
@@ -285,6 +290,10 @@ i32 main(i32 argc, char** argv)
       if (setToDefaultsOptions.resetHomeLocation)
       {
         Settings::remove_keys(homeLocationKeys);
+      }
+      if (setToDefaultsOptions.resetAudioEffectsUserPresets)
+      {
+        Settings::remove_keys(userPresetKeys);
       }
       if (setToDefaultsOptions.resetWindowGeometry)
       {

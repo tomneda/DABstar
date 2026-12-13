@@ -482,13 +482,17 @@ void DabRadio::_slot_handle_set_to_defaults_button()
     "The home coordinates (latitude and longitude) are cleared.",
     defaultOptions.resetHomeLocation);
 
+  QCheckBox* const pCbAudioEffectsUserPresets = add_check_box("Clear audio effects user presets",
+    "The saved audio effects user presets (User 1 ... User 6) are cleared.",
+    defaultOptions.resetAudioEffectsUserPresets);
+
   QCheckBox* const pCbFftwWisdom = add_check_box("Delete the FFTW wisdom file",
     "The file <b>fftwf_wisdom.txt</b> is deleted and generated anew, so the next start takes a bit longer.",
     defaultOptions.deleteFftwWisdom);
 
-  QCheckBox* const pCbSettings = add_check_box("Set default settings (except peak level and home location)",
+  QCheckBox* const pCbSettings = add_check_box("Set default settings (except peak level, home location and user presets)",
     "All settings are set to their default values, this also includes the SDR device settings. "
-    "The peak level delay and the home location are kept. "
+    "The peak level delay, the home location and the audio effects user presets are kept (if not selected above). "
     "The TII database file is not touched.<br>"
     "This settings file will be reset (make a backup copy by hand if you may want to restore it):<br>"
     "<b>" + QDir::toNativeSeparators(settingsFileInfo.absoluteFilePath()).toHtmlEscaped() + "</b>",
@@ -523,7 +527,8 @@ void DabRadio::_slot_handle_set_to_defaults_button()
   connect(pButtonBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
   // the OK button is only usable if at least one action is selected
-  const std::array<QCheckBox*, 6> checkBoxes = { pCbWindowGeometry, pCbHomeLocation, pCbFftwWisdom, pCbSettings, pCbDatabase, pCbCache };
+  const std::array<QCheckBox*, 7> checkBoxes = { pCbWindowGeometry, pCbHomeLocation, pCbAudioEffectsUserPresets, pCbFftwWisdom, pCbSettings,
+                                                 pCbDatabase, pCbCache };
   const auto update_ok_button = [pBtnOk, checkBoxes]()
   {
     pBtnOk->setEnabled(std::ranges::any_of(checkBoxes, [](const QCheckBox* const ipCb) { return ipCb->isChecked(); }));
@@ -541,6 +546,7 @@ void DabRadio::_slot_handle_set_to_defaults_button()
 
   mSetToDefaultsOptions.resetWindowGeometry = pCbWindowGeometry->isChecked();
   mSetToDefaultsOptions.resetHomeLocation = pCbHomeLocation->isChecked();
+  mSetToDefaultsOptions.resetAudioEffectsUserPresets = pCbAudioEffectsUserPresets->isChecked();
   mSetToDefaultsOptions.deleteFftwWisdom = pCbFftwWisdom->isChecked();
   mSetToDefaultsOptions.resetSettings = pCbSettings->isChecked();
   mSetToDefaultsOptions.deleteDatabase = pCbDatabase->isChecked();
