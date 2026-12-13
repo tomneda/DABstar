@@ -112,6 +112,9 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::sbLevelingAdaptTime.register_widget_and_update_ui_from_setting(sbLevelingAdaptTime, 5);
   Settings::Config::cbAudioEffects.register_widget_and_update_ui_from_setting(cbAudioEffects, 0);
   Settings::Config::cmbAudioEffectsDynamics.register_widget_and_update_ui_from_setting(cmbAudioEffectsDynamics, "Off");
+  Settings::Config::sbAudioEffectsThreshold.register_widget_and_update_ui_from_setting(sbAudioEffectsThreshold, -30);
+  Settings::Config::sbAudioEffectsAttack.register_widget_and_update_ui_from_setting(sbAudioEffectsAttack, 5);
+  Settings::Config::sbAudioEffectsRelease.register_widget_and_update_ui_from_setting(sbAudioEffectsRelease, 250);
   Settings::Config::sbAudioEffectsBass.register_widget_and_update_ui_from_setting(sbAudioEffectsBass, 0);
   Settings::Config::sbAudioEffectsTreble.register_widget_and_update_ui_from_setting(sbAudioEffectsTreble, 0);
   Settings::Config::sbAudioEffectsWidth.register_widget_and_update_ui_from_setting(sbAudioEffectsWidth, 100);
@@ -171,13 +174,13 @@ void Configuration::_setup_audio_effects_presets()
   // the dynamics text must match an entry of cmbAudioEffectsDynamics
   const std::array<SAudioEffectsPreset, 6> presets
   {{
-    // button,               dynamics, bass, treble, width, reverb
-    { btnAudioEffectsReset,   "Off",       0,   0,   100,   0 },
-    { btnAudioEffectsNight,   "3:1",      -7,  -5,    70,  10 },
-    { btnAudioEffectsMono,    "Off",       0,   0,     0,   0 },
-    { btnAudioEffectsSpeech,  "5:1",      -8,   2,   100,   0 },
-    { btnAudioEffectsDistant, "Off",     -10,  -8,    70,  60 },
-    { btnAudioEffectsPunch,   "1:1.25",    2,   2,   100,   0 },
+    // button,               dynamics, threshold, attack, release, bass, treble, width, reverb
+    { btnAudioEffectsReset,   "Off",      -30,  5,  250,    0,   0,   100,   0 },
+    { btnAudioEffectsNight,   "3:1",      -30,  5,  250,   -7,  -5,    70,  10 },
+    { btnAudioEffectsMono,    "Off",      -30,  5,  250,    0,   0,     0,   0 },
+    { btnAudioEffectsSpeech,  "5:1",      -36,  5,  250,   -8,   2,   100,   0 },
+    { btnAudioEffectsDistant, "Off",      -30,  5,  250,  -10,  -8,    70,  60 },
+    { btnAudioEffectsPunch,   "1:1.25",    -6,  5,  250,    2,   2,   100,   0 },
   }};
 
   for (const SAudioEffectsPreset& preset : presets)
@@ -192,6 +195,9 @@ void Configuration::_apply_audio_effects_preset(const SAudioEffectsPreset& iPres
 {
   // each widget change stores its setting and updates the audio effects
   cmbAudioEffectsDynamics->setCurrentIndex(cmbAudioEffectsDynamics->findText(iPreset.pDynamics));
+  sbAudioEffectsThreshold->setValue(iPreset.thresholdDb);
+  sbAudioEffectsAttack->setValue(iPreset.attackMs);
+  sbAudioEffectsRelease->setValue(iPreset.releaseMs);
   sbAudioEffectsBass->setValue(iPreset.bassDb);
   sbAudioEffectsTreble->setValue(iPreset.trebleDb);
   sbAudioEffectsWidth->setValue(iPreset.widthPercent);
@@ -200,7 +206,9 @@ void Configuration::_apply_audio_effects_preset(const SAudioEffectsPreset& iPres
 
 void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
 {
-  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsBass, sbAudioEffectsBass,
+  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsThreshold, sbAudioEffectsThreshold,
+                                                           lblAudioEffectsAttack, sbAudioEffectsAttack, lblAudioEffectsRelease, sbAudioEffectsRelease,
+                                                           lblAudioEffectsBass, sbAudioEffectsBass,
                                                            lblAudioEffectsTreble, sbAudioEffectsTreble, lblAudioEffectsWidth, sbAudioEffectsWidth,
                                                            lblAudioEffectsReverb, sbAudioEffectsReverb, btnAudioEffectsReset, btnAudioEffectsNight,
                                                            btnAudioEffectsMono, btnAudioEffectsSpeech, btnAudioEffectsDistant, btnAudioEffectsPunch })

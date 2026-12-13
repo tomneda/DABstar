@@ -80,12 +80,29 @@ f32 rms_db(const std::vector<i16>& iData, const usize iBegin, const usize iEnd)
   return (f32)(10.0 * std::log10(std::max<f64>(sum / (f64)(iEnd - iBegin), 1e-6) / (32767.0 * 32767.0)));
 }
 
+// thresholds used by the tests (like the former fixed thresholds of each dynamics setting)
+f32 get_test_threshold_db(const EAudioEffectsDynamics iDynamics)
+{
+  switch (iDynamics)
+  {
+  case EAudioEffectsDynamics::Expand2:
+  case EAudioEffectsDynamics::Expand1_5:
+  case EAudioEffectsDynamics::Expand1_25: return -6.0f;
+  case EAudioEffectsDynamics::Light:      return -24.0f;
+  case EAudioEffectsDynamics::Strong:
+  case EAudioEffectsDynamics::Heavy:
+  case EAudioEffectsDynamics::Limit:      return -36.0f;
+  default:                                return -30.0f;
+  }
+}
+
 // enabled audio effects with the tone shaping of the night mode preset (bass -7 dB, treble -5 dB), stereo width unchanged
 SAudioEffectsParams make_params(const EAudioEffectsDynamics iDynamics, const f32 iReverbLevel = 0.0f)
 {
   SAudioEffectsParams params;
   params.enabled = true;
   params.dynamics = iDynamics;
+  params.thresholdDb = get_test_threshold_db(iDynamics);
   params.bassDb = -7.0f;
   params.trebleDb = -5.0f;
   params.reverbLevel = iReverbLevel;
@@ -159,6 +176,50 @@ int main()
   // expected levels of the medium preset (3:1 above -30 dBFS, 12 dB makeup gain)
   ok &= check("medium loud", process_sine(-6.0, make_params(EAudioEffectsDynamics::Medium)), -10.0f, 1.0f);
   ok &= check("medium quiet", process_sine(-36.0, make_params(EAudioEffectsDynamics::Medium)), -24.0f, 1.0f);
+
+  // the threshold is adjustable: a lower threshold compresses more, above the pivot level there is no makeup gain
+  {
+    SAudioEffectsParams params = make_neutral_params(EAudioEffectsDynamics::Medium);
+    params.thresholdDb = -20.0f; // 3:1, makeup gain 5.3 dB
+    ok &= check("threshold -20: loud", process_sine(-6.0, params), -10.0f, 1.0f);
+    ok &= check("threshold -20: quiet", process_sine(-36.0, params), -30.7f, 1.0f);
+    params.thresholdDb = -3.0f; // knee from -6 to 0 dBFS, no makeup gain
+    ok &= check("threshold -3: pivot unchanged", process_sine(-12.0, params), -12.0f, 0.3f);
+    ok &= check("threshold -3: quiet unchanged", process_sine(-30.0, params), -30.0f, 0.3f);
+    params.dynamics = EAudioEffectsDynamics::Expand2;
+    params.thresholdDb = -20.0f;
+    ok &= check("expansion threshold -20: unchanged above", process_sine(-12.0, params), -12.0f, 0.3f);
+    ok &= check("expansion threshold -20: lowered below", process_sine(-30.0, params), -40.0f, 0.5f);
+  }
+
+  // attack and release times: level step between -6 and -36 dBFS (compression 3:1 above -30 dBFS)
+  {
+    const auto step_level_db = [](const f64 iFirstDbfs, const f64 iSecondDbfs, const f32 iAttackMs, const f32 iReleaseMs,
+                                  const f64 iBeginS, const f64 iEndS)
+    {
+      SAudioEffectsParams params = make_neutral_params(EAudioEffectsDynamics::Medium);
+      params.attackMs = iAttackMs;
+      params.releaseMs = iReleaseMs;
+      AudioEffects audioEffects = make_audio_effects(params);
+      std::vector<i16> data = make_stereo_sine(iFirstDbfs, 1.0);
+      const std::vector<i16> second = make_stereo_sine(iSecondDbfs, 1.0);
+      data.insert(data.end(), second.begin(), second.end());
+      run_audio_effects(audioEffects, data);
+      return rms_db(data, (usize)((1.0 + iBeginS) * cSampleRate), (usize)((1.0 + iEndS) * cSampleRate)) + 3.01f; // sine peak level
+    };
+
+    // after loud passages a quiet one is lifted soon with a short release and later with a long release
+    const f32 fastRelease = step_level_db(-6.0, -36.0, 5.0f, 50.0f, 0.2, 0.3);
+    const f32 slowRelease = step_level_db(-6.0, -36.0, 5.0f, 2000.0f, 0.2, 0.3);
+    ok &= check("short release: quiet lifted", fastRelease, -24.0f, 1.0f);
+    ok &= check_true("long release: quiet still lowered", slowRelease < fastRelease - 6.0f, slowRelease);
+
+    // after quiet passages a loud one is caught soon with a short attack and later with a long attack
+    const f32 fastAttack = step_level_db(-36.0, -6.0, 1.0f, 250.0f, 0.01, 0.03);
+    const f32 slowAttack = step_level_db(-36.0, -6.0, 100.0f, 250.0f, 0.01, 0.03);
+    ok &= check("short attack: loud caught", fastAttack, -11.0f, 1.5f); // -10 dBFS steady state, the limiter is still releasing
+    ok &= check_true("long attack: loud overshoots", slowAttack > fastAttack + 3.0f, slowAttack);
+  }
 
   // dynamics "Off" with neutral tone and width: no compression, no expander, no tone shaping, no narrowing
   for (const f64 levelDb : { -6.0, -12.0, -36.0, -70.0 })

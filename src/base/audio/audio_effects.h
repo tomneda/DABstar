@@ -26,6 +26,9 @@ struct SAudioEffectsParams
 {
   bool enabled = false;
   EAudioEffectsDynamics dynamics = EAudioEffectsDynamics::Off; // compression or expansion
+  f32 thresholdDb = -30.0f; // compressor: threshold, expander: level above which nothing is changed (dBFS of the envelope)
+  f32 attackMs = 5.0f;      // envelope attack time constant of the compressor/expander
+  f32 releaseMs = 250.0f;   // envelope release time constant of the compressor/expander
   f32 bassDb = 0.0f;      // gain of the bass shelving filter (0 = unchanged)
   f32 trebleDb = 0.0f;    // gain of the treble shelving filter (0 = unchanged)
   f32 width = 1.0f;       // stereo width (1 = unchanged, 0 = mono)
@@ -54,14 +57,10 @@ public:
 
   [[nodiscard]] bool is_active() const { return mParams.enabled || mMix > 0.0f; }
 
-  struct SDynamicsPreset
-  {
-    f32 thresholdDb;  // compressor: threshold, expander: level which keeps unchanged (dBFS of the envelope)
-    f32 ratio;        // > 1: compression, < 1: expansion (e.g. 0.5 for 1:2), 1: no dynamic processing (also no noise expander)
-  };
-
-  static const SDynamicsPreset& get_dynamics_preset(EAudioEffectsDynamics iDynamics);
-  static f32 get_static_gain_db(const SDynamicsPreset& iPreset, f32 iLevelDb); // static compressor/expander curve (incl. makeup gain and noise expander)
+  // ratio > 1: compression, < 1: expansion (e.g. 0.5 for 1:2), 1: no dynamic processing (also no noise expander)
+  static f32 get_dynamics_ratio(EAudioEffectsDynamics iDynamics);
+  // static compressor/expander curve (incl. makeup gain and noise expander)
+  static f32 get_static_gain_db(f32 iRatio, f32 iThresholdDb, f32 iLevelDb);
 
 private:
   struct SBiquad
@@ -76,8 +75,6 @@ private:
 
   static constexpr f32 cLowShelfFreqHz  =  150.0f;
   static constexpr f32 cHighShelfFreqHz = 4500.0f;
-  static constexpr f32 cAttackS         =  0.005f; // envelope attack time constant
-  static constexpr f32 cReleaseS        =  0.250f; // envelope release time constant
   static constexpr f32 cCrossfadeS      =  0.100f; // on/off crossfade time
   static constexpr f32 cCeilingDbfs     =  -1.0f;  // peak limiter ceiling
   static constexpr f32 cLimiterReleaseS =  0.050f; // peak limiter release time constant
@@ -91,7 +88,8 @@ private:
   std::array<SBiquadState, 2> mLowShelfState{};  // per channel
   std::array<SBiquadState, 2> mHighShelfState{}; // per channel
   f32 mWidth = 1.0f;         // smoothed stereo width
-  const SDynamicsPreset* mpDynamicsPreset = nullptr;
+  f32 mRatio = 1.0f;         // compression/expansion ratio
+  f32 mThresholdDb = -30.0f;
 
   f32 mAttackCoef = 0.0f;
   f32 mReleaseCoef = 0.0f;

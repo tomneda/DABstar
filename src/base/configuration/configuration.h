@@ -35,6 +35,9 @@ private:
   {
     QPushButton* pButton;
     const char* pDynamics; // text of the cmbAudioEffectsDynamics entry
+    i32 thresholdDb;
+    i32 attackMs;
+    i32 releaseMs;
     i32 bassDb;
     i32 trebleDb;
     i32 widthPercent;

@@ -28,19 +28,38 @@ constexpr f32 cMinGainDb      = -40.0f;
 constexpr f32 cFullScale      = 32768.0f;
 constexpr f32 cMinEnvelope    =   1.0f; // avoids log10(0)
 
-constexpr std::array<AudioEffects::SDynamicsPreset, 9> cDynamicsPresets
+constexpr f32 cMinTimeS       = 0.0001f; // lower limit of the attack and release time constants
+
+constexpr std::array<f32, 9> cDynamicsRatios
 {{
-  // threshold, ratio (same order as EAudioEffectsDynamics)
-  {  -6.0f, 1.0f / 2.0f  }, // Expand2 (1:2)
-  {  -6.0f, 1.0f / 1.5f  }, // Expand1_5 (1:1.5)
-  {  -6.0f, 1.0f / 1.25f }, // Expand1_25 (1:1.25)
-  {   0.0f, 1.0f }, // Off
-  { -24.0f, 2.0f }, // Light
-  { -30.0f, 3.0f }, // Medium
-  { -36.0f, 5.0f }, // Strong
-  { -36.0f, 8.0f }, // Heavy
-  { -36.0f, 20.0f }, // Limit (nearly a limiter)
+  // same order as EAudioEffectsDynamics
+  1.0f / 2.0f,  // Expand2 (1:2)
+  1.0f / 1.5f,  // Expand1_5 (1:1.5)
+  1.0f / 1.25f, // Expand1_25 (1:1.25)
+  1.0f,         // Off
+  2.0f,         // Light
+  3.0f,         // Medium
+  5.0f,         // Strong
+  8.0f,         // Heavy
+  20.0f,        // Limit (nearly a limiter)
 }};
+
+// compressor curve without makeup gain
+f32 get_compressor_gain_db(const f32 iSlope, const f32 iThresholdDb, const f32 iLevelDb)
+{
+  const f32 halfKnee = cKneeWidthDb / 2.0f;
+
+  if (iLevelDb >= iThresholdDb + halfKnee)
+  {
+    return iSlope * (iLevelDb - iThresholdDb);
+  }
+  if (iLevelDb > iThresholdDb - halfKnee)
+  {
+    const f32 d = iLevelDb - iThresholdDb + halfKnee;
+    return iSlope * d * d / (2.0f * cKneeWidthDb);
+  }
+  return 0.0f;
+}
 }
 
 AudioEffects::AudioEffects()
@@ -48,46 +67,37 @@ AudioEffects::AudioEffects()
   set_sample_rate(48000);
 }
 
-const AudioEffects::SDynamicsPreset& AudioEffects::get_dynamics_preset(const EAudioEffectsDynamics iDynamics)
+f32 AudioEffects::get_dynamics_ratio(const EAudioEffectsDynamics iDynamics)
 {
-  const usize idx = std::min((usize)iDynamics, cDynamicsPresets.size() - 1);
-  return cDynamicsPresets[idx];
+  const usize idx = std::min((usize)iDynamics, cDynamicsRatios.size() - 1);
+  return cDynamicsRatios[idx];
 }
 
-f32 AudioEffects::get_static_gain_db(const SDynamicsPreset& iPreset, const f32 iLevelDb)
+f32 AudioEffects::get_static_gain_db(const f32 iRatio, const f32 iThresholdDb, const f32 iLevelDb)
 {
-  if (iPreset.ratio == 1.0f)
+  if (iRatio == 1.0f)
   {
     return 0.0f; // no dynamic processing at all (also no noise expander)
   }
 
-  const f32 slope = 1.0f / iPreset.ratio - 1.0f; // compressor: negative, gain reduction per dB above threshold; expander: positive, gain reduction per dB below threshold
+  const f32 slope = 1.0f / iRatio - 1.0f; // compressor: negative, gain reduction per dB above threshold; expander: positive, gain reduction per dB below threshold
   const f32 halfKnee = cKneeWidthDb / 2.0f;
   f32 gainDb = 0.0f;
 
-  if (iPreset.ratio > 1.0f) // compressor
+  if (iRatio > 1.0f) // compressor
   {
-    if (iLevelDb >= iPreset.thresholdDb + halfKnee)
-    {
-      gainDb = slope * (iLevelDb - iPreset.thresholdDb);
-    }
-    else if (iLevelDb > iPreset.thresholdDb - halfKnee)
-    {
-      const f32 d = iLevelDb - iPreset.thresholdDb + halfKnee;
-      gainDb = slope * d * d / (2.0f * cKneeWidthDb);
-    }
-
-    gainDb -= slope * (cPivotDb - iPreset.thresholdDb); // makeup gain, the pivot level keeps unchanged
+    // makeup gain, the pivot level keeps unchanged (no makeup gain if the threshold is above the pivot level)
+    gainDb = get_compressor_gain_db(slope, iThresholdDb, iLevelDb) - get_compressor_gain_db(slope, iThresholdDb, cPivotDb);
   }
   else // downward expander, levels above the threshold keep unchanged, so no peaks are pushed into the limiter
   {
-    if (iLevelDb <= iPreset.thresholdDb - halfKnee)
+    if (iLevelDb <= iThresholdDb - halfKnee)
     {
-      gainDb = slope * (iLevelDb - iPreset.thresholdDb);
+      gainDb = slope * (iLevelDb - iThresholdDb);
     }
-    else if (iLevelDb < iPreset.thresholdDb + halfKnee)
+    else if (iLevelDb < iThresholdDb + halfKnee)
     {
-      const f32 d = iLevelDb - iPreset.thresholdDb - halfKnee;
+      const f32 d = iLevelDb - iThresholdDb - halfKnee;
       gainDb = -slope * d * d / (2.0f * cKneeWidthDb);
     }
 
@@ -105,8 +115,6 @@ f32 AudioEffects::get_static_gain_db(const SDynamicsPreset& iPreset, const f32 i
 void AudioEffects::set_sample_rate(const i32 iSampleRate)
 {
   mSampleRate = (f32)std::max(iSampleRate, 8000);
-  mAttackCoef = 1.0f - std::exp(-1.0f / (cAttackS * mSampleRate));
-  mReleaseCoef = 1.0f - std::exp(-1.0f / (cReleaseS * mSampleRate));
   mLimiterReleaseCoef = std::exp(-1.0f / (cLimiterReleaseS * mSampleRate));
   mCeiling = 32767.0f * std::pow(10.0f, cCeilingDbfs / 20.0f);
   mMixStep = 1.0f / (cCrossfadeS * mSampleRate);
@@ -155,7 +163,10 @@ f32 AudioEffects::_get_direct_target_gain() const
 
 void AudioEffects::_update_coefficients()
 {
-  mpDynamicsPreset = &get_dynamics_preset(mParams.dynamics);
+  mRatio = get_dynamics_ratio(mParams.dynamics);
+  mThresholdDb = std::clamp(mParams.thresholdDb, -90.0f, 0.0f);
+  mAttackCoef = 1.0f - std::exp(-1.0f / (std::max(mParams.attackMs / 1000.0f, cMinTimeS) * mSampleRate));
+  mReleaseCoef = 1.0f - std::exp(-1.0f / (std::max(mParams.releaseMs / 1000.0f, cMinTimeS) * mSampleRate));
   mLowShelf = _make_shelf(false, cLowShelfFreqHz, mParams.bassDb, mSampleRate);
   mHighShelf = _make_shelf(true, std::min(cHighShelfFreqHz, 0.4f * mSampleRate), mParams.trebleDb, mSampleRate);
 }
@@ -240,7 +251,7 @@ void AudioEffects::process(const std::span<i16>& ioData)
     mEnvelope += (peak > mEnvelope ? mAttackCoef : mReleaseCoef) * (peak - mEnvelope);
 
     const f32 levelDb = 20.0f * std::log10(std::max(mEnvelope, cMinEnvelope) / cFullScale);
-    const f32 gain = std::pow(10.0f, get_static_gain_db(*mpDynamicsPreset, levelDb) / 20.0f);
+    const f32 gain = std::pow(10.0f, get_static_gain_db(mRatio, mThresholdDb, levelDb) / 20.0f);
     left  *= gain;
     right *= gain;
 
