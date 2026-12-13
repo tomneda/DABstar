@@ -258,10 +258,14 @@ void AudioEffects::process(const std::span<i16>& ioData)
 
     mEnvelope += (peak > mEnvelope ? mAttackCoef : mReleaseCoef) * (peak - mEnvelope);
 
-    const f32 levelDb = 20.0f * std::log10(std::max(mEnvelope, cMinEnvelope) / cFullScale);
-    const f32 gain = std::pow(10.0f, get_static_gain_db(mRatio, mThresholdDb, levelDb) / 20.0f);
-    left  *= gain;
-    right *= gain;
+    // the envelope is also tracked without dynamic processing, so it is valid when the dynamics are switched on
+    if (mRatio != 1.0f) // ratio 1: no dynamic processing, saves the expensive log10() and pow()
+    {
+      const f32 levelDb = 20.0f * std::log10(std::max(mEnvelope, cMinEnvelope) / cFullScale);
+      const f32 gain = std::pow(10.0f, get_static_gain_db(mRatio, mThresholdDb, levelDb) / 20.0f);
+      left  *= gain;
+      right *= gain;
+    }
 
     // reverb, fed with the compressed mid signal
     mReverbGain += mParamSmoothCoef * (targetReverbGain - mReverbGain);
@@ -297,14 +301,7 @@ void AudioEffects::process(const std::span<i16>& ioData)
     right *= mLimiterGain;
 
     // crossfade between dry and processed signal
-    if (mMix < targetMix)
-    {
-      mMix = std::min(mMix + mMixStep, targetMix);
-    }
-    else if (mMix > targetMix)
-    {
-      mMix = std::max(mMix - mMixStep, targetMix);
-    }
+    mMix += std::clamp(targetMix - mMix, -mMixStep, mMixStep); // linear ramp, reaches the target exactly
 
     pData[2 * n + 0] = (i16)std::lround(std::clamp(dryLeft  + mMix * (left  - dryLeft),  cMinVal, cMaxVal));
     pData[2 * n + 1] = (i16)std::lround(std::clamp(dryRight + mMix * (right - dryRight), cMinVal, cMaxVal));
