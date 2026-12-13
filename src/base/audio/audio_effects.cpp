@@ -16,6 +16,7 @@
 #include <cmath>
 #include <limits>
 #include <numbers>
+#include <ranges>
 
 namespace
 {
@@ -316,18 +317,17 @@ void AudioEffects::process(const std::span<i16>& ioData)
   else
   {
     // flush tiny filter states to zero to avoid slow denormal numbers on silence
-    for (std::array<SBiquadState, 2>* const pStates : { &mLowShelfState, &mHighShelfState })
+    const std::array<std::span<SBiquadState>, 2> allStates{ mLowShelfState, mHighShelfState };
+
+    for (SBiquadState& state : allStates | std::views::join)
     {
-      for (SBiquadState& state : *pStates)
+      if (std::abs(state.z1) < 1e-20f)
       {
-        if (std::abs(state.z1) < 1e-20f)
-        {
-          state.z1 = 0.0f;
-        }
-        if (std::abs(state.z2) < 1e-20f)
-        {
-          state.z2 = 0.0f;
-        }
+        state.z1 = 0.0f;
+      }
+      if (std::abs(state.z2) < 1e-20f)
+      {
+        state.z2 = 0.0f;
       }
     }
   }

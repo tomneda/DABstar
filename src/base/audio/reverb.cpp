@@ -67,18 +67,18 @@ void Reverb::reset()
   {
     for (SComb& comb : channel.combs)
     {
-      std::fill(comb.buffer.begin(), comb.buffer.end(), 0.0f);
+      std::ranges::fill(comb.buffer, 0.0f);
       comb.idx = 0;
       comb.filterState = 0.0f;
     }
     for (SAllpass& allpass : channel.allpasses)
     {
-      std::fill(allpass.buffer.begin(), allpass.buffer.end(), 0.0f);
+      std::ranges::fill(allpass.buffer, 0.0f);
       allpass.idx = 0;
     }
     channel.lowPassState = 0.0f;
   }
-  std::fill(mPreDelay.begin(), mPreDelay.end(), 0.0f);
+  std::ranges::fill(mPreDelay, 0.0f);
   mPreDelayIdx = 0;
 }
 
