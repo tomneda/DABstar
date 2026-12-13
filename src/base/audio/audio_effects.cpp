@@ -22,6 +22,7 @@ namespace
 {
 constexpr f32 cPivotDb        = -12.0f; // compressor: envelope level (dBFS) which keeps its loudness, below it is lifted, above it is lowered
 constexpr f32 cKneeWidthDb    =   6.0f; // soft knee width of the compressor and the expander
+constexpr f32 cHalfKneeDb     = cKneeWidthDb / 2.0f;
 constexpr f32 cMaxExpansionDb =  24.0f; // maximum gain reduction of the dynamic expander (quiet passages do not vanish completely)
 constexpr f32 cNoiseExpanderDb    = -55.0f; // below this envelope level the downward noise expander starts
 constexpr f32 cNoiseExpanderSlope =   2.0f; // additional gain reduction in dB per dB below cNoiseExpanderDb
@@ -46,21 +47,25 @@ constexpr std::array<f32, 9> cDynamicsRatios
 }};
 
 // compressor curve without makeup gain
-f32 get_compressor_gain_db(const f32 iSlope, const f32 iThresholdDb, const f32 iLevelDb)
+constexpr f32 get_compressor_gain_db(const f32 iSlope, const f32 iThresholdDb, const f32 iLevelDb)
 {
-  const f32 halfKnee = cKneeWidthDb / 2.0f;
-
-  if (iLevelDb >= iThresholdDb + halfKnee)
+  if (iLevelDb >= iThresholdDb + cHalfKneeDb)
   {
     return iSlope * (iLevelDb - iThresholdDb);
   }
-  if (iLevelDb > iThresholdDb - halfKnee)
+  if (iLevelDb > iThresholdDb - cHalfKneeDb)
   {
-    const f32 d = iLevelDb - iThresholdDb + halfKnee;
+    const f32 d = iLevelDb - iThresholdDb + cHalfKneeDb;
     return iSlope * d * d / (2.0f * cKneeWidthDb);
   }
   return 0.0f;
 }
+
+// compile time checks of the compressor curve (2:1, slope -0.5, threshold -30 dBFS, knee from -33 to -27 dBFS), all values are exact in f32
+static_assert(get_compressor_gain_db(-0.5f, -30.0f, -40.0f) ==  0.0f);   // below the knee: unchanged
+static_assert(get_compressor_gain_db(-0.5f, -30.0f, -30.0f) == -0.375f); // middle of the knee: -0.5 * 3^2 / (2 * 6)
+static_assert(get_compressor_gain_db(-0.5f, -30.0f, -27.0f) == -1.5f);   // end of the knee: joins the straight line
+static_assert(get_compressor_gain_db(-0.5f, -30.0f, -20.0f) == -5.0f);   // above the knee: 10 dB above threshold -> 5 dB reduction
 }
 
 AudioEffects::AudioEffects()
@@ -82,7 +87,6 @@ f32 AudioEffects::get_static_gain_db(const f32 iRatio, const f32 iThresholdDb, c
   }
 
   const f32 slope = 1.0f / iRatio - 1.0f; // compressor: negative, gain reduction per dB above threshold; expander: positive, gain reduction per dB below threshold
-  const f32 halfKnee = cKneeWidthDb / 2.0f;
   f32 gainDb = 0.0f;
 
   if (iRatio > 1.0f) // compressor
@@ -92,13 +96,13 @@ f32 AudioEffects::get_static_gain_db(const f32 iRatio, const f32 iThresholdDb, c
   }
   else // downward expander, levels above the threshold keep unchanged, so no peaks are pushed into the limiter
   {
-    if (iLevelDb <= iThresholdDb - halfKnee)
+    if (iLevelDb <= iThresholdDb - cHalfKneeDb)
     {
       gainDb = slope * (iLevelDb - iThresholdDb);
     }
-    else if (iLevelDb < iThresholdDb + halfKnee)
+    else if (iLevelDb < iThresholdDb + cHalfKneeDb)
     {
-      const f32 d = iLevelDb - iThresholdDb - halfKnee;
+      const f32 d = iLevelDb - iThresholdDb - cHalfKneeDb;
       gainDb = -slope * d * d / (2.0f * cKneeWidthDb);
     }
 
