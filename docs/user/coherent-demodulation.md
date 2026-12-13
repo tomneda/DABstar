@@ -5,7 +5,7 @@
 Back to the [README](../../README.md) · [Documentation index](../README.md)
 
 Besides the classical differential demodulation (DQPSK, the previous OFDM symbol is the phase reference), DABstar offers a **coherent demodulation**.
-It is the default. Switch it with the "Coherent demodulation" checkbox in the configuration window or with the small **C**/**D** button left of the traffic lights in the main window:
+It was improved considerably in V7.1.0 and was better than the differential demodulation in almost all test cases, therefore it is the default now. Switch it with the "Coherent demodulation" checkbox in the configuration window or with the small **C**/**D** button left of the traffic lights in the main window:
 
 | Mode                           | Description                                                                                                                       |
 |--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|

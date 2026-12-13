@@ -8,7 +8,7 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 Zurück zur [README](../../README.de.md) · [Dokumentationsübersicht](../README.de.md)
 
 Neben der klassischen differentiellen Demodulation (DQPSK, das vorherige OFDM-Symbol dient als Phasenreferenz) bietet DABstar eine **kohärente Demodulation**.
-Sie ist voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coherent demodulation“ im Konfigurationsfenster oder mit der kleinen Schaltfläche **C**/**D** links neben den Ampelanzeigen im Hauptfenster:
+Sie wurde in V7.1.0 deutlich verbessert und war in fast allen Testfällen besser als die differentielle Demodulation, deshalb ist sie jetzt voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coherent demodulation“ im Konfigurationsfenster oder mit der kleinen Schaltfläche **C**/**D** links neben den Ampelanzeigen im Hauptfenster:
 
 | Modus                          | Beschreibung                                                                                                                      |
 |--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|

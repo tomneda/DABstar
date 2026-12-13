@@ -13,6 +13,7 @@ The [README](../README.md) gives an overview of DABstar and its windows. The doc
 | [Audio processing](user/audio-processing.md) | Automatic volume leveling and audio effects (dynamics, bass, treble, stereo width, reverb, presets, user presets) |
 | [Coherent demodulation](user/coherent-demodulation.md) | Coherent and differential demodulation, how the channel averaging works |
 | [Building and installing](building.md) | Installing the dependencies and building DABstar on Linux, CMake options, SDR drivers |
+| [Release notes](release-notes/README.md) | Changes of each DABstar version |
 
 ## For developers
 

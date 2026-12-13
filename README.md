@@ -61,6 +61,7 @@
 <!-- TOC -->
 
 More detailed documents (audio processing, coherent demodulation, building) are listed in the [documentation index](docs/README.md).
+The changes of each version are listed in the [release notes](docs/release-notes/README.md).
 
 ---
 
@@ -564,7 +565,7 @@ and plays the first valid file. Drops are ignored while a scan is running.
 ## Coherent demodulation
 
 Besides the classical differential demodulation (DQPSK), DABstar offers a **coherent demodulation**, which needs less SNR, also with long echoes.
-It is the default. Switch it with the "Coherent demodulation" checkbox in the configuration window or with the small **C**/**D** button left of the traffic lights in the main window.
+It was improved considerably in V7.1.0 and was better than the differential demodulation in almost all test cases, therefore it is the default now. Switch it with the "Coherent demodulation" checkbox in the configuration window or with the small **C**/**D** button left of the traffic lights in the main window.
 The **COH** traffic light shows whether the channel estimate is ready.
 The coherent demodulation needs noticeably more computing power; on a small single-board computer the differential demodulation may be the better choice.
 

@@ -15,6 +15,7 @@ Die [README](../README.de.md) gibt einen Überblick über DABstar und seine Fens
 | [Audioverarbeitung](user/audio-processing.de.md) | Automatische Lautstärkeanpassung und Audio-Effekte (Dynamik, Bässe, Höhen, Stereobreite, Hall, Presets, User-Presets) |
 | [Kohärente Demodulation](user/coherent-demodulation.de.md) | Kohärente und differentielle Demodulation, wie die Mittelung des Kanals funktioniert |
 | [Bauen und Installieren](building.de.md) | Abhängigkeiten installieren und DABstar unter Linux bauen, CMake-Optionen, SDR-Treiber |
+| [Versionshinweise](release-notes/README.md) | Änderungen der einzelnen DABstar-Versionen (englisch) |
 
 ## Für Entwickler
 

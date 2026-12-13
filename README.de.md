@@ -64,6 +64,7 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 <!-- TOC -->
 
 Ausführlichere Dokumente (Audioverarbeitung, kohärente Demodulation, Bauen) sind in der [Dokumentationsübersicht](docs/README.de.md) aufgeführt.
+Die Änderungen der einzelnen Versionen stehen in den (englischen) [Versionshinweisen](docs/release-notes/README.md).
 
 ---
 
@@ -567,7 +568,7 @@ und spielt die erste gültige Datei ab. Während eines Suchlaufs werden abgelegt
 ## Kohärente Demodulation
 
 Neben der klassischen differentiellen Demodulation (DQPSK) bietet DABstar eine **kohärente Demodulation**, die weniger SNR braucht, auch bei langen Echos.
-Sie ist voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coherent demodulation“ im Konfigurationsfenster oder mit der kleinen Schaltfläche **C**/**D** links neben den Ampelanzeigen im Hauptfenster.
+Sie wurde in V7.1.0 deutlich verbessert und war in fast allen Testfällen besser als die differentielle Demodulation, deshalb ist sie jetzt voreingestellt. Umgeschaltet wird sie mit dem Kontrollkästchen „Coherent demodulation“ im Konfigurationsfenster oder mit der kleinen Schaltfläche **C**/**D** links neben den Ampelanzeigen im Hauptfenster.
 Die Ampel **COH** zeigt, ob die Kanalschätzung bereit ist.
 Die kohärente Demodulation braucht spürbar mehr Rechenleistung; auf einem kleinen Einplatinenrechner kann die differentielle Demodulation die bessere Wahl sein.
 
