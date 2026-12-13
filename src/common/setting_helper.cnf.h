@@ -96,7 +96,7 @@ CATEGORY_BEGIN_NEW_NAME(Config, "Configuration")  // provide the name "Configura
   DEFINE_WIDGET(Config, sbLevelingMaxCut)
   DEFINE_WIDGET(Config, sbLevelingAdaptTime)
   DEFINE_WIDGET(Config, cbAudioEffects)
-  DEFINE_WIDGET(Config, cmbAudioEffectsCompression)
+  DEFINE_WIDGET(Config, cmbAudioEffectsDynamics)
   DEFINE_WIDGET(Config, sbAudioEffectsBass)
   DEFINE_WIDGET(Config, sbAudioEffectsTreble)
   DEFINE_WIDGET(Config, sbAudioEffectsWidth)

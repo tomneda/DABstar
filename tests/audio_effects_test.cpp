@@ -81,19 +81,19 @@ f32 rms_db(const std::vector<i16>& iData, const usize iBegin, const usize iEnd)
 }
 
 // enabled audio effects with default tone shaping and stereo width (unchanged)
-SAudioEffectsParams make_params(const EAudioEffectsCompression iCompression, const f32 iReverbLevel = 0.0f)
+SAudioEffectsParams make_params(const EAudioEffectsDynamics iDynamics, const f32 iReverbLevel = 0.0f)
 {
   SAudioEffectsParams params;
   params.enabled = true;
-  params.compression = iCompression;
+  params.dynamics = iDynamics;
   params.reverbLevel = iReverbLevel;
   return params;
 }
 
-// enabled audio effects without any processing except the given compression
-SAudioEffectsParams make_neutral_params(const EAudioEffectsCompression iCompression = EAudioEffectsCompression::Off, const f32 iReverbLevel = 0.0f)
+// enabled audio effects without any processing except the given dynamics
+SAudioEffectsParams make_neutral_params(const EAudioEffectsDynamics iDynamics = EAudioEffectsDynamics::Off, const f32 iReverbLevel = 0.0f)
 {
-  SAudioEffectsParams params = make_params(iCompression, iReverbLevel);
+  SAudioEffectsParams params = make_params(iDynamics, iReverbLevel);
   params.bassDb = 0.0f;
   params.trebleDb = 0.0f;
   params.width = 1.0f;
@@ -138,27 +138,27 @@ int main()
 
   // dynamic range gets reduced, the stronger the compression the more
   f32 lastRangeDb = 30.0f;
-  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong,
-                                                       EAudioEffectsCompression::Heavy, EAudioEffectsCompression::Limit })
+  for (const EAudioEffectsDynamics dynamics : { EAudioEffectsDynamics::Light, EAudioEffectsDynamics::Medium, EAudioEffectsDynamics::Strong,
+                                                       EAudioEffectsDynamics::Heavy, EAudioEffectsDynamics::Limit })
   {
-    const f32 rangeDb = process_sine(-6.0, make_params(compression)) - process_sine(-36.0, make_params(compression)); // input range is 30 dB
+    const f32 rangeDb = process_sine(-6.0, make_params(dynamics)) - process_sine(-36.0, make_params(dynamics)); // input range is 30 dB
     ok &= check_true("dynamic range reduced", rangeDb < 0.75f * 30.0f, rangeDb);
     ok &= check_true("stronger compresses more", rangeDb < lastRangeDb, rangeDb);
     lastRangeDb = rangeDb;
   }
 
   // the pivot level keeps (nearly) unchanged
-  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong,
-                                                       EAudioEffectsCompression::Heavy, EAudioEffectsCompression::Limit })
+  for (const EAudioEffectsDynamics dynamics : { EAudioEffectsDynamics::Light, EAudioEffectsDynamics::Medium, EAudioEffectsDynamics::Strong,
+                                                       EAudioEffectsDynamics::Heavy, EAudioEffectsDynamics::Limit })
   {
-    ok &= check("pivot level", process_sine(-12.0, make_params(compression)), -12.0f, 1.5f);
+    ok &= check("pivot level", process_sine(-12.0, make_params(dynamics)), -12.0f, 1.5f);
   }
 
   // expected levels of the medium preset (3:1 above -30 dBFS, 12 dB makeup gain)
-  ok &= check("medium loud", process_sine(-6.0, make_params(EAudioEffectsCompression::Medium)), -10.0f, 1.0f);
-  ok &= check("medium quiet", process_sine(-36.0, make_params(EAudioEffectsCompression::Medium)), -24.0f, 1.0f);
+  ok &= check("medium loud", process_sine(-6.0, make_params(EAudioEffectsDynamics::Medium)), -10.0f, 1.0f);
+  ok &= check("medium quiet", process_sine(-36.0, make_params(EAudioEffectsDynamics::Medium)), -24.0f, 1.0f);
 
-  // compression "Off" with neutral tone and width: no compression, no expander, no tone shaping, no narrowing
+  // dynamics "Off" with neutral tone and width: no compression, no expander, no tone shaping, no narrowing
   for (const f64 levelDb : { -6.0, -12.0, -36.0, -70.0 })
   {
     ok &= check("neutral: level unchanged", process_sine(levelDb, make_neutral_params()), (f32)levelDb, 0.2f);
@@ -187,26 +187,39 @@ int main()
     ok &= check_true("width 0 % gives mono", side < -80.0f, side);
   }
 
-  // the noise floor is not lifted
-  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong,
-                                                       EAudioEffectsCompression::Heavy, EAudioEffectsCompression::Limit })
+  // expansion: loud passages keep their level, quieter passages are lowered by (1 / ratio - 1) dB per dB below -6 dBFS (max. 24 dB)
   {
-    const f32 out = process_sine(-70.0, make_params(compression));
+    struct SExp { EAudioEffectsDynamics dynamics; f32 slope; };
+    for (const SExp& exp : { SExp{ EAudioEffectsDynamics::Expand1_25, 0.25f }, SExp{ EAudioEffectsDynamics::Expand1_5, 0.5f },
+                             SExp{ EAudioEffectsDynamics::Expand2, 1.0f } })
+    {
+      const SAudioEffectsParams params = make_neutral_params(exp.dynamics);
+      ok &= check("expansion: loud unchanged", process_sine(-3.0, params), -3.0f, 0.3f);
+      ok &= check("expansion: quiet lowered", process_sine(-21.0, params), -21.0f - exp.slope * 15.0f, 0.5f);
+    }
+    ok &= check("expansion: max. gain reduction", process_sine(-40.0, make_neutral_params(EAudioEffectsDynamics::Expand2)), -64.0f, 0.5f);
+  }
+
+  // the noise floor is not lifted
+  for (const EAudioEffectsDynamics dynamics : { EAudioEffectsDynamics::Light, EAudioEffectsDynamics::Medium, EAudioEffectsDynamics::Strong,
+                                                       EAudioEffectsDynamics::Heavy, EAudioEffectsDynamics::Limit })
+  {
+    const f32 out = process_sine(-70.0, make_params(dynamics));
     ok &= check_true("noise floor not lifted", out < -70.0f, out);
   }
 
   // bass and treble are lowered relative to 1 kHz
   {
-    const f32 ref = process_sine(-40.0, make_params(EAudioEffectsCompression::Medium)); // below the threshold, constant gain
-    const f32 bass = process_sine(-40.0, make_params(EAudioEffectsCompression::Medium), 60.0);
-    const f32 treble = process_sine(-40.0, make_params(EAudioEffectsCompression::Medium), 10000.0);
+    const f32 ref = process_sine(-40.0, make_params(EAudioEffectsDynamics::Medium)); // below the threshold, constant gain
+    const f32 bass = process_sine(-40.0, make_params(EAudioEffectsDynamics::Medium), 60.0);
+    const f32 treble = process_sine(-40.0, make_params(EAudioEffectsDynamics::Medium), 10000.0);
     ok &= check_true("bass lowered", ref - bass > 4.0f, ref - bass);
     ok &= check_true("treble lowered", ref - treble > 3.0f, ref - treble);
   }
 
   // stereo narrowing: a side signal is lowered by the width factor (below the threshold, constant gain)
   {
-    SAudioEffectsParams params = make_params(EAudioEffectsCompression::Medium);
+    SAudioEffectsParams params = make_params(EAudioEffectsDynamics::Medium);
     params.width = 0.7f;
     const f32 mid = process_sine(-40.0, params);
     const f32 side = process_sine(-40.0, params, 1000.0, true);
@@ -218,7 +231,7 @@ int main()
   {
     for (const f32 reverbLevel : { 0.0f, 1.0f })
     {
-      AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsCompression::Medium, reverbLevel));
+      AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsDynamics::Medium, reverbLevel));
       std::vector<i16> data = make_stereo_sine(-12.0, 1.0, 440.0);
       data.resize(data.size() * 2, 0); // one second silence
       run_audio_effects(audioEffects, data);
@@ -239,8 +252,8 @@ int main()
   // the direct sound is crossfaded to the reverb, the loudness stays about the same
   for (const f32 reverbLevel : { 0.5f, 1.0f })
   {
-    const f32 dry = process_sine(-12.0, make_params(EAudioEffectsCompression::Medium));
-    AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsCompression::Medium, reverbLevel));
+    const f32 dry = process_sine(-12.0, make_params(EAudioEffectsDynamics::Medium));
+    AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsDynamics::Medium, reverbLevel));
     std::vector<i16> data = make_stereo_sine(-12.0, 3.0);
     run_audio_effects(audioEffects, data);
     const f32 wet = tail_sine_level_db(data);
@@ -251,7 +264,7 @@ int main()
   // (measured within the reverb pre-delay after the signal onset, neutral parameters avoid level changes)
   for (const f32 reverbLevel : { 0.5f, 1.0f })
   {
-    AudioEffects audioEffects = make_audio_effects(make_neutral_params(EAudioEffectsCompression::Off, reverbLevel));
+    AudioEffects audioEffects = make_audio_effects(make_neutral_params(EAudioEffectsDynamics::Off, reverbLevel));
     std::vector<i16> data((usize)cSampleRate, 0); // 0.5 s silence
     const std::vector<i16> sine = make_stereo_sine(-12.0, 0.5);
     data.insert(data.end(), sine.begin(), sine.end());
@@ -271,7 +284,7 @@ int main()
   // a sudden full scale signal after a quiet passage does not clip (also with reverb)
   for (const f32 reverbLevel : { 0.0f, 1.0f })
   {
-    AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsCompression::Limit, reverbLevel)); // highest makeup gain
+    AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsDynamics::Limit, reverbLevel)); // highest makeup gain
     std::vector<i16> data = make_stereo_sine(-45.0, 2.0);
     const std::vector<i16> loud = make_stereo_sine(0.0, 1.0, 200.0);
     data.insert(data.end(), loud.begin(), loud.end());
@@ -282,8 +295,8 @@ int main()
 
   // the chunk size must not matter
   {
-    AudioEffects nm1 = make_audio_effects(make_params(EAudioEffectsCompression::Medium, 0.5f));
-    AudioEffects nm2 = make_audio_effects(make_params(EAudioEffectsCompression::Medium, 0.5f));
+    AudioEffects nm1 = make_audio_effects(make_params(EAudioEffectsDynamics::Medium, 0.5f));
+    AudioEffects nm2 = make_audio_effects(make_params(EAudioEffectsDynamics::Medium, 0.5f));
     std::vector<i16> data1 = make_stereo_sine(-20.0, 2.0, 440.0);
     std::vector<i16> data2 = data1;
     run_audio_effects(nm1, data1, 1000);
@@ -304,9 +317,9 @@ int main()
     const usize third = (data.size() / 3) & ~(usize)1;
 
     audioEffects.process(std::span<i16>(data.data(), third));
-    audioEffects.set_params({ true, EAudioEffectsCompression::Strong });
+    audioEffects.set_params({ true, EAudioEffectsDynamics::Strong });
     audioEffects.process(std::span<i16>(data.data() + third, third));
-    audioEffects.set_params({ false, EAudioEffectsCompression::Strong });
+    audioEffects.set_params({ false, EAudioEffectsDynamics::Strong });
     audioEffects.process(std::span<i16>(data.data() + 2 * third, third)); // the fade out takes only 100 ms
     ok &= check_true("inactive after fade out", !audioEffects.is_active(), 0.0f);
     audioEffects.process(std::span<i16>(data.data() + 3 * third, data.size() - 3 * third));

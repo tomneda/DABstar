@@ -109,7 +109,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::sbLevelingMaxCut.register_widget_and_update_ui_from_setting(sbLevelingMaxCut, 15);
   Settings::Config::sbLevelingAdaptTime.register_widget_and_update_ui_from_setting(sbLevelingAdaptTime, 5);
   Settings::Config::cbAudioEffects.register_widget_and_update_ui_from_setting(cbAudioEffects, 0);
-  Settings::Config::cmbAudioEffectsCompression.register_widget_and_update_ui_from_setting(cmbAudioEffectsCompression, "3:1");
+  Settings::Config::cmbAudioEffectsDynamics.register_widget_and_update_ui_from_setting(cmbAudioEffectsDynamics, "3:1");
   Settings::Config::sbAudioEffectsBass.register_widget_and_update_ui_from_setting(sbAudioEffectsBass, -7);
   Settings::Config::sbAudioEffectsTreble.register_widget_and_update_ui_from_setting(sbAudioEffectsTreble, -5);
   Settings::Config::sbAudioEffectsWidth.register_widget_and_update_ui_from_setting(sbAudioEffectsWidth, 100);
@@ -163,7 +163,7 @@ void Configuration::_slot_update_audio_leveling_enabled(const bool iEnabled)
 
 void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
 {
-  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsCompression, cmbAudioEffectsCompression, lblAudioEffectsBass, sbAudioEffectsBass,
+  for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsBass, sbAudioEffectsBass,
                                                            lblAudioEffectsTreble, sbAudioEffectsTreble, lblAudioEffectsWidth, sbAudioEffectsWidth,
                                                            lblAudioEffectsReverb, sbAudioEffectsReverb })
   {

@@ -220,7 +220,7 @@
           <item row="9" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAudioEffects">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamic compression and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): compression 3:1, bass -7 dB, treble -5 dB (the defaults) and stereo width 70 %. Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: compression Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): dynamics 3:1, bass -7 dB, treble -5 dB (the defaults) and stereo width 70 %. Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: dynamics Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Audio effects</string>
@@ -228,9 +228,9 @@
            </widget>
           </item>
           <item row="10" column="0">
-           <widget class="QLabel" name="lblAudioEffectsCompression">
+           <widget class="QLabel" name="lblAudioEffectsDynamics">
             <property name="text">
-             <string>Compression:</string>
+             <string>Dynamics:</string>
             </property>
             <property name="indent">
              <number>20</number>
@@ -238,13 +238,28 @@
            </widget>
           </item>
           <item row="10" column="1">
-           <widget class="QComboBox" name="cmbAudioEffectsCompression">
+           <widget class="QComboBox" name="cmbAudioEffectsDynamics">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic compression&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Loud passages are lowered and quiet passages are lifted, silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB:&lt;br/&gt;- Off: no compression&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;br/&gt;- 8:1: very heavy compression&lt;br/&gt;- 20:1: nearly a limiter, all passages are about equally loud&lt;/p&gt;&lt;p&gt;Above 5:1 the dynamics change only a little more, but side effects increase: audible &amp;quot;pumping&amp;quot; after loud passages, lifted noise in quiet passages and a flat, tiring sound. Useful for very low listening levels or noisy surroundings.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 3:1&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamics (compression or expansion)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compression&lt;/b&gt; (2:1 ... 20:1): loud passages are lowered and quiet passages are lifted, silence and noise are not lifted. The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Expansion&lt;/b&gt; (1:1.25 ... 1:2): the opposite, loud passages keep their level and quieter passages are lowered (by at most 24 dB), so the dynamics get larger. A mild expansion gives some punch back to strongly compressed broadcasts. Strong expansion sounds unnatural: speech gets jumpy, quiet passages nearly vanish and the audio gets quieter overall.&lt;/p&gt;&lt;p&gt;- 1:2: strong expansion&lt;br/&gt;- 1:1.5: noticeable expansion&lt;br/&gt;- 1:1.25: mild expansion&lt;br/&gt;- Off: no dynamic processing&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;br/&gt;- 8:1: very heavy compression&lt;br/&gt;- 20:1: nearly a limiter, all passages are about equally loud&lt;/p&gt;&lt;p&gt;Above 5:1 the dynamics change only a little more, but side effects increase: audible &amp;quot;pumping&amp;quot; after loud passages, lifted noise in quiet passages and a flat, tiring sound. Useful for very low listening levels or noisy surroundings.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 3:1&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="currentIndex">
-             <number>2</number>
+             <number>5</number>
             </property>
+            <item>
+             <property name="text">
+              <string>1:2</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1:1.5</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1:1.25</string>
+             </property>
+            </item>
             <item>
              <property name="text">
               <string>Off</string>

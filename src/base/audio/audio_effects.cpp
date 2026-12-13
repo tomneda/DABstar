@@ -19,17 +19,21 @@
 
 namespace
 {
-constexpr f32 cPivotDb        = -12.0f; // envelope level (dBFS) which keeps its loudness, below it is lifted, above it is lowered
-constexpr f32 cKneeWidthDb    =   6.0f; // soft knee width of the compressor
-constexpr f32 cExpanderDb     = -55.0f; // below this envelope level the downward expander starts
-constexpr f32 cExpanderSlope  =   2.0f; // additional gain reduction in dB per dB below cExpanderDb
+constexpr f32 cPivotDb        = -12.0f; // compressor: envelope level (dBFS) which keeps its loudness, below it is lifted, above it is lowered
+constexpr f32 cKneeWidthDb    =   6.0f; // soft knee width of the compressor and the expander
+constexpr f32 cMaxExpansionDb =  24.0f; // maximum gain reduction of the dynamic expander (quiet passages do not vanish completely)
+constexpr f32 cNoiseExpanderDb    = -55.0f; // below this envelope level the downward noise expander starts
+constexpr f32 cNoiseExpanderSlope =   2.0f; // additional gain reduction in dB per dB below cNoiseExpanderDb
 constexpr f32 cMinGainDb      = -40.0f;
 constexpr f32 cFullScale      = 32768.0f;
 constexpr f32 cMinEnvelope    =   1.0f; // avoids log10(0)
 
-constexpr std::array<AudioEffects::SCompressorPreset, 6> cCompressorPresets
+constexpr std::array<AudioEffects::SDynamicsPreset, 9> cDynamicsPresets
 {{
-  // threshold, ratio
+  // threshold, ratio (same order as EAudioEffectsDynamics)
+  {  -6.0f, 1.0f / 2.0f  }, // Expand2 (1:2)
+  {  -6.0f, 1.0f / 1.5f  }, // Expand1_5 (1:1.5)
+  {  -6.0f, 1.0f / 1.25f }, // Expand1_25 (1:1.25)
   {   0.0f, 1.0f }, // Off
   { -24.0f, 2.0f }, // Light
   { -30.0f, 3.0f }, // Medium
@@ -44,38 +48,55 @@ AudioEffects::AudioEffects()
   set_sample_rate(48000);
 }
 
-const AudioEffects::SCompressorPreset& AudioEffects::get_compressor_preset(const EAudioEffectsCompression iCompression)
+const AudioEffects::SDynamicsPreset& AudioEffects::get_dynamics_preset(const EAudioEffectsDynamics iDynamics)
 {
-  const usize idx = std::min((usize)iCompression, cCompressorPresets.size() - 1);
-  return cCompressorPresets[idx];
+  const usize idx = std::min((usize)iDynamics, cDynamicsPresets.size() - 1);
+  return cDynamicsPresets[idx];
 }
 
-f32 AudioEffects::get_static_gain_db(const SCompressorPreset& iPreset, const f32 iLevelDb)
+f32 AudioEffects::get_static_gain_db(const SDynamicsPreset& iPreset, const f32 iLevelDb)
 {
-  if (iPreset.ratio <= 1.0f)
+  if (iPreset.ratio == 1.0f)
   {
-    return 0.0f; // no dynamic processing at all (also no expander)
+    return 0.0f; // no dynamic processing at all (also no noise expander)
   }
 
-  const f32 slope = 1.0f / iPreset.ratio - 1.0f; // negative, gain reduction per dB above threshold
+  const f32 slope = 1.0f / iPreset.ratio - 1.0f; // compressor: negative, gain reduction per dB above threshold; expander: positive, gain reduction per dB below threshold
   const f32 halfKnee = cKneeWidthDb / 2.0f;
   f32 gainDb = 0.0f;
 
-  if (iLevelDb >= iPreset.thresholdDb + halfKnee)
+  if (iPreset.ratio > 1.0f) // compressor
   {
-    gainDb = slope * (iLevelDb - iPreset.thresholdDb);
+    if (iLevelDb >= iPreset.thresholdDb + halfKnee)
+    {
+      gainDb = slope * (iLevelDb - iPreset.thresholdDb);
+    }
+    else if (iLevelDb > iPreset.thresholdDb - halfKnee)
+    {
+      const f32 d = iLevelDb - iPreset.thresholdDb + halfKnee;
+      gainDb = slope * d * d / (2.0f * cKneeWidthDb);
+    }
+
+    gainDb -= slope * (cPivotDb - iPreset.thresholdDb); // makeup gain, the pivot level keeps unchanged
   }
-  else if (iLevelDb > iPreset.thresholdDb - halfKnee)
+  else // downward expander, levels above the threshold keep unchanged, so no peaks are pushed into the limiter
   {
-    const f32 d = iLevelDb - iPreset.thresholdDb + halfKnee;
-    gainDb = slope * d * d / (2.0f * cKneeWidthDb);
+    if (iLevelDb <= iPreset.thresholdDb - halfKnee)
+    {
+      gainDb = slope * (iLevelDb - iPreset.thresholdDb);
+    }
+    else if (iLevelDb < iPreset.thresholdDb + halfKnee)
+    {
+      const f32 d = iLevelDb - iPreset.thresholdDb - halfKnee;
+      gainDb = -slope * d * d / (2.0f * cKneeWidthDb);
+    }
+
+    gainDb = std::max(gainDb, -cMaxExpansionDb);
   }
 
-  gainDb -= slope * (cPivotDb - iPreset.thresholdDb); // makeup gain, the pivot level keeps unchanged
-
-  if (iLevelDb < cExpanderDb)
+  if (iLevelDb < cNoiseExpanderDb)
   {
-    gainDb -= cExpanderSlope * (cExpanderDb - iLevelDb);
+    gainDb -= cNoiseExpanderSlope * (cNoiseExpanderDb - iLevelDb);
   }
 
   return std::max(gainDb, cMinGainDb);
@@ -134,7 +155,7 @@ f32 AudioEffects::_get_direct_target_gain() const
 
 void AudioEffects::_update_coefficients()
 {
-  mpCompressorPreset = &get_compressor_preset(mParams.compression);
+  mpDynamicsPreset = &get_dynamics_preset(mParams.dynamics);
   mLowShelf = _make_shelf(false, cLowShelfFreqHz, mParams.bassDb, mSampleRate);
   mHighShelf = _make_shelf(true, std::min(cHighShelfFreqHz, 0.4f * mSampleRate), mParams.trebleDb, mSampleRate);
 }
@@ -219,7 +240,7 @@ void AudioEffects::process(const std::span<i16>& ioData)
     mEnvelope += (peak > mEnvelope ? mAttackCoef : mReleaseCoef) * (peak - mEnvelope);
 
     const f32 levelDb = 20.0f * std::log10(std::max(mEnvelope, cMinEnvelope) / cFullScale);
-    const f32 gain = std::pow(10.0f, get_static_gain_db(*mpCompressorPreset, levelDb) / 20.0f);
+    const f32 gain = std::pow(10.0f, get_static_gain_db(*mpDynamicsPreset, levelDb) / 20.0f);
     left  *= gain;
     right *= gain;
 

@@ -91,7 +91,7 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
   connect(mpConfig->sbLevelingMaxCut, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
   connect(mpConfig->sbLevelingAdaptTime, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
   connect(mpConfig->cbAudioEffects, &QCheckBox::toggled, this, &AudioManager::slot_update_audio_effects_params);
-  connect(mpConfig->cmbAudioEffectsCompression, &QComboBox::currentIndexChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->cmbAudioEffectsDynamics, &QComboBox::currentIndexChanged, this, &AudioManager::slot_update_audio_effects_params);
   connect(mpConfig->sbAudioEffectsBass, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
   connect(mpConfig->sbAudioEffectsTreble, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
   connect(mpConfig->sbAudioEffectsWidth, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
@@ -324,7 +324,7 @@ void AudioManager::slot_update_audio_effects_params()
 {
   SAudioEffectsParams params;
   params.enabled     = mpConfig->cbAudioEffects->isChecked();
-  params.compression = static_cast<EAudioEffectsCompression>(std::clamp(mpConfig->cmbAudioEffectsCompression->currentIndex(), 0, 5));
+  params.dynamics = static_cast<EAudioEffectsDynamics>(std::clamp(mpConfig->cmbAudioEffectsDynamics->currentIndex(), 0, (i32)EAudioEffectsDynamics::Limit));
   params.bassDb      = (f32)mpConfig->sbAudioEffectsBass->value();
   params.trebleDb    = (f32)mpConfig->sbAudioEffectsTreble->value();
   params.width       = (f32)mpConfig->sbAudioEffectsWidth->value() / 100.0f;

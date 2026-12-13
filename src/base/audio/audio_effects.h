@@ -17,13 +17,15 @@
 #include <array>
 #include <span>
 
-// Off: no compression and no expander, Light 2:1, Medium 3:1, Strong 5:1, Heavy 8:1, Limit 20:1
-enum class EAudioEffectsCompression { Off = 0, Light = 1, Medium = 2, Strong = 3, Heavy = 4, Limit = 5 };
+// order like shown in the configuration combobox (the combobox index is used as value):
+// Expand2 1:2, Expand1_5 1:1.5, Expand1_25 1:1.25 (dynamic expansion), Off: no dynamic processing,
+// Light 2:1, Medium 3:1, Strong 5:1, Heavy 8:1, Limit 20:1 (dynamic compression)
+enum class EAudioEffectsDynamics { Expand2 = 0, Expand1_5, Expand1_25, Off, Light, Medium, Strong, Heavy, Limit };
 
 struct SAudioEffectsParams
 {
   bool enabled = false;
-  EAudioEffectsCompression compression = EAudioEffectsCompression::Medium;
+  EAudioEffectsDynamics dynamics = EAudioEffectsDynamics::Medium; // compression or expansion
   f32 bassDb = -7.0f;     // gain of the bass shelving filter (0 = unchanged)
   f32 trebleDb = -5.0f;   // gain of the treble shelving filter (0 = unchanged)
   f32 width = 1.0f;       // stereo width (1 = unchanged, 0 = mono)
@@ -32,9 +34,10 @@ struct SAudioEffectsParams
 
 // Audio effects applied to interleaved stereo i16 samples, e.g. usable as night mode like known from older surround amplifiers
 // (compression, lowered bass and treble, narrowed stereo image, reverb) or as mono switch (stereo width 0):
-// - bass and treble are lowered by shelving filters and the stereo image is narrowed ("distant" sound)
-// - a stereo linked compressor reduces loud passages and lifts quiet ones (makeup gain around a pivot level)
-// - a downward expander avoids lifting of silence and noise
+// - bass and treble are changed by shelving filters and the stereo image can be narrowed ("distant" sound)
+// - dynamics: a stereo linked compressor reduces loud passages and lifts quiet ones (makeup gain around a pivot level),
+//   or a downward expander keeps loud passages and lowers quieter ones (larger dynamics)
+// - a downward noise expander avoids lifting of silence and noise
 // - an optional dark reverb gives the impression of hearing the music from behind a wall,
 //   the direct sound is crossfaded to the reverb (equal power) with increasing reverb level
 // - a peak limiter catches transients after quiet passages
@@ -51,14 +54,14 @@ public:
 
   [[nodiscard]] bool is_active() const { return mParams.enabled || mMix > 0.0f; }
 
-  struct SCompressorPreset
+  struct SDynamicsPreset
   {
-    f32 thresholdDb;  // compressor threshold (dBFS of the envelope)
-    f32 ratio;        // compressor ratio (1 = no compression and no expander)
+    f32 thresholdDb;  // compressor: threshold, expander: level which keeps unchanged (dBFS of the envelope)
+    f32 ratio;        // > 1: compression, < 1: expansion (e.g. 0.5 for 1:2), 1: no dynamic processing (also no noise expander)
   };
 
-  static const SCompressorPreset& get_compressor_preset(EAudioEffectsCompression iCompression);
-  static f32 get_static_gain_db(const SCompressorPreset& iPreset, f32 iLevelDb); // static compressor/expander curve (incl. makeup gain)
+  static const SDynamicsPreset& get_dynamics_preset(EAudioEffectsDynamics iDynamics);
+  static f32 get_static_gain_db(const SDynamicsPreset& iPreset, f32 iLevelDb); // static compressor/expander curve (incl. makeup gain and noise expander)
 
 private:
   struct SBiquad
@@ -88,7 +91,7 @@ private:
   std::array<SBiquadState, 2> mLowShelfState{};  // per channel
   std::array<SBiquadState, 2> mHighShelfState{}; // per channel
   f32 mWidth = 1.0f;         // smoothed stereo width
-  const SCompressorPreset* mpCompressorPreset = nullptr;
+  const SDynamicsPreset* mpDynamicsPreset = nullptr;
 
   f32 mAttackCoef = 0.0f;
   f32 mReleaseCoef = 0.0f;
