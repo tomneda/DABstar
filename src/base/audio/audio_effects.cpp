@@ -145,20 +145,27 @@ void AudioEffects::reset()
   mReverbRunning = false;
 }
 
-// equal power crossfade between direct sound and reverb (both are uncorrelated, the reverb output is normalized to the input level)
+// equal power crossfade between direct sound and reverb (both are uncorrelated, the reverb output is normalized to the input level),
+// the squared reverb level gives a finer adjustment of small reverb amounts (e.g. 10 % -> reverb -36 dB, 50 % -> reverb -8.5 dB, direct -0.7 dB)
+f32 AudioEffects::_get_crossfade_angle() const
+{
+  const f32 level = std::clamp(mParams.reverbLevel, 0.0f, 1.0f);
+  return 0.5f * std::numbers::pi_v<f32> * level * level;
+}
+
 f32 AudioEffects::_get_reverb_target_gain() const
 {
-  return std::sin(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
+  return std::sin(_get_crossfade_angle());
+}
+
+f32 AudioEffects::_get_direct_target_gain() const
+{
+  return std::cos(_get_crossfade_angle());
 }
 
 f32 AudioEffects::_get_target_width() const
 {
   return std::clamp(mParams.width, 0.0f, 1.0f);
-}
-
-f32 AudioEffects::_get_direct_target_gain() const
-{
-  return std::cos(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
 }
 
 void AudioEffects::_update_coefficients()

@@ -176,10 +176,10 @@ void Configuration::_setup_audio_effects_presets()
   {{
     // button,               dynamics, threshold, attack, release, bass, treble, width, reverb
     { btnAudioEffectsReset,   "Off",      -30,  5,  250,    0,   0,   100,   0 },
-    { btnAudioEffectsNight,   "3:1",      -30,  5,  250,   -7,  -5,    70,  10 },
+    { btnAudioEffectsNight,   "3:1",      -30,  5,  250,   -7,  -5,    70,  30 },
     { btnAudioEffectsMono,    "Off",      -30,  5,  250,    0,   0,     0,   0 },
     { btnAudioEffectsSpeech,  "5:1",      -36,  5,  250,   -8,   2,   100,   0 },
-    { btnAudioEffectsDistant, "Off",      -30,  5,  250,  -10,  -8,    70,  60 },
+    { btnAudioEffectsDistant, "Off",      -30,  5,  250,  -10,  -8,    70,  75 },
     { btnAudioEffectsPunch,   "1:1.25",    -6,  5,  250,    2,   2,   100,   0 },
   }};
 

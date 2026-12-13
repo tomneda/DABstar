@@ -42,7 +42,7 @@ struct SAudioEffectsParams
 //   or a downward expander keeps loud passages and lowers quieter ones (larger dynamics)
 // - a downward noise expander avoids lifting of silence and noise
 // - an optional dark reverb gives the impression of hearing the music from behind a wall,
-//   the direct sound is crossfaded to the reverb (equal power) with increasing reverb level
+//   the direct sound is crossfaded to the reverb (equal power, squared reverb level) with increasing reverb level
 // - a peak limiter catches transients after quiet passages
 // - switching on/off is done with a short crossfade to avoid clicks
 class AudioEffects
@@ -108,6 +108,7 @@ private:
   bool mReverbRunning = false;
 
   void _update_coefficients();
+  [[nodiscard]] f32 _get_crossfade_angle() const;
   [[nodiscard]] f32 _get_reverb_target_gain() const;
   [[nodiscard]] f32 _get_direct_target_gain() const;
   [[nodiscard]] f32 _get_target_width() const;

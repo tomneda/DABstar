@@ -290,7 +290,7 @@
                  </font>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Like the night mode of older surround amplifiers: loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels. Booming bass is avoided.&lt;/p&gt;&lt;p&gt;Sets: dynamics 3:1 (threshold -30 dB, attack 5 ms, release 250 ms), bass -7 dB, treble -5 dB, stereo width 70 %, reverb 10 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Like the night mode of older surround amplifiers: loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels. Booming bass is avoided.&lt;/p&gt;&lt;p&gt;Sets: dynamics 3:1 (threshold -30 dB, attack 5 ms, release 250 ms), bass -7 dB, treble -5 dB, stereo width 70 %, reverb 30 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>Night</string>
@@ -335,7 +335,7 @@
                  </font>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Behind the house&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Sounds like music heard from a distance or from behind a house: dull, without punch and with some reverb.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off (threshold -30 dB, attack 5 ms, release 250 ms), bass -10 dB, treble -8 dB, stereo width 70 %, reverb 60 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Behind the house&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Sounds like music heard from a distance or from behind a house: dull, without punch and with some reverb.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off (threshold -30 dB, attack 5 ms, release 250 ms), bass -10 dB, treble -8 dB, stereo width 70 %, reverb 75 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>Distant</string>
@@ -631,7 +631,7 @@
           <item row="17" column="1">
            <widget class="QSpinBox" name="sbAudioEffectsReverb">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reverb&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Adds a dark, diffuse reverb (short pre-delay, strongly damped highs). Together with the lowered bass and treble it sounds as if the music is heard from behind a wall or a house.&lt;/p&gt;&lt;p&gt;With increasing value the direct sound is lowered and the reverb is raised, the loudness stays about the same. 0 % switches the reverb off, 50 % gives direct sound and reverb at the same level, 100 % plays only the reverb without any direct sound.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reverb&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Adds a dark, diffuse reverb (short pre-delay, strongly damped highs). Together with the lowered bass and treble it sounds as if the music is heard from behind a wall or a house.&lt;/p&gt;&lt;p&gt;With increasing value the direct sound is lowered and the reverb is raised, the loudness stays about the same. 0 % switches the reverb off, about 70 % gives direct sound and reverb at the same level, 100 % plays only the reverb without any direct sound. Small values give a fine adjustment of a subtle reverb (10 %: reverb about 36 dB below the direct sound, 30 %: about 17 dB, 50 %: about 8 dB).&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> %</string>

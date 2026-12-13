@@ -323,7 +323,7 @@ int main()
     ok &= check_true("loudness kept with reverb", std::abs(wet - dry) < 3.0f, wet - dry);
   }
 
-  // the direct sound part: 100 % reverb has none, 50 % reverb has it at -3 dB
+  // the direct sound part: 100 % reverb has none, 50 % reverb has it at -0.69 dB (cos(pi/2 * 0.5^2))
   // (measured within the reverb pre-delay after the signal onset, neutral parameters avoid level changes)
   for (const f32 reverbLevel : { 0.5f, 1.0f })
   {
@@ -336,7 +336,7 @@ int main()
     const f32 directDb = rms_db(data, onset, onset + (usize)cSampleRate / 50) + 3.01f; // first 20 ms, converted from RMS to sine peak level
     if (reverbLevel < 1.0f)
     {
-      ok &= check("direct sound at 50 % reverb", directDb, -12.0f - 3.01f, 0.3f);
+      ok &= check("direct sound at 50 % reverb", directDb, -12.0f - 0.69f, 0.3f);
     }
     else
     {
