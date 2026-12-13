@@ -424,67 +424,6 @@
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="gbUpdates">
-         <property name="title">
-          <string>Updates</string>
-         </property>
-         <layout class="QGridLayout" name="gl_updates" columnstretch="1,0">
-          <item row="0" column="0">
-           <widget class="QCheckBox" name="cbCheckForUpdates">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Check for updates every:</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="1">
-           <widget class="QSpinBox" name="sbUpdateCheckDays">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 1 day&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="suffix">
-             <string> days</string>
-            </property>
-            <property name="minimum">
-             <number>1</number>
-            </property>
-            <property name="maximum">
-             <number>30</number>
-            </property>
-            <property name="value">
-             <number>1</number>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="0" colspan="2">
-           <widget class="QPushButton" name="btnCheckForUpdate">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Check for an update on GitHub immediately&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Check for Update Now</string>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="0" colspan="2">
-           <widget class="QLabel" name="lblUpdateStatus">
-            <property name="visible">
-             <bool>false</bool>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-            <property name="wordWrap">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
         <spacer name="sp_col1_bot">
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>
@@ -662,6 +601,73 @@
         </widget>
        </item>
        <item>
+        <widget class="QGroupBox" name="gbMapNetwork">
+         <property name="title">
+          <string>Home Location</string>
+         </property>
+         <layout class="QVBoxLayout" name="vl_map">
+          <item>
+           <widget class="QLabel" name="lblMapUrlHint">
+            <property name="text">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Get home coordinates from (e.g.):&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="openExternalLinks">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblMapUrlHint_2">
+            <property name="text">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.google.com/maps&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Google Maps&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://www.openstreetmap.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;OpenStreetMap&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://mapy.cz&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Mapy.cz&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="openExternalLinks">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="hl_map_coords">
+            <item>
+             <widget class="QLabel" name="lblLatPrefix">
+              <property name="text">
+               <string>Lat:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="ledLatitudeVal">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home latitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -90° to 90°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignRight</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblLonPrefix">
+              <property name="text">
+               <string>Lon:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="ledLongitudeVal">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home longitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -180° to 180°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignRight</set>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
         <spacer name="sp_col2_bot">
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>
@@ -673,43 +679,6 @@
           </size>
          </property>
         </spacer>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="hl_bottom">
-         <item>
-          <widget class="QPushButton" name="btnResetSync">
-           <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Restart synchronization&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Stops and restarts the current channel and service from scratch.&lt;/p&gt;&lt;p&gt;Use this if the synchronization got stuck or to reload the ensemble information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="text">
-            <string>Reset Synchronization</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btnSetToDefaults">
-           <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Set all settings to defaults&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Resets all settings (including the SDR device settings and window positions) to their default values and restarts DABstar after a confirmation.&lt;/p&gt;&lt;p&gt;The home coordinates, the peak level delay, the TII database file and the scanned service and ensemble database entries are kept.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="text">
-            <string>Set to Defaults…</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="sp_bottom_right">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>0</width>
-             <height>0</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
        </item>
       </layout>
      </item>
@@ -860,68 +829,62 @@
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="gbMapNetwork">
+        <widget class="QGroupBox" name="gbUpdates">
          <property name="title">
-          <string>Home Location</string>
+          <string>Updates</string>
          </property>
-         <layout class="QVBoxLayout" name="vl_map">
-          <item>
-           <widget class="QLabel" name="lblMapUrlHint">
-            <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Get home coordinates from (e.g.):&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <layout class="QGridLayout" name="gl_updates" columnstretch="1,0">
+          <item row="0" column="0">
+           <widget class="QCheckBox" name="cbCheckForUpdates">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <property name="openExternalLinks">
-             <bool>true</bool>
+            <property name="text">
+             <string>Check for updates every:</string>
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QLabel" name="lblMapUrlHint_2">
-            <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.google.com/maps&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Google Maps&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://www.openstreetmap.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;OpenStreetMap&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://mapy.cz&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Mapy.cz&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          <item row="0" column="1">
+           <widget class="QSpinBox" name="sbUpdateCheckDays">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 1 day&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <property name="openExternalLinks">
-             <bool>true</bool>
+            <property name="suffix">
+             <string> days</string>
+            </property>
+            <property name="minimum">
+             <number>1</number>
+            </property>
+            <property name="maximum">
+             <number>30</number>
+            </property>
+            <property name="value">
+             <number>1</number>
             </property>
            </widget>
           </item>
-          <item>
-           <layout class="QHBoxLayout" name="hl_map_coords">
-            <item>
-             <widget class="QLabel" name="lblLatPrefix">
-              <property name="text">
-               <string>Lat:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="ledLatitudeVal">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home latitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -90° to 90°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="lblLonPrefix">
-              <property name="text">
-               <string>Lon:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="ledLongitudeVal">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home longitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -180° to 180°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight</set>
-              </property>
-             </widget>
-            </item>
-           </layout>
+          <item row="1" column="0" colspan="2">
+           <widget class="QPushButton" name="btnCheckForUpdate">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Check for an update on GitHub immediately&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Check for Update Now</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0" colspan="2">
+           <widget class="QLabel" name="lblUpdateStatus">
+            <property name="visible">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -938,6 +901,43 @@
           </size>
          </property>
         </spacer>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="hl_bottom">
+         <item>
+          <widget class="QPushButton" name="btnResetSync">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Restart synchronization&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Stops and restarts the current channel and service from scratch.&lt;/p&gt;&lt;p&gt;Use this if the synchronization got stuck or to reload the ensemble information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Reset Synchronization</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnSetToDefaults">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Set all settings to defaults&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Resets all settings (including the SDR device settings and window positions) to their default values and restarts DABstar after a confirmation.&lt;/p&gt;&lt;p&gt;The home coordinates, the peak level delay, the TII database file and the scanned service and ensemble database entries are kept.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Set to Defaults…</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="sp_bottom_right">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
        </item>
       </layout>
      </item>
