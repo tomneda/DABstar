@@ -450,6 +450,7 @@ void DabRadio::_slot_handle_set_to_defaults_button()
   const SSetToDefaultsOptions defaultOptions;
 
   QDialog dialog(mpConfig.get());
+  dialog.setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
   dialog.setWindowTitle(PRJ_NAME " - Set Defaults");
 
   auto* const pLayout = new QVBoxLayout(&dialog);
