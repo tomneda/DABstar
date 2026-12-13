@@ -1913,7 +1913,7 @@
              <enum>Qt::FocusPolicy::NoFocus</enum>
             </property>
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the audio effects on or off&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Same as the switch &amp;quot;Audio effects&amp;quot; in the configuration. The effect parameters are set there.&lt;/p&gt;&lt;p&gt;Violet: audio effects on&lt;br/&gt;Gray: audio effects off&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Switch the audio effects on or off&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Same as the switch &amp;quot;Audio effects&amp;quot; in the configuration. The effect parameters are set there.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Right click:&lt;/b&gt; choose a preset (also switches the audio effects on). The preset matching the current settings is checked.&lt;/p&gt;&lt;p&gt;Violet: audio effects on&lt;br/&gt;Gray: audio effects off&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>E</string>

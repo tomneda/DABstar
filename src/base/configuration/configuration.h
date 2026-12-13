@@ -16,6 +16,8 @@
 #include "glob_data_types.h"
 #include "ui_configuration.h"
 #include <QWidget>
+#include <optional>
+#include <vector>
 
 class DabRadio;
 
@@ -30,24 +32,47 @@ public:
 
   void save_position_and_config();
 
+  // audio effects presets (built-in and user presets), used e.g. for the preset menu of the main window
+  [[nodiscard]] i32 get_audio_effects_preset_count() const;
+  [[nodiscard]] QString get_audio_effects_preset_name(i32 iIdx) const;
+  [[nodiscard]] bool is_audio_effects_preset_available(i32 iIdx) const; // false for an empty user preset
+  [[nodiscard]] bool is_audio_effects_user_preset(i32 iIdx) const;
+  [[nodiscard]] bool is_audio_effects_preset_active(i32 iIdx) const;    // the current settings match the preset
+  void apply_audio_effects_preset(i32 iIdx);
+
 private:
+  struct SAudioEffectsValues
+  {
+    QString dynamics; // text of the cmbAudioEffectsDynamics entry
+    i32 thresholdDb = 0;
+    i32 attackMs = 0;
+    i32 releaseMs = 0;
+    i32 bassDb = 0;
+    i32 trebleDb = 0;
+    i32 widthPercent = 0;
+    i32 reverbPercent = 0;
+
+    bool operator==(const SAudioEffectsValues&) const = default;
+  };
+
   struct SAudioEffectsPreset
   {
     QPushButton* pButton;
-    const char* pDynamics; // text of the cmbAudioEffectsDynamics entry
-    i32 thresholdDb;
-    i32 attackMs;
-    i32 releaseMs;
-    i32 bassDb;
-    i32 trebleDb;
-    i32 widthPercent;
-    i32 reverbPercent;
+    QString name;
+    std::optional<SAudioEffectsValues> values; // no value for an empty user preset
+    i32 userSlot;                              // 1..n for user presets, 0 for built-in presets
   };
 
   DabRadio* const mpRadioInterface;
+  std::vector<SAudioEffectsPreset> mAudioEffectsPresets;
 
   void _setup_audio_effects_presets();
-  void _apply_audio_effects_preset(const SAudioEffectsPreset& iPreset);
+  [[nodiscard]] SAudioEffectsValues _get_current_audio_effects_values() const;
+  void _apply_audio_effects_values(const SAudioEffectsValues& iValues);
+  void _update_audio_effects_preset_indication();
+  void _show_audio_effects_user_preset_menu(SAudioEffectsPreset& ioPreset, const QPoint& iPos);
+  static QString _get_user_preset_settings_group(i32 iUserSlot);
+  static std::optional<SAudioEffectsValues> _load_user_preset(i32 iUserSlot);
 
 private slots:
   void _slot_handle_dc_corr(bool iChecked);

@@ -16,6 +16,7 @@
 #include "epg_cache.h"
 #include <QTimeZone>
 #include "configuration.h"
+#include <QMenu>
 #include "gui_helpers.h"
 #include "audio_manager.h"
 #include "level_meter.h"
@@ -903,6 +904,34 @@ void DabRadio::_slot_handle_audio_effects_button()
 {
   // the configuration checkbox is the master (stores the setting and updates the audio effects and this button)
   mpConfig->cbAudioEffects->setChecked(!mpConfig->cbAudioEffects->isChecked());
+}
+
+void DabRadio::_slot_show_audio_effects_preset_menu(const QPoint& iPos)
+{
+  QMenu menu(this);
+
+  for (i32 idx = 0; idx < mpConfig->get_audio_effects_preset_count(); ++idx)
+  {
+    if (idx > 0 && mpConfig->is_audio_effects_user_preset(idx) && !mpConfig->is_audio_effects_user_preset(idx - 1))
+    {
+      menu.addSeparator(); // between the built-in and the user presets
+    }
+
+    QAction* const pAction = menu.addAction(mpConfig->get_audio_effects_preset_name(idx));
+    pAction->setCheckable(true);
+    pAction->setChecked(mpConfig->is_audio_effects_preset_active(idx));
+    pAction->setEnabled(mpConfig->is_audio_effects_preset_available(idx)); // empty user presets are not selectable
+    pAction->setData(idx);
+  }
+
+  const QAction* const pSelected = menu.exec(ui->btnAudioEffects->mapToGlobal(iPos));
+
+  if (pSelected != nullptr)
+  {
+    // choosing a preset means it should be heard, so the audio effects are switched on
+    mpConfig->apply_audio_effects_preset(pSelected->data().toInt());
+    mpConfig->cbAudioEffects->setChecked(true);
+  }
 }
 
 void DabRadio::_slot_update_audio_effects_button(const bool iEnabled)

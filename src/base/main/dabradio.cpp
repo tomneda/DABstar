@@ -2048,6 +2048,8 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(ui->btnToggleMeterMode, &QPushButton::clicked, this, &DabRadio::_slot_toggle_level_meter_mode);
   connect(ui->btnAudioLeveling, &QPushButton::clicked, this, &DabRadio::_slot_handle_audio_leveling_button);
   connect(ui->btnAudioEffects, &QPushButton::clicked, this, &DabRadio::_slot_handle_audio_effects_button);
+  ui->btnAudioEffects->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(ui->btnAudioEffects, &QPushButton::customContextMenuRequested, this, &DabRadio::_slot_show_audio_effects_preset_menu);
   connect(ui->btnCoherent, &QPushButton::clicked, this, &DabRadio::_slot_handle_coherent_button);
 
   // configuration UI connections

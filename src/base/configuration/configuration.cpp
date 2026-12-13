@@ -19,11 +19,13 @@
 #include "qt_compat.h"
 #include "audio_effects.h"
 #include <array>
+#include <algorithm>
 #include <cassert>
 #include <QDir>
 #include <QDoubleValidator>
 #include <QFileDialog>
 #include <QLocale>
+#include <QMenu>
 #include <QRegularExpression>
 #include <QSettings>
 
@@ -171,39 +173,190 @@ void Configuration::_slot_update_audio_leveling_enabled(const bool iEnabled)
 
 void Configuration::_setup_audio_effects_presets()
 {
-  static const QString sChipStyle = QSL("QPushButton { border: 1px solid #505050; border-radius: 7px; padding: 1px 6px; }");
-
   // the dynamics text must match an entry of cmbAudioEffectsDynamics
-  const std::array<SAudioEffectsPreset, 6> presets
-  {{
-    // button,               dynamics, threshold, attack, release, bass, treble, width, reverb
-    { btnAudioEffectsReset,   "Off",      -30,  5,  250,    0,   0,   100,   0 },
-    { btnAudioEffectsNight,   "3:1",      -30,  5,  250,   -7,  -5,    70,  30 },
-    { btnAudioEffectsMono,    "Off",      -30,  5,  250,    0,   0,     0,   0 },
-    { btnAudioEffectsSpeech,  "5:1",      -36,  5,  250,   -8,   2,   100,   0 },
-    { btnAudioEffectsDistant, "Off",      -30,  5,  250,  -10,  -8,    70,  75 },
-    { btnAudioEffectsPunch,   "1:1.25",    -6,  5,  250,    2,   2,   100,   0 },
-  }};
-
-  for (const SAudioEffectsPreset& preset : presets)
+  mAudioEffectsPresets =
   {
-    assert(cmbAudioEffectsDynamics->findText(preset.pDynamics) >= 0);
-    preset.pButton->setStyleSheet(get_bg_style_sheet(preset.pButton == btnAudioEffectsReset ? 0x606060 : 0x8060C0, Qt::white) + sChipStyle); // violet like the main window button
-    connect(preset.pButton, &QPushButton::clicked, this, [this, preset]() { _apply_audio_effects_preset(preset); });
+    // button, name, { dynamics, threshold, attack, release, bass, treble, width, reverb }
+    { btnAudioEffectsReset,   QSL("Reset"),            SAudioEffectsValues{ QSL("Off"),    -30, 5, 250,   0,  0, 100,  0 }, 0 },
+    { btnAudioEffectsNight,   QSL("Night mode"),       SAudioEffectsValues{ QSL("3:1"),    -30, 5, 250,  -7, -5,  70, 30 }, 0 },
+    { btnAudioEffectsMono,    QSL("Mono"),             SAudioEffectsValues{ QSL("Off"),    -30, 5, 250,   0,  0,   0,  0 }, 0 },
+    { btnAudioEffectsSpeech,  QSL("Speech"),           SAudioEffectsValues{ QSL("5:1"),    -36, 5, 250,  -8,  2, 100,  0 }, 0 },
+    { btnAudioEffectsDistant, QSL("Behind the house"), SAudioEffectsValues{ QSL("Off"),    -30, 5, 250, -10, -8,  70, 75 }, 0 },
+    { btnAudioEffectsPunch,   QSL("Punch"),            SAudioEffectsValues{ QSL("1:1.25"),  -6, 5, 250,   2,  2, 100,  0 }, 0 },
+  };
+
+  i32 userSlot = 0;
+  for (QPushButton* const pButton : { btnAudioEffectsUser1, btnAudioEffectsUser2, btnAudioEffectsUser3 })
+  {
+    ++userSlot;
+    mAudioEffectsPresets.push_back({ pButton, QSL("User %1").arg(userSlot), _load_user_preset(userSlot), userSlot });
+  }
+
+  for (SAudioEffectsPreset& preset : mAudioEffectsPresets)
+  {
+    assert(!preset.values.has_value() || cmbAudioEffectsDynamics->findText(preset.values->dynamics) >= 0);
+    QPushButton* const pButton = preset.pButton;
+    connect(pButton, &QPushButton::clicked, this, [this, pButton]()
+    {
+      const auto it = std::ranges::find(mAudioEffectsPresets, pButton, &SAudioEffectsPreset::pButton);
+      apply_audio_effects_preset((i32)std::distance(mAudioEffectsPresets.begin(), it));
+    });
+
+    if (preset.userSlot > 0)
+    {
+      pButton->setContextMenuPolicy(Qt::CustomContextMenu);
+      connect(pButton, &QPushButton::customContextMenuRequested, this, [this, pButton](const QPoint& iPos)
+      {
+        const auto it = std::ranges::find(mAudioEffectsPresets, pButton, &SAudioEffectsPreset::pButton);
+        _show_audio_effects_user_preset_menu(*it, iPos);
+      });
+    }
+  }
+
+  // the active preset is derived from the current settings, so it is also correct after manual changes
+  connect(cmbAudioEffectsDynamics, &QComboBox::currentIndexChanged, this, &Configuration::_update_audio_effects_preset_indication);
+  for (QSpinBox* const pSb : { sbAudioEffectsThreshold, sbAudioEffectsAttack, sbAudioEffectsRelease, sbAudioEffectsBass, sbAudioEffectsTreble,
+                               sbAudioEffectsWidth, sbAudioEffectsReverb })
+  {
+    connect(pSb, &QSpinBox::valueChanged, this, &Configuration::_update_audio_effects_preset_indication);
+  }
+  _update_audio_effects_preset_indication();
+}
+
+QString Configuration::_get_user_preset_settings_group(const i32 iUserSlot)
+{
+  return QSL("AudioEffectsUserPresets/User%1").arg(iUserSlot);
+}
+
+std::optional<Configuration::SAudioEffectsValues> Configuration::_load_user_preset(const i32 iUserSlot)
+{
+  QSettings& settings = Settings::Storage::instance();
+  settings.beginGroup(_get_user_preset_settings_group(iUserSlot));
+  std::optional<SAudioEffectsValues> values;
+
+  if (settings.contains("dynamics"))
+  {
+    values = SAudioEffectsValues{ settings.value("dynamics").toString(), settings.value("threshold").toInt(), settings.value("attack").toInt(),
+                                  settings.value("release").toInt(), settings.value("bass").toInt(), settings.value("treble").toInt(),
+                                  settings.value("width").toInt(), settings.value("reverb").toInt() };
+  }
+
+  settings.endGroup();
+  return values;
+}
+
+Configuration::SAudioEffectsValues Configuration::_get_current_audio_effects_values() const
+{
+  return { cmbAudioEffectsDynamics->currentText(), sbAudioEffectsThreshold->value(), sbAudioEffectsAttack->value(), sbAudioEffectsRelease->value(),
+           sbAudioEffectsBass->value(), sbAudioEffectsTreble->value(), sbAudioEffectsWidth->value(), sbAudioEffectsReverb->value() };
+}
+
+void Configuration::_apply_audio_effects_values(const SAudioEffectsValues& iValues)
+{
+  // each widget change stores its setting and updates the audio effects
+  const i32 dynamicsIdx = cmbAudioEffectsDynamics->findText(iValues.dynamics);
+  if (dynamicsIdx >= 0)
+  {
+    cmbAudioEffectsDynamics->setCurrentIndex(dynamicsIdx);
+  }
+  sbAudioEffectsThreshold->setValue(iValues.thresholdDb);
+  sbAudioEffectsAttack->setValue(iValues.attackMs);
+  sbAudioEffectsRelease->setValue(iValues.releaseMs);
+  sbAudioEffectsBass->setValue(iValues.bassDb);
+  sbAudioEffectsTreble->setValue(iValues.trebleDb);
+  sbAudioEffectsWidth->setValue(iValues.widthPercent);
+  sbAudioEffectsReverb->setValue(iValues.reverbPercent);
+}
+
+void Configuration::_update_audio_effects_preset_indication()
+{
+  static const QString sChipStyle = QSL("QPushButton { border: 1px solid #505050; border-radius: 7px; padding: 1px 6px; }");
+  static const QString sEmptyChipStyle = QSL("QPushButton { border: 1px dashed #808080; border-radius: 7px; padding: 1px 6px; }");
+
+  for (i32 idx = 0; idx < get_audio_effects_preset_count(); ++idx)
+  {
+    QPushButton* const pButton = mAudioEffectsPresets[idx].pButton;
+
+    if (!is_audio_effects_preset_available(idx))
+    {
+      pButton->setStyleSheet(get_bg_style_sheet(0x404040, 0xA0A0A0) + sEmptyChipStyle);
+    }
+    else
+    {
+      pButton->setStyleSheet(get_bg_style_sheet(is_audio_effects_preset_active(idx) ? 0x8060C0 : 0x606060, Qt::white) + sChipStyle); // violet like the main window button
+    }
   }
 }
 
-void Configuration::_apply_audio_effects_preset(const SAudioEffectsPreset& iPreset)
+void Configuration::_show_audio_effects_user_preset_menu(SAudioEffectsPreset& ioPreset, const QPoint& iPos)
 {
-  // each widget change stores its setting and updates the audio effects
-  cmbAudioEffectsDynamics->setCurrentIndex(cmbAudioEffectsDynamics->findText(iPreset.pDynamics));
-  sbAudioEffectsThreshold->setValue(iPreset.thresholdDb);
-  sbAudioEffectsAttack->setValue(iPreset.attackMs);
-  sbAudioEffectsRelease->setValue(iPreset.releaseMs);
-  sbAudioEffectsBass->setValue(iPreset.bassDb);
-  sbAudioEffectsTreble->setValue(iPreset.trebleDb);
-  sbAudioEffectsWidth->setValue(iPreset.widthPercent);
-  sbAudioEffectsReverb->setValue(iPreset.reverbPercent);
+  QMenu menu(this);
+  const QAction* const pSaveAction = menu.addAction(QSL("Save current settings to %1").arg(ioPreset.name));
+  const QAction* const pClearAction = (ioPreset.values.has_value() ? menu.addAction(QSL("Clear %1").arg(ioPreset.name)) : nullptr);
+  const QAction* const pSelected = menu.exec(ioPreset.pButton->mapToGlobal(iPos));
+  QSettings& settings = Settings::Storage::instance();
+
+  if (pSelected == nullptr)
+  {
+    return;
+  }
+
+  if (pSelected == pSaveAction)
+  {
+    const SAudioEffectsValues values = _get_current_audio_effects_values();
+    settings.beginGroup(_get_user_preset_settings_group(ioPreset.userSlot));
+    settings.setValue("dynamics", values.dynamics);
+    settings.setValue("threshold", values.thresholdDb);
+    settings.setValue("attack", values.attackMs);
+    settings.setValue("release", values.releaseMs);
+    settings.setValue("bass", values.bassDb);
+    settings.setValue("treble", values.trebleDb);
+    settings.setValue("width", values.widthPercent);
+    settings.setValue("reverb", values.reverbPercent);
+    settings.endGroup();
+    ioPreset.values = values;
+  }
+  else if (pSelected == pClearAction)
+  {
+    settings.remove(_get_user_preset_settings_group(ioPreset.userSlot));
+    ioPreset.values.reset();
+  }
+
+  _update_audio_effects_preset_indication();
+}
+
+i32 Configuration::get_audio_effects_preset_count() const
+{
+  return (i32)mAudioEffectsPresets.size();
+}
+
+QString Configuration::get_audio_effects_preset_name(const i32 iIdx) const
+{
+  return mAudioEffectsPresets.at(iIdx).name;
+}
+
+bool Configuration::is_audio_effects_preset_available(const i32 iIdx) const
+{
+  return mAudioEffectsPresets.at(iIdx).values.has_value();
+}
+
+bool Configuration::is_audio_effects_user_preset(const i32 iIdx) const
+{
+  return mAudioEffectsPresets.at(iIdx).userSlot > 0;
+}
+
+bool Configuration::is_audio_effects_preset_active(const i32 iIdx) const
+{
+  const std::optional<SAudioEffectsValues>& values = mAudioEffectsPresets.at(iIdx).values;
+  return values.has_value() && *values == _get_current_audio_effects_values();
+}
+
+void Configuration::apply_audio_effects_preset(const i32 iIdx)
+{
+  if (iIdx >= 0 && iIdx < get_audio_effects_preset_count() && is_audio_effects_preset_available(iIdx))
+  {
+    _apply_audio_effects_values(*mAudioEffectsPresets[iIdx].values);
+  }
 }
 
 void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
@@ -211,7 +364,8 @@ void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
   for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsBass, sbAudioEffectsBass,
                                                            lblAudioEffectsTreble, sbAudioEffectsTreble, lblAudioEffectsWidth, sbAudioEffectsWidth,
                                                            lblAudioEffectsReverb, sbAudioEffectsReverb, btnAudioEffectsReset, btnAudioEffectsNight,
-                                                           btnAudioEffectsMono, btnAudioEffectsSpeech, btnAudioEffectsDistant, btnAudioEffectsPunch })
+                                                           btnAudioEffectsMono, btnAudioEffectsSpeech, btnAudioEffectsDistant, btnAudioEffectsPunch,
+                                                           btnAudioEffectsUser1, btnAudioEffectsUser2, btnAudioEffectsUser3 })
   {
     pW->setEnabled(iEnabled);
   }

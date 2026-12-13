@@ -576,6 +576,7 @@ private slots:
   void _slot_update_audio_leveling_button(bool iEnabled);
   void _slot_handle_audio_effects_button();
   void _slot_update_audio_effects_button(bool iEnabled);
+  void _slot_show_audio_effects_preset_menu(const QPoint& iPos);
   void _slot_handle_coherent_button();
   void _slot_update_coherent_ui() const;
 
