@@ -249,6 +249,12 @@ int main()
     const f32 side = process_sine(-20.0, params, 1000.0, true);
     ok &= check_true("width 0 % gives mono", side < -80.0f, side);
   }
+  {
+    SAudioEffectsParams params = make_neutral_params();
+    params.width = 2.0f;
+    ok &= check("width 200 %: side +6 dB", process_sine(-20.0, params, 1000.0, true), -20.0f + 6.02f, 0.3f);
+    ok &= check("width 200 %: mid unchanged", process_sine(-20.0, params), -20.0f, 0.2f);
+  }
 
   // expansion: loud passages keep their level, quieter passages are lowered by (1 / ratio - 1) dB per dB below -6 dBFS (max. 24 dB)
   {

@@ -675,7 +675,7 @@
           <item row="11" column="1">
            <widget class="QSpinBox" name="sbAudioEffectsWidth">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stereo width&lt;/span&gt;&lt;/p&gt;&lt;p&gt;100 % leaves the stereo image unchanged, smaller values narrow it, 0 % gives mono. The reverb is not narrowed.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 100 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stereo width&lt;/span&gt;&lt;/p&gt;&lt;p&gt;100 % leaves the stereo image unchanged, smaller values narrow it, 0 % gives mono. Values above 100 % widen the stereo image (200 %: side signal doubled), about 120 ... 150 % is usually useful. Widening has no effect on mono broadcasts and may emphasize artifacts of low bit rate broadcasts (parametric stereo). The reverb is not changed.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 100 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> %</string>
@@ -684,7 +684,7 @@
              <number>0</number>
             </property>
             <property name="maximum">
-             <number>100</number>
+             <number>200</number>
             </property>
             <property name="singleStep">
              <number>10</number>

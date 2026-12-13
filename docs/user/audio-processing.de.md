@@ -18,6 +18,7 @@ Zurück zur [README](../../README.de.md) · [Dokumentationsübersicht](../README
     * [Welches Preset ist aktiv?](#welches-preset-ist-aktiv)
     * [Einstellungen](#einstellungen)
     * [Dynamics: Kompression und Expansion](#dynamics-kompression-und-expansion)
+    * [Stereobreite](#stereobreite)
     * [Reverb (Hall)](#reverb-hall)
     * [Tipps](#tipps)
 * [Technische Hinweise](#technische-hinweise)
@@ -124,7 +125,7 @@ Das Preset-Menü der Schaltfläche **E** zeigt denselben Zustand mit einem Häkc
 | Release     | 250 ms   | 10 … 2000 ms     | Wie schnell die Dynamik sinkendem Pegel folgt. Nur einstellbar, wenn Dynamics nicht Off ist |
 | Bass        | 0 dB     | −20 … +6 dB      | Kuhschwanzfilter unterhalb von etwa 150 Hz. Negative Werte vermeiden dröhnende Bässe und klingen entfernter |
 | Treble      | 0 dB     | −20 … +6 dB      | Kuhschwanzfilter oberhalb von etwa 4,5 kHz. Negative Werte klingen dumpfer und entfernter |
-| Width       | 100 %    | 0 … 100 %        | Stereobreite: 100 % unverändert, kleinere Werte machen das Stereobild schmaler, 0 % ergibt Mono. Der Hall wird nicht verschmälert |
+| Width       | 100 %    | 0 … 200 %        | Stereobreite: 100 % unverändert, kleinere Werte machen das Stereobild schmaler, 0 % ergibt Mono, größere Werte machen es breiter, siehe [unten](#stereobreite) |
 | Reverb      | 0 %      | 0 … 100 %        | Anteil eines dunklen, diffusen Halls, siehe [unten](#reverb-hall) |
 
 ### Dynamics: Kompression und Expansion
@@ -159,6 +160,21 @@ Sprache wird sprunghaft, leise Stellen verschwinden fast, und das Audio wird ins
 - **Release**: Kurze Zeiten heben leise Stellen nach lauten schnell wieder an, können aber hörbares Pumpen und Verzerrungen tiefer Töne verursachen.
   Lange Zeiten klingen ruhiger, aber leise Stellen nach lauten bleiben eine Weile zu leise.
 
+### Stereobreite
+
+Die Stereobreite verändert das Seitensignal (die Differenz zwischen links und rechts), das Mittensignal (z. B. eine Stimme in der Mitte) bleibt unverändert.
+
+- **Unter 100 %** wird das Stereobild schmaler, 0 % ergibt Mono.
+- **Über 100 %** wird es breiter, bei 200 % wird das Seitensignal verdoppelt (+6 dB). Breit produzierte Musik klingt dann räumlicher,
+  besonders mit Kopfhörern oder eng stehenden Lautsprechern. Etwa 120 … 150 % sind meist sinnvoll, darüber klingt es oft künstlich.
+
+Bei Mono-Sendungen (viele Wortprogramme) bewirkt die Verbreiterung nichts, da sie kein Seitensignal haben.
+DAB+-Dienste mit niedriger Bitrate (unter etwa 64 kbit/s) nutzen oft HE-AAC v2 mit „Parametric Stereo“, bei dem der Stereoeindruck im Empfänger erzeugt wird.
+Die Verbreiterung betont dessen Artefakte und das Rauschen im Seitensignal, das klingt eher verwaschen als breit.
+Bei starker Verbreiterung kann die Stereokorrelation im Hauptfenster unter 0 fallen, und die Mitte (Stimme) wird dünn.
+
+Der Hall wird von der Stereobreite nicht verändert.
+
 ### Reverb (Hall)
 
 Der Hall ist dunkel und diffus (kurze Vorverzögerung, stark gedämpfte Höhen) und stereo, auch bei einem Mono-Eingang.
@@ -180,6 +196,7 @@ Die Skala ist bei kleinen Werten feiner, sodass sich ein dezenter Raumeindruck l
 
 - **Nachts oder bei geringer Lautstärke**: Preset **Night**. Stechen laute Stellen noch heraus, 5:1 oder einen niedrigeren Threshold versuchen.
 - **Mono**: Preset **Mono**, z. B. bei schwachem Stereosignal oder einem einzelnen Lautsprecher.
+- **Breiterer Klang**: Width auf etwa 120 … 150 % stellen (bei Stereomusik mit guter Bitrate).
 - **Wortbeiträge und Nachrichten**: Preset **Speech**, auch hilfreich bei Umgebungslärm.
 - **„Disko hinterm Haus“**: Preset **Distant**, mehr Hall ergibt mehr Entfernung.
 - **Stark komprimierte Pop-Sender**: Preset **Punch** gibt etwas Lebendigkeit zurück.

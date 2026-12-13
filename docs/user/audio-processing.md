@@ -15,6 +15,7 @@ Back to the [README](../../README.md) · [Documentation index](../README.md)
     * [Which preset is active?](#which-preset-is-active)
     * [Settings](#settings)
     * [Dynamics: compression and expansion](#dynamics-compression-and-expansion)
+    * [Stereo width](#stereo-width)
     * [Reverb](#reverb)
     * [Tips](#tips)
 * [Technical notes](#technical-notes)
@@ -121,7 +122,7 @@ The preset menu of the **E** button shows the same state with a checkmark.
 | Release   | 250 ms  | 10 … 2000 ms          | How fast the dynamics follow a falling level. Only adjustable if Dynamics is not Off |
 | Bass      | 0 dB    | −20 … +6 dB           | Shelving filter below about 150 Hz. Negative values avoid booming bass and give a more distant sound |
 | Treble    | 0 dB    | −20 … +6 dB           | Shelving filter above about 4.5 kHz. Negative values give a duller, more distant sound |
-| Width     | 100 %   | 0 … 100 %             | Stereo width: 100 % unchanged, smaller values narrow the stereo image, 0 % gives mono. The reverb is not narrowed |
+| Width     | 100 %   | 0 … 200 %             | Stereo width: 100 % unchanged, smaller values narrow the stereo image, 0 % gives mono, larger values widen it, see [below](#stereo-width) |
 | Reverb    | 0 %     | 0 … 100 %             | Amount of a dark, diffuse reverb, see [below](#reverb) |
 
 ### Dynamics: compression and expansion
@@ -156,6 +157,21 @@ speech gets jumpy, quiet passages nearly vanish and the audio gets quieter overa
 - **Release**: short times lift quiet passages quickly after loud ones, but may cause audible pumping and distortion of low tones.
   Long times sound smoother, but quiet passages after loud ones stay too quiet for a while.
 
+### Stereo width
+
+The stereo width changes the side signal (the difference between left and right), the mid signal (e.g. a voice in the center) stays unchanged.
+
+- **Below 100 %** the stereo image gets narrower, 0 % gives mono.
+- **Above 100 %** it gets wider, at 200 % the side signal is doubled (+6 dB). Widely produced music then sounds more spacious,
+  especially with headphones or closely placed loudspeakers. About 120 … 150 % is usually useful, above it the sound often gets artificial.
+
+Widening has no effect on mono broadcasts (many talk programmes), as they have no side signal.
+DAB+ services with low bit rates (below about 64 kbit/s) often use HE-AAC v2 with "parametric stereo", where the stereo impression is generated in the receiver.
+Widening emphasizes its artifacts and the noise in the side signal, which sounds washed out rather than wide.
+With strong widening the stereo correlation in the main window may fall below 0 and the center (voice) gets thin.
+
+The reverb is not changed by the stereo width.
+
 ### Reverb
 
 The reverb is dark and diffuse (short pre-delay, strongly damped highs) and in stereo, also with a mono input.
@@ -177,6 +193,7 @@ The scale is finer at small values, so a subtle room impression is easy to set:
 
 - **Night or low volume**: preset **Night**. If loud passages still stand out, try 5:1 or a lower threshold.
 - **Mono**: preset **Mono**, e.g. for a weak stereo signal or a single loudspeaker.
+- **Wider sound**: set Width to about 120 … 150 % (with stereo music at a good bit rate).
 - **Talk and news**: preset **Speech**, also helpful in a noisy environment.
 - **"Disco behind the house"**: preset **Distant**, more reverb gives more distance.
 - **Strongly compressed pop stations**: preset **Punch** gives some liveliness back.

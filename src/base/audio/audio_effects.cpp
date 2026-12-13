@@ -170,7 +170,7 @@ f32 AudioEffects::_get_direct_target_gain() const
 
 f32 AudioEffects::_get_target_width() const
 {
-  return std::clamp(mParams.width, 0.0f, 1.0f);
+  return std::clamp(mParams.width, 0.0f, cMaxWidth);
 }
 
 void AudioEffects::_update_coefficients()
@@ -244,7 +244,7 @@ void AudioEffects::process(const std::span<i16>& ioData)
     f32 left  = _filter(mHighShelf, mHighShelfState[0], _filter(mLowShelf, mLowShelfState[0], dryLeft));
     f32 right = _filter(mHighShelf, mHighShelfState[1], _filter(mLowShelf, mLowShelfState[1], dryRight));
 
-    // stereo narrowing
+    // stereo width (narrowing or widening)
     mWidth += mParamSmoothCoef * (targetWidth - mWidth);
     const f32 mid  = 0.5f * (left + right);
     const f32 side = 0.5f * (left - right) * mWidth;

@@ -31,7 +31,7 @@ struct SAudioEffectsParams
   f32 releaseMs = 250.0f;   // envelope release time constant of the compressor/expander
   f32 bassDb = 0.0f;      // gain of the bass shelving filter (0 = unchanged)
   f32 trebleDb = 0.0f;    // gain of the treble shelving filter (0 = unchanged)
-  f32 width = 1.0f;       // stereo width (1 = unchanged, 0 = mono)
+  f32 width = 1.0f;       // stereo width (1 = unchanged, 0 = mono, 2 = side signal doubled)
   f32 reverbLevel = 0.0f; // 0 = only direct sound (no reverb), 1 = only reverb (no direct sound)
 };
 
@@ -78,6 +78,7 @@ private:
   static constexpr f32 cCrossfadeS      =  0.100f; // on/off crossfade time
   static constexpr f32 cCeilingDbfs     =  -1.0f;  // peak limiter ceiling
   static constexpr f32 cLimiterReleaseS =  0.050f; // peak limiter release time constant
+  static constexpr f32 cMaxWidth        =  2.0f;   // maximum stereo width (side signal +6 dB)
   static constexpr f32 cParamSmoothTauS =  0.050f; // smoothing time constant of reverb level and stereo width changes
 
   SAudioEffectsParams mParams{};
