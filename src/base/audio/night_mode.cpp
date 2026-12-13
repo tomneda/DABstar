@@ -27,13 +27,13 @@ constexpr f32 cMinGainDb      = -40.0f;
 constexpr f32 cFullScale      = 32768.0f;
 constexpr f32 cMinEnvelope    =   1.0f; // avoids log10(0)
 
-constexpr std::array<NightMode::SPreset, 4> cPresets
+constexpr std::array<NightMode::SCompressorPreset, 4> cCompressorPresets
 {{
-  // threshold, ratio, low-shelf, high-shelf, width
-  {   0.0f, 1.0f,   0.0f,  0.0f, 1.00f }, // Off
-  { -24.0f, 2.0f,  -4.0f, -3.0f, 0.85f }, // Light
-  { -30.0f, 3.0f,  -7.0f, -5.0f, 0.70f }, // Medium
-  { -36.0f, 5.0f, -10.0f, -8.0f, 0.55f }, // Strong
+  // threshold, ratio
+  {   0.0f, 1.0f }, // Off
+  { -24.0f, 2.0f }, // Light
+  { -30.0f, 3.0f }, // Medium
+  { -36.0f, 5.0f }, // Strong
 }};
 }
 
@@ -42,13 +42,13 @@ NightMode::NightMode()
   set_sample_rate(48000);
 }
 
-const NightMode::SPreset& NightMode::get_preset(const ENightModeStrength iStrength)
+const NightMode::SCompressorPreset& NightMode::get_compressor_preset(const ENightModeCompression iCompression)
 {
-  const usize idx = std::min((usize)iStrength, cPresets.size() - 1);
-  return cPresets[idx];
+  const usize idx = std::min((usize)iCompression, cCompressorPresets.size() - 1);
+  return cCompressorPresets[idx];
 }
 
-f32 NightMode::get_static_gain_db(const SPreset& iPreset, const f32 iLevelDb)
+f32 NightMode::get_static_gain_db(const SCompressorPreset& iPreset, const f32 iLevelDb)
 {
   if (iPreset.ratio <= 1.0f)
   {
@@ -87,7 +87,7 @@ void NightMode::set_sample_rate(const i32 iSampleRate)
   mLimiterReleaseCoef = std::exp(-1.0f / (cLimiterReleaseS * mSampleRate));
   mCeiling = 32767.0f * std::pow(10.0f, cCeilingDbfs / 20.0f);
   mMixStep = 1.0f / (cCrossfadeS * mSampleRate);
-  mReverbGainCoef = 1.0f - std::exp(-1.0f / (cReverbGainTauS * mSampleRate));
+  mParamSmoothCoef = 1.0f - std::exp(-1.0f / (cParamSmoothTauS * mSampleRate));
   mReverb.set_sample_rate((i32)mSampleRate);
   _update_coefficients();
   reset();
@@ -95,13 +95,8 @@ void NightMode::set_sample_rate(const i32 iSampleRate)
 
 void NightMode::set_params(const SNightModeParams& iParams)
 {
-  const bool strengthChanged = (iParams.strength != mParams.strength);
   mParams = iParams;
-
-  if (strengthChanged)
-  {
-    _update_coefficients(); // the filter states are kept, the envelope smoothing avoids gain jumps
-  }
+  _update_coefficients(); // the filter states are kept, the envelope and width smoothing avoid jumps
 }
 
 void NightMode::reset()
@@ -115,6 +110,7 @@ void NightMode::reset()
   mReverb.reset();
   mReverbGain = _get_reverb_target_gain();
   mDirectGain = _get_direct_target_gain();
+  mWidth = _get_target_width();
   mReverbRunning = false;
 }
 
@@ -124,6 +120,11 @@ f32 NightMode::_get_reverb_target_gain() const
   return std::sin(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
 }
 
+f32 NightMode::_get_target_width() const
+{
+  return std::clamp(mParams.width, 0.0f, 1.0f);
+}
+
 f32 NightMode::_get_direct_target_gain() const
 {
   return std::cos(0.5f * std::numbers::pi_v<f32> * std::clamp(mParams.reverbLevel, 0.0f, 1.0f));
@@ -131,10 +132,9 @@ f32 NightMode::_get_direct_target_gain() const
 
 void NightMode::_update_coefficients()
 {
-  mpPreset = &get_preset(mParams.strength);
-  mLowShelf = _make_shelf(false, cLowShelfFreqHz, mpPreset->lowShelfDb, mSampleRate);
-  mHighShelf = _make_shelf(true, std::min(cHighShelfFreqHz, 0.4f * mSampleRate), mpPreset->highShelfDb, mSampleRate);
-  mWidth = mpPreset->width;
+  mpCompressorPreset = &get_compressor_preset(mParams.compression);
+  mLowShelf = _make_shelf(false, cLowShelfFreqHz, mParams.bassDb, mSampleRate);
+  mHighShelf = _make_shelf(true, std::min(cHighShelfFreqHz, 0.4f * mSampleRate), mParams.trebleDb, mSampleRate);
 }
 
 // shelving filter according to the "Audio EQ Cookbook" (R. Bristow-Johnson) with shelf slope S = 1
@@ -186,6 +186,7 @@ void NightMode::process(const std::span<i16>& ioData)
   const f32 targetMix = (mParams.enabled ? 1.0f : 0.0f);
   const f32 targetReverbGain = _get_reverb_target_gain();
   const f32 targetDirectGain = _get_direct_target_gain();
+  const f32 targetWidth = _get_target_width();
   i16* const pData = ioData.data();
 
   for (usize n = 0; n < numPairs; ++n)
@@ -198,6 +199,7 @@ void NightMode::process(const std::span<i16>& ioData)
     f32 right = _filter(mHighShelf, mHighShelfState[1], _filter(mLowShelf, mLowShelfState[1], dryRight));
 
     // stereo narrowing
+    mWidth += mParamSmoothCoef * (targetWidth - mWidth);
     const f32 mid  = 0.5f * (left + right);
     const f32 side = 0.5f * (left - right) * mWidth;
     left  = mid + side;
@@ -215,13 +217,13 @@ void NightMode::process(const std::span<i16>& ioData)
     mEnvelope += (peak > mEnvelope ? mAttackCoef : mReleaseCoef) * (peak - mEnvelope);
 
     const f32 levelDb = 20.0f * std::log10(std::max(mEnvelope, cMinEnvelope) / cFullScale);
-    const f32 gain = std::pow(10.0f, get_static_gain_db(*mpPreset, levelDb) / 20.0f);
+    const f32 gain = std::pow(10.0f, get_static_gain_db(*mpCompressorPreset, levelDb) / 20.0f);
     left  *= gain;
     right *= gain;
 
     // reverb, fed with the compressed mid signal
-    mReverbGain += mReverbGainCoef * (targetReverbGain - mReverbGain);
-    mDirectGain += mReverbGainCoef * (targetDirectGain - mDirectGain);
+    mReverbGain += mParamSmoothCoef * (targetReverbGain - mReverbGain);
+    mDirectGain += mParamSmoothCoef * (targetDirectGain - mDirectGain);
 
     if (targetReverbGain > 0.0f || mReverbGain > 1e-4f)
     {

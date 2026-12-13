@@ -17,12 +17,15 @@
 #include <array>
 #include <span>
 
-enum class ENightModeStrength { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and tone shaping, only the reverb
+enum class ENightModeCompression { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and no expander
 
 struct SNightModeParams
 {
   bool enabled = false;
-  ENightModeStrength strength = ENightModeStrength::Medium;
+  ENightModeCompression compression = ENightModeCompression::Medium;
+  f32 bassDb = -7.0f;     // gain of the bass shelving filter (0 = unchanged)
+  f32 trebleDb = -5.0f;   // gain of the treble shelving filter (0 = unchanged)
+  f32 width = 0.7f;       // stereo width (1 = unchanged, 0 = mono)
   f32 reverbLevel = 0.0f; // 0 = only direct sound (no reverb), 1 = only reverb (no direct sound)
 };
 
@@ -46,17 +49,14 @@ public:
 
   [[nodiscard]] bool is_active() const { return mParams.enabled || mMix > 0.0f; }
 
-  struct SPreset
+  struct SCompressorPreset
   {
     f32 thresholdDb;  // compressor threshold (dBFS of the envelope)
     f32 ratio;        // compressor ratio (1 = no compression and no expander)
-    f32 lowShelfDb;   // bass gain
-    f32 highShelfDb;  // treble gain
-    f32 width;        // stereo width (1 = unchanged, 0 = mono)
   };
 
-  static const SPreset& get_preset(ENightModeStrength iStrength);
-  static f32 get_static_gain_db(const SPreset& iPreset, f32 iLevelDb); // static compressor/expander curve (incl. makeup gain)
+  static const SCompressorPreset& get_compressor_preset(ENightModeCompression iCompression);
+  static f32 get_static_gain_db(const SCompressorPreset& iPreset, f32 iLevelDb); // static compressor/expander curve (incl. makeup gain)
 
 private:
   struct SBiquad
@@ -76,7 +76,7 @@ private:
   static constexpr f32 cCrossfadeS      =  0.100f; // on/off crossfade time
   static constexpr f32 cCeilingDbfs     =  -1.0f;  // peak limiter ceiling
   static constexpr f32 cLimiterReleaseS =  0.050f; // peak limiter release time constant
-  static constexpr f32 cReverbGainTauS  =  0.050f; // smoothing time constant of reverb level changes
+  static constexpr f32 cParamSmoothTauS =  0.050f; // smoothing time constant of reverb level and stereo width changes
 
   SNightModeParams mParams{};
   f32 mSampleRate = 48000.0f;
@@ -85,8 +85,8 @@ private:
   SBiquad mHighShelf{};
   std::array<SBiquadState, 2> mLowShelfState{};  // per channel
   std::array<SBiquadState, 2> mHighShelfState{}; // per channel
-  f32 mWidth = 1.0f;
-  const SPreset* mpPreset = nullptr;
+  f32 mWidth = 1.0f;         // smoothed stereo width
+  const SCompressorPreset* mpCompressorPreset = nullptr;
 
   f32 mAttackCoef = 0.0f;
   f32 mReleaseCoef = 0.0f;
@@ -101,12 +101,13 @@ private:
   Reverb mReverb;
   f32 mReverbGain = 0.0f;    // smoothed reverb gain
   f32 mDirectGain = 1.0f;    // smoothed gain of the direct sound
-  f32 mReverbGainCoef = 0.0f;
+  f32 mParamSmoothCoef = 0.0f;
   bool mReverbRunning = false;
 
   void _update_coefficients();
   [[nodiscard]] f32 _get_reverb_target_gain() const;
   [[nodiscard]] f32 _get_direct_target_gain() const;
+  [[nodiscard]] f32 _get_target_width() const;
   static SBiquad _make_shelf(bool iIsHighShelf, f32 iFreqHz, f32 iGainDb, f32 iSampleRate);
   static f32 _filter(const SBiquad& iCoef, SBiquadState& ioState, f32 iIn);
 };

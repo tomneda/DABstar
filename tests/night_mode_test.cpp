@@ -80,18 +80,38 @@ f32 rms_db(const std::vector<i16>& iData, const usize iBegin, const usize iEnd)
   return (f32)(10.0 * std::log10(std::max<f64>(sum / (f64)(iEnd - iBegin), 1e-6) / (32767.0 * 32767.0)));
 }
 
-NightMode make_night_mode(const ENightModeStrength iStrength, const f32 iReverbLevel = 0.0f)
+// enabled night mode with default tone shaping and stereo width
+SNightModeParams make_params(const ENightModeCompression iCompression, const f32 iReverbLevel = 0.0f)
+{
+  SNightModeParams params;
+  params.enabled = true;
+  params.compression = iCompression;
+  params.reverbLevel = iReverbLevel;
+  return params;
+}
+
+// enabled night mode without any processing except the given compression
+SNightModeParams make_neutral_params(const ENightModeCompression iCompression = ENightModeCompression::Off, const f32 iReverbLevel = 0.0f)
+{
+  SNightModeParams params = make_params(iCompression, iReverbLevel);
+  params.bassDb = 0.0f;
+  params.trebleDb = 0.0f;
+  params.width = 1.0f;
+  return params;
+}
+
+NightMode make_night_mode(const SNightModeParams& iParams)
 {
   NightMode nightMode;
   nightMode.set_sample_rate(cSampleRate);
-  nightMode.set_params({ true, iStrength, iReverbLevel });
+  nightMode.set_params(iParams);
   nightMode.reset(); // starts fully active, without crossfade
   return nightMode;
 }
 
-f32 process_sine(const f64 iAmplitudeDbfs, const ENightModeStrength iStrength, const f64 iFreqHz = 1000.0, const bool iSideOnly = false)
+f32 process_sine(const f64 iAmplitudeDbfs, const SNightModeParams& iParams, const f64 iFreqHz = 1000.0, const bool iSideOnly = false)
 {
-  NightMode nightMode = make_night_mode(iStrength);
+  NightMode nightMode = make_night_mode(iParams);
   std::vector<i16> data = make_stereo_sine(iAmplitudeDbfs, 3.0, iFreqHz, iSideOnly);
   run_night_mode(nightMode, data);
   return tail_sine_level_db(data);
@@ -116,56 +136,76 @@ int main()
     }
   }
 
-  // dynamic range gets reduced, the stronger the more
+  // dynamic range gets reduced, the stronger the compression the more
   f32 lastRangeDb = 30.0f;
-  for (const ENightModeStrength strength : { ENightModeStrength::Light, ENightModeStrength::Medium, ENightModeStrength::Strong })
+  for (const ENightModeCompression compression : { ENightModeCompression::Light, ENightModeCompression::Medium, ENightModeCompression::Strong })
   {
-    const f32 rangeDb = process_sine(-6.0, strength) - process_sine(-36.0, strength); // input range is 30 dB
+    const f32 rangeDb = process_sine(-6.0, make_params(compression)) - process_sine(-36.0, make_params(compression)); // input range is 30 dB
     ok &= check_true("dynamic range reduced", rangeDb < 0.75f * 30.0f, rangeDb);
     ok &= check_true("stronger compresses more", rangeDb < lastRangeDb, rangeDb);
     lastRangeDb = rangeDb;
   }
 
   // the pivot level keeps (nearly) unchanged
-  for (const ENightModeStrength strength : { ENightModeStrength::Light, ENightModeStrength::Medium, ENightModeStrength::Strong })
+  for (const ENightModeCompression compression : { ENightModeCompression::Light, ENightModeCompression::Medium, ENightModeCompression::Strong })
   {
-    ok &= check("pivot level", process_sine(-12.0, strength), -12.0f, 1.5f);
+    ok &= check("pivot level", process_sine(-12.0, make_params(compression)), -12.0f, 1.5f);
   }
 
   // expected levels of the medium preset (3:1 above -30 dBFS, 12 dB makeup gain)
-  ok &= check("medium loud", process_sine(-6.0, ENightModeStrength::Medium), -10.0f, 1.0f);
-  ok &= check("medium quiet", process_sine(-36.0, ENightModeStrength::Medium), -24.0f, 1.0f);
+  ok &= check("medium loud", process_sine(-6.0, make_params(ENightModeCompression::Medium)), -10.0f, 1.0f);
+  ok &= check("medium quiet", process_sine(-36.0, make_params(ENightModeCompression::Medium)), -24.0f, 1.0f);
 
-  // strength "Off": no compression, no expander, no tone shaping, no narrowing
+  // compression "Off" with neutral tone and width: no compression, no expander, no tone shaping, no narrowing
   for (const f64 levelDb : { -6.0, -12.0, -36.0, -70.0 })
   {
-    ok &= check("off: level unchanged", process_sine(levelDb, ENightModeStrength::Off), (f32)levelDb, 0.2f);
+    ok &= check("neutral: level unchanged", process_sine(levelDb, make_neutral_params()), (f32)levelDb, 0.2f);
   }
-  ok &= check("off: bass unchanged", process_sine(-20.0, ENightModeStrength::Off, 60.0), -20.0f, 0.2f);
-  ok &= check("off: treble unchanged", process_sine(-20.0, ENightModeStrength::Off, 10000.0), -20.0f, 0.2f);
-  ok &= check("off: side unchanged", process_sine(-20.0, ENightModeStrength::Off, 1000.0, true), -20.0f, 0.2f);
+  ok &= check("neutral: bass unchanged", process_sine(-20.0, make_neutral_params(), 60.0), -20.0f, 0.2f);
+  ok &= check("neutral: treble unchanged", process_sine(-20.0, make_neutral_params(), 10000.0), -20.0f, 0.2f);
+  ok &= check("neutral: side unchanged", process_sine(-20.0, make_neutral_params(), 1000.0, true), -20.0f, 0.2f);
+
+  // bass, treble and stereo width follow their settings (without compression)
+  {
+    SNightModeParams params = make_neutral_params();
+    params.bassDb = -10.0f;
+    ok &= check("bass -10 dB", process_sine(-20.0, params, 30.0), -30.0f, 0.5f);
+    params.bassDb = 6.0f;
+    ok &= check("bass +6 dB", process_sine(-20.0, params, 30.0), -14.0f, 0.5f);
+  }
+  {
+    SNightModeParams params = make_neutral_params();
+    params.trebleDb = -8.0f;
+    ok &= check("treble -8 dB", process_sine(-20.0, params, 16000.0), -28.0f, 0.5f);
+  }
+  {
+    SNightModeParams params = make_neutral_params();
+    params.width = 0.0f;
+    const f32 side = process_sine(-20.0, params, 1000.0, true);
+    ok &= check_true("width 0 % gives mono", side < -80.0f, side);
+  }
 
   // the noise floor is not lifted
-  for (const ENightModeStrength strength : { ENightModeStrength::Light, ENightModeStrength::Medium, ENightModeStrength::Strong })
+  for (const ENightModeCompression compression : { ENightModeCompression::Light, ENightModeCompression::Medium, ENightModeCompression::Strong })
   {
-    const f32 out = process_sine(-70.0, strength);
+    const f32 out = process_sine(-70.0, make_params(compression));
     ok &= check_true("noise floor not lifted", out < -70.0f, out);
   }
 
   // bass and treble are lowered relative to 1 kHz
   {
-    const f32 ref = process_sine(-40.0, ENightModeStrength::Medium); // below the threshold, constant gain
-    const f32 bass = process_sine(-40.0, ENightModeStrength::Medium, 60.0);
-    const f32 treble = process_sine(-40.0, ENightModeStrength::Medium, 10000.0);
+    const f32 ref = process_sine(-40.0, make_params(ENightModeCompression::Medium)); // below the threshold, constant gain
+    const f32 bass = process_sine(-40.0, make_params(ENightModeCompression::Medium), 60.0);
+    const f32 treble = process_sine(-40.0, make_params(ENightModeCompression::Medium), 10000.0);
     ok &= check_true("bass lowered", ref - bass > 4.0f, ref - bass);
     ok &= check_true("treble lowered", ref - treble > 3.0f, ref - treble);
   }
 
   // stereo narrowing: a side signal is lowered by the width factor (below the threshold, constant gain)
   {
-    const f32 mid = process_sine(-40.0, ENightModeStrength::Medium);
-    const f32 side = process_sine(-40.0, ENightModeStrength::Medium, 1000.0, true);
-    const f32 expected = 20.0f * std::log10(NightMode::get_preset(ENightModeStrength::Medium).width);
+    const f32 mid = process_sine(-40.0, make_params(ENightModeCompression::Medium));
+    const f32 side = process_sine(-40.0, make_params(ENightModeCompression::Medium), 1000.0, true);
+    const f32 expected = 20.0f * std::log10(make_params(ENightModeCompression::Medium).width);
     ok &= check("stereo narrowing", side - mid, expected, 0.3f);
   }
 
@@ -173,7 +213,7 @@ int main()
   {
     for (const f32 reverbLevel : { 0.0f, 1.0f })
     {
-      NightMode nightMode = make_night_mode(ENightModeStrength::Medium, reverbLevel);
+      NightMode nightMode = make_night_mode(make_params(ENightModeCompression::Medium, reverbLevel));
       std::vector<i16> data = make_stereo_sine(-12.0, 1.0, 440.0);
       data.resize(data.size() * 2, 0); // one second silence
       run_night_mode(nightMode, data);
@@ -194,8 +234,8 @@ int main()
   // the direct sound is crossfaded to the reverb, the loudness stays about the same
   for (const f32 reverbLevel : { 0.5f, 1.0f })
   {
-    const f32 dry = process_sine(-12.0, ENightModeStrength::Medium);
-    NightMode nightMode = make_night_mode(ENightModeStrength::Medium, reverbLevel);
+    const f32 dry = process_sine(-12.0, make_params(ENightModeCompression::Medium));
+    NightMode nightMode = make_night_mode(make_params(ENightModeCompression::Medium, reverbLevel));
     std::vector<i16> data = make_stereo_sine(-12.0, 3.0);
     run_night_mode(nightMode, data);
     const f32 wet = tail_sine_level_db(data);
@@ -203,10 +243,10 @@ int main()
   }
 
   // the direct sound part: 100 % reverb has none, 50 % reverb has it at -3 dB
-  // (measured within the reverb pre-delay after the signal onset, the strength "Off" avoids level changes by compression)
+  // (measured within the reverb pre-delay after the signal onset, neutral parameters avoid level changes)
   for (const f32 reverbLevel : { 0.5f, 1.0f })
   {
-    NightMode nightMode = make_night_mode(ENightModeStrength::Off, reverbLevel);
+    NightMode nightMode = make_night_mode(make_neutral_params(ENightModeCompression::Off, reverbLevel));
     std::vector<i16> data((usize)cSampleRate, 0); // 0.5 s silence
     const std::vector<i16> sine = make_stereo_sine(-12.0, 0.5);
     data.insert(data.end(), sine.begin(), sine.end());
@@ -226,7 +266,7 @@ int main()
   // a sudden full scale signal after a quiet passage does not clip (also with reverb)
   for (const f32 reverbLevel : { 0.0f, 1.0f })
   {
-    NightMode nightMode = make_night_mode(ENightModeStrength::Strong, reverbLevel);
+    NightMode nightMode = make_night_mode(make_params(ENightModeCompression::Strong, reverbLevel));
     std::vector<i16> data = make_stereo_sine(-45.0, 2.0);
     const std::vector<i16> loud = make_stereo_sine(0.0, 1.0, 200.0);
     data.insert(data.end(), loud.begin(), loud.end());
@@ -237,8 +277,8 @@ int main()
 
   // the chunk size must not matter
   {
-    NightMode nm1 = make_night_mode(ENightModeStrength::Medium, 0.5f);
-    NightMode nm2 = make_night_mode(ENightModeStrength::Medium, 0.5f);
+    NightMode nm1 = make_night_mode(make_params(ENightModeCompression::Medium, 0.5f));
+    NightMode nm2 = make_night_mode(make_params(ENightModeCompression::Medium, 0.5f));
     std::vector<i16> data1 = make_stereo_sine(-20.0, 2.0, 440.0);
     std::vector<i16> data2 = data1;
     run_night_mode(nm1, data1, 1000);
@@ -259,9 +299,9 @@ int main()
     const usize third = (data.size() / 3) & ~(usize)1;
 
     nightMode.process(std::span<i16>(data.data(), third));
-    nightMode.set_params({ true, ENightModeStrength::Strong });
+    nightMode.set_params({ true, ENightModeCompression::Strong });
     nightMode.process(std::span<i16>(data.data() + third, third));
-    nightMode.set_params({ false, ENightModeStrength::Strong });
+    nightMode.set_params({ false, ENightModeCompression::Strong });
     nightMode.process(std::span<i16>(data.data() + 2 * third, third)); // the fade out takes only 100 ms
     ok &= check_true("inactive after fade out", !nightMode.is_active(), 0.0f);
     nightMode.process(std::span<i16>(data.data() + 3 * third, data.size() - 3 * third));
