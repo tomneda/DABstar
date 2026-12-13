@@ -49,7 +49,7 @@ TiiListDisplay::TiiListDisplay()
 {
   mpWidget.reset(new QWidget(nullptr));
   mpWidget->setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
-  mpWidget->setWindowTitle("TII list");
+  mpWidget->setWindowTitle(PRJ_NAME " - TII list");
 
   mpTableWidget = new QTableWidget(0, cColNr, mpWidget.get());
   mpTableWidget->setHorizontalHeaderLabels(QStringList() << "Main" << "Sub" << "Level" << "Phase" << "Transmitter"
@@ -105,7 +105,7 @@ void TiiListDisplay::set_window_title(const QString& channel)
 {
   if (mpWidget != nullptr)
   {
-    mpWidget->setWindowTitle(channel);
+    mpWidget->setWindowTitle(PRJ_NAME " - " + channel);
   }
 }
 
@@ -114,7 +114,7 @@ void TiiListDisplay::start_adding()
   mCurrentScanEntries.clear();
   if (mpWidget != nullptr)
   {
-    mpWidget->setWindowTitle("TII list");
+    mpWidget->setWindowTitle(PRJ_NAME " - TII list");
   }
 }
 
@@ -237,7 +237,7 @@ void TiiListDisplay::clear()
   }
   if (mpWidget != nullptr)
   {
-    mpWidget->setWindowTitle("TII list");
+    mpWidget->setWindowTitle(PRJ_NAME " - TII list");
   }
 }
 

@@ -85,7 +85,7 @@ FibContentTable::FibContentTable(DabRadio* ipDabRadio, QSettings* /*s*/, const Q
   constexpr i32 cMinDefaultWidth = 760;
   constexpr i32 cDefaultHeightOffs = 300;
   Settings::FibContentViewer::posAndSize.read_widget_geometry(mpScrollArea.get(), false, false, cMinDefaultWidth, cDefaultHeightOffs);
-  mpScrollArea->setWindowTitle("FIB content of current ensemble");
+  mpScrollArea->setWindowTitle(PRJ_NAME " - FIB content of current ensemble");
   mpScrollArea->setWidgetResizable(true);
 
   mpTableWidget.reset(new QTableWidget(0, iNumCols));

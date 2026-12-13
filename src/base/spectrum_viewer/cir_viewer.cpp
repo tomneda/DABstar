@@ -19,6 +19,7 @@ CirViewer::CirViewer(RingBuffer<cf32>* iCirBuffer)
   mFftPlanBwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_BACKWARD, FFTW_MEASURE);
 
   setupUi(&mFrame);
+  mFrame.setWindowTitle(PRJ_NAME " - " + mFrame.windowTitle());
   mFrame.setWindowFlag(Qt::Tool, true);
   mFrame.hide();
 

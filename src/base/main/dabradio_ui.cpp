@@ -567,7 +567,7 @@ void DabRadio::_show_copyright_window()
 {
   auto* const pDialog = new QDialog(this);
   pDialog->setAttribute(Qt::WA_DeleteOnClose);
-  pDialog->setWindowTitle(QSL("Version and Copyright Information"));
+  pDialog->setWindowTitle(QSL(PRJ_NAME " - Version and Copyright Information"));
   pDialog->resize(870, 500);
 
   auto* const pBrowser = new QTextBrowser(pDialog);

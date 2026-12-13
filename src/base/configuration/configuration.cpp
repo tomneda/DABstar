@@ -76,6 +76,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   mpRadioInterface(ipRI)
 {
   setupUi(this);
+  setWindowTitle(PRJ_NAME " - " + windowTitle());
   setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
 
   // the (initially hidden) update status label uses the free space below the "Updates" group, so no extra height is reserved

@@ -55,6 +55,7 @@ SpectrumViewer::SpectrumViewer(DabRadio* ipRI, QSettings* ipDabSettings, RingBuf
   mpCorrelationBuffer(ipCorrBuffer)
 {
   setupUi(&myFrame);
+  myFrame.setWindowTitle(PRJ_NAME " - " + myFrame.windowTitle());
   lblFreqCorrRF->setText("0");
 
   myFrame.setWindowFlag(Qt::Tool, true); // does not generate a task bar icon

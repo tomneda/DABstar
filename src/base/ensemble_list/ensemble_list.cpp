@@ -37,6 +37,7 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   , mBandHandler("", &Settings::Storage::instance())
 {
   ui->setupUi(&mFrame);
+  mFrame.setWindowTitle(PRJ_NAME " - " + mFrame.windowTitle());
   mFrame.setWindowFlag(Qt::Tool, true);
   mFrame.hide();
 
