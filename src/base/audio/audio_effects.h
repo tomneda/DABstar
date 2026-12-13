@@ -17,7 +17,7 @@
 #include <array>
 #include <span>
 
-enum class EAudioEffectsCompression { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and no expander
+enum class EAudioEffectsCompression { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and no expander, Light 2:1, Medium 3:1, Strong 5:1
 
 struct SAudioEffectsParams
 {

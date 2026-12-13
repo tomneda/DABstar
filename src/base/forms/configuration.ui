@@ -220,7 +220,7 @@
           <item row="9" column="0" colspan="2">
            <widget class="QCheckBox" name="cbAudioEffects">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamic compression and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): compression Medium, bass -7 dB, treble -5 dB, stereo width 70 % (the defaults). Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: compression Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamic compression and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): compression 3:1, bass -7 dB, treble -5 dB, stereo width 70 % (the defaults). Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: compression Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Audio effects</string>
@@ -240,7 +240,7 @@
           <item row="10" column="1">
            <widget class="QComboBox" name="cmbAudioEffectsCompression">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic compression&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Loud passages are lowered and quiet passages are lifted, silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;- Off: no compression&lt;br/&gt;- Light: gentle compression (2:1)&lt;br/&gt;- Medium: noticeable compression (3:1)&lt;br/&gt;- Strong: heavy compression (5:1)&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Medium&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic compression&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Loud passages are lowered and quiet passages are lifted, silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB:&lt;br/&gt;- Off: no compression&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 3:1&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="currentIndex">
              <number>2</number>
@@ -252,17 +252,17 @@
             </item>
             <item>
              <property name="text">
-              <string>Light</string>
+              <string>2:1</string>
              </property>
             </item>
             <item>
              <property name="text">
-              <string>Medium</string>
+              <string>3:1</string>
              </property>
             </item>
             <item>
              <property name="text">
-              <string>Strong</string>
+              <string>5:1</string>
              </property>
             </item>
            </widget>
