@@ -17,6 +17,8 @@
 #include "dabradio.h"
 #include "gui_helpers.h"
 #include "qt_compat.h"
+#include <array>
+#include <cassert>
 #include <QDir>
 #include <QDoubleValidator>
 #include <QFileDialog>
@@ -109,9 +111,9 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::sbLevelingMaxCut.register_widget_and_update_ui_from_setting(sbLevelingMaxCut, 15);
   Settings::Config::sbLevelingAdaptTime.register_widget_and_update_ui_from_setting(sbLevelingAdaptTime, 5);
   Settings::Config::cbAudioEffects.register_widget_and_update_ui_from_setting(cbAudioEffects, 0);
-  Settings::Config::cmbAudioEffectsDynamics.register_widget_and_update_ui_from_setting(cmbAudioEffectsDynamics, "3:1");
-  Settings::Config::sbAudioEffectsBass.register_widget_and_update_ui_from_setting(sbAudioEffectsBass, -7);
-  Settings::Config::sbAudioEffectsTreble.register_widget_and_update_ui_from_setting(sbAudioEffectsTreble, -5);
+  Settings::Config::cmbAudioEffectsDynamics.register_widget_and_update_ui_from_setting(cmbAudioEffectsDynamics, "Off");
+  Settings::Config::sbAudioEffectsBass.register_widget_and_update_ui_from_setting(sbAudioEffectsBass, 0);
+  Settings::Config::sbAudioEffectsTreble.register_widget_and_update_ui_from_setting(sbAudioEffectsTreble, 0);
   Settings::Config::sbAudioEffectsWidth.register_widget_and_update_ui_from_setting(sbAudioEffectsWidth, 100);
   Settings::Config::sbAudioEffectsReverb.register_widget_and_update_ui_from_setting(sbAudioEffectsReverb, 0);
 
@@ -128,6 +130,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   connect(cbAudioLeveling, &QCheckBox::toggled, this, &Configuration::_slot_update_audio_leveling_enabled);
   _slot_update_audio_effects_enabled(cbAudioEffects->isChecked());
   connect(cbAudioEffects, &QCheckBox::toggled, this, &Configuration::_slot_update_audio_effects_enabled);
+  _setup_audio_effects_presets();
   connect(cbDoDcCorrOnly, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_corr);
   connect(cbDoDcAndIqCorr, &QCheckBox::clicked, this, &Configuration::_slot_handle_dc_and_iq_corr);
   connect(ledLatitudeVal, &QLineEdit::editingFinished, this, &Configuration::_slot_coordinate_edited);
@@ -161,11 +164,46 @@ void Configuration::_slot_update_audio_leveling_enabled(const bool iEnabled)
   }
 }
 
+void Configuration::_setup_audio_effects_presets()
+{
+  static const QString sChipStyle = QSL("QPushButton { border: 1px solid #505050; border-radius: 7px; padding: 1px 6px; }");
+
+  // the dynamics text must match an entry of cmbAudioEffectsDynamics
+  const std::array<SAudioEffectsPreset, 6> presets
+  {{
+    // button,               dynamics, bass, treble, width, reverb
+    { btnAudioEffectsReset,   "Off",       0,   0,   100,   0 },
+    { btnAudioEffectsNight,   "3:1",      -7,  -5,    70,  10 },
+    { btnAudioEffectsMono,    "Off",       0,   0,     0,   0 },
+    { btnAudioEffectsSpeech,  "5:1",      -8,   2,   100,   0 },
+    { btnAudioEffectsDistant, "Off",     -10,  -8,    70,  60 },
+    { btnAudioEffectsPunch,   "1:1.25",    2,   2,   100,   0 },
+  }};
+
+  for (const SAudioEffectsPreset& preset : presets)
+  {
+    assert(cmbAudioEffectsDynamics->findText(preset.pDynamics) >= 0);
+    preset.pButton->setStyleSheet(get_bg_style_sheet(preset.pButton == btnAudioEffectsReset ? 0x606060 : 0x8060C0, Qt::white) + sChipStyle); // violet like the main window button
+    connect(preset.pButton, &QPushButton::clicked, this, [this, preset]() { _apply_audio_effects_preset(preset); });
+  }
+}
+
+void Configuration::_apply_audio_effects_preset(const SAudioEffectsPreset& iPreset)
+{
+  // each widget change stores its setting and updates the audio effects
+  cmbAudioEffectsDynamics->setCurrentIndex(cmbAudioEffectsDynamics->findText(iPreset.pDynamics));
+  sbAudioEffectsBass->setValue(iPreset.bassDb);
+  sbAudioEffectsTreble->setValue(iPreset.trebleDb);
+  sbAudioEffectsWidth->setValue(iPreset.widthPercent);
+  sbAudioEffectsReverb->setValue(iPreset.reverbPercent);
+}
+
 void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
 {
   for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsBass, sbAudioEffectsBass,
                                                            lblAudioEffectsTreble, sbAudioEffectsTreble, lblAudioEffectsWidth, sbAudioEffectsWidth,
-                                                           lblAudioEffectsReverb, sbAudioEffectsReverb })
+                                                           lblAudioEffectsReverb, sbAudioEffectsReverb, btnAudioEffectsReset, btnAudioEffectsNight,
+                                                           btnAudioEffectsMono, btnAudioEffectsSpeech, btnAudioEffectsDistant, btnAudioEffectsPunch })
   {
     pW->setEnabled(iEnabled);
   }

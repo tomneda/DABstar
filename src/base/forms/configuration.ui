@@ -218,14 +218,128 @@
            </widget>
           </item>
           <item row="9" column="0" colspan="2">
-           <widget class="QCheckBox" name="cbAudioEffects">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;Examples:&lt;br/&gt;- &lt;b&gt;Night mode&lt;/b&gt; (like older surround amplifiers): dynamics 3:1, bass -7 dB, treble -5 dB (the defaults) and stereo width 70 %. Loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels.&lt;br/&gt;- &lt;b&gt;Music heard from behind a house&lt;/b&gt;: additionally some reverb.&lt;br/&gt;- &lt;b&gt;Mono&lt;/b&gt;: dynamics Off, bass and treble 0 dB, stereo width 0 %.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="text">
-             <string>Audio effects</string>
-            </property>
-           </widget>
+           <layout class="QHBoxLayout" name="hl_audio_effects">
+            <item>
+             <widget class="QCheckBox" name="cbAudioEffects">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;The buttons right of this switch set all effect parameters to prepared presets (Reset, Night mode, Mono, Speech, Behind the house, Punch). The parameters can be changed afterwards.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="text">
+               <string>Audio effects</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="sp_audio_effects">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>0</width>
+                <height>0</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item>
+             <layout class="QGridLayout" name="gl_audio_effects_presets">
+              <property name="spacing">
+               <number>3</number>
+              </property>
+              <item row="0" column="0">
+               <widget class="QPushButton" name="btnAudioEffectsReset">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Reset&lt;/span&gt;&lt;/p&gt;&lt;p&gt;All audio effects neutral, the sound is unchanged.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off, bass 0 dB, treble 0 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Reset</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QPushButton" name="btnAudioEffectsNight">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Like the night mode of older surround amplifiers: loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels. Booming bass is avoided.&lt;/p&gt;&lt;p&gt;Sets: dynamics 3:1, bass -7 dB, treble -5 dB, stereo width 70 %, reverb 10 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Night</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="2">
+               <widget class="QPushButton" name="btnAudioEffectsMono">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Mono&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Both channels get the same (mono) signal, nothing else is changed.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off, bass 0 dB, treble 0 dB, stereo width 0 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Mono</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="0">
+               <widget class="QPushButton" name="btnAudioEffectsSpeech">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Speech&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Clear speech (talk, news) in noisy surroundings or at low volume: less boom, more presence and an even level.&lt;/p&gt;&lt;p&gt;Sets: dynamics 5:1, bass -8 dB, treble +2 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Speech</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QPushButton" name="btnAudioEffectsDistant">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Behind the house&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Sounds like music heard from a distance or from behind a house: dull, without punch and with some reverb.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off, bass -10 dB, treble -8 dB, stereo width 70 %, reverb 60 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Distant</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="2">
+               <widget class="QPushButton" name="btnAudioEffectsPunch">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Punch&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gives some liveliness back to strongly compressed broadcasts by a mild expansion and slightly raised bass and treble.&lt;/p&gt;&lt;p&gt;Sets: dynamics 1:1.25, bass +2 dB, treble +2 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Punch</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+           </layout>
           </item>
           <item row="10" column="0">
            <widget class="QLabel" name="lblAudioEffectsDynamics">
@@ -240,10 +354,10 @@
           <item row="10" column="1">
            <widget class="QComboBox" name="cmbAudioEffectsDynamics">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamics (compression or expansion)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compression&lt;/b&gt; (2:1 ... 20:1): loud passages are lowered and quiet passages are lifted, silence and noise are not lifted. The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Expansion&lt;/b&gt; (1:1.25 ... 1:2): the opposite, loud passages keep their level and quieter passages are lowered (by at most 24 dB), so the dynamics get larger. A mild expansion gives some punch back to strongly compressed broadcasts. Strong expansion sounds unnatural: speech gets jumpy, quiet passages nearly vanish and the audio gets quieter overall.&lt;/p&gt;&lt;p&gt;- 1:2: strong expansion&lt;br/&gt;- 1:1.5: noticeable expansion&lt;br/&gt;- 1:1.25: mild expansion&lt;br/&gt;- Off: no dynamic processing&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;br/&gt;- 8:1: very heavy compression&lt;br/&gt;- 20:1: nearly a limiter, all passages are about equally loud&lt;/p&gt;&lt;p&gt;Above 5:1 the dynamics change only a little more, but side effects increase: audible &amp;quot;pumping&amp;quot; after loud passages, lifted noise in quiet passages and a flat, tiring sound. Useful for very low listening levels or noisy surroundings.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 3:1&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamics (compression or expansion)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compression&lt;/b&gt; (2:1 ... 20:1): loud passages are lowered and quiet passages are lifted, silence and noise are not lifted. The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Expansion&lt;/b&gt; (1:1.25 ... 1:2): the opposite, loud passages keep their level and quieter passages are lowered (by at most 24 dB), so the dynamics get larger. A mild expansion gives some punch back to strongly compressed broadcasts. Strong expansion sounds unnatural: speech gets jumpy, quiet passages nearly vanish and the audio gets quieter overall.&lt;/p&gt;&lt;p&gt;- 1:2: strong expansion&lt;br/&gt;- 1:1.5: noticeable expansion&lt;br/&gt;- 1:1.25: mild expansion&lt;br/&gt;- Off: no dynamic processing&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;br/&gt;- 8:1: very heavy compression&lt;br/&gt;- 20:1: nearly a limiter, all passages are about equally loud&lt;/p&gt;&lt;p&gt;Above 5:1 the dynamics change only a little more, but side effects increase: audible &amp;quot;pumping&amp;quot; after loud passages, lifted noise in quiet passages and a flat, tiring sound. Useful for very low listening levels or noisy surroundings.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Off&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="currentIndex">
-             <number>5</number>
+             <number>3</number>
             </property>
             <item>
              <property name="text">
@@ -305,7 +419,7 @@
           <item row="11" column="1">
            <widget class="QSpinBox" name="sbAudioEffectsBass">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bass&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the low frequencies (below about 150 Hz). Negative values lower the bass, this avoids booming bass at night and gives a more &amp;quot;distant&amp;quot; sound. 0 dB leaves the bass unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -7 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bass&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the low frequencies (below about 150 Hz). Negative values lower the bass, this avoids booming bass at night and gives a more &amp;quot;distant&amp;quot; sound. 0 dB leaves the bass unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> dB</string>
@@ -320,7 +434,7 @@
              <number>1</number>
             </property>
             <property name="value">
-             <number>-7</number>
+             <number>0</number>
             </property>
            </widget>
           </item>
@@ -337,7 +451,7 @@
           <item row="12" column="1">
            <widget class="QSpinBox" name="sbAudioEffectsTreble">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Treble&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the high frequencies (above about 4.5 kHz). Negative values lower the treble, this gives a duller, more &amp;quot;distant&amp;quot; sound. 0 dB leaves the treble unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -5 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Treble&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the high frequencies (above about 4.5 kHz). Negative values lower the treble, this gives a duller, more &amp;quot;distant&amp;quot; sound. 0 dB leaves the treble unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
              <string> dB</string>
@@ -352,7 +466,7 @@
              <number>1</number>
             </property>
             <property name="value">
-             <number>-5</number>
+             <number>0</number>
             </property>
            </widget>
           </item>

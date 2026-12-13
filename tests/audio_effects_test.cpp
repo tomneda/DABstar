@@ -80,12 +80,14 @@ f32 rms_db(const std::vector<i16>& iData, const usize iBegin, const usize iEnd)
   return (f32)(10.0 * std::log10(std::max<f64>(sum / (f64)(iEnd - iBegin), 1e-6) / (32767.0 * 32767.0)));
 }
 
-// enabled audio effects with default tone shaping and stereo width (unchanged)
+// enabled audio effects with the tone shaping of the night mode preset (bass -7 dB, treble -5 dB), stereo width unchanged
 SAudioEffectsParams make_params(const EAudioEffectsDynamics iDynamics, const f32 iReverbLevel = 0.0f)
 {
   SAudioEffectsParams params;
   params.enabled = true;
   params.dynamics = iDynamics;
+  params.bassDb = -7.0f;
+  params.trebleDb = -5.0f;
   params.reverbLevel = iReverbLevel;
   return params;
 }

@@ -25,9 +25,9 @@ enum class EAudioEffectsDynamics { Expand2 = 0, Expand1_5, Expand1_25, Off, Ligh
 struct SAudioEffectsParams
 {
   bool enabled = false;
-  EAudioEffectsDynamics dynamics = EAudioEffectsDynamics::Medium; // compression or expansion
-  f32 bassDb = -7.0f;     // gain of the bass shelving filter (0 = unchanged)
-  f32 trebleDb = -5.0f;   // gain of the treble shelving filter (0 = unchanged)
+  EAudioEffectsDynamics dynamics = EAudioEffectsDynamics::Off; // compression or expansion
+  f32 bassDb = 0.0f;      // gain of the bass shelving filter (0 = unchanged)
+  f32 trebleDb = 0.0f;    // gain of the treble shelving filter (0 = unchanged)
   f32 width = 1.0f;       // stereo width (1 = unchanged, 0 = mono)
   f32 reverbLevel = 0.0f; // 0 = only direct sound (no reverb), 1 = only reverb (no direct sound)
 };

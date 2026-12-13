@@ -31,7 +31,20 @@ public:
   void save_position_and_config();
 
 private:
+  struct SAudioEffectsPreset
+  {
+    QPushButton* pButton;
+    const char* pDynamics; // text of the cmbAudioEffectsDynamics entry
+    i32 bassDb;
+    i32 trebleDb;
+    i32 widthPercent;
+    i32 reverbPercent;
+  };
+
   DabRadio* const mpRadioInterface;
+
+  void _setup_audio_effects_presets();
+  void _apply_audio_effects_preset(const SAudioEffectsPreset& iPreset);
 
 private slots:
   void _slot_handle_dc_corr(bool iChecked);
