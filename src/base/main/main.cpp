@@ -39,6 +39,7 @@
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QPalette>
 #include <QProcess>
@@ -112,6 +113,9 @@ static void export_fftw_wisdom(const QString& iFileName)
   QByteArray wisdom;
   fftwf_export_wisdom([](char c, void* ipData) { static_cast<QByteArray*>(ipData)->append(c); }, &wisdom);
 
+  // the cache folder could have been deleted in the meantime (or not yet exist)
+  QDir().mkpath(QFileInfo(iFileName).absolutePath());
+
   QFile file(iFileName);
   if (!file.open(QFile::WriteOnly | QFile::Truncate | QFile::Text) || file.write(wisdom) != wisdom.size())
   {
@@ -142,7 +146,19 @@ i32 main(i32 argc, char** argv)
   const QString initFileName02 = QDir::toNativeSeparators(configPath +  QSL("settings02.ini"));
   const QString initFileName03 = QDir::toNativeSeparators(configPath +  QSL("settings03.ini"));
   const QString dbFileName = QDir::toNativeSeparators(configPath + QSL("dabstar07.db"));
-  const QString fftwWisdomFileName = QDir::toNativeSeparators(configPath + QSL("fftwf_wisdom.txt"));
+  // the FFTW wisdom can be generated anew at any time, so it is stored in the cache folder (if known)
+  const QString cacheDir = get_app_cache_dir();
+  const QString fftwWisdomFileName = QDir::toNativeSeparators(QDir(cacheDir.isEmpty() ? configPath : cacheDir).filePath(QSL("fftwf_wisdom.txt")));
+
+  // former versions stored the FFTW wisdom in the config folder, remove this file (it is generated anew in the cache folder)
+  if (!cacheDir.isEmpty())
+  {
+    const QString oldFftwWisdomFileName = configPath + QSL("fftwf_wisdom.txt");
+    if (QFile::exists(oldFftwWisdomFileName) && !QFile::remove(oldFftwWisdomFileName))
+    {
+      qWarning() << "Could not delete former FFTW wisdom file:" << oldFftwWisdomFileName;
+    }
+  }
 
   // Default values
   i32 dataPort = 8888;
@@ -323,7 +339,6 @@ i32 main(i32 argc, char** argv)
     // all cache users (logos, EPG, map tiles) are gone with radioInterface, the folders are created anew when needed
     if (setToDefaultsOptions.deleteCache)
     {
-      const QString cacheDir = get_app_cache_dir();
       if (!cacheDir.isEmpty() && QDir(cacheDir).exists() && !QDir(cacheDir).removeRecursively())
       {
         qWarning() << "Could not (completely) delete the cache folder:" << cacheDir;

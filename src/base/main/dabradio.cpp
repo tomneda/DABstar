@@ -487,7 +487,7 @@ void DabRadio::_slot_handle_set_to_defaults_button()
     defaultOptions.resetAudioEffectsUserPresets);
 
   QCheckBox* const pCbFftwWisdom = add_check_box("Delete the FFTW wisdom file",
-    "The file <b>fftwf_wisdom.txt</b> is deleted and generated anew, so the next start takes a bit longer.",
+    "The file <b>fftwf_wisdom.txt</b> in the cache folder is deleted and generated anew, so the next start takes a bit longer.",
     defaultOptions.deleteFftwWisdom);
 
   QCheckBox* const pCbSettings = add_check_box("Set default settings (except peak level, home location and user presets)",
@@ -507,8 +507,8 @@ void DabRadio::_slot_handle_set_to_defaults_button()
 
   const QString cacheDir = get_app_cache_dir();
   QCheckBox* const pCbCache = add_check_box("Delete the cache folder",
-    "The cache folder with the stored station logos, EPG data and map tiles is deleted, "
-    "the content is received or downloaded anew when needed:<br>"
+    "The cache folder with the stored station logos, EPG data, map tiles and the FFTW wisdom file is deleted, "
+    "the content is received, downloaded or generated anew when needed:<br>"
     "<b>" + QDir::toNativeSeparators(cacheDir).toHtmlEscaped() + "</b>",
     defaultOptions.deleteCache);
   pCbCache->setEnabled(!cacheDir.isEmpty());

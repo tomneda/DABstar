@@ -268,7 +268,7 @@ The settings are grouped into:
 | Delete the FFTW wisdom file (`fftwf_wisdom.txt`, generated anew) |  yes    |
 | Set default settings (except peak level, home location and user presets) | yes |
 | Delete ensemble/service database (including favorites)       |     no      |
-| Delete the cache folder (station logos, EPG data and map tiles) |  no      |
+| Delete the cache folder (station logos, EPG data, map tiles, FFTW wisdom) | no |
 
 ### Scope Spectrum Correlation Statistic window
 
@@ -629,14 +629,14 @@ DABstar stores its configuration and databases in the `~/.config/dabstar` direct
 - `settings03.ini`: Application configuration, window layouts, SDR settings, coordinates, and color schemes.
 - `dabstar07.db`: SQLite database containing the Ensemble List (channel and file scan records, notes), the scanned services, and the favorites.
   The former files `servicelist04.db` and `ensemblelist04.db` are not imported and can be deleted.
-- `fftwf_wisdom.txt`: FFTW wisdom file. It stores the results of the FFT planning (FFTW_MEASURE), so the (slow) measuring is done only once.
-  Therefore, the very first start of DABstar (or the first start after an FFTW update) takes a bit longer.
-
 Data which can be fetched again are stored in the cache directory `~/.cache/dabstar`:
 
 - `station_logos/`: received station logos
 - `epg_cache/`: received EPG data per ensemble and per played file (see [EPG](#epg-electronic-programme-guide))
 - `map_tiles/`: map tiles loaded from OpenStreetMap
+- `fftwf_wisdom.txt`: FFTW wisdom file. It stores the results of the FFT planning (FFTW_MEASURE), so the (slow) measuring is done only once.
+  Therefore, the very first start of DABstar (or the first start after an FFTW update) takes a bit longer.
+  Former versions stored this file in `~/.config/dabstar`, it is deleted there automatically.
 
 This folder can be deleted with the [Set to Defaults](#set-to-defaults) dialog.
 

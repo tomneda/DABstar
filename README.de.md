@@ -271,7 +271,7 @@ Die Einstellungen sind gruppiert in:
 | FFTW-Wisdom-Datei löschen (`fftwf_wisdom.txt`, wird neu erzeugt)      |      ja       |
 | Standardeinstellungen setzen (außer Spitzenpegel, Heimatposition und User-Presets) | ja |
 | Ensemble-/Dienst-Datenbank löschen (einschließlich Favoriten)         |     nein      |
-| Cache-Ordner löschen (Senderlogos, EPG-Daten und Kartenkacheln)       |     nein      |
+| Cache-Ordner löschen (Senderlogos, EPG-Daten, Kartenkacheln, FFTW-Wisdom) |   nein    |
 
 ### Fenster Scope, Spektrum, Korrelation, Statistik
 
@@ -632,14 +632,14 @@ DABstar speichert seine Konfiguration und Datenbanken im Verzeichnis `~/.config/
 - `settings03.ini`: Programmkonfiguration, Fensterlayouts, SDR-Einstellungen, Koordinaten und Farbschemata.
 - `dabstar07.db`: SQLite-Datenbank mit der Ensemble-Liste (Kanal- und Dateisuchlauf-Einträge, Notizen), den durchsuchten Diensten und den Favoriten.
   Die früheren Dateien `servicelist04.db` und `ensemblelist04.db` werden nicht übernommen und können gelöscht werden.
-- `fftwf_wisdom.txt`: FFTW-Wisdom-Datei. Sie speichert die Ergebnisse der FFT-Planung (FFTW_MEASURE), sodass das (langsame) Ausmessen nur einmal erfolgt.
-  Daher dauert der allererste Start von DABstar (oder der erste Start nach einem FFTW-Update) etwas länger.
-
 Daten, die erneut geholt werden können, liegen im Cache-Verzeichnis `~/.cache/dabstar`:
 
 - `station_logos/`: empfangene Senderlogos
 - `epg_cache/`: empfangene EPG-Daten pro Ensemble und pro abgespielter Datei (siehe [EPG](#epg-elektronischer-programmführer))
 - `map_tiles/`: von OpenStreetMap geladene Kartenkacheln
+- `fftwf_wisdom.txt`: FFTW-Wisdom-Datei. Sie speichert die Ergebnisse der FFT-Planung (FFTW_MEASURE), sodass das (langsame) Ausmessen nur einmal erfolgt.
+  Daher dauert der allererste Start von DABstar (oder der erste Start nach einem FFTW-Update) etwas länger.
+  Frühere Versionen legten diese Datei in `~/.config/dabstar` ab, dort wird sie automatisch gelöscht.
 
 Dieser Ordner kann mit dem Dialog [Set to Defaults](#set-to-defaults) gelöscht werden.
 
