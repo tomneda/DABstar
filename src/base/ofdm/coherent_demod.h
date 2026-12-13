@@ -1,9 +1,13 @@
 /*
  * This file is adapted by Thomas Neder (https://github.com/tomneda)
  *
- * The coherent demodulator was taken over from the project welle.io (https://github.com/AlbrechtL/welle.io),
- * file src/backend/ofdm-decoder.cpp/.h, class CoherentDemodulator. Many thanks to the welle.io team for this
- * contribution! It was adapted to the programming style and the data structures of DABstar.
+ * The coherent demodulator is based on the class CoherentDemodulator of the project welle.io
+ * (https://github.com/AlbrechtL/welle.io, file src/backend/ofdm-decoder.cpp/.h). Many thanks to the welle.io team for
+ * this contribution, which was the starting point!
+ * In DABstar it was adapted to the programming style and the data structures and extended considerably: the channel
+ * averaging follows the changes of the channel from frame to frame (Kalman gain), the impulse response window covers
+ * all paths (also long pre-echoes), the band edge correction follows the strongest path, the noise estimate has a
+ * lower limit (noise-free recordings) and there is a SIMD version.
  *
  * The original copyright information is acknowledged.
  */
@@ -19,7 +23,8 @@
  * stationary signals.
  *
  * The channel (amplitude and phase of every carrier) is estimated from the phase reference symbol (PRS), averaged over
- * frames and smoothed in the time domain (the impulse response is shorter than the guard interval). Before averaging,
+ * frames (less if the channel changes from frame to frame, e.g. by drifting transmitters of a single frequency network)
+ * and smoothed in the time domain (the impulse response is shorter than the guard interval). Before averaging,
  * the estimate of the previous frames is turned to the timing and the phase of the current frame. Within the frame,
  * the phase drift (frequency offset) and the timing drift (sample clock) are tracked from symbol to symbol. The data
  * symbols are compared with this almost noise-free reference instead of with the noisy previous symbol, and the soft
@@ -27,7 +32,7 @@
  * and the audio need up to 2 dB less SNR than with the differential demodulation (more with echoes). A channel that
  * changes within a frame (mobile reception) makes it worse.
  */
-class CoherentDemod : private PhaseTable
+class CoherentDemod
 {
 public:
   CoherentDemod();
@@ -78,6 +83,7 @@ private:
   std::array<f32, cTu> mTapPower{};
   std::array<f32, cTu> mTapPowerSorted{};
   std::array<bool, cTu> mTapInWindow{};
+  i32 mTapPeak = 0; // strongest tap of the last _find_tap_window()
 
   std::array<f32, cTu> mSoftBitRe{};
   std::array<f32, cTu> mSoftBitIm{};
@@ -92,6 +98,7 @@ private:
   std::array<f32, cK> mNoiseVar{}; // noise power of every carrier
   std::array<f32, cK> mWeight{};   // 2 / mNoiseVar, smoothed
   TArrayK mCross{};            // mHRaw * conj(mHAvg)
+  f32 mChannelChange = 0.0f;   // mean tap power of the change of the channel from frame to frame (see _channel_alpha())
   f32 mSnr = 0.0f;             // mean SNR of the PRS, linear
   f32 mInvRmsChannel = 0.0f;   // 1 / RMS of |mHSmooth| over all carriers (for the constellation)
 
@@ -106,9 +113,12 @@ private:
   f32 mDataNoise = 1.0f;
   TArrayK mSymbol{};           // carriers without channel and PRS
   TArrayK mResidual{};         // mSymbol without the decided phases
+  TArrayK mResidualFine{};     // mResidual after removing the timing measured with folding
   TArrayK mRotations{};        // see _rotation()
 
   void _smooth_channel();
+  void _find_tap_window(const TArrayTu& iTime); // mTapPower and mTapInWindow of the impulse response iTime
+  [[nodiscard]] f32 _channel_alpha(const cf32& iCommonRotation); // weight of the new PRS in the average of the channel
   void _rotation(f32 iPhase, f32 iSlope, TArrayK& oV) const;
   [[nodiscard]] f32 _timing_rotation(); // Phase per carrier between the new and the averaged estimate
   void _ifft(); // normalized backward FFT from mFftInBuffer to mFftOutBuffer

@@ -23,6 +23,7 @@ QString get_bg_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColo
 // Like get_bg_style_sheet() but the background is filled horizontally like a progress bar (iProgress: 0.0 .. 1.0).
 QString get_progress_bg_style_sheet(const QColor& iBgBaseColor, f32 iProgress, const QColor& iFgBaseColor = Qt::white, f32 iRefLuminance = 0.55f);
 QString get_active_dump_style_sheet();
+QString get_filter_chip_style_sheet(); // checkable rounded QPushButton, like the filter chips above the service list
 QString get_combo_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor = Qt::white, f32 iRefLuminance = 0.55f);
 void open_folder_and_select_file(const QString& iFilePath, const QString& iFallbackDir);
 
@@ -37,8 +38,8 @@ QString get_logo_color_key(const QString& iServiceLabel);
 // The font size is reduced if the initials would not fit into the rectangle.
 void draw_logo_placeholder(QPainter& ioPainter, const QRect& iRect, const QString& iServiceLabel, const QFont& iFont, f32 iCornerRadius);
 
-// Returns the first whitespace separated word of iText which looks like a web or e-mail address (e.g. "www.radio.de",
-// "info@radio.de"), or an empty string. Null characters (e.g. from fixed-width DAB fields) are ignored.
+// Returns the first whitespace separated word of iText which looks like a web address (e.g. "www.radio.de"), or an
+// empty string. E-mail addresses and null characters (e.g. from fixed-width DAB fields) are ignored.
 QString find_first_link_word(const QString& iText);
 // Returns the link target for such a word: "mailto:" is put in front of an e-mail address, "https://" in front of a
 // web address without scheme.

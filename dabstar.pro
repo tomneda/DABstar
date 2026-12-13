@@ -199,6 +199,8 @@ HEADERS += \
     src/base/audio/audioiodevice.h \
     src/base/audio/loudness_analyzer.h \
     src/base/audio/audio_leveler.h \
+    src/base/audio/audio_effects.h \
+    src/base/audio/reverb.h \
     src/base/audio/audiooutput_if.h \
     src/base/audio/audiooutputqt.h \
     src/base/audio/delay_line.h \
@@ -361,6 +363,8 @@ SOURCES += \
     src/base/audio/audioiodevice.cpp \
     src/base/audio/loudness_analyzer.cpp \
     src/base/audio/audio_leveler.cpp \
+    src/base/audio/audio_effects.cpp \
+    src/base/audio/reverb.cpp \
     src/base/audio/audiooutputqt.cpp \
     src/base/audio/test_tone.cpp \
     src/base/backend/backend.cpp \
@@ -425,7 +429,6 @@ SOURCES += \
     src/base/main/tii_manager.cpp \
     src/base/ofdm/freq_interleaver.cpp \
     src/base/ofdm/phasereference.cpp \
-    src/base/ofdm/phasetable.cpp \
     src/base/ofdm/sample_reader.cpp \
     src/base/ofdm/tii_detector.cpp \
     src/base/ofdm/timesyncer.cpp \

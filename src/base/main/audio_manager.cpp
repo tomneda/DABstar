@@ -68,6 +68,7 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
 
   slot_update_peak_level_delay(); // write startup value
   slot_update_audio_leveler_params(); // write startup values
+  slot_update_audio_effects_params(); // write startup values
 
   slot_load_audio_device_list(mpAudioPipeline->get_audio_output()->get_audio_device_list());
   mpConfig->cmbSoundOutput->show();
@@ -89,6 +90,15 @@ AudioManager::AudioManager(const SResourceConfig& cfg, QObject* parent)
   connect(mpConfig->sbLevelingMaxBoost, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
   connect(mpConfig->sbLevelingMaxCut, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
   connect(mpConfig->sbLevelingAdaptTime, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_leveler_params);
+  connect(mpConfig->cbAudioEffects, &QCheckBox::toggled, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->cmbAudioEffectsDynamics, &QComboBox::currentIndexChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->sbAudioEffectsThreshold, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->sbAudioEffectsAttack, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->sbAudioEffectsRelease, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->sbAudioEffectsBass, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->sbAudioEffectsTreble, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->sbAudioEffectsWidth, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
+  connect(mpConfig->sbAudioEffectsReverb, &QSpinBox::valueChanged, this, &AudioManager::slot_update_audio_effects_params);
 
   Settings::Main::sliderVolume.register_widget_and_update_ui_from_setting(mpSliderVolume, 100);
 }
@@ -311,6 +321,21 @@ void AudioManager::slot_update_audio_leveler_params()
   params.maxCutDb   = (f32)mpConfig->sbLevelingMaxCut->value();
   params.adaptTimeS = (f32)mpConfig->sbLevelingAdaptTime->value();
   QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_audio_leveler_params, Qt::QueuedConnection, params);
+}
+
+void AudioManager::slot_update_audio_effects_params()
+{
+  SAudioEffectsParams params;
+  params.enabled     = mpConfig->cbAudioEffects->isChecked();
+  params.dynamics = static_cast<EAudioEffectsDynamics>(std::clamp(mpConfig->cmbAudioEffectsDynamics->currentIndex(), 0, (i32)EAudioEffectsDynamics::Limit));
+  params.thresholdDb = (f32)mpConfig->sbAudioEffectsThreshold->value();
+  params.attackMs    = (f32)mpConfig->sbAudioEffectsAttack->value();
+  params.releaseMs   = (f32)mpConfig->sbAudioEffectsRelease->value();
+  params.bassDb      = (f32)mpConfig->sbAudioEffectsBass->value();
+  params.trebleDb    = (f32)mpConfig->sbAudioEffectsTreble->value();
+  params.width       = (f32)mpConfig->sbAudioEffectsWidth->value() / 100.0f;
+  params.reverbLevel = (f32)mpConfig->sbAudioEffectsReverb->value() / 100.0f;
+  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_audio_effects_params, Qt::QueuedConnection, params);
 }
 
 void AudioManager::slot_handle_audio_dump_button()

@@ -69,6 +69,9 @@
 #include <QPushButton>
 #include <array>
 #include <algorithm>
+#include <iterator>
+#include <map>
+#include <span>
 
 #if defined(_WIN32)
   #include <windows.h>
@@ -170,13 +173,8 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   _get_local_position_from_config(mLocalPos);
   mpTiiManager->set_local_pos(mLocalPos);
 
-  mpConfig->cmbSoftBitGen->addItems(_get_soft_bit_gen_names()); // fill soft-bit-type combobox with text elements
-  // the items must exist before the registration, the setting is stored as text ("Differential, Optimal 3" is the default,
-  // also if the stored text is not available)
-  mpConfig->cmbSoftBitGen->setCurrentIndex((i32)ESoftBitType::DEFAULT);
-  Settings::Config::cmbSoftBitGen.register_widget_and_update_ui_from_setting(mpConfig->cmbSoftBitGen, "Differential, Optimal 3");
-  _slot_update_coherent_traffic_light(mpConfig->cmbSoftBitGen->currentIndex());
-  connect(mpConfig->cmbSoftBitGen, qOverload<i32>(&QComboBox::currentIndexChanged), this, &DabRadio::_slot_update_coherent_traffic_light);
+  _slot_update_coherent_ui();
+  connect(mpConfig->cbCoherentDemod, &QCheckBox::stateChangedSubst, this, &DabRadio::_slot_update_coherent_ui);
   mpServiceListHandler->reload_from_db();
 
 #ifdef DATA_STREAMER
@@ -484,13 +482,17 @@ void DabRadio::_slot_handle_set_to_defaults_button()
     "The home coordinates (latitude and longitude) are cleared.",
     defaultOptions.resetHomeLocation);
 
+  QCheckBox* const pCbAudioEffectsUserPresets = add_check_box("Clear audio effects user presets",
+    "The saved audio effects user presets (User 1 ... User 6) are cleared.",
+    defaultOptions.resetAudioEffectsUserPresets);
+
   QCheckBox* const pCbFftwWisdom = add_check_box("Delete the FFTW wisdom file",
-    "The file <b>fftwf_wisdom.txt</b> is deleted and generated anew, so the next start takes a bit longer.",
+    "The file <b>fftwf_wisdom.txt</b> in the cache folder is deleted and generated anew, so the next start takes a bit longer.",
     defaultOptions.deleteFftwWisdom);
 
-  QCheckBox* const pCbSettings = add_check_box("Set default settings (except peak level and home location)",
+  QCheckBox* const pCbSettings = add_check_box("Set default settings (except peak level, home location and user presets)",
     "All settings are set to their default values, this also includes the SDR device settings. "
-    "The peak level delay and the home location are kept. "
+    "The peak level delay, the home location and the audio effects user presets are kept (if not selected above). "
     "The TII database file is not touched.<br>"
     "This settings file will be reset (make a backup copy by hand if you may want to restore it):<br>"
     "<b>" + QDir::toNativeSeparators(settingsFileInfo.absoluteFilePath()).toHtmlEscaped() + "</b>",
@@ -505,8 +507,8 @@ void DabRadio::_slot_handle_set_to_defaults_button()
 
   const QString cacheDir = get_app_cache_dir();
   QCheckBox* const pCbCache = add_check_box("Delete the cache folder",
-    "The cache folder with the stored station logos, EPG data and map tiles is deleted, "
-    "the content is received or downloaded anew when needed:<br>"
+    "The cache folder with the stored station logos, EPG data, map tiles and the FFTW wisdom file is deleted, "
+    "the content is received, downloaded or generated anew when needed:<br>"
     "<b>" + QDir::toNativeSeparators(cacheDir).toHtmlEscaped() + "</b>",
     defaultOptions.deleteCache);
   pCbCache->setEnabled(!cacheDir.isEmpty());
@@ -525,10 +527,11 @@ void DabRadio::_slot_handle_set_to_defaults_button()
   connect(pButtonBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
   // the OK button is only usable if at least one action is selected
-  const std::array<QCheckBox*, 6> checkBoxes = { pCbWindowGeometry, pCbHomeLocation, pCbFftwWisdom, pCbSettings, pCbDatabase, pCbCache };
+  const std::array<QCheckBox*, 7> checkBoxes = { pCbWindowGeometry, pCbHomeLocation, pCbAudioEffectsUserPresets, pCbFftwWisdom, pCbSettings,
+                                                 pCbDatabase, pCbCache };
   const auto update_ok_button = [pBtnOk, checkBoxes]()
   {
-    pBtnOk->setEnabled(std::any_of(checkBoxes.begin(), checkBoxes.end(), [](const QCheckBox* const ipCb) { return ipCb->isChecked(); }));
+    pBtnOk->setEnabled(std::ranges::any_of(checkBoxes, [](const QCheckBox* const ipCb) { return ipCb->isChecked(); }));
   };
   for (QCheckBox* const pCb : checkBoxes)
   {
@@ -543,6 +546,7 @@ void DabRadio::_slot_handle_set_to_defaults_button()
 
   mSetToDefaultsOptions.resetWindowGeometry = pCbWindowGeometry->isChecked();
   mSetToDefaultsOptions.resetHomeLocation = pCbHomeLocation->isChecked();
+  mSetToDefaultsOptions.resetAudioEffectsUserPresets = pCbAudioEffectsUserPresets->isChecked();
   mSetToDefaultsOptions.deleteFftwWisdom = pCbFftwWisdom->isChecked();
   mSetToDefaultsOptions.resetSettings = pCbSettings->isChecked();
   mSetToDefaultsOptions.deleteDatabase = pCbDatabase->isChecked();
@@ -578,7 +582,7 @@ void DabRadio::_connect_dab_processor_signals()
     connect(mpDabProcessor.get(), &DabProcessor::signal_dip_sync_found, this, &DabRadio::_slot_dip_sync_found),
     connect(mpSpectrumViewer.get(), &SpectrumViewer::signal_cmb_carrier_changed, mpDabProcessor.get(), &DabProcessor::slot_select_carrier_plot_type),
     connect(mpSpectrumViewer.get(), &SpectrumViewer::signal_cmb_iq_scope_changed, mpDabProcessor.get(), &DabProcessor::slot_select_iq_plot_type),
-    connect(mpConfig->cmbSoftBitGen, qOverload<i32>(&QComboBox::currentIndexChanged), mpDabProcessor.get(), [this](i32 idx) { mpDabProcessor->slot_soft_bit_gen_type((ESoftBitType)idx); })
+    connect(mpConfig->cbCoherentDemod, &QCheckBox::stateChangedSubst, mpDabProcessor.get(), [this]() { mpDabProcessor->slot_soft_bit_gen_type(_get_soft_bit_type()); })
   };
 }
 
@@ -824,7 +828,7 @@ bool DabRadio::_start_primary_and_secondary_service(const u32 iSId, const bool i
         ds.SubChId = pd.SubChId;
         ds.SCIdS = pd.SCIdS;
 
-        const bool isRunningAsGlobal = std::any_of(mCurGlobalServiceVec.cbegin(), mCurGlobalServiceVec.cend(), [&pd](const SPacketData& iPD)
+        const bool isRunningAsGlobal = std::ranges::any_of(mCurGlobalServiceVec, [&pd](const SPacketData& iPD)
         {
           return iPD.SubChId == pd.SubChId && iPD.PacketAddress == pd.PacketAddress;
         });
@@ -1120,6 +1124,7 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
     {
       _load_epg_cache(); // before the EPG services start, so the received objects replace the cached ones
       _start_epg_services();
+      _unfreeze_epg_viewer(); // all services of the new ensemble are known now
 
       // u32 sId = mChannelDesc.get_sId_next();
       //
@@ -1232,7 +1237,7 @@ void DabRadio::_start_epg_services()
       continue;
     }
 
-    const bool isRunning = std::any_of(mCurGlobalServiceVec.cbegin(), mCurGlobalServiceVec.cend(), [&pd](const SPacketData& iPD)
+    const bool isRunning = std::ranges::any_of(mCurGlobalServiceVec, [&pd](const SPacketData& iPD)
     {
       return iPD.SubChId == pd.SubChId && iPD.PacketAddress == pd.PacketAddress;
     });
@@ -1263,12 +1268,254 @@ void DabRadio::_load_epg_cache()
 
   const std::vector<SMotSpiObject> objects = mpEpgCache->open_ensemble(key);
 
+  // the channel (or FId) is needed to show the EPG of this ensemble when another one is selected
+  mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), mChannelDesc.ensembleName);
+
   for (const auto& object : objects)
   {
     mpEpgManager->handle_spi_object(object);
   }
 
   qCInfo(sLogDabRadio).nospace() << "Loaded " << objects.size() << " cached EPG objects (" << key << ")";
+
+  _update_other_ensembles_epg_state();
+}
+
+// While the new ensemble is loaded after a channel change (its services come in one after another), the EPG viewer is
+// frozen (shown disabled and not updated), so its list does not change several times.
+void DabRadio::_freeze_epg_viewer()
+{
+  mEpgViewerFreezeTimer.start();
+  if (mpEpgViewer != nullptr)
+  {
+    mpEpgViewer->set_frozen(true);
+  }
+}
+
+// Called when the FIB of the new ensemble is loaded or with the timeout (e.g. no signal)
+void DabRadio::_unfreeze_epg_viewer()
+{
+  mEpgViewerFreezeTimer.stop();
+  if (mpEpgViewer == nullptr)
+  {
+    return;
+  }
+
+  if (mpEpgViewer->isVisible())
+  {
+    _update_epg_viewer_ensembles();
+  }
+  mpEpgViewer->set_frozen(false);
+}
+
+// The EPG of the other ensembles received live or of the other played files (depending on the mode)
+void DabRadio::_update_other_ensembles_epg_state()
+{
+  const std::vector<EpgCache::SEnsembleInfo> ensembles = (mIsFileMode ? mpEpgCache->get_file_ensembles() : mpEpgCache->get_live_ensembles());
+  mHasOtherEnsemblesEpg = std::ranges::any_of(ensembles, [this](const EpgCache::SEnsembleInfo& iInfo) { return !mpEpgCache->is_open_for(iInfo.key); });
+  _update_epg_button();
+}
+
+// While receiving live all ensembles of the service list are shown in the viewer, while playing files only the files with
+// cached EPG. The cached objects of each other ensemble are decoded by an own EpgManager. The service labels are taken
+// from the service list, as the FIC of these ensembles is not available.
+void DabRadio::_update_epg_viewer_ensembles()
+{
+  if (mpEpgViewer == nullptr)
+  {
+    return;
+  }
+
+  std::vector<EpgViewer::SOtherEnsemble> others;
+
+  if (!mIsFileMode)
+  {
+    const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+
+    // channel -> cached ensemble (the objects are loaded already if the channel had to be found via the services)
+    struct SCached
+    {
+      QString key;
+      QString ensembleLabel;
+      std::vector<SMotSpiObject> objects;
+    };
+    std::map<QString, SCached> cachedEnsembles;
+
+    for (const EpgCache::SEnsembleInfo& info : mpEpgCache->get_live_ensembles())
+    {
+      if (mpEpgCache->is_open_for(info.key))
+      {
+        continue;
+      }
+
+      SCached cached{ .key = info.key, .ensembleLabel = info.ensembleLabel, .objects = {} };
+      QString channel = info.channel;
+
+      if (channel.isEmpty()) // cached by an older version without the channel, find it via the services of the ensemble
+      {
+        cached.objects = mpEpgCache->load_ensemble(info.key, nowUtc);
+        EpgManager epgManager;
+        for (const auto& object : cached.objects)
+        {
+          epgManager.handle_spi_object(object);
+        }
+        std::vector<u32> SIds = epgManager.get_service_ids(EpgManager::EData::Current);
+        std::ranges::copy(epgManager.get_service_ids(EpgManager::EData::Outdated), std::back_inserter(SIds));
+        channel = mpServiceListHandler->find_channel_of_SIds(std::span(SIds.data(), SIds.size()));
+      }
+
+      if (!channel.isEmpty())
+      {
+        cachedEnsembles.try_emplace(channel, std::move(cached)); // only one ensemble per channel
+      }
+    }
+
+    const QString curChannel = mChannelDesc.get_fId_or_ch();
+
+    for (const QString& channel : mpServiceListHandler->get_list_of_channels())
+    {
+      if (channel == curChannel)
+      {
+        continue;
+      }
+
+      auto pEpgManager = std::make_unique<EpgManager>();
+      pEpgManager->set_service_list(mpServiceListHandler->get_services_in_channel(channel));
+      QString ensembleLabel;
+      const std::optional<bool> hasSpiPacketService = mpEnsembleList->has_spi_packet_service(channel);
+      EpgViewer::EEpgService epgService = (!hasSpiPacketService.has_value() ? EpgViewer::EEpgService::Unknown
+                                                                             : (*hasSpiPacketService ? EpgViewer::EEpgService::Available : EpgViewer::EEpgService::None));
+
+      if (auto it = cachedEnsembles.find(channel); it != cachedEnsembles.end())
+      {
+        epgService = EpgViewer::EEpgService::Available; // e.g. also via the X-PAD of an audio service, which is not contained in the FIB data of the ensemble list
+        SCached& cached = it->second;
+        if (cached.objects.empty())
+        {
+          cached.objects = mpEpgCache->load_ensemble(cached.key, nowUtc);
+        }
+        for (const auto& object : cached.objects)
+        {
+          pEpgManager->handle_spi_object(object);
+        }
+        ensembleLabel = cached.ensembleLabel;
+      }
+
+      if (ensembleLabel.isEmpty())
+      {
+        ensembleLabel = mpEnsembleList->get_ensemble_name(channel);
+      }
+
+      others.push_back({ .channel = channel, .location = channel, .ensembleLabel = ensembleLabel, .epgService = epgService, .pEpgManager = std::move(pEpgManager) });
+    }
+  }
+  else // only the played files with cached EPG are shown (their programmes are usually outdated)
+  {
+    const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+    const QString curFId = mChannelDesc.get_fId_or_ch();
+
+    for (const EpgCache::SEnsembleInfo& info : mpEpgCache->get_file_ensembles())
+    {
+      const QString& fId = info.channel;
+
+      if (fId == curFId || mpEpgCache->is_open_for(info.key))
+      {
+        continue;
+      }
+
+      const std::vector<SServiceId> services = mpServiceListHandler->get_services_in_channel(fId);
+
+      if (services.empty()) // the file is not in the service list (anymore), so its services cannot be selected
+      {
+        continue;
+      }
+
+      auto pEpgManager = std::make_unique<EpgManager>();
+      pEpgManager->set_service_list(services);
+      for (const auto& object : mpEpgCache->load_ensemble(info.key, nowUtc))
+      {
+        pEpgManager->handle_spi_object(object);
+      }
+
+      if (!pEpgManager->has_data() && !pEpgManager->has_outdated_data_only())
+      {
+        continue;
+      }
+
+      const QString ensembleLabel = (info.ensembleLabel.isEmpty() ? mpEnsembleList->get_ensemble_name(fId) : info.ensembleLabel);
+      const QString fileName = mpEnsembleList->get_file_name(fId);
+      others.push_back({ .channel = fId, .location = (fileName.isEmpty() ? fId : fileName), .ensembleLabel = ensembleLabel,
+                         .epgService = EpgViewer::EEpgService::Available, .pEpgManager = std::move(pEpgManager) });
+    }
+  }
+
+  qCInfo(sLogDabRadio) << "Loaded the EPG of" << others.size() << "other ensembles";
+
+  // Whether the current ensemble carries an EPG service, via packet data or in the X-PAD of an audio service. This is only
+  // known after the packet data of the FIB are loaded (then the EPG cache is opened, see _load_epg_cache()).
+  const auto getCurrentEpgService = [this]() -> EpgViewer::EEpgService
+  {
+    if (mpEpgManager->has_data() || mpEpgManager->has_outdated_data_only() || !mCurGlobalServiceVec.empty())
+    {
+      return EpgViewer::EEpgService::Available;
+    }
+
+    if (!mpEpgCache->is_open() || mpDabProcessor == nullptr)
+    {
+      return EpgViewer::EEpgService::Unknown;
+    }
+
+    const IFibDecoder* const pFibDecoder = mpDabProcessor->get_fib_decoder();
+
+    if (!pFibDecoder->get_spi_packet_services().empty())
+    {
+      return EpgViewer::EEpgService::Available;
+    }
+
+    for (const SServiceId& service : mServiceList)
+    {
+      if (!service.isAudioChannel)
+      {
+        continue;
+      }
+
+      const std::vector<SXPadUserApp> userApps = pFibDecoder->get_xpad_user_apps_of_audio_service(service.SId);
+      const bool hasSpi = std::ranges::any_of(userApps, [](const SXPadUserApp& iUA)
+      {
+        return iUA.DataGroupsUsed && iUA.UserAppType == cUserAppTypeSpi && iUA.DSCTy == cDSCTyMot;
+      });
+
+      if (hasSpi)
+      {
+        return EpgViewer::EEpgService::Available;
+      }
+    }
+
+    return EpgViewer::EEpgService::None;
+  };
+
+  // the label of the ensemble list until the ensemble name is received, so the ensemble keeps its position in the viewer
+  const QString curLabel = (mChannelDesc.ensembleName.trimmed().isEmpty() ? mpEnsembleList->get_ensemble_name(mChannelDesc.get_fId_or_ch())
+                                                                          : mChannelDesc.ensembleName);
+  QString curLocation = mChannelDesc.get_fId_or_ch(); // the channel, or for played files the file name (like for the other files)
+
+  if (mIsFileMode)
+  {
+    if (const QString fileName = QFileInfo(mChannelDesc.get_ident_info().absPath).fileName();
+        !fileName.isEmpty())
+    {
+      curLocation = fileName;
+    }
+    else if (const QString dbFileName = mpEnsembleList->get_file_name(curLocation);
+             !dbFileName.isEmpty())
+    {
+      curLocation = dbFileName;
+    }
+  }
+
+  mpEpgViewer->set_show_all_services(!mIsFileMode); // the played files show only the services with programmes
+  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), curLocation, curLabel, getCurrentEpgService());
+  mpEpgViewer->set_other_ensembles(std::move(others));
 }
 
 void DabRadio::_slot_handle_epg_button()
@@ -1279,19 +1526,26 @@ void DabRadio::_slot_handle_epg_button()
     connect(mpEpgViewer.get(), &EpgViewer::signal_service_selected, this, [this](const u32 iSId)
     {
       // only audio services of the current ensemble can be selected
-      const bool isAvailable = std::any_of(mServiceList.cbegin(), mServiceList.cend(), [iSId](const SServiceId& iS) { return iS.SId == iSId && iS.isAudioChannel; });
+      const bool isAvailable = std::ranges::any_of(mServiceList, [iSId](const SServiceId& iS) { return iS.SId == iSId && iS.isAudioChannel; });
       if (isAvailable)
       {
         slot_handle_fib_content_selector(iSId);
       }
     });
+    connect(mpEpgViewer.get(), &EpgViewer::signal_service_of_other_ensemble_selected, this, [this](const QString& iChannel, const u32 iSId)
+    {
+      _slot_service_changed(iChannel, QString(), iSId); // like a selection in the service list
+    });
     WindowVisibilityWatcher::bind(mpEpgViewer.get(), ui->btnEpg); // the viewer is created on demand, so bind it here
+    mpEpgViewer->set_frozen(mEpgViewerFreezeTimer.isActive());
   }
   else if (mpEpgViewer->isVisible()) // the button toggles the window like the other window buttons
   {
     mpEpgViewer->hide();
     return;
   }
+
+  _update_epg_viewer_ensembles(); // the cache could have changed since the last opening
 
   mpEpgViewer->set_current_service(mCurPrimaryAudioService.SId);
   mpEpgViewer->show_and_raise();
@@ -1429,7 +1683,8 @@ void DabRadio::_initialize_epg()
     _update_epg_button();
 
     // no EPG data (e.g. after an ensemble change) -> close the viewer, it can be reopened with the button when new data arrive
-    if (!iAvailable && mpEpgViewer != nullptr && mpEpgViewer->isVisible())
+    // (it is kept open if it shows the EPG of other ensembles)
+    if (!iAvailable && mpEpgViewer != nullptr && mpEpgViewer->isVisible() && !mpEpgViewer->has_other_ensembles())
     {
       mpEpgViewer->hide();
     }
@@ -1456,9 +1711,7 @@ void DabRadio::_initialize_epg()
 // The filter chips above the service list, they can be combined ("All" resets them)
 void DabRadio::_initialize_service_filter()
 {
-  const QString chipStyle = QSL("QPushButton { background-color: #2a2e36; color: #a0a6b0; border: 1px solid #3a3f48; border-radius: 9px; padding: 1px 8px; min-height: 16px; }"
-                                "QPushButton:checked { background-color: #3d5f8a; color: white; border-color: #3d5f8a; }"
-                                "QPushButton:hover { border-color: #6c9bd2; }");
+  const QString chipStyle = get_filter_chip_style_sheet();
   for (QPushButton* const pChip : { ui->btnFilterAll, ui->btnFilterFav, ui->btnFilterChannel, ui->btnTargetService })
   {
     pChip->setStyleSheet(chipStyle);
@@ -1652,6 +1905,11 @@ void DabRadio::_initialize_and_start_timers()
   connect(&mDisplayTimer, &QTimer::timeout, this, &DabRadio::_slot_update_time_display);
   mDisplayTimer.start(cDisplayTimeoutMs);
 
+  // the EPG viewer is frozen after a channel change until the FIB is loaded, at the latest until this timeout
+  mEpgViewerFreezeTimer.setSingleShot(true);
+  mEpgViewerFreezeTimer.setInterval(cEpgViewerFreezeTimeoutMs);
+  connect(&mEpgViewerFreezeTimer, &QTimer::timeout, this, &DabRadio::_unfreeze_epg_viewer);
+
   // timer for scanning
   mScanSecurityTimer.setSingleShot(true);
   mScanSecurityTimer.setInterval(cScanningTimeoutMs);
@@ -1795,11 +2053,16 @@ void DabRadio::_initialize_signal_slot_connections()
   connect(ui->btnOpenSlsFolder, &QPushButton::clicked, this, &DabRadio::_slot_handle_open_sls_folder_button);
   connect(ui->btnToggleMeterMode, &QPushButton::clicked, this, &DabRadio::_slot_toggle_level_meter_mode);
   connect(ui->btnAudioLeveling, &QPushButton::clicked, this, &DabRadio::_slot_handle_audio_leveling_button);
+  connect(ui->btnAudioEffects, &QPushButton::clicked, this, &DabRadio::_slot_handle_audio_effects_button);
+  ui->btnAudioEffects->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(ui->btnAudioEffects, &QPushButton::customContextMenuRequested, this, &DabRadio::_slot_show_audio_effects_preset_menu);
+  connect(ui->btnCoherent, &QPushButton::clicked, this, &DabRadio::_slot_handle_coherent_button);
 
   // configuration UI connections
   assert(mpConfig != nullptr);
   connect(mpConfig.get(), &Configuration::signal_handle_dc_and_iq_corr, this, &DabRadio::slot_handle_dc_and_iq_corr);
   connect(mpConfig->cbAudioLeveling, &QCheckBox::toggled, this, &DabRadio::_slot_update_audio_leveling_button);
+  connect(mpConfig->cbAudioEffects, &QCheckBox::toggled, this, &DabRadio::_slot_update_audio_effects_button);
   connect(mpConfig->cbTestTone, &QPushButton::clicked, mpAudioManager.get(), &AudioManager::slot_set_test_tone);
   connect(mpConfig->sbPeakLevelDelay, &QSpinBox::valueChanged, mpAudioManager.get(), &AudioManager::slot_update_peak_level_delay);
   connect(mpConfig->btnResetSync, &QPushButton::clicked, this, &DabRadio::_slot_handle_reset_button);

@@ -57,7 +57,7 @@ FicDecoder::FicDecoder(DabRadio* const iMr)
   : mpFibDecoder(FibDecoderFactory::create(iMr))
 {
   std::array<std::byte, 9> shiftRegister;
-  std::fill(shiftRegister.begin(), shiftRegister.end(), static_cast<std::byte>(1));
+  std::ranges::fill(shiftRegister, static_cast<std::byte>(1));
   mViterbiBlockAddresses.reserve(cViterbiBlockSize);
 
   for (i16 i = 0; i < 768; i++)

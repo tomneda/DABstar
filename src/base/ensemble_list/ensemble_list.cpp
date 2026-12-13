@@ -37,6 +37,7 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   , mBandHandler("", &Settings::Storage::instance())
 {
   ui->setupUi(&mFrame);
+  mFrame.setWindowTitle(PRJ_NAME " - " + mFrame.windowTitle());
   mFrame.setWindowFlag(Qt::Tool, true);
   mFrame.hide();
 
@@ -965,4 +966,29 @@ void EnsembleList::_setup_filter_chip(QCheckBox* const ipCheckBox, const QColor&
                                 "QCheckBox:hover { border-color: #6c9bd2; }"
                                 "QCheckBox:disabled { color: #606670; border-color: #3a3f48; }").arg(checkedColor, borderColor));
   ipCheckBox->setFocusPolicy(Qt::NoFocus);
+}
+
+QString EnsembleList::get_ensemble_name(const QString& iFIdOrCh) const
+{
+  return mpDbHandler->get_entry(iFIdOrCh).S2MedRun.ensembleName.trimmed();
+}
+
+QString EnsembleList::get_file_name(const QString& iFId) const
+{
+  return mpDbHandler->get_entry(iFId).S0Ws.fileName;
+}
+
+// The DSCTy and AppType of the packet data services are stored like "5[1098]|60[7]" ("-" if there are none), SPI is
+// carried via MOT. SPI in the X-PAD of an audio service is not contained.
+std::optional<bool> EnsembleList::has_spi_packet_service(const QString& iFIdOrCh) const
+{
+  const QString dscTyAppTy = mpDbHandler->get_entry(iFIdOrCh).S1Fib.dscTyAppTy.trimmed();
+
+  if (dscTyAppTy.isEmpty())
+  {
+    return std::nullopt;
+  }
+
+  const QString spiEntry = QSL("%1[%2]").arg(cDSCTyMot).arg(cUserAppTypeSpi);
+  return dscTyAppTy.split('|').contains(spiEntry);
 }

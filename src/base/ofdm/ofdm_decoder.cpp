@@ -41,8 +41,7 @@ constexpr f32 cMinNoiseLevel = 1.0f / 32767.0f; // assuming 16 bit sample
 constexpr f32 cMinNoisePower = cMinNoiseLevel * cMinNoiseLevel;
 
 OfdmDecoder::OfdmDecoder(DabRadio* ipMr, RingBuffer<cf32>* ipIqBuffer, RingBuffer<f32>* ipCarrBuffer)
-  : PhaseTable()
-  , mpRadioInterface(ipMr)
+  : mpRadioInterface(ipMr)
   , mpIqBuffer(ipIqBuffer)
   , mpCarrBuffer(ipCarrBuffer)
 {
@@ -89,11 +88,11 @@ cf32 OfdmDecoder::cmplx_from_phase2(const f32 x) const
 
 void OfdmDecoder::reset()
 {
-  std::fill(mStdDevSqPhaseVector.begin(), mStdDevSqPhaseVector.end(), 0.0f);
-  std::fill(mIntegAbsPhaseVector.begin(), mIntegAbsPhaseVector.end(), 0.0f);
-  std::fill(mMeanPowerVector.begin(), mMeanPowerVector.end(), 0.0f);
-  std::fill(mMeanSigmaSqVector.begin(), mMeanSigmaSqVector.end(), 0.0f);
-  std::fill(mMeanNullPowerWithoutTII.begin(), mMeanNullPowerWithoutTII.end(), 0.0f);
+  std::ranges::fill(mStdDevSqPhaseVector, 0.0f);
+  std::ranges::fill(mIntegAbsPhaseVector, 0.0f);
+  std::ranges::fill(mMeanPowerVector, 0.0f);
+  std::ranges::fill(mMeanSigmaSqVector, 0.0f);
+  std::ranges::fill(mMeanNullPowerWithoutTII, 0.0f);
 
   mMeanPowerOvrAll = 1.0f;
 
@@ -141,7 +140,7 @@ void OfdmDecoder::store_reference_symbol_0(const TArrayTu& iBuffer)
     for (i32 idx = -cK / 2; idx < cK / 2; ++idx)
     {
       const i32 fftIdx = fft_shift_skip_dc<cTu>(idx);
-      mPRSBuffer[fftIdx] = mPhaseReference[fftIdx] * std::conj(PhaseTable::mRefTable[fftIdx]);
+      mPRSBuffer[fftIdx] = mPhaseReference[fftIdx] * std::conj(PhaseTable::cRefTable[fftIdx]);
     }
   }
 
@@ -173,7 +172,6 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iV, const u16 iCurOfdmSymbIdx, c
 
   const EIqPlotType iqPlotType = mIqPlotType.load(std::memory_order_relaxed);
   const ECarrierPlotType carrPlotType = mCarrierPlotType.load(std::memory_order_relaxed);
-  const ESoftBitType softBitType = mSoftBitType.load(std::memory_order_relaxed);
   const f32 invSqrtMeanPower = (mMeanPowerOvrAll > 0.0f) ? (1.0f / std::sqrt(mMeanPowerOvrAll)) : 1.0f;
   constexpr f32 cInvTu100 = 100.0f / (f32)cTu;
   const f32 cInvIqVectorSize = (mIqVector.size() > 1) ? (1.0f / (f32)(mIqVector.size() - 1)) : 1.0f;
@@ -256,30 +254,18 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iV, const u16 iCurOfdmSymbIdx, c
       f32 signalPower = meanPowerPerBinRef - mMeanNullPowerWithoutTII[fftIdx];
       if (signalPower <= 0.0f) signalPower = 0.1f;
 
-      // Calculate a soft-bit weight. The viterbi decoder will limit the soft-bit values to +/-127.
-      cf32 r1;
-      f32 w2;
-      if(softBitType == ESoftBitType::SOFTDEC3) //Optimal 1
-      {
-        r1 = fftBin * PhaseReferenceAbs; // input level
-        w2 = -140 / mMeanValue;
-      }
-      else if(softBitType == ESoftBitType::SOFTDEC2) //Optimal 2
-      {
-        f32 w1 = PhaseReferenceAbs / meanSigmaSqPerBinRef;
-        w1 /= (mMeanNullPowerWithoutTII[fftIdx] / signalPower) + 0.7f; // 1/SNR + 0.7
-        r1 = fftBin * w1;
-        w2 = -140 / mMeanValue;
-      }
-      else // Optimal 3 (also used for COHERENT until the channel estimate is ready)
-      {
-        const f32 fftBinAbs = std::sqrt(fftBinPower);
-        f32 w1 = std::sqrt(fftBinAbs * PhaseReferenceAbs) * meanLevelPerBinRef;
-        w1 /= (mMeanNullPowerWithoutTII[fftIdx] / signalPower) + 0.7f; // 1/SNR + 0.7
-        w1 /= meanSigmaSqPerBinRef * fftBinAbs;
-        r1 = fftBin * w1;
-        w2 = -100 / mMeanValue;
-      }
+      // Calculate a soft-bit weight (also used for COHERENT until the channel estimate is ready).
+      // It is based on "Optimal 3" of the paper "Soft decisions for DQPSK demodulation for the Viterbi decoding of the
+      // convolutional codes", but not the exact one: that needs Bessel and exponential functions per carrier, which are
+      // too slow (also faster approximations of them). This compromise weights the phase difference with the level of
+      // the carrier, its noise and the SNR.
+      // The viterbi decoder will limit the soft-bit values to +/-127.
+      const f32 fftBinAbs = std::sqrt(fftBinPower);
+      f32 w1 = std::sqrt(fftBinAbs * PhaseReferenceAbs) * meanLevelPerBinRef;
+      w1 /= (mMeanNullPowerWithoutTII[fftIdx] / signalPower) + 0.7f; // 1/SNR + 0.7
+      w1 /= meanSigmaSqPerBinRef * fftBinAbs;
+      const cf32 r1 = fftBin * w1;
+      const f32 w2 = -100 / mMeanValue;
 
       // split the real and the imaginary part and scale it
       softBitReal = real(r1) * w2;
@@ -460,7 +446,7 @@ void OfdmDecoder::_eval_null_symbol_statistics(const TArrayTu& iV)
 
 void OfdmDecoder::_reset_null_symbol_statistics()
 {
-  std::fill(mMeanNullLevel.begin(), mMeanNullLevel.end(), 0.0f);
+  std::ranges::fill(mMeanNullLevel, 0.0f);
   mAbsNullLevelMin = 0.0f;
   mAbsNullLevelGain = 0.0f;
 }

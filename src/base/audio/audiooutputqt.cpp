@@ -134,6 +134,11 @@ void AudioOutputQt::slot_set_audio_leveler_params(const SAudioLevelerParams& iPa
   mpIoDevice->set_audio_leveler_params(iParams);
 }
 
+void AudioOutputQt::slot_set_audio_effects_params(const SAudioEffectsParams& iParams)
+{
+  mpIoDevice->set_audio_effects_params(iParams);
+}
+
 void AudioOutputQt::slot_set_test_tone(bool iActive)
 {
   mpIoDevice->set_test_tone(iActive);

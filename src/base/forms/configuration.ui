@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>934</width>
-    <height>522</height>
+    <width>989</width>
+    <height>563</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -23,15 +23,15 @@
          <property name="title">
           <string>Audio</string>
          </property>
-         <layout class="QGridLayout" name="gl_audio" columnstretch="0,1">
-          <item row="0" column="0" colspan="2">
+         <layout class="QGridLayout" name="gl_audio" columnstretch="0,1,0,1">
+          <item row="0" column="0" colspan="4">
            <widget class="QLabel" name="lblSoundOutput">
             <property name="text">
              <string>Sound output:</string>
             </property>
            </widget>
           </item>
-          <item row="1" column="0" colspan="2">
+          <item row="1" column="0" colspan="4">
            <widget class="QComboBox" name="cmbSoundOutput">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio output device&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Select the device used for the audio output.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: default audio device of the system&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -47,28 +47,31 @@
           <item row="2" column="0">
            <widget class="QLabel" name="lblPeakDelay">
             <property name="text">
-             <string>Peak level delay:</string>
+             <string>Peak delay:</string>
             </property>
            </widget>
           </item>
           <item row="2" column="1">
-           <layout class="QHBoxLayout" name="hl_peak_delay" stretch="1,0">
-            <item>
-             <widget class="QSpinBox" name="sbPeakLevelDelay">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Delay for the peak level meter&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the test tone to calibrate the optimal setting — adjust until the peak level meter reacts in sync with the tone. Use the smallest value that works.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 4&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="minimum">
-               <number>0</number>
-              </property>
-              <property name="maximum">
-               <number>19</number>
-              </property>
-              <property name="value">
-               <number>4</number>
-              </property>
-             </widget>
-            </item>
+           <widget class="QSpinBox" name="sbPeakLevelDelay">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Delay for the peak level meter&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the test tone to calibrate the optimal setting — adjust until the peak level meter reacts in sync with the tone. Use the smallest value that works.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 4&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>19</number>
+            </property>
+            <property name="value">
+             <number>4</number>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="2" colspan="2">
+           <layout class="QHBoxLayout" name="hl_test_tone">
+            <property name="leftMargin">
+             <number>10</number>
+            </property>
             <item>
              <widget class="QCheckBox" name="cbTestTone">
               <property name="toolTip">
@@ -81,7 +84,7 @@
             </item>
            </layout>
           </item>
-          <item row="3" column="0" colspan="2">
+          <item row="3" column="0" colspan="4">
            <widget class="QCheckBox" name="cbAudioConcealment">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Conceal short audio dropouts caused by reception errors&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, a lost audio frame is replaced by a synthesised frame instead of leaving a gap, reducing clicks and interruptions. The concealment method depends on the AAC decoder this build uses:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;FDK-AAC&lt;/b&gt;: spectral-domain concealment built into the decoder - seamless, click-free and the better sounding option (recommended, if available in this build).&lt;/li&gt;&lt;li&gt;&lt;b&gt;FAAD&lt;/b&gt;: pitch-synchronous extrapolation of the last good frame in the PCM domain - good, but not as clean as FDK-AAC.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;When &lt;b&gt;disabled&lt;/b&gt;, lost frames are left as gaps (no audio is inserted), as in earlier versions.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -91,7 +94,7 @@
             </property>
            </widget>
           </item>
-          <item row="4" column="0" colspan="2">
+          <item row="4" column="0" colspan="4">
            <widget class="QCheckBox" name="cbAudioLeveling">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatic volume leveling&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the loudness of the audio is measured (short-term loudness in LUFS according to EBU R128) and the volume is slowly adapted to the target loudness. Too loud services are attenuated, too quiet services are boosted. A peak limiter avoids clipping of boosted audio.&lt;/p&gt;&lt;p&gt;The gain is held during silence and speech pauses, so quiet passages are not pumped up.&lt;/p&gt;&lt;p&gt;The level meter shows the leveled audio.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -104,7 +107,7 @@
           <item row="5" column="0">
            <widget class="QLabel" name="lblLevelingTarget">
             <property name="text">
-             <string>Target loudness:</string>
+             <string>Target:</string>
             </property>
             <property name="indent">
              <number>20</number>
@@ -130,75 +133,17 @@
             </property>
            </widget>
           </item>
-          <item row="6" column="0">
-           <widget class="QLabel" name="lblLevelingMaxBoost">
+          <item row="5" column="2">
+           <widget class="QLabel" name="lblLevelingAdaptTime">
             <property name="text">
-             <string>Max. boost:</string>
+             <string>Reaction:</string>
             </property>
             <property name="indent">
-             <number>20</number>
-            </property>
-           </widget>
-          </item>
-          <item row="6" column="1">
-           <widget class="QSpinBox" name="sbLevelingMaxBoost">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum gain for too quiet services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a quiet service is amplified. Set to 0 dB to only attenuate too loud services.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 10 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="suffix">
-             <string> dB</string>
-            </property>
-            <property name="minimum">
-             <number>0</number>
-            </property>
-            <property name="maximum">
-             <number>20</number>
-            </property>
-            <property name="value">
              <number>10</number>
             </property>
            </widget>
           </item>
-          <item row="7" column="0">
-           <widget class="QLabel" name="lblLevelingMaxCut">
-            <property name="text">
-             <string>Max. attenuation:</string>
-            </property>
-            <property name="indent">
-             <number>20</number>
-            </property>
-           </widget>
-          </item>
-          <item row="7" column="1">
-           <widget class="QSpinBox" name="sbLevelingMaxCut">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum attenuation for too loud services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a loud service is attenuated. Set to 0 dB to only boost too quiet services.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 15 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
-            <property name="suffix">
-             <string> dB</string>
-            </property>
-            <property name="minimum">
-             <number>0</number>
-            </property>
-            <property name="maximum">
-             <number>30</number>
-            </property>
-            <property name="value">
-             <number>15</number>
-            </property>
-           </widget>
-          </item>
-          <item row="8" column="0">
-           <widget class="QLabel" name="lblLevelingAdaptTime">
-            <property name="text">
-             <string>Reaction time:</string>
-            </property>
-            <property name="indent">
-             <number>20</number>
-            </property>
-           </widget>
-          </item>
-          <item row="8" column="1">
+          <item row="5" column="3">
            <widget class="QSpinBox" name="sbLevelingAdaptTime">
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Time constant of the volume adaption&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Small values follow loudness changes faster but may cause audible pumping. Large values keep the dynamics within a program better. Reducing the volume is done three times faster than raising it. After a service change the volume is adapted quickly within the first seconds.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 5 s&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -217,64 +162,567 @@
             </property>
            </widget>
           </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="gbUpdates">
-         <property name="title">
-          <string>Updates</string>
-         </property>
-         <layout class="QGridLayout" name="gl_updates" columnstretch="1,0">
-          <item row="0" column="0">
-           <widget class="QCheckBox" name="cbCheckForUpdates">
-            <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-            </property>
+          <item row="6" column="0">
+           <widget class="QLabel" name="lblLevelingMaxCut">
             <property name="text">
-             <string>Check for updates every:</string>
+             <string>Max. cut:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
             </property>
            </widget>
           </item>
-          <item row="0" column="1">
-           <widget class="QSpinBox" name="sbUpdateCheckDays">
+          <item row="6" column="1">
+           <widget class="QSpinBox" name="sbLevelingMaxCut">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 1 day&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum attenuation for too loud services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a loud service is attenuated. Set to 0 dB to only boost too quiet services.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 15 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="suffix">
-             <string> days</string>
+             <string> dB</string>
             </property>
             <property name="minimum">
-             <number>1</number>
+             <number>0</number>
             </property>
             <property name="maximum">
              <number>30</number>
             </property>
             <property name="value">
+             <number>15</number>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="2">
+           <widget class="QLabel" name="lblLevelingMaxBoost">
+            <property name="text">
+             <string>Max. boost:</string>
+            </property>
+            <property name="indent">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="3">
+           <widget class="QSpinBox" name="sbLevelingMaxBoost">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Maximum gain for too quiet services&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Limits how much a quiet service is amplified. Set to 0 dB to only attenuate too loud services.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 10 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> dB</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>20</number>
+            </property>
+            <property name="value">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="0" colspan="4">
+           <layout class="QVBoxLayout" name="vl_audio_effects">
+            <property name="topMargin">
+             <number>10</number>
+            </property>
+            <item>
+             <widget class="QCheckBox" name="cbAudioEffects">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;The buttons right of this switch set all effect parameters to prepared presets (Reset, Night mode, Mono, Speech, Behind the house, Punch). The parameters can be changed afterwards. The buttons User 1 ... User 6 store own settings (right click to save). The preset matching the current settings is highlighted, no highlight means own settings.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="text">
+               <string>Audio effects</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="hl_audio_effects_presets">
+              <property name="spacing">
+               <number>3</number>
+              </property>
+              <property name="leftMargin">
+               <number>20</number>
+              </property>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsReset">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Reset&lt;/span&gt;&lt;/p&gt;&lt;p&gt;All audio effects neutral, the sound is unchanged.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off (threshold -30 dB, attack 5 ms, release 250 ms), bass 0 dB, treble 0 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Reset</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsNight">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Night mode&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Like the night mode of older surround amplifiers: loud passages are lowered and quiet passages lifted, so the volume does not need to be adjusted at low listening levels. Booming bass is avoided.&lt;/p&gt;&lt;p&gt;Sets: dynamics 3:1 (threshold -30 dB, attack 5 ms, release 250 ms), bass -7 dB, treble -5 dB, stereo width 70 %, reverb 30 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Night</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsMono">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Mono&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Both channels get the same (mono) signal, nothing else is changed.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off (threshold -30 dB, attack 5 ms, release 250 ms), bass 0 dB, treble 0 dB, stereo width 0 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Mono</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsSpeech">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Speech&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Clear speech (talk, news) in noisy surroundings or at low volume: less boom, more presence and an even level.&lt;/p&gt;&lt;p&gt;Sets: dynamics 5:1 (threshold -36 dB, attack 5 ms, release 250 ms), bass -8 dB, treble +2 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Speech</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsDistant">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Behind the house&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Sounds like music heard from a distance or from behind a house: dull, without punch and with some reverb.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off (threshold -30 dB, attack 5 ms, release 250 ms), bass -10 dB, treble -8 dB, stereo width 70 %, reverb 75 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Distant</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsPunch">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Punch&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gives some liveliness back to strongly compressed broadcasts by a mild expansion and slightly raised bass and treble.&lt;/p&gt;&lt;p&gt;Sets: dynamics 1:1.25 (threshold -6 dB, attack 5 ms, release 250 ms), bass +2 dB, treble +2 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>Punch</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="hl_audio_effects_user_presets">
+              <property name="spacing">
+               <number>3</number>
+              </property>
+              <property name="leftMargin">
+               <number>20</number>
+              </property>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser1">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 1&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 1</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser2">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 2&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 2</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser3">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 3&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 3</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser4">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 4&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 4</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser5">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 5&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 5</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnAudioEffectsUser6">
+                <property name="font">
+                 <font>
+                  <pointsize>8</pointsize>
+                 </font>
+                </property>
+                <property name="toolTip">
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;User preset 6&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Left click:&lt;/b&gt; loads the saved settings.&lt;br/&gt;&lt;b&gt;Right click:&lt;/b&gt; saves the current settings here or clears this preset.&lt;/p&gt;&lt;p&gt;An empty preset is shown with grayed text. The active preset is highlighted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                </property>
+                <property name="text">
+                 <string>User 6</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </item>
+          <item row="8" column="0">
+           <widget class="QLabel" name="lblAudioEffectsDynamics">
+            <property name="text">
+             <string>Dynamics:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="1">
+           <widget class="QComboBox" name="cmbAudioEffectsDynamics">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamics (compression or expansion)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compression&lt;/b&gt; (2:1 ... 20:1): loud passages are lowered and quiet passages are lifted, silence and noise are not lifted. The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Expansion&lt;/b&gt; (1:1.25 ... 1:2): the opposite, passages above the threshold keep their level and quieter passages are lowered (by at most 24 dB), so the dynamics get larger. A mild expansion gives some punch back to strongly compressed broadcasts. Strong expansion sounds unnatural: speech gets jumpy, quiet passages nearly vanish and the audio gets quieter overall.&lt;/p&gt;&lt;p&gt;- 1:2: strong expansion&lt;br/&gt;- 1:1.5: noticeable expansion&lt;br/&gt;- 1:1.25: mild expansion&lt;br/&gt;- Off: no dynamic processing&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;br/&gt;- 8:1: very heavy compression&lt;br/&gt;- 20:1: nearly a limiter, all passages are about equally loud&lt;/p&gt;&lt;p&gt;Above 5:1 the dynamics change only a little more, but side effects increase: audible &amp;quot;pumping&amp;quot; after loud passages, lifted noise in quiet passages and a flat, tiring sound. Useful for very low listening levels or noisy surroundings.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Off&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="currentIndex">
+             <number>3</number>
+            </property>
+            <item>
+             <property name="text">
+              <string>1:2</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1:1.5</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1:1.25</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Off</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>2:1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>3:1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>5:1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>8:1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>20:1</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="8" column="2">
+           <widget class="QLabel" name="lblAudioEffectsThreshold">
+            <property name="text">
+             <string>Threshold:</string>
+            </property>
+            <property name="indent">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="3">
+           <widget class="QSpinBox" name="sbAudioEffectsThreshold">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Threshold&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Envelope level (dBFS) where the dynamic processing starts.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compression:&lt;/b&gt; levels above the threshold are compressed. The lower the threshold, the more passages are compressed. A makeup gain keeps a level of -12 dBFS unchanged, so quiet passages are lifted. With a threshold above -12 dBFS only the loudest peaks are lowered and nothing is lifted.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Expansion:&lt;/b&gt; levels above the threshold keep unchanged, levels below it are lowered.&lt;/p&gt;&lt;p&gt;A soft knee of 6 dB around the threshold gives a smooth transition. Only adjustable if Dynamics is not Off.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: -30 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> dB</string>
+            </property>
+            <property name="minimum">
+             <number>-60</number>
+            </property>
+            <property name="maximum">
+             <number>0</number>
+            </property>
+            <property name="singleStep">
              <number>1</number>
             </property>
+            <property name="value">
+             <number>-30</number>
+            </property>
            </widget>
           </item>
-          <item row="1" column="0" colspan="2">
-           <widget class="QPushButton" name="btnCheckForUpdate">
+          <item row="9" column="0">
+           <widget class="QLabel" name="lblAudioEffectsAttack">
+            <property name="text">
+             <string>Attack:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="9" column="1">
+           <widget class="QSpinBox" name="sbAudioEffectsAttack">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Check for an update on GitHub immediately&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Attack time&lt;/span&gt;&lt;/p&gt;&lt;p&gt;How fast the compressor or expander reacts to a rising level. Short times catch loud passages quickly, long times let short transients (e.g. drum hits) pass, which keeps more punch. Peaks are always caught by a fast limiter after the dynamic processing. Only adjustable if Dynamics is not Off.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 5 ms&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <property name="text">
-             <string>Check for Update Now</string>
+            <property name="suffix">
+             <string> ms</string>
+            </property>
+            <property name="minimum">
+             <number>1</number>
+            </property>
+            <property name="maximum">
+             <number>200</number>
+            </property>
+            <property name="singleStep">
+             <number>1</number>
+            </property>
+            <property name="value">
+             <number>5</number>
             </property>
            </widget>
           </item>
-          <item row="2" column="0" colspan="2">
-           <widget class="QLabel" name="lblUpdateStatus">
-            <property name="visible">
-             <bool>false</bool>
-            </property>
+          <item row="9" column="2">
+           <widget class="QLabel" name="lblAudioEffectsRelease">
             <property name="text">
-             <string/>
+             <string>Release:</string>
             </property>
-            <property name="wordWrap">
-             <bool>true</bool>
+            <property name="indent">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item row="9" column="3">
+           <widget class="QSpinBox" name="sbAudioEffectsRelease">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Release time&lt;/span&gt;&lt;/p&gt;&lt;p&gt;How fast the compressor or expander follows a falling level. Short times lift quiet passages quickly after loud ones but may cause audible &amp;quot;pumping&amp;quot; and distortion of low tones, long times sound smoother but quiet passages after loud ones stay too quiet for a while. Only adjustable if Dynamics is not Off.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 250 ms&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> ms</string>
+            </property>
+            <property name="minimum">
+             <number>10</number>
+            </property>
+            <property name="maximum">
+             <number>2000</number>
+            </property>
+            <property name="singleStep">
+             <number>10</number>
+            </property>
+            <property name="value">
+             <number>250</number>
+            </property>
+           </widget>
+          </item>
+          <item row="10" column="0">
+           <widget class="QLabel" name="lblAudioEffectsBass">
+            <property name="text">
+             <string>Bass:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="10" column="1">
+           <widget class="QSpinBox" name="sbAudioEffectsBass">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bass&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the low frequencies (below about 150 Hz). Negative values lower the bass, this avoids booming bass at night and gives a more &amp;quot;distant&amp;quot; sound. 0 dB leaves the bass unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> dB</string>
+            </property>
+            <property name="minimum">
+             <number>-20</number>
+            </property>
+            <property name="maximum">
+             <number>6</number>
+            </property>
+            <property name="singleStep">
+             <number>1</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+           </widget>
+          </item>
+          <item row="10" column="2">
+           <widget class="QLabel" name="lblAudioEffectsTreble">
+            <property name="text">
+             <string>Treble:</string>
+            </property>
+            <property name="indent">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item row="10" column="3">
+           <widget class="QSpinBox" name="sbAudioEffectsTreble">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Treble&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Gain of a shelving filter for the high frequencies (above about 4.5 kHz). Negative values lower the treble, this gives a duller, more &amp;quot;distant&amp;quot; sound. 0 dB leaves the treble unchanged.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 dB&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> dB</string>
+            </property>
+            <property name="minimum">
+             <number>-20</number>
+            </property>
+            <property name="maximum">
+             <number>6</number>
+            </property>
+            <property name="singleStep">
+             <number>1</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+           </widget>
+          </item>
+          <item row="11" column="0">
+           <widget class="QLabel" name="lblAudioEffectsWidth">
+            <property name="text">
+             <string>Width:</string>
+            </property>
+            <property name="indent">
+             <number>20</number>
+            </property>
+           </widget>
+          </item>
+          <item row="11" column="1">
+           <widget class="QSpinBox" name="sbAudioEffectsWidth">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Stereo width&lt;/span&gt;&lt;/p&gt;&lt;p&gt;100 % leaves the stereo image unchanged, smaller values narrow it, 0 % gives mono. Values above 100 % widen the stereo image (200 %: side signal doubled), about 120 ... 150 % is usually useful. Widening has no effect on mono broadcasts and may emphasize artifacts of low bit rate broadcasts (parametric stereo). The reverb is not changed.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 100 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> %</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>200</number>
+            </property>
+            <property name="singleStep">
+             <number>10</number>
+            </property>
+            <property name="value">
+             <number>100</number>
+            </property>
+           </widget>
+          </item>
+          <item row="11" column="2">
+           <widget class="QLabel" name="lblAudioEffectsReverb">
+            <property name="text">
+             <string>Reverb:</string>
+            </property>
+            <property name="indent">
+             <number>10</number>
+            </property>
+           </widget>
+          </item>
+          <item row="11" column="3">
+           <widget class="QSpinBox" name="sbAudioEffectsReverb">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reverb&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Adds a dark, diffuse reverb (short pre-delay, strongly damped highs). Together with the lowered bass and treble it sounds as if the music is heard from behind a wall or a house.&lt;/p&gt;&lt;p&gt;With increasing value the direct sound is lowered and the reverb is raised, the loudness stays about the same. 0 % switches the reverb off, about 70 % gives direct sound and reverb at the same level, 100 % plays only the reverb without any direct sound. Small values give a fine adjustment of a subtle reverb (10 %: reverb about 36 dB below the direct sound, 30 %: about 17 dB, 50 %: about 8 dB).&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 0 %&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="suffix">
+             <string> %</string>
+            </property>
+            <property name="minimum">
+             <number>0</number>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="singleStep">
+             <number>5</number>
+            </property>
+            <property name="value">
+             <number>0</number>
             </property>
            </widget>
           </item>
@@ -337,7 +785,7 @@
           <item>
            <widget class="QCheckBox" name="cbUrlClickable">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Homepage from dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If the service sends no homepage via Dynamic Label Plus (DL+), the dynamic label text is scanned for a web or e-mail address. The first one found is shown as clickable homepage below the dynamic label text.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Homepage from dynamic label text&lt;/span&gt;&lt;/p&gt;&lt;p&gt;If the service sends no homepage via Dynamic Label Plus (DL+), the dynamic label text is scanned for a web address. The first one found is shown as clickable homepage below the dynamic label text.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Homepage from dyn. label</string>
@@ -459,6 +907,73 @@
         </widget>
        </item>
        <item>
+        <widget class="QGroupBox" name="gbMapNetwork">
+         <property name="title">
+          <string>Home Location</string>
+         </property>
+         <layout class="QVBoxLayout" name="vl_map">
+          <item>
+           <widget class="QLabel" name="lblMapUrlHint">
+            <property name="text">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Get home coordinates from (e.g.):&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="openExternalLinks">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblMapUrlHint_2">
+            <property name="text">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.google.com/maps&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Google Maps&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://www.openstreetmap.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;OpenStreetMap&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://mapy.cz&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Mapy.cz&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="openExternalLinks">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="hl_map_coords">
+            <item>
+             <widget class="QLabel" name="lblLatPrefix">
+              <property name="text">
+               <string>Lat:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="ledLatitudeVal">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home latitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -90° to 90°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignRight</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lblLonPrefix">
+              <property name="text">
+               <string>Lon:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="ledLongitudeVal">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home longitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -180° to 180°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignRight</set>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
         <spacer name="sp_col2_bot">
          <property name="orientation">
           <enum>Qt::Orientation::Vertical</enum>
@@ -471,43 +986,6 @@
          </property>
         </spacer>
        </item>
-       <item>
-        <layout class="QHBoxLayout" name="hl_bottom">
-         <item>
-          <widget class="QPushButton" name="btnResetSync">
-           <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Restart synchronization&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Stops and restarts the current channel and service from scratch.&lt;/p&gt;&lt;p&gt;Use this if the synchronization got stuck or to reload the ensemble information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="text">
-            <string>Reset Synchronization</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btnSetToDefaults">
-           <property name="toolTip">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Set all settings to defaults&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Resets all settings (including the SDR device settings and window positions) to their default values and restarts DABstar after a confirmation.&lt;/p&gt;&lt;p&gt;The home coordinates, the peak level delay, the TII database file and the scanned service and ensemble database entries are kept.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-           </property>
-           <property name="text">
-            <string>Set to Defaults…</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="sp_bottom_right">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>0</width>
-             <height>0</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
       </layout>
      </item>
      <item>
@@ -518,23 +996,17 @@
           <string>Signal Processing</string>
          </property>
          <layout class="QGridLayout" name="gl_signal" columnstretch="0,1">
-          <item row="0" column="0">
-           <widget class="QLabel" name="lblSoftBitGen">
-            <property name="text">
-             <string>Demodulation:</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="1">
-           <widget class="QComboBox" name="cmbSoftBitGen">
+          <item row="0" column="0" colspan="2">
+           <widget class="QCheckBox" name="cbCoherentDemod">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Select demodulation and soft bit generation type&lt;/span&gt;&lt;/p&gt;&lt;p&gt;
-                 &lt;b&gt;Differential&lt;/b&gt;: the previous symbol is the reference for the phase difference. The designations Optimal 1 to 3 of the soft bit generation refer to the document &quot;SOFT DECISIONS FOR DQPSK DEMODULATION FOR THE VITERBI DECODING OF THE CONVOLUTIONAL CODES&quot;.
-                 The use of an optimal soft decision algorithm compared to the conventional soft decision algorithm gives a performance improvement equivalent to an SNR gain of up to 5dB. 
-                 In a time invariant propagation environment, Optimal 3 gives the best performance whereas in time selective environment, Optimal 2 gives the best performance.&lt;/p&gt;&lt;p&gt;
-                 See the &amp;quot;Soft-bit weight (%)&amp;quot; of the Carrier Plot for the calculation results.&lt;/p&gt;&lt;p&gt;
-                 &lt;b&gt;Coherent&lt;/b&gt; (from welle.io) uses a channel estimate instead of the previous symbol as reference. It needs less SNR for weak, stationary signals: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.&lt;br/&gt;
-                 Until the channel estimate is ready, &amp;quot;Differential, Optimal 3&amp;quot; is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;The selection is stored persistently.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: Differential, Optimal 3&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Use the coherent demodulation&lt;/span&gt;&lt;/p&gt;&lt;p&gt;
+                 &lt;b&gt;Checked&lt;/b&gt;: coherent demodulation (based on welle.io, considerably extended in DABstar). A channel estimate is used as phase reference instead of the previous symbol. It needs less SNR: the channel estimate of the phase reference symbol is averaged over frames, the phase and timing drift is tracked within the frame.
+                 Until the channel estimate is ready, the differential demodulation is used (see the coherent traffic light in the main window).&lt;/p&gt;&lt;p&gt;
+                 &lt;b&gt;Unchecked&lt;/b&gt;: differential demodulation, the previous symbol is the reference for the phase difference. The soft bit generation is a simplified compromise based on &amp;quot;Optimal 3&amp;quot; of the document &quot;SOFT DECISIONS FOR DQPSK DEMODULATION FOR THE VITERBI DECODING OF THE CONVOLUTIONAL CODES&quot; (the exact one needs functions that are too slow).&lt;/p&gt;&lt;p&gt;
+                 The button left of the traffic lights in the main window switches this setting too. The selection is stored persistently.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Coherent demodulation</string>
             </property>
            </widget>
           </item>
@@ -663,68 +1135,62 @@
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="gbMapNetwork">
+        <widget class="QGroupBox" name="gbUpdates">
          <property name="title">
-          <string>Home Location</string>
+          <string>Updates</string>
          </property>
-         <layout class="QVBoxLayout" name="vl_map">
-          <item>
-           <widget class="QLabel" name="lblMapUrlHint">
-            <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Get home coordinates from (e.g.):&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <layout class="QGridLayout" name="gl_updates" columnstretch="1,0">
+          <item row="0" column="0">
+           <widget class="QCheckBox" name="cbCheckForUpdates">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically check for a new version of DABstar after startup&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: enabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <property name="openExternalLinks">
-             <bool>true</bool>
+            <property name="text">
+             <string>Check for updates every:</string>
             </property>
            </widget>
           </item>
-          <item>
-           <widget class="QLabel" name="lblMapUrlHint_2">
-            <property name="text">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://www.google.com/maps&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Google Maps&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://www.openstreetmap.org&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;OpenStreetMap&lt;/span&gt;&lt;/a&gt;, &lt;a href=&quot;https://mapy.cz&quot;&gt;&lt;span style=&quot; text-decoration: underline;&quot;&gt;Mapy.cz&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          <item row="0" column="1">
+           <widget class="QSpinBox" name="sbUpdateCheckDays">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Interval in days between automatic update checks&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 1 day&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
-            <property name="openExternalLinks">
-             <bool>true</bool>
+            <property name="suffix">
+             <string> days</string>
+            </property>
+            <property name="minimum">
+             <number>1</number>
+            </property>
+            <property name="maximum">
+             <number>30</number>
+            </property>
+            <property name="value">
+             <number>1</number>
             </property>
            </widget>
           </item>
-          <item>
-           <layout class="QHBoxLayout" name="hl_map_coords">
-            <item>
-             <widget class="QLabel" name="lblLatPrefix">
-              <property name="text">
-               <string>Lat:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="ledLatitudeVal">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home latitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -90° to 90°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="lblLonPrefix">
-              <property name="text">
-               <string>Lon:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="ledLongitudeVal">
-              <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Home longitude coordinate&lt;/span&gt;&lt;/p&gt;&lt;p&gt;decimal, -180° to 180°&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight</set>
-              </property>
-             </widget>
-            </item>
-           </layout>
+          <item row="1" column="0" colspan="2">
+           <widget class="QPushButton" name="btnCheckForUpdate">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Check for an update on GitHub immediately&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Check for Update Now</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0" colspan="2">
+           <widget class="QLabel" name="lblUpdateStatus">
+            <property name="visible">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -741,6 +1207,43 @@
           </size>
          </property>
         </spacer>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="hl_bottom">
+         <item>
+          <widget class="QPushButton" name="btnResetSync">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Restart synchronization&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Stops and restarts the current channel and service from scratch.&lt;/p&gt;&lt;p&gt;Use this if the synchronization got stuck or to reload the ensemble information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Reset Synchronization</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="btnSetToDefaults">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Set all settings to defaults&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Resets all settings (including the SDR device settings and window positions) to their default values and restarts DABstar after a confirmation.&lt;/p&gt;&lt;p&gt;The home coordinates, the peak level delay, the TII database file and the scanned service and ensemble database entries are kept.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>Set to Defaults…</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="sp_bottom_right">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
        </item>
       </layout>
      </item>

@@ -190,6 +190,8 @@ set(${baseLibName}_HDRS
         audio/audioiodevice.h
         audio/loudness_analyzer.h
         audio/audio_leveler.h
+        audio/audio_effects.h
+        audio/reverb.h
         audio/test_tone.h
         audio/audiooutputqt.h
         audio/audio_pipeline.h
@@ -265,7 +267,6 @@ set(${baseLibName}_SRCS
         eti_handler/eti_generator.cpp
         ofdm/sample_reader.cpp
         ofdm/phasereference.cpp
-        ofdm/phasetable.cpp
         ofdm/freq_interleaver.cpp
         decoder/fib_config_fig0.cpp
         decoder/fib_config_fig1.cpp
@@ -315,6 +316,8 @@ set(${baseLibName}_SRCS
         audio/audioiodevice.cpp
         audio/loudness_analyzer.cpp
         audio/audio_leveler.cpp
+        audio/audio_effects.cpp
+        audio/reverb.cpp
         audio/test_tone.cpp
         audio/audiooutputqt.cpp
         audio/audio_pipeline.cpp

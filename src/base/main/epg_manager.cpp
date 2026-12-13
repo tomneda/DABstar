@@ -17,7 +17,9 @@
 #include <QRegularExpression>
 #include <QTimeZone>
 #include <algorithm>
+#include <array>
 #include <limits>
+#include <zlib.h>
 
 Q_LOGGING_CATEGORY(sLogEpgManager, "EpgManager", QtInfoMsg)
 
@@ -51,6 +53,7 @@ void EpgManager::clear()
   mNumOutdatedProgrammes = 0;
   mLogos.clear();
   mServiceLabels.clear();
+  mAudioSIds.clear();
   mCurrentTimeUtc = QDateTime();
   mLtoMinutes = 0;
   mHasEnsembleTime = false;
@@ -62,14 +65,20 @@ void EpgManager::clear()
 void EpgManager::set_service_list(const std::vector<SServiceId>& iServiceList)
 {
   std::map<u32, QString> labels;
+  std::set<u32> audioSIds;
   for (const auto& sl : iServiceList)
   {
     labels[sl.SId] = sl.serviceLabel.trimmed();
+    if (sl.isAudioChannel)
+    {
+      audioSIds.insert(sl.SId);
+    }
   }
 
-  if (labels != mServiceLabels)
+  if (labels != mServiceLabels || audioSIds != mAudioSIds)
   {
     mServiceLabels = std::move(labels);
+    mAudioSIds = std::move(audioSIds);
     _notify_change();
   }
 }
@@ -118,20 +127,29 @@ void EpgManager::handle_spi_object(const SMotSpiObject& iObject)
     return;
   }
 
+  // the objects can be GZIP compressed (MOT parameter CompressionType, ETSI TS 102 371, 6.4.4)
+  QByteArray body = iObject.body;
+
   if (iObject.isCompressed)
   {
-    // only "Advanced" profile objects can be compressed (ETSI TS 102 371, 6.4.4), the "Basic" ones contain the main data
-    qCWarning(sLogEpgManager) << "Compressed SPI object" << iObject.contentName << "is not supported and ignored";
-    return;
+    std::optional<QByteArray> decompressed = decompress_gzip(iObject.body);
+
+    if (!decompressed.has_value())
+    {
+      qCWarning(sLogEpgManager) << "Could not decompress SPI object" << iObject.contentName << "with" << iObject.body.size() << "bytes";
+      return;
+    }
+
+    body = std::move(*decompressed);
   }
 
   const bool isAdvanced = !iObject.profileSubset.isEmpty() && !iObject.profileSubset.contains((char)cProfileIdBasic);
-  const std::span<const u8> data(reinterpret_cast<const u8*>(iObject.body.constData()), (usize)iObject.body.size());
+  const std::span<const u8> data(reinterpret_cast<const u8*>(body.constData()), (usize)body.size());
   Spi::SResult result;
 
   if (!mDecoder.decode(data, result))
   {
-    qCWarning(sLogEpgManager) << "Could not decode SPI object" << iObject.contentName << "with" << iObject.body.size() << "bytes";
+    qCWarning(sLogEpgManager) << "Could not decode SPI object" << iObject.contentName << "with" << body.size() << "bytes";
     return;
   }
 
@@ -281,7 +299,7 @@ void EpgManager::_handle_schedule(const Spi::SSchedule& iSchedule, const SMotSpi
       auto& entry = programmeMap[pProgramme->startTime.toSecsSinceEpoch()];
       entry = *pProgramme;
 
-      for (const auto& [start, old] : replaced)
+      for (const auto& old : replaced | std::views::values)
       {
         if (old.shortId != 0 && old.shortId == entry.shortId)
         {
@@ -298,7 +316,7 @@ void EpgManager::_handle_schedule(const Spi::SSchedule& iSchedule, const SMotSpi
 void EpgManager::_merge_advanced_programme(std::map<qint64, Spi::SProgramme>& ioProgrammes, const Spi::SProgramme& iProgramme) const
 {
   // ETSI TS 102 371, 5.4.2: "Basic" and "Advanced" programmes are merged by the shortId
-  for (auto& [start, p] : ioProgrammes)
+  for (auto& p : ioProgrammes | std::views::values)
   {
     if ((iProgramme.shortId != 0 && p.shortId == iProgramme.shortId) || (iProgramme.shortId == 0 && !iProgramme.crid.isEmpty() && p.crid == iProgramme.crid))
     {
@@ -401,7 +419,7 @@ void EpgManager::_notify_change()
 
 u32 EpgManager::_get_SId_from_name(const QString& iName) const
 {
-  for (const auto& [SId, label] : mServiceLabels)
+  for (const auto& SId : mServiceLabels | std::views::keys)
   {
     if (iName.contains(QString::number(SId, 16), Qt::CaseInsensitive))
     {
@@ -416,16 +434,77 @@ std::vector<u32> EpgManager::get_service_ids(const EData iData) const
   const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
   std::vector<u32> SIds;
   SIds.reserve(programmeMap.size());
-  for (const auto& [SId, programmes] : programmeMap)
+  for (const auto& SId : programmeMap | std::views::keys)
   {
     SIds.push_back(SId);
   }
 
-  std::sort(SIds.begin(), SIds.end(), [this](const u32 iA, const u32 iB)
+  _sort_by_label(SIds);
+  return SIds;
+}
+
+std::vector<u32> EpgManager::get_selectable_service_ids(const EData iData) const
+{
+  const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
+  std::set<u32> SIdSet = mAudioSIds;
+  for (const auto& SId : programmeMap | std::views::keys)
+  {
+    SIdSet.insert(SId);
+  }
+
+  std::vector<u32> SIds(SIdSet.cbegin(), SIdSet.cend());
+  _sort_by_label(SIds);
+  return SIds;
+}
+
+bool EpgManager::has_programmes(const u32 iSId, const EData iData) const
+{
+  const TProgrammeMap& programmeMap = (iData == EData::Outdated ? mOutdatedProgrammes : mProgrammes);
+  const auto it = programmeMap.find(iSId);
+  return it != programmeMap.end() && !it->second.empty();
+}
+
+void EpgManager::_sort_by_label(std::vector<u32>& ioSIds) const
+{
+  std::ranges::sort(ioSIds, [this](const u32 iA, const u32 iB)
   {
     return get_service_label(iA).compare(get_service_label(iB), Qt::CaseInsensitive) < 0;
   });
-  return SIds;
+}
+
+std::optional<QByteArray> EpgManager::decompress_gzip(const QByteArray& iData)
+{
+  z_stream stream{};
+
+  if (inflateInit2(&stream, 15 + 32) != Z_OK) // 15: max. window size, +32: detect the GZIP (or zlib) header automatically
+  {
+    return std::nullopt;
+  }
+
+  stream.next_in = reinterpret_cast<Bytef*>(const_cast<char*>(iData.constData()));
+  stream.avail_in = (uInt)iData.size();
+
+  QByteArray output;
+  std::array<char, 16 * 1024> buffer{};
+  i32 ret = Z_OK;
+
+  while (ret != Z_STREAM_END)
+  {
+    stream.next_out = reinterpret_cast<Bytef*>(buffer.data());
+    stream.avail_out = (uInt)buffer.size();
+    ret = inflate(&stream, Z_NO_FLUSH);
+
+    if ((ret != Z_OK && ret != Z_STREAM_END) || output.size() + (i64)(buffer.size() - stream.avail_out) > cMaxDecompressedSize)
+    {
+      inflateEnd(&stream);
+      return std::nullopt; // e.g. invalid or truncated data (Z_BUF_ERROR if no input is left)
+    }
+
+    output.append(buffer.data(), (qsizetype)(buffer.size() - stream.avail_out));
+  }
+
+  inflateEnd(&stream);
+  return output;
 }
 
 QString EpgManager::get_service_label(const u32 iSId) const
@@ -460,7 +539,7 @@ std::vector<Spi::SProgramme> EpgManager::get_programmes(const u32 iSId, const ED
   if (const auto it = programmeMap.find(iSId); it != programmeMap.end())
   {
     programmes.reserve(it->second.size());
-    for (const auto& [start, programme] : it->second)
+    for (const auto& programme : it->second | std::views::values)
     {
       programmes.push_back(programme);
     }

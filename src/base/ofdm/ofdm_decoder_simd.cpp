@@ -21,11 +21,10 @@ constexpr f32 cMinNoiseLevel = 1.0f / 32767.0f; // assuming 16 bit sample
 constexpr f32 cMinNoisePower = cMinNoiseLevel * cMinNoiseLevel;
 
 OfdmDecoder::OfdmDecoder(DabRadio* ipMr, RingBuffer<cf32>* ipIqBuffer, RingBuffer<f32>* ipCarrBuffer)
-  : PhaseTable()
-  , mpRadioInterface(ipMr)
+  : mpRadioInterface(ipMr)
   , mpIqBuffer(ipIqBuffer)
   , mpCarrBuffer(ipCarrBuffer)
-  , mCoherentDemod(mFreqInterleaver, PhaseTable::mRefTable)
+  , mCoherentDemod(mFreqInterleaver, PhaseTable::cRefTable)
 {
   mIqVector.resize(cK);
   mCarrVector.resize(cK);
@@ -119,7 +118,7 @@ void OfdmDecoder::store_reference_symbol_0(const TArrayTu& iFftBuffer)
     mSimdVecPhaseReference[nomCarrIdx] = iFftBuffer[fftIdx];
     if (mCarrierPlotType == ECarrierPlotType::PRS_PHASE || mCarrierPlotType == ECarrierPlotType::PRS_PHASE_UNWRAP)
     {
-      mPRSBuffer[nomCarrIdx] = iFftBuffer[fftIdx] * std::conj(PhaseTable::mRefTable[fftIdx]);
+      mPRSBuffer[nomCarrIdx] = iFftBuffer[fftIdx] * std::conj(PhaseTable::cRefTable[fftIdx]);
     }
   }
 
@@ -221,25 +220,14 @@ void OfdmDecoder::decode_symbol(const TArrayTu& iFftBuffer, const u16 iCurOfdmSy
     mSimdVecTemp2Float.modify_add_scalar_each_element(0.7f); // T2 += 0.7
     mSimdVecTemp1Float.set_magnitude_each_element(mSimdVecPhaseReference); // T1 = abs(phaseRef)
 
-    int factor;
-    if(mSoftBitType == ESoftBitType::SOFTDEC1) // Optimal 3
-    {
-      factor = -100;
-      mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecFftBinLevel);   // T1 /= abs(fftBin)
-      mSimdVecTemp1Float.modify_sqrt_each_element();                                         // T1 = sqrt(T1)
-      mSimdVecTemp2Float.set_multiply_each_element(mSimdVecTemp2Float, mSimdVecMeanSigmaSq); // T2 *= meanSigmaSqPerBinRef
-      mSimdVecTemp2Float.set_divide_each_element(mSimdVecMeanLevel, mSimdVecTemp2Float);     // T2 = meanLevelPerBinRef / T2;
-      mSimdVecTemp1Float.set_multiply_each_element(mSimdVecTemp1Float, mSimdVecTemp2Float);  // T1 *= T2
-    }
-    else
-    {
-      factor = -140;
-      if(mSoftBitType == ESoftBitType::SOFTDEC2) // Optimal 2
-      {
-        mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecTemp2Float);   // T1 /= T2
-        mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecMeanSigmaSq);  // T1 /= meanSigmaSqPerBinRef
-      }
-    }
+    // soft bit generation, a compromise based on "Optimal 3" (see ofdm_decoder.cpp; also used for COHERENT until the
+    // channel estimate is ready)
+    constexpr i32 factor = -100;
+    mSimdVecTemp1Float.set_divide_each_element(mSimdVecTemp1Float, mSimdVecFftBinLevel);   // T1 /= abs(fftBin)
+    mSimdVecTemp1Float.modify_sqrt_each_element();                                         // T1 = sqrt(T1)
+    mSimdVecTemp2Float.set_multiply_each_element(mSimdVecTemp2Float, mSimdVecMeanSigmaSq); // T2 *= meanSigmaSqPerBinRef
+    mSimdVecTemp2Float.set_divide_each_element(mSimdVecMeanLevel, mSimdVecTemp2Float);     // T2 = meanLevelPerBinRef / T2;
+    mSimdVecTemp1Float.set_multiply_each_element(mSimdVecTemp1Float, mSimdVecTemp2Float);  // T1 *= T2
     mSimdVecDecodingReal.set_multiply_each_element(mSimdVecFftBinPhaseCorrReal, mSimdVecTemp1Float); // real *= T1
     mSimdVecDecodingImag.set_multiply_each_element(mSimdVecFftBinPhaseCorrImag, mSimdVecTemp1Float); // imag *= T1
 

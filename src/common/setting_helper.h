@@ -102,8 +102,14 @@ void reset_to_defaults(const std::vector<QString>& iKeepKeys);
 // returns all keys of the setting storage which store a window position, a window size or a splitter state
 [[nodiscard]] std::vector<QString> get_window_geometry_keys();
 
+// returns all keys of the setting storage within the given group (including subgroups)
+[[nodiscard]] std::vector<QString> get_group_keys(const QString& iGroup);
+
 // removes the given entries from the setting storage (so the default values are used afterwards)
 void remove_keys(const std::vector<QString>& iKeys);
+
+// setting group of the audio effects user presets (stored outside the widget settings)
+constexpr char cAudioEffectsUserPresetsGroup[] = "AudioEffectsUserPresets";
 
 // here all the declarations of the ini file objects are done via macro filters
 #define FILTER_DECLARATIONS

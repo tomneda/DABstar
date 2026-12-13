@@ -1,9 +1,13 @@
 /*
  * This file is adapted by Thomas Neder (https://github.com/tomneda)
  *
- * The coherent demodulator was taken over from the project welle.io (https://github.com/AlbrechtL/welle.io),
- * file src/backend/ofdm-decoder.cpp/.h, class CoherentDemodulator. Many thanks to the welle.io team for this
- * contribution! It was adapted to the programming style and the data structures of DABstar.
+ * The coherent demodulator is based on the class CoherentDemodulator of the project welle.io
+ * (https://github.com/AlbrechtL/welle.io, file src/backend/ofdm-decoder.cpp/.h). Many thanks to the welle.io team for
+ * this contribution, which was the starting point!
+ * In DABstar it was adapted to the programming style and the data structures and extended considerably: the channel
+ * averaging follows the changes of the channel from frame to frame (Kalman gain), the impulse response window covers
+ * all paths (also long pre-echoes), the band edge correction follows the strongest path, the noise estimate has a
+ * lower limit (noise-free recordings) and there is a SIMD version.
  *
  * The original copyright information is acknowledged.
  */
@@ -24,7 +28,7 @@
  *
  * All carrier vectors are in the nominal (frequency de-interleaved) carrier order of the SIMD OfdmDecoder, so the
  * carriers already collected by it are used directly and the soft bits are delivered in its order. The few steps that
- * need the frequency order (timing from carriers in a fixed distance, noise averaged over neighbouring carriers) use
+ * need the frequency order (timing from carriers in a fixed distance, noise averaged over neighboring carriers) use
  * index maps.
  */
 class CoherentDemod
@@ -80,20 +84,22 @@ private:
   std::array<f32, cTu> mTapPower{};
   std::array<f32, cTu> mTapPowerSorted{};
   std::array<bool, cTu> mTapInWindow{};
+  i32 mTapPeak = 0;                          // strongest tap of the last _find_tap_window()
   std::array<f64, cK + 1> mNoisePrefixSum{}; // see _update_weights()
 
   // ---- channel estimate (per frame)
   i32 mFrames = 0;
   SimdVec<cf32> mHRaw{0};       // estimate of the last PRS only
-  SimdVec<cf32> mHAvg{0};       // averaged over frames
+  SimdVec<cf32> mHAvg{0, 1};    // averaged over frames
   SimdVec<cf32> mHSmooth{0};    // mHAvg smoothed in the time domain
   SimdVec<cf32> mReference{0};  // conj(mHSmooth * mPrs)
   SimdVec<cf32> mCross{0};      // mHRaw * conj(mHAvg)
-  SimdVec<f32> mNoiseVar{0};    // noise power of every carrier
+  SimdVec<f32> mNoiseVar{1};    // noise power of every carrier
   SimdVec<f32> mWeight{0};      // 2 / mNoiseVar, smoothed
   SimdVec<f32> mH2{0};          // |mHSmooth|^2
   SimdVec<f32> mErrScale{0};    // mWeight / (2 mH2) for the noise of the data symbols, 0 for unusable carriers
   i32 mErrCount = 0;            // number of usable carriers in mErrScale
+  f32 mChannelChange = 0.0f;    // mean tap power of the change of the channel from frame to frame (see _channel_alpha())
   f32 mSnr = 0.0f;              // mean SNR of the PRS, linear
   f32 mInvRmsChannel = 0.0f;    // 1 / RMS of |mHSmooth| over all carriers (for the constellation)
 
@@ -113,9 +119,11 @@ private:
   SimdVec<cf32> mSymbol{0};     // carriers without channel and PRS
   SimdVec<cf32> mFolded{0};     // mSymbol (or mV) without the decided phases
   SimdVec<cf32> mResidual{0};   // mFolded weighted
+  SimdVec<cf32> mResidualFine{0}; // mResidual after removing the timing measured with folding
   SimdVec<cf32> mV{0};          // mSymbol with the tracked phase and timing removed
   SimdVec<cf32> mPairLow{0};    // carrier pairs of _slope(), the unused elements stay 0
   SimdVec<cf32> mPairHigh{0};
+  SimdVec<cf32> mOnes{0};       // all 1 (sum of a vector as dot product)
   SimdVec<f32> mRe{0};
   SimdVec<f32> mIm{0};
   SimdVec<f32> mX{0};
@@ -135,10 +143,12 @@ private:
   std::array<cf32, cK> mConstMeanNormed{};
 
   void _smooth_channel();
+  void _find_tap_window(const TArrayTu& iTime); // mTapPower and mTapInWindow of the impulse response iTime
+  [[nodiscard]] f32 _channel_alpha(const cf32& iCommonRotation); // weight of the new PRS in the average of the channel
   void _update_weights();
   [[nodiscard]] f32 _timing_rotation(); // Phase per carrier between the new and the averaged estimate
   void _phasor(f32 iPhase, f32 iSlope, SimdVec<cf32>& oV); // exp(j (iPhase + iSlope k)) for every carrier number k
-  [[nodiscard]] f32 _slope(const std::vector<i16>& iLow, const std::vector<i16>& iHigh, i32 iDistance); // timing from mResidual
+  [[nodiscard]] f32 _slope(const SimdVec<cf32>& iResidual, const std::vector<i16>& iLow, const std::vector<i16>& iHigh, i32 iDistance, bool iFold); // timing from iResidual
   void _calc_constellation();
   void _ifft(); // normalized backward FFT from mFftInBuffer to mFftOutBuffer
 };

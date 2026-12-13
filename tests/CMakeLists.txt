@@ -95,9 +95,14 @@ add_executable(audio_leveler_test audio_leveler_test.cpp ${PROJECT_SOURCE_DIR}/s
 target_include_directories(audio_leveler_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME audio_leveler_test COMMAND audio_leveler_test)
 
+add_executable(audio_effects_test audio_effects_test.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/audio_effects.cpp ${PROJECT_SOURCE_DIR}/src/base/audio/reverb.cpp)
+target_include_directories(audio_effects_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/audio ${PROJECT_SOURCE_DIR}/src/common)
+add_test(NAME audio_effects_test COMMAND audio_effects_test)
+
 add_executable(epg_manager_test epg_manager_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/epg_manager.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp)
 target_include_directories(epg_manager_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common ${PROJECT_SOURCE_DIR}/src/base)
-target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets)
+find_package(ZLIB REQUIRED)
+target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets ZLIB::ZLIB)
 add_test(NAME epg_manager_test COMMAND epg_manager_test)
 set_tests_properties(epg_manager_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
@@ -115,3 +120,13 @@ add_executable(link_helper_test link_helper_test.cpp ${PROJECT_SOURCE_DIR}/src/b
 target_include_directories(link_helper_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(link_helper_test PRIVATE Qt6::Gui)
 add_test(NAME link_helper_test COMMAND link_helper_test)
+
+add_executable(coherent_demod_test coherent_demod_test.cpp ${PROJECT_SOURCE_DIR}/src/base/ofdm/coherent_demod.cpp)
+target_include_directories(coherent_demod_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ofdm ${PROJECT_SOURCE_DIR}/src/common ${FFTW3F_INCLUDE_DIRS})
+target_link_libraries(coherent_demod_test PRIVATE Qt6::Core ${FFTW3F_LIBRARIES})
+add_test(NAME coherent_demod_test COMMAND coherent_demod_test)
+
+add_executable(phasetable_test phasetable_test.cpp)
+target_include_directories(phasetable_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ofdm ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(phasetable_test PRIVATE Qt6::Core)
+add_test(NAME phasetable_test COMMAND phasetable_test)

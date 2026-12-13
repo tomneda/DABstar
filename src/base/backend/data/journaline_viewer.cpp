@@ -31,7 +31,7 @@ JournalineViewer::JournalineViewer(TMapData& ioTableVec)
   mFrame.setWindowFlag(Qt::Tool, true);
   Settings::Journaline::posAndSize.read_widget_geometry(&mFrame);
 
-  mFrame.setWindowTitle("DABstar Journaline");
+  mFrame.setWindowTitle(PRJ_NAME " - Journaline");
   mFrame.setWindowIcon(QIcon(":res/logo/dabstar_j.png"));
 
   const QString copyRightStr = QSL("<span style=\"color: #FFD700; font-size: small;\">"

@@ -20,6 +20,7 @@
 #include <QTimer>
 #include <map>
 #include <optional>
+#include <set>
 #include <vector>
 
 // Collects the SPI (EPG) data of the current ensemble: the service information and the programme schedules.
@@ -64,12 +65,15 @@ public:
   [[nodiscard]] bool has_service_information() const { return !mServices.empty(); }
   [[nodiscard]] bool has_logos() const { return !mLogos.empty(); }
   [[nodiscard]] std::vector<u32> get_service_ids(EData iData = EData::Current) const; // services with programme data, sorted by label
+  [[nodiscard]] std::vector<u32> get_selectable_service_ids(EData iData = EData::Current) const; // audio services of the service list and services with programme data, sorted by label
+  [[nodiscard]] bool has_programmes(u32 iSId, EData iData = EData::Current) const;
   [[nodiscard]] QString get_service_label(u32 iSId) const;
   [[nodiscard]] const SService* get_service(u32 iSId) const;
   [[nodiscard]] std::vector<Spi::SProgramme> get_programmes(u32 iSId, EData iData = EData::Current) const; // sorted by start time
   [[nodiscard]] std::optional<Spi::SProgramme> get_current_programme(u32 iSId) const; // the programme running at the current time
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
   [[nodiscard]] static SLogoName parse_logo_name(const QString& iContentName);
+  [[nodiscard]] static std::optional<QByteArray> decompress_gzip(const QByteArray& iData); // empty if the data are invalid or too large
   [[nodiscard]] QDateTime get_current_time() const; // UTC, of the ensemble if known, else of the system
   [[nodiscard]] i32 get_lto_minutes() const; // local time offset of the ensemble if known, else of the system
 
@@ -81,6 +85,7 @@ private:
   static constexpr i32 cChangeNotifyDelayMs = 500;
   static constexpr i32 cKeepPastProgrammesSec = 6 * 3600; // keep programmes this long after their end
   static constexpr usize cMaxLogos = 256;
+  static constexpr i64 cMaxDecompressedSize = 16 * 1024 * 1024; // limit of a decompressed SPI object
 
   SpiDecoder mDecoder;
   std::map<u32, SService> mServices;                              // SId -> service information
@@ -92,6 +97,7 @@ private:
   usize mNumOutdatedProgrammes = 0;
   std::map<QString, QByteArray> mLogos;                           // MOT ContentName -> picture data
   std::map<u32, QString> mServiceLabels;                          // SId -> service label from FIC
+  std::set<u32> mAudioSIds;                                       // audio services of the service list
   QDateTime mCurrentTimeUtc;
   i32 mLtoMinutes = 0;
   bool mHasEnsembleTime = false;
@@ -105,6 +111,7 @@ private:
   void _prune_old_programmes();
   void _store_outdated_programme(u32 iSId, qint64 iStart, Spi::SProgramme&& iProgramme);
   void _notify_change();
+  void _sort_by_label(std::vector<u32>& ioSIds) const;
   u32 _get_SId_from_name(const QString& iName) const;
   const QByteArray* _find_logo_data(const QString& iUrl) const;
   const QByteArray* _find_logo_data_by_name(u32 iSId, i32 iPreferredSize) const;

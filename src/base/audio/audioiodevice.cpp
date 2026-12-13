@@ -33,6 +33,7 @@ void AudioIODevice::set_buffer(SAudioFifo* const iBuffer)
   mRmsAlpha = 5.0f / (f32)iBuffer->sampleRate;
   mLoudnessAnalyzer.set_sample_rate(iBuffer->sampleRate);
   mAudioLeveler.set_sample_rate((i32)iBuffer->sampleRate); // also resets the leveler (e.g. on service change)
+  mAudioEffects.set_sample_rate((i32)iBuffer->sampleRate);
   mTestTone.set_sample_rate(mSampleRateKHz);
 }
 
@@ -143,7 +144,7 @@ qint64 AudioIODevice::readData(char* const opDataBytes, const qint64 iMaxWantedB
 
       // at this point we have enough sample to unmute and there is no request => preparing data
       rb->get_data_from_ring_buffer(opDataSamplesBothChannels, maxWantedSamplesBothChannels);
-      _apply_leveling(outSamplesBothChannels);
+      _apply_audio_processing(outSamplesBothChannels);
 
       // unmute request
       muteRequest = false;
@@ -179,7 +180,7 @@ qint64 AudioIODevice::readData(char* const opDataBytes, const qint64 iMaxWantedB
       }
 
       rb->get_data_from_ring_buffer(opDataSamplesBothChannels, availableSamplesBothChannels); // take what we have ...
-      _apply_leveling(outSamplesBothChannels.first(availableSamplesBothChannels));
+      _apply_audio_processing(outSamplesBothChannels.first(availableSamplesBothChannels));
       memset(opDataSamplesBothChannels + availableSamplesBothChannels, 0, maxWantedBytesBothChannels - (availableSamplesBothChannels * sizeof(i16))); // ... and set rest of the samples to be 0
 
       maxWantedSamplesStereoPairForFading = availableSamplesBothChannels / 2 /*channels*/;
@@ -191,7 +192,7 @@ qint64 AudioIODevice::readData(char* const opDataBytes, const qint64 iMaxWantedB
     {
       // enough sample available -> reading samples -> this is the normal running operation
       rb->get_data_from_ring_buffer(opDataSamplesBothChannels, maxWantedSamplesBothChannels);
-      _apply_leveling(outSamplesBothChannels);
+      _apply_audio_processing(outSamplesBothChannels);
 
       if (!muteRequest)
       {
@@ -264,7 +265,14 @@ void AudioIODevice::set_audio_leveler_params(const SAudioLevelerParams& iParams)
   mLevelerParamsChanged = true;
 }
 
-void AudioIODevice::_apply_leveling(const std::span<i16>& ioData)
+void AudioIODevice::set_audio_effects_params(const SAudioEffectsParams& iParams)
+{
+  const std::lock_guard lock(mAudioEffectsParamsMutex);
+  mPendingAudioEffectsParams = iParams;
+  mAudioEffectsParamsChanged = true;
+}
+
+void AudioIODevice::_apply_audio_processing(const std::span<i16>& ioData)
 {
   if (mLevelerParamsChanged.exchange(false))
   {
@@ -272,7 +280,14 @@ void AudioIODevice::_apply_leveling(const std::span<i16>& ioData)
     mAudioLeveler.set_params(mPendingLevelerParams);
   }
 
+  if (mAudioEffectsParamsChanged.exchange(false))
+  {
+    const std::lock_guard lock(mAudioEffectsParamsMutex);
+    mAudioEffects.set_params(mPendingAudioEffectsParams);
+  }
+
   mAudioLeveler.process(ioData);
+  mAudioEffects.process(ioData);
 }
 
 void AudioIODevice::_eval_peak_audio_level(const std::span<const i16>& iData)

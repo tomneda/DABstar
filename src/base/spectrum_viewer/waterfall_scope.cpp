@@ -34,6 +34,7 @@
 #include <QPaintEvent>
 #include <algorithm>
 #include <cstring>
+#include <iterator>
 
 WaterfallScope::WaterfallScope(QWidget* const parent)
   : QWidget(parent)
@@ -119,7 +120,7 @@ void WaterfallScope::_build_color_lut()
     { 0.8f, 255, 0,   0   },
     { 1.0f, 255, 255, 255 },
   };
-  constexpr i32 nStops = (i32)(sizeof(stops) / sizeof(stops[0]));
+  constexpr i32 nStops = (i32)std::size(stops);
 
   for (i32 i = 0; i < 256; ++i)
   {

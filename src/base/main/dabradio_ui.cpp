@@ -13,8 +13,10 @@
 #include "cir_viewer.h"
 #include "epg_manager.h"
 #include "epg_viewer.h"
+#include "epg_cache.h"
 #include <QTimeZone>
 #include "configuration.h"
+#include <QMenu>
 #include "gui_helpers.h"
 #include "audio_manager.h"
 #include "level_meter.h"
@@ -53,10 +55,10 @@ QString make_clock_html(const QString& iTime, const QString& iDate, const bool i
   return html;
 }
 
-// localized date with short weekday name, e.g. "So., 22.11.26"
+// ISO date with localized short weekday name, e.g. "So., 2026-11-22"
 QString make_date_str(const QLocale& iLocale, const QDate& iDate)
 {
-  return iLocale.dayName(iDate.dayOfWeek(), QLocale::ShortFormat) + QSL(", ") + iLocale.toString(iDate, QLocale::ShortFormat);
+  return iLocale.dayName(iDate.dayOfWeek(), QLocale::ShortFormat) + QSL(", ") + iDate.toString(QSL("yyyy-MM-dd"));
 }
 } // namespace
 
@@ -260,6 +262,7 @@ void DabRadio::_initialize_ui_elements()
   const auto levelMeterMode = static_cast<ELevelMeterMode>(Settings::Main::varLevelMeterMode.read().toUInt());
   _set_level_meter_mode(levelMeterMode);
   _slot_update_audio_leveling_button(mpConfig->cbAudioLeveling->isChecked());
+  _slot_update_audio_effects_button(mpConfig->cbAudioEffects->isChecked());
 
   _initialize_clock_label();
   _initialize_ensemble_labels();
@@ -564,7 +567,7 @@ void DabRadio::_show_copyright_window()
 {
   auto* const pDialog = new QDialog(this);
   pDialog->setAttribute(Qt::WA_DeleteOnClose);
-  pDialog->setWindowTitle(QSL("Version and Copyright Information"));
+  pDialog->setWindowTitle(QSL(PRJ_NAME " - Version and Copyright Information"));
   pDialog->resize(870, 500);
 
   auto* const pBrowser = new QTextBrowser(pDialog);
@@ -593,23 +596,37 @@ bool DabRadio::eventFilter(QObject* ipObj, QEvent* ipEvent)
 }
 
 
-QStringList DabRadio::_get_soft_bit_gen_names() const
+ESoftBitType DabRadio::_get_soft_bit_type() const
 {
-  QStringList sl;
-
-  // ATTENTION: use same sequence as in ESoftBitType
-  sl << "Coherent";                 // ESoftBitType::COHERENT
-  sl << "Differential, Optimal 3";  // ESoftBitType::SOFTDEC1
-  sl << "Differential, Optimal 2";  // ESoftBitType::SOFTDEC2
-  sl << "Differential, Optimal 1";  // ESoftBitType::SOFTDEC3
-  return sl;
+  return mpConfig->cbCoherentDemod->isChecked() ? ESoftBitType::COHERENT : ESoftBitType::DIFFERENTIAL;
 }
 
-void DabRadio::_slot_update_coherent_traffic_light(const i32 iSoftBitTypeIdx) const
+void DabRadio::_slot_handle_coherent_button()
 {
+  // the configuration checkbox is the master (stores the setting and updates the demodulator and this button)
+  mpConfig->cbCoherentDemod->setChecked(!mpConfig->cbCoherentDemod->isChecked());
+}
+
+void DabRadio::_slot_update_coherent_ui() const
+{
+  static const QString sCompactBtnStyle = QSL("QPushButton { padding: 0px; margin: 0px; }"); // needed to show the letter in the button
+  const bool isCoherent = (_get_soft_bit_type() == ESoftBitType::COHERENT);
+
+  if (isCoherent)
+  {
+    ui->btnCoherent->setText(QSL("C"));
+    ui->btnCoherent->setStyleSheet(get_bg_style_sheet(0x00A840) + sCompactBtnStyle); // green
+    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the differential demodulation</span></p><p>Current mode C: Coherent demodulation</p></body></html>"));
+  }
+  else
+  {
+    ui->btnCoherent->setText(QSL("D"));
+    ui->btnCoherent->setStyleSheet(get_bg_style_sheet(0x5060A0) + sCompactBtnStyle); // slate blue
+    ui->btnCoherent->setToolTip(QSL("<html><head/><body><p><span style=\" font-weight:700;\">Switch to the coherent demodulation</span></p><p>Current mode D: Differential demodulation</p></body></html>"));
+  }
+  ui->btnCoherent->setFixedSize(QSize(14, 32));
+
   // The traffic light is disabled (shown off) if the coherent demodulation is not selected at all
-  const ESoftBitType softBitType = (ESoftBitType)iSoftBitTypeIdx;
-  const bool isCoherent = (softBitType == ESoftBitType::COHERENT);
   ui->tlCoherent->setEnabled(isCoherent);
   if (isCoherent)
   {
@@ -693,12 +710,12 @@ void DabRadio::_initialize_ensemble_labels() const
   ui->lblEnsDetails->setFixedWidth(width);
 }
 
-// The EPG button is enabled if programmes are available. It is red if only outdated programmes are available
-// (e.g. of an old recording), the viewer shows them then.
+// The EPG button is enabled if programmes of the current or of other ensembles are available. It is red if only outdated
+// programmes of the current ensemble are available (e.g. of an old recording), the viewer shows them then.
 void DabRadio::_update_epg_button() const
 {
   const bool outdatedOnly = mpEpgManager->has_outdated_data_only();
-  ui->btnEpg->setEnabled(mpEpgManager->has_data() || outdatedOnly);
+  ui->btnEpg->setEnabled(mpEpgManager->has_data() || outdatedOnly || mHasOtherEnsemblesEpg);
   ui->btnEpg->setStyleSheet(get_bg_style_sheet(outdatedOnly ? cEpgOutdatedColor : cEpgColor));
   ui->btnEpg->setFixedSize(QSize(32, 32));
 }
@@ -760,7 +777,7 @@ void DabRadio::_adapt_gui_for_eti_mode(const bool iEtiMode)
     mEtiHiddenWindows = {};
 
     _set_level_meter_mode(static_cast<ELevelMeterMode>(Settings::Main::varLevelMeterMode.read().toUInt()), false);
-    _slot_update_coherent_traffic_light(mpConfig->cmbSoftBitGen->currentIndex());
+    _slot_update_coherent_ui();
   }
 
   mSuppressVisibilityStore = false;
@@ -769,6 +786,7 @@ void DabRadio::_adapt_gui_for_eti_mode(const bool iEtiMode)
   ui->btnSpectrumScope->setEnabled(!iEtiMode);
   ui->btnMap->setEnabled(!iEtiMode && mChannelDesc.tiiFile);
   ui->btnToggleMeterMode->setEnabled(!iEtiMode);
+  ui->btnCoherent->setEnabled(!iEtiMode);
   _enable_dab_processor_dependent_buttons();
 }
 
@@ -850,7 +868,9 @@ void DabRadio::_slot_set_static_button_style()
   ui->btnFilePlayPause->setIconSize(QSize(24, 24));
   ui->btnFilePlayPause->setFixedSize(QSize(32, 32));
   ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));
-  ui->btnAudioLeveling->setFixedSize(QSize(14, 32));
+  ui->btnAudioLeveling->setFixedSize(QSize(14, 16));
+  ui->btnAudioEffects->setFixedSize(QSize(14, 16));
+  ui->btnCoherent->setFixedSize(QSize(14, 32));
   ui->btnDumpRaw->setFixedSize(QSize(32, 32));
   ui->btnDumpEti->setFixedSize(QSize(32, 32));
   ui->btnDumpFrame->setFixedSize(QSize(32, 32));
@@ -877,7 +897,48 @@ void DabRadio::_slot_update_audio_leveling_button(const bool iEnabled)
 {
   static const QString sCompactBtnStyle = QSL("QPushButton { padding: 0px; margin: 0px; }"); // needed to show the letter in the button
   ui->btnAudioLeveling->setStyleSheet(get_bg_style_sheet(iEnabled ? 0x30A0C0 : 0x606060) + sCompactBtnStyle); // cyan (like the leveling gain display) or gray
-  ui->btnAudioLeveling->setFixedSize(QSize(14, 32));
+  ui->btnAudioLeveling->setFixedSize(QSize(14, 16));
+}
+
+void DabRadio::_slot_handle_audio_effects_button()
+{
+  // the configuration checkbox is the master (stores the setting and updates the audio effects and this button)
+  mpConfig->cbAudioEffects->setChecked(!mpConfig->cbAudioEffects->isChecked());
+}
+
+void DabRadio::_slot_show_audio_effects_preset_menu(const QPoint& iPos)
+{
+  QMenu menu(this);
+
+  for (i32 idx = 0; idx < mpConfig->get_audio_effects_preset_count(); ++idx)
+  {
+    if (idx > 0 && mpConfig->is_audio_effects_user_preset(idx) && !mpConfig->is_audio_effects_user_preset(idx - 1))
+    {
+      menu.addSeparator(); // between the built-in and the user presets
+    }
+
+    QAction* const pAction = menu.addAction(mpConfig->get_audio_effects_preset_name(idx));
+    pAction->setCheckable(true);
+    pAction->setChecked(mpConfig->is_audio_effects_preset_active(idx));
+    pAction->setEnabled(mpConfig->is_audio_effects_preset_available(idx)); // empty user presets are not selectable
+    pAction->setData(idx);
+  }
+
+  const QAction* const pSelected = menu.exec(ui->btnAudioEffects->mapToGlobal(iPos));
+
+  if (pSelected != nullptr)
+  {
+    // choosing a preset means it should be heard, so the audio effects are switched on
+    mpConfig->apply_audio_effects_preset(pSelected->data().toInt());
+    mpConfig->cbAudioEffects->setChecked(true);
+  }
+}
+
+void DabRadio::_slot_update_audio_effects_button(const bool iEnabled)
+{
+  static const QString sCompactBtnStyle = QSL("QPushButton { padding: 0px; margin: 0px; }"); // needed to show the letter in the button
+  ui->btnAudioEffects->setStyleSheet(get_bg_style_sheet(iEnabled ? 0x8060C0 : 0x606060) + sCompactBtnStyle); // violet or gray
+  ui->btnAudioEffects->setFixedSize(QSize(14, 16));
 }
 
 void DabRadio::_set_level_meter_mode(const ELevelMeterMode iMode, const bool iStoreSetting /*= true*/)
@@ -1560,6 +1621,7 @@ void DabRadio::slot_name_of_ensemble(const i32 iEId, const QString& iEnsName, co
   mChannelDesc.ensembleNameShort = iEnsNameShort;
   mChannelDesc.Eid = iEId;
   mpEpgMotHandler->set_channel_info(mChannelDesc.get_fId_or_ch_descr(), iEnsName);
+  mpEpgCache->set_ensemble_info(mChannelDesc.get_fId_or_ch(), iEnsName); // only stored if the cache is opened for the ensemble (channel or FId)
   mpTiiManager->set_channel_info(mChannelDesc.get_fId_or_ch(),
                                  mChannelDesc.Eid,
                                  mChannelDesc.deferredData.countryName.value_or("-"),

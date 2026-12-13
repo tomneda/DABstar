@@ -53,23 +53,15 @@
 * [Coherent demodulation](#coherent-demodulation)
 * [Iterative Viterbi and Reed-Solomon decoding (DAB+)](#iterative-viterbi-and-reed-solomon-decoding-dab)
 * [Automatic volume leveling](#automatic-volume-leveling)
+* [Audio effects](#audio-effects)
 * [Configuration and Data Files](#configuration-and-data-files)
 * [Installing on Linux from current mainline](#installing-on-linux-from-current-mainline)
-    * [Installing VOLK](#installing-volk)
-    * [Installing FDK-AAC](#installing-fdk-aac)
-    * [Building DABstar](#building-dabstar)
-        * [CMake Build Options](#cmake-build-options)
-            * [Supported SDR Hardware](#supported-sdr-hardware)
-            * [DSP, SIMD & Decoding Options](#dsp-simd--decoding-options)
-            * [Recommended Minimum Configuration (RTL-SDR on x86_64)](#recommended-minimum-configuration-rtl-sdr-on-x86_64)
-        * [Building with qmake](#building-with-qmake)
-    * [RTL-SDR driver installation](#rtl-sdr-driver-installation)
-    * [Installing USRP UHD](#installing-usrp-uhd)
-    * [Installing AirSpy](#installing-airspy)
 * [Licences](#licences)
     * [OpenStreetMap](#openstreetmap)
     * [Journaline](#journaline)
 <!-- TOC -->
+
+More detailed documents (audio processing, coherent demodulation, building) are listed in the [documentation index](docs/README.md).
 
 ---
 
@@ -156,7 +148,7 @@ The tool buttons on the right side of the slide are grouped and labeled with sho
 
 | Group        | Button | Function                                                                                                                                    |
 |--------------|--------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| SERVICE DATA | EPG    | Open the programme guide (see [EPG](#epg-electronic-programme-guide)). Enabled if programme data are received, red if only outdated data are available |
+| SERVICE DATA | EPG    | Open the programme guide (see [EPG](#epg-electronic-programme-guide)). Enabled if programme data of the current or of other ensembles are available, red if only outdated data of the current ensemble are available |
 |              | JRN    | Open the [Journaline](#journaline-window) window, enabled if Journaline data are received                                                   |
 |              | SLS    | Open the folder with the saved slides (see [Saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg)). If a slide is shown, its folder is opened and the slide is selected |
 | RECORDING    | AAC    | Save the audio frames (AAC or MP2) to a file                                                                                                |
@@ -181,7 +173,7 @@ Buttons whose function is not usable in the current state (e.g. no running chann
 
 ![](res/for_readme/mainwidget_snr_mer.png)
 
-From left to right: traffic light indicators, the Reed-Solomon decoding meter, the **A/Q** toggle, the level meter, the **L** button,
+From left to right: the **C**/**D** button (switches between [coherent and differential demodulation](#coherent-demodulation)), traffic light indicators, the Reed-Solomon decoding meter, the **A/Q** toggle, the level meter, the **L** and **E** buttons,
 the loudness/correlation meter, mute, volume and the configuration button.
 
 ##### Traffic Light indicators
@@ -190,7 +182,7 @@ The traffic light indicators provide real-time diagnostic information on signal 
 
 | Indicator | Meaning | Details / Thresholds |
 |-----------|---------|----------------------|
-| **COH**   | Coherent demodulation state indicator *(only active if "Coherent" is selected in the "Demodulation" setting)* | **Green**: Channel estimate ready, coherent demodulation in use<br>**Red-Yellow**: Channel estimate not ready yet, differential demodulation ("Differential, Optimal 3") in use<br>**Off**: Differential demodulation selected |
+| **COH**   | Coherent demodulation state indicator *(only active if the coherent demodulation is selected)* | **Green**: Channel estimate ready, coherent demodulation in use<br>**Red-Yellow**: Channel estimate not ready yet, differential demodulation in use<br>**Off**: Differential demodulation selected |
 | **FIC**   | FIC/FIB (Fast Information Channel/Block) quality indicator | **Green**: ≥ 95% FIB CRC success<br>**Yellow-Green**: ≥ 85% FIB CRC success<br>**Yellow**: ≥ 65% FIB CRC success<br>**Red-Yellow**: ≥ 45% FIB CRC success<br>**Red**: < 45% FIB CRC success *(if not green, reception is very unlikely)* |
 | **FRM**   | Frame / superframe synchronization and Fire Code header quality indicator | **Green**: 0 frame / superframe errors<br>**Yellow-Green**: 1 error<br>**Yellow**: 2–3 errors<br>**Red-Yellow**: 4–5 errors<br>**Red**: > 5 errors |
 | **RSC**   | Reed-Solomon / CRC error indicator *(DAB+ only)* | **Green**: Error-free reception (no RS or CRC errors)<br>**Yellow**: Errors detected but successfully repaired by Reed-Solomon<br>**Red**: Uncorrectable errors (audible audio drops will occur) |
@@ -204,6 +196,7 @@ The traffic light indicators provide real-time diagnostic information on signal 
 | RS / IT                   | DAB+ Reed-Solomon codeword error rate over about 3 seconds. **RS**: uncorrectable codewords after the first Viterbi decoding, **IT**: codewords still uncorrectable after the [iterative decoding](#iterative-viterbi-and-reed-solomon-decoding-dab) |
 | A/Q                       | Toggles the level meter between audio level (**A**, left/right in dBFS) and signal quality (**Q**, SNR and MER bar graph). Disabled during ETI file playback |
 | L                         | Switches the [automatic volume leveling](#automatic-volume-leveling) on (cyan) or off (gray)                                                    |
+| E                         | Switches the [audio effects](#audio-effects) on (violet) or off (gray), a right click opens the preset menu                                     |
 | Loudness / correlation    | Top: short-term loudness (3 s, EBU R128 / ITU-R BS.1770) in LUFS; with active volume leveling the applied gain in ΔLU (cyan). Bottom: stereo correlation from −1 to +1 (+1: mono, 0 to +1: normal stereo, around 0: very wide, below 0: phase problems) |
 
 #### File player in the main window
@@ -253,7 +246,7 @@ The settings are grouped into:
 
 | Group             | Settings                                                                                                                         |
 |-------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| Audio             | Sound output, peak level delay, test tone, audio dropout concealing and the [automatic volume leveling](#automatic-volume-leveling) with its parameters |
+| Audio             | Sound output, peak level delay, test tone, audio dropout concealing, the [automatic volume leveling](#automatic-volume-leveling) and the [audio effects](#audio-effects) with their parameters and presets |
 | Updates           | Automatic check for updates and manual check                                                                                     |
 | General           | Always on top, close without asking, UTC time, homepage from dynamic label, native file dialogs                                  |
 | File Saving       | Base path and the options for [saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg), native IQ format for RAW dumps |
@@ -271,10 +264,11 @@ The settings are grouped into:
 |--------------------------------------------------------------|:-----------:|
 | Reset window sizes and positions                             |     no      |
 | Reset home location position                                 |     no      |
+| Clear audio effects user presets                             |     no      |
 | Delete the FFTW wisdom file (`fftwf_wisdom.txt`, generated anew) |  yes    |
-| Set default settings (except peak level and home location)   |     yes     |
+| Set default settings (except peak level, home location and user presets) | yes |
 | Delete ensemble/service database (including favorites)       |     no      |
-| Delete the cache folder (station logos, EPG data and map tiles) |  no      |
+| Delete the cache folder (station logos, EPG data, map tiles, FFTW wisdom) | no |
 
 ### Scope Spectrum Correlation Statistic window
 
@@ -296,7 +290,7 @@ Journaline is supported as a separate data service and also when it is transmitt
 
 ![](res/for_readme/epg.png)
 
-Shows the programme guide of the current ensemble, see [EPG](#epg-electronic-programme-guide).
+Shows the programme guide of the current ensemble and the cached programme guides of the other ensembles of the service list, see [EPG](#epg-electronic-programme-guide).
 
 ### TII-list window which shows received transmitter details
 
@@ -529,13 +523,13 @@ DABstar receives it **in the background**, independent of the selected audio ser
 This is always active (the EPG is not received while scanning). The SPI is received from data services and also from the X-PAD of audio services.
 
 - The **EPG**, **SI** and **LOGO** indicators in the header flicker while programme information, service information or station logos are received.
-- The **EPG** button in the main window gets enabled as soon as programme data of the ensemble are available. Its tooltip shows the time range of the received programmes.
+- The **EPG** button in the main window gets enabled as soon as programme data of the ensemble (or cached ones of other ensembles) are available. Its tooltip shows the time range of the received programmes.
   If only outdated programme data are available (e.g. with an old recording), the button is red and the EPG window shows them with a hint.
 - Click **EPG** to open (or close) the EPG window:
 
 | Area           | Description                                                                                                                         |
 |----------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| Service list   | The services with programme data (with logos, if transmitted, otherwise a placeholder with the initials). The currently played service is preselected. Double-click a service to select (play) it. |
+| Service list   | All audio services of the service list (with logos, if transmitted, otherwise a placeholder with the initials), grouped by ensemble and sorted by the ensemble names (the header of the current ensemble is highlighted in blue, the blocks keep their positions when another ensemble is selected). After a channel change the window is shown disabled until all services of the new ensemble are received (at most 10 s). Services without programme data are greyed, the programme list stays empty for them. Services of ensembles without EPG service (according to the last reception) are shown in dark grey italic, their ensemble header is marked with "(no EPG)" and the details area shows a hint. The **EPG only** chip above the list shows only the services with programme data. The target chip selects the currently played service and scrolls the list to it. This is also done when another service is played. The currently played service is preselected. Double-click a service to select (play) it, a service of another ensemble switches the channel. |
 | Day tabs       | Select the day of the shown programmes ("Today" and "Tomorrow" refer to the system date).                                          |
 | Programme list | Start time, duration and title of each programme. The currently running programme is highlighted, past programmes are dimmed.      |
 | Details        | Times, short and long description of the selected programme.                                                                       |
@@ -547,6 +541,9 @@ The times are shown in the local time of the ensemble (as the programmes are bil
 The received EPG data are cached, so the last known EPG of an ensemble (or of a played file) is shown directly when it is selected again,
 also after a restart. Cached data not received again within 14 days are deleted.
 The cache is stored in `~/.cache/dabstar/epg_cache/` (station logos in `~/.cache/dabstar/station_logos/`).
+The EPG window also shows the other ensembles of the service list with their cached EPG. While playing files, only the other files with cached EPG and only their services with programmes are shown
+(the "EPG only" chip is hidden then); as their programmes are usually outdated, they are shown with the hint. Their service names are taken from the service list,
+so ensembles which are no longer in the service list are not shown.
 
 Optionally, the EPG of each ensemble can be saved as [XMLTV](https://github.com/XMLTV/xmltv/blob/master/xmltv.dtd) file to the `XMLTV/` folder
 below the [base path for SLS/MOT/EPG](#saving-slides-mot-objects-and-epg) (see "Save EPG as XMLTV file per ensemble" in the configuration window), e.g. to use it in Kodi or Tvheadend.
@@ -586,19 +583,13 @@ and plays the first valid file. Drops are ignored while a scan is running.
 
 ## Coherent demodulation
 
-Besides the classical differential demodulation (DQPSK, the previous OFDM symbol is the phase reference), DABstar offers a **coherent demodulation**.
-Select it in the configuration window with the "Demodulation" setting:
+Besides the classical differential demodulation (DQPSK), DABstar offers a **coherent demodulation**, which needs less SNR, also with long echoes.
+It is the default. Switch it with the "Coherent demodulation" checkbox in the configuration window or with the small **C**/**D** button left of the traffic lights in the main window.
+The **COH** traffic light shows whether the channel estimate is ready.
+The coherent demodulation needs noticeably more computing power; on a small single-board computer the differential demodulation may be the better choice.
 
-| Setting                        | Description                                                                                                                       |
-|--------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Coherent                       | Uses a channel estimate as phase reference instead of the previous symbol. Needs less SNR for weak, stationary signals.           |
-| Differential, Optimal 1 to 3   | Differential demodulation with different soft bit generations (default is "Differential, Optimal 3")                              |
-
-With coherent demodulation, the channel estimate of the phase reference symbol is averaged over several frames, and the phase and timing drift is tracked within the frame.
-Until the channel estimate is ready, "Differential, Optimal 3" is used. The **COH** traffic light in the main window shows the current state.
-
-The coherent demodulation was taken from [welle.io](https://github.com/AlbrechtL/welle.io).
-Many thanks to the welle.io developers for this great work!
+How it works, its extensions compared to welle.io and how the channel averaging (Kalman gain) works is described in
+[Coherent demodulation](docs/user/coherent-demodulation.md).
 
 ## Iterative Viterbi and Reed-Solomon decoding (DAB+)
 
@@ -615,21 +606,21 @@ The iterative decoding was taken from [welle.io](https://github.com/AlbrechtL/we
 ## Automatic volume leveling
 
 Different services (and programmes) are often broadcast with quite different loudness. The automatic volume leveling adapts the volume
-so that the loudness stays near a target value. Switch it on with "Automatic volume leveling" in the configuration window or with the **L** button
-in the main window.
+so that the loudness stays near a target value (default −14 LUFS). Switch it on with "Automatic volume leveling" in the configuration window or with the **L** button
+in the main window. While active, the loudness meter shows the applied gain in ΔLU (cyan).
 
-- The short-term loudness (EBU R128 / ITU-R BS.1770) is measured and the gain is slowly adapted towards the target loudness.
-- Turning down is faster than turning up, and after a service change the gain adapts quickly.
-- The gain is held during silence and speech pauses, so pauses are not boosted.
-- A peak limiter prevents clipping of boosted audio.
-- While active, the loudness meter shows the applied gain in ΔLU (cyan), and the level meter shows the leveled audio.
+The settings and details are described in [Audio processing](docs/user/audio-processing.md#automatic-volume-leveling).
 
-| Setting           | Default  | Range        | Description                                    |
-|-------------------|----------|--------------|------------------------------------------------|
-| Target loudness   | −14 LUFS | −30 … −10    | The loudness the audio is leveled to           |
-| Max. boost        | 10 dB    | 0 … 20       | Maximum gain for quiet audio                   |
-| Max. attenuation  | 15 dB    | 0 … 30       | Maximum attenuation for loud audio             |
-| Reaction time     | 5 s      | 1 … 30       | How fast the gain follows loudness changes     |
+## Audio effects
+
+The audio effects change the sound of the audio output: dynamics (compression or expansion with threshold, attack and release), bass, treble, stereo width and reverb.
+They were inspired by the "night mode" of older surround amplifiers. Switch them on with "Audio effects" in the configuration window or with the **E** button in the main window.
+
+- Prepared presets: **Reset**, **Night**, **Mono**, **Speech**, **Distant** ("behind the house") and **Punch**.
+- Six user presets store your own settings (right click on **User 1** … **User 6** to save).
+- The preset matching the current settings is highlighted. A right click on the **E** button opens a menu to choose a preset.
+
+All settings, the presets and tips are described in [Audio processing](docs/user/audio-processing.md#audio-effects).
 
 ## Configuration and Data Files
 
@@ -638,14 +629,14 @@ DABstar stores its configuration and databases in the `~/.config/dabstar` direct
 - `settings03.ini`: Application configuration, window layouts, SDR settings, coordinates, and color schemes.
 - `dabstar07.db`: SQLite database containing the Ensemble List (channel and file scan records, notes), the scanned services, and the favorites.
   The former files `servicelist04.db` and `ensemblelist04.db` are not imported and can be deleted.
-- `fftwf_wisdom.txt`: FFTW wisdom file. It stores the results of the FFT planning (FFTW_MEASURE), so the (slow) measuring is done only once.
-  Therefore, the very first start of DABstar (or the first start after an FFTW update) takes a bit longer.
-
 Data which can be fetched again are stored in the cache directory `~/.cache/dabstar`:
 
 - `station_logos/`: received station logos
 - `epg_cache/`: received EPG data per ensemble and per played file (see [EPG](#epg-electronic-programme-guide))
 - `map_tiles/`: map tiles loaded from OpenStreetMap
+- `fftwf_wisdom.txt`: FFTW wisdom file. It stores the results of the FFT planning (FFTW_MEASURE), so the (slow) measuring is done only once.
+  Therefore, the very first start of DABstar (or the first start after an FFTW update) takes a bit longer.
+  Former versions stored this file in `~/.config/dabstar`, it is deleted there automatically.
 
 This folder can be deleted with the [Set to Defaults](#set-to-defaults) dialog.
 
@@ -659,186 +650,8 @@ QT_LOGGING_RULES="Mp4Processor.debug=true" ./dabstar
 
 ## Installing on Linux from current mainline
 
-This is what is needed to install DABstar on Ubuntu (tested on Ubuntu 24.04).
-A C++20 capable compiler is required (e.g. GCC ≥ 11, the default GCC 13 of Ubuntu 24.04 is fine).
-
-```bash
-sudo apt-get update
-sudo apt-get install -y \
-    git cmake build-essential g++ \
-    libsndfile1-dev libfftw3-dev zlib1g-dev libusb-1.0-0-dev \
-    qt6-base-dev qt6-multimedia-dev qt6-charts-dev
-```
-
-### Installing VOLK
-
-Several parts (including the OFDM decoder and frequency correction) use the [VOLK](https://www.libvolk.org/)
-(Vector-Optimized Library of Kernels) library for SIMD vectorized signal-processing operations.
-This noticeably reduces CPU load, especially on machines with SSE/AVX capable processors.
-VOLK version 3.3.0 or newer is recommended.
-
-Ubuntu 24.04 ships VOLK 3.1; install the packaged version or build from source for ≥ 3.3.0:
-```bash
-sudo apt-get install libvolk-dev
-```
-or build from source:
-```bash
-git clone --recursive https://github.com/gnuradio/volk.git
-cd volk
-mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-make -j4
-sudo make install
-sudo ldconfig
-```
-Enable VOLK in the DABstar build by adding `-DSSE_OR_AVX=ON` to the `cmake` command (see below).
-
-### Installing FDK-AAC
-
-As libfaad had issues with low-rate services, DABstar uses Fraunhofer FDK-AAC. FDK-AAC also supports a good working audio drop-out concealing.
-Because the repository version in some Linux distributions has flaws with PS (Parametric Stereo) services, building from source is recommended. 
-I used the latest tagged version which is v2.0.3 (contains AAC decoder library v3.2.0):
-```bash
-git clone https://github.com/mstorsjo/fdk-aac.git
-cd fdk-aac
-git checkout v2.0.3
-mkdir build && cd build
-cmake ..
-make -j4
-sudo make install
-sudo ldconfig
-```
-
-### Building DABstar
-```bash
-git clone https://github.com/tomneda/DABstar.git
-cd DABstar
-mkdir build && cd build
-cmake .. -DAIRSPY=ON -DSPYSERVER=ON -DSDRPLAY=ON -DHACKRF=ON -DLIMESDR=ON -DRTL_TCP=ON -DPLUTO=ON -DUHD=ON -DRTLSDR=ON -DSOAPY=ON -DVITERBI_AVX2=ON -DFDK_AAC=ON -DSSE_OR_AVX=ON
-make -j4
-```
-
-#### CMake Build Options
-
-You can customize the build using CMake flags to enable only the SDR hardware and optimizations you need:
-
-##### Supported SDR Hardware
-
-| CMake Option | Default | Description |
-|---|---|---|
-| `-DRTLSDR=ON` | ON | RTL-SDR USB dongles |
-| `-DRTL_TCP=ON` | OFF | RTL-TCP networked SDR client |
-| `-DAIRSPY=ON` | OFF | AirSpy SDR |
-| `-DSPYSERVER=ON` | OFF | SpyServer network SDR client |
-| `-DHACKRF=ON` | OFF | Great Scott Gadgets HackRF One |
-| `-DSDRPLAY=ON` | OFF | SDRplay RSP devices (RSP1, RSP1A, RSP2, RSPduo, RSPdx) |
-| `-DPLUTO=ON` | OFF | Analog Devices ADALM-PLUTO SDR |
-| `-DLIMESDR=ON` | OFF | Lime Microsystems LimeSDR |
-| `-DUHD=ON` | OFF | Ettus Research USRP UHD |
-| `-DSOAPY=ON` | OFF | SoapySDR generic device wrapper |
-
-##### DSP, SIMD & Decoding Options
-
-| CMake Option | Default | Description |
-|---|---|---|
-| `-DVITERBI_AVX2=ON` | OFF | 16-way AVX2 SIMD Viterbi decoder (fastest for modern x86_64 CPUs) |
-| `-DVITERBI_SSE2=ON` | OFF | SSE2 SIMD Viterbi decoder (for older x86_64 CPUs) |
-| `-DVITERBI_NEON=ON` | OFF | ARM NEON SIMD Viterbi decoder (for ARM / Raspberry Pi) |
-| `-DSSE_OR_AVX=ON` | OFF | Vectorized OFDM decoding and frequency correction (requires VOLK) |
-| `-DFDK_AAC=ON` | ON | High-quality Fraunhofer FDK-AAC audio decoder |
-| `-DUSE_LIQUID=ON` | OFF | Liquid DSP for half-band filter and resampler (requires liquid-dsp) |
-| `-DDATA_STREAMER=ON` | OFF | Raw data streamer over TCP |
-
-##### Recommended Minimum Configuration (RTL-SDR on x86_64)
-
-```bash
-cmake .. -DRTLSDR=ON -DVITERBI_AVX2=ON -DSSE_OR_AVX=ON
-```
-*(Use `-DVITERBI_SSE2=ON` instead of `-DVITERBI_AVX2=ON` if your processor does not support AVX2).*
-
-To speed up compilation you can provide `-j<n>` as argument with `<n>` number of threads after the `make` command. E.G. `make -j4`.
-Do not choose a too high number, as the system can run out of memory!
-
-Optionally, you can run the unit tests in the build folder with
-```bash
-ctest
-```
-(disable building them with `-DBUILD_TESTING=OFF`).
-
-Finally, in the build folder you can find the program file which you can start with
-```bash
-./dabstar
-```
-
-You could try to install the software within your system with
-```bash
-sudo make install
-sudo ldconfig
-```
-To uninstall DABstar again, do this:
-```bash
-sudo make uninstall
-```
-
-#### Building with qmake
-
-Alternatively, DABstar can be built with qmake using `dabstar.pro`. On Windows, it uses the libraries from `../dabstar-libs`.
-On Linux, the libraries are taken from the system via pkg-config (the same packages as for the CMake build).
-The options are selected by the `CONFIG += ...` lines at the top of `dabstar.pro`. On Linux, an option is disabled
-automatically (with a message) if its library or header is not installed. Without FDK-AAC, libfaad is used instead.
-
-```bash
-mkdir build-qmake && cd build-qmake
-qmake6 ../dabstar.pro
-make -j4
-```
-
-### RTL-SDR driver installation
-
-It is recommended to build the RTL-SDR library from source from the repository of old-dab. See https://github.com/old-dab/rtlsdr.
-
-It is also recommended then to remove the default driver, if installed.
-
-If you are using the default driver while running DABStar you will get a message box hinting on that but DABstar will somehow work with that also.
-
-The driver from old-dab should still be compatible with other applications using this driver.
-
-Remove the default driver with:
-```bash
-sudo apt remove rtl-sdr librtlsdr-dev
-sudo ldconfig
-```
-
-
-If you nevertheless want to use the default version from Ubuntu (but this is not recommended as the driver from old-dab has some improvements):
-```bash
-sudo apt install rtl-sdr librtlsdr-dev
-sudo ldconfig
-```
-
-### Installing USRP UHD
-
-Best worked for me was building UHD from the repository of Ettus Research.
-
-```bash
-sudo add-apt-repository ppa:ettusresearch/uhd
-sudo apt-get update
-sudo apt-get install libuhd-dev uhd-host
-```
-
-### Installing AirSpy
-
-Details see https://github.com/airspy/airspyone_host
-
-```bash
-git clone https://github.com/airspy/airspyone_host.git
-cd airspyone_host
-mkdir build && cd build
-cmake ../ -DINSTALL_UDEV_RULES=ON
-make -j4
-sudo make install
-sudo ldconfig
-```
+How to install the dependencies (VOLK, FDK-AAC, Qt 6, …), build DABstar with CMake or qmake (including the build options)
+and install the SDR drivers (RTL-SDR, USRP UHD, AirSpy) is described in [Building and installing](docs/building.md).
 
 ## Licences
 

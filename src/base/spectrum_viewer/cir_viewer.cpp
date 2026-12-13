@@ -11,7 +11,6 @@
 
 CirViewer::CirViewer(RingBuffer<cf32>* iCirBuffer)
   : Ui_cirWidget()
-  , PhaseTable()
   , mpCirBuffer(iCirBuffer)
 {
   assert(((uintptr_t)mFftInBuffer.data()  & 0x3F) == 0);
@@ -20,6 +19,7 @@ CirViewer::CirViewer(RingBuffer<cf32>* iCirBuffer)
   mFftPlanBwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_BACKWARD, FFTW_MEASURE);
 
   setupUi(&mFrame);
+  mFrame.setWindowTitle(PRJ_NAME " - " + mFrame.windowTitle());
   mFrame.setWindowFlag(Qt::Tool, true);
   mFrame.hide();
 
@@ -72,11 +72,11 @@ void CirViewer::show_cir()
     fftwf_execute(mFftPlanFwd);
 
 #ifdef HAVE_SSE_OR_AVX
-    volk_32fc_x2_multiply_conjugate_32fc_a(mFftInBuffer.data(), mFftOutBuffer.data(), mRefTable.data(), cTu);
+    volk_32fc_x2_multiply_conjugate_32fc_a(mFftInBuffer.data(), mFftOutBuffer.data(), PhaseTable::cRefTable.data(), cTu);
 #else
     for (i32 i = 0; i < cTu; i++)
     {
-      mFftInBuffer[i] = mFftOutBuffer[i] * conj(mRefTable[i]);
+      mFftInBuffer[i] = mFftOutBuffer[i] * conj(PhaseTable::cRefTable[i]);
     }
 #endif
     fftwf_execute(mFftPlanBwd);

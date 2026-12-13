@@ -47,6 +47,7 @@ TechData::TechData(DabRadio* mr, RingBuffer<i16>* ipAudioBuffer)
   mpAudioBuffer = ipAudioBuffer;
 
   setupUi(&mFrame);
+  mFrame.setWindowTitle(PRJ_NAME " - " + mFrame.windowTitle());
   mFrame.setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
   mFrame.hide();
 

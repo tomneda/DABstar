@@ -44,8 +44,8 @@ SampleReader::SampleReader(const DabRadio* mr, IDeviceHandler* iTheRig, RingBuff
 #ifndef HAVE_SSE_OR_AVX
   for (i32 i = 0; i < INPUT_RATE; i++)
   {
-    oscillatorTable[i] = cf32((f32)std::cos(2.0 * M_PI * i / INPUT_RATE),
-                              (f32)std::sin(2.0 * M_PI * i / INPUT_RATE));
+    oscillatorTable[i] = cf32((f32)std::cos(2.0 * std::numbers::pi * i / INPUT_RATE),
+                              (f32)std::sin(2.0 * std::numbers::pi * i / INPUT_RATE));
   }
 #endif
 

@@ -406,3 +406,9 @@ void AudioPipeline::slot_set_audio_leveler_params(const SAudioLevelerParams& iPa
   assert(mpAudioOutput != nullptr);
   mpAudioOutput->slot_set_audio_leveler_params(iParams);
 }
+
+void AudioPipeline::slot_set_audio_effects_params(const SAudioEffectsParams& iParams)
+{
+  assert(mpAudioOutput != nullptr);
+  mpAudioOutput->slot_set_audio_effects_params(iParams);
+}

@@ -18,6 +18,7 @@
 #include "delay_line.h"
 #include "loudness_analyzer.h"
 #include "audio_leveler.h"
+#include "audio_effects.h"
 #include <QTimer>
 #include <mutex>
 #include <span>
@@ -40,6 +41,7 @@ public:
   void set_test_tone(bool iActive);
   void set_peak_level_delay(i32 iDelaySteps);
   void set_audio_leveler_params(const SAudioLevelerParams& iParams);
+  void set_audio_effects_params(const SAudioEffectsParams& iParams);
   bool is_muted() const { return mPlaybackState == EPlaybackState::Muted; }
 
 protected:
@@ -97,6 +99,12 @@ private:
   SAudioLevelerParams mPendingLevelerParams{};
   std::atomic<bool> mLevelerParamsChanged = false;
 
+  // audio effects (compression, tone shaping, stereo width, reverb), parameters are handed over from another thread
+  AudioEffects mAudioEffects;
+  std::mutex mAudioEffectsParamsMutex;
+  SAudioEffectsParams mPendingAudioEffectsParams{};
+  std::atomic<bool> mAudioEffectsParamsChanged = false;
+
   QTimer* mpTimerPeakLevel = nullptr;
 
   TestTone mTestTone{};
@@ -105,7 +113,7 @@ private:
   void _fade_in_audio_samples(const std::span<i16>& ioData) const; // interleaved stereo samples
   void _fade_out_audio_samples(const std::span<i16>& ioData) const; // interleaved stereo samples
   void _eval_peak_audio_level(const std::span<const i16>& iData);
-  void _apply_leveling(const std::span<i16>& ioData);
+  void _apply_audio_processing(const std::span<i16>& ioData);
 
 private slots:
   void _slot_timer_level_meter();

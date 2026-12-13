@@ -91,7 +91,7 @@ DataProcessor::DataProcessor(DabRadio* ipDR, const SPacketData* const ipPD, Ring
 
   case cDSCTyMot:
   {
-    const bool isSpi = std::find(ipPD->appTypeVec.cbegin(), ipPD->appTypeVec.cend(), cUserAppTypeSpi) != ipPD->appTypeVec.cend();
+    const bool isSpi = std::ranges::find(ipPD->appTypeVec, cUserAppTypeSpi) != ipPD->appTypeVec.cend();
     qInfo() << "Create MOT (DSCTy 60) data handler" << (isSpi ? "for SPI (EPG)" : "");
     mpDataHandler.reset(new MotHandler(ipDR, isSpi));
     break;

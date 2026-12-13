@@ -41,12 +41,11 @@
   * Implements the correlation that is used to identify
   * the "first" element (following the cyclic prefix) of
   * the first non-null block of a frame
-  * The class inherits from the phaseTable.
+  * The reference symbol is taken from PhaseTable::mRefTable.
   */
 
 PhaseReference::PhaseReference(const DabRadio* const ipRadio, const ProcessParams* const ipParam)
-  : PhaseTable()
-  , mpResponse(ipParam->responseBuffer)
+  : mpResponse(ipParam->responseBuffer)
 {
   mFftPlanFwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_FORWARD, FFTW_MEASURE);
   mFftPlanBwd = fftwf_plan_dft_1d(cTu, (fftwf_complex*)mFftInBuffer.data(), (fftwf_complex*)mFftOutBuffer.data(), FFTW_BACKWARD, FFTW_MEASURE);
@@ -56,7 +55,7 @@ PhaseReference::PhaseReference(const DabRadio* const ipRadio, const ProcessParam
   mMeanCorrPeakValues.fill(0.0f);
 
   // Prepare a table for the coarse frequency synchronization.
-  _calculate_relative_phase(mFftInBuffer, mRefTable);
+  _calculate_relative_phase(mFftInBuffer, PhaseTable::cRefTable);
 
   fftwf_execute(mFftPlanBwd);
 
@@ -97,11 +96,11 @@ i32 PhaseReference::correlate_with_phase_ref_and_find_max_peak(const TArrayTn& i
 
   // into the frequency domain, now correlate
 #ifdef HAVE_SSE_OR_AVX
-  volk_32fc_x2_multiply_conjugate_32fc_a(mFftInBuffer.data(), mFftOutBuffer.data(), mRefTable.data(), cTu);
+  volk_32fc_x2_multiply_conjugate_32fc_a(mFftInBuffer.data(), mFftOutBuffer.data(), PhaseTable::cRefTable.data(), cTu);
 #else
   for (i32 i = 0; i < cTu; ++i)
   {
-    mFftInBuffer[i] = mFftOutBuffer[i] * conj(mRefTable[i]);
+    mFftInBuffer[i] = mFftOutBuffer[i] * conj(PhaseTable::cRefTable[i]);
   }
 #endif
 

@@ -161,7 +161,7 @@ void MotObject::add_body_segment(const std::span<const u8>& iBodySegment, const 
     mTransportId = iTransportId;
   }
 
-  if (mMotMap.find(iSegmentNumber) == mMotMap.end())
+  if (!mMotMap.contains(iSegmentNumber))
   {
     qCDebug(sLogMotObject) << "Adding segment" << iSegmentNumber << "to motMap with size" << iSegmentSize << "- lastFlag" << iLastFlag << "- transportId" << mTransportId;
     QByteArray segment(reinterpret_cast<const char*>(iBodySegment.data()), iSegmentSize);
@@ -323,7 +323,7 @@ bool MotObject::_check_if_complete()
   bool missed = false;
   for (i32 i = 0; i < mNumOfSegments; i++)
   {
-    if (mMotMap.find(i) == mMotMap.end())
+    if (!mMotMap.contains(i))
     {
       qCWarning(sLogMotObject) << "MOT object" << mTransportId << "not complete yet, missing segment" << i;
       missed = true; // do not break, show all possible missing segments

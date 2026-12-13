@@ -94,7 +94,7 @@ UpdateDialog::UpdateDialog(const QString& version, const QString& releaseNotes, 
   ui->setupUi(this);
   
   setModal(true);
-  setWindowTitle(QSL("Application update"));
+  setWindowTitle(QSL(PRJ_NAME " - Application update"));
 
   const QString tableHtml = QSL(
     "<style>"

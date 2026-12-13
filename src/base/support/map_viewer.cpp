@@ -106,7 +106,7 @@ void MapViewer::reset()
 void MapViewer::add_transmitter(const STiiDataEntry& iTiiDataEntry, const f32 iStrength, const f32 iDistance, const f32 iAzimuth, const bool iNonEtsi)
 {
   // check if entry was already added to the transmitter list
-  const bool alreadyAdded = std::any_of(mPendingTransmitters.cbegin(), mPendingTransmitters.cend(), [&iTiiDataEntry](const STransmitter& iTr)
+  const bool alreadyAdded = std::ranges::any_of(mPendingTransmitters, [&iTiiDataEntry](const STransmitter& iTr)
   {
     return iTr.latitude == iTiiDataEntry.latitude && iTr.longitude == iTiiDataEntry.longitude && iTr.transmitterName == iTiiDataEntry.transmitterName;
   });
