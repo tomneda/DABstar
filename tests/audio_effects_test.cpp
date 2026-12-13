@@ -138,7 +138,8 @@ int main()
 
   // dynamic range gets reduced, the stronger the compression the more
   f32 lastRangeDb = 30.0f;
-  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong })
+  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong,
+                                                       EAudioEffectsCompression::Heavy, EAudioEffectsCompression::Limit })
   {
     const f32 rangeDb = process_sine(-6.0, make_params(compression)) - process_sine(-36.0, make_params(compression)); // input range is 30 dB
     ok &= check_true("dynamic range reduced", rangeDb < 0.75f * 30.0f, rangeDb);
@@ -147,7 +148,8 @@ int main()
   }
 
   // the pivot level keeps (nearly) unchanged
-  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong })
+  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong,
+                                                       EAudioEffectsCompression::Heavy, EAudioEffectsCompression::Limit })
   {
     ok &= check("pivot level", process_sine(-12.0, make_params(compression)), -12.0f, 1.5f);
   }
@@ -186,7 +188,8 @@ int main()
   }
 
   // the noise floor is not lifted
-  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong })
+  for (const EAudioEffectsCompression compression : { EAudioEffectsCompression::Light, EAudioEffectsCompression::Medium, EAudioEffectsCompression::Strong,
+                                                       EAudioEffectsCompression::Heavy, EAudioEffectsCompression::Limit })
   {
     const f32 out = process_sine(-70.0, make_params(compression));
     ok &= check_true("noise floor not lifted", out < -70.0f, out);
@@ -268,7 +271,7 @@ int main()
   // a sudden full scale signal after a quiet passage does not clip (also with reverb)
   for (const f32 reverbLevel : { 0.0f, 1.0f })
   {
-    AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsCompression::Strong, reverbLevel));
+    AudioEffects audioEffects = make_audio_effects(make_params(EAudioEffectsCompression::Limit, reverbLevel)); // highest makeup gain
     std::vector<i16> data = make_stereo_sine(-45.0, 2.0);
     const std::vector<i16> loud = make_stereo_sine(0.0, 1.0, 200.0);
     data.insert(data.end(), loud.begin(), loud.end());

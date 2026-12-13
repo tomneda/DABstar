@@ -240,7 +240,7 @@
           <item row="10" column="1">
            <widget class="QComboBox" name="cmbAudioEffectsCompression">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic compression&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Loud passages are lowered and quiet passages are lifted, silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB:&lt;br/&gt;- Off: no compression&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 3:1&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Dynamic compression&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Loud passages are lowered and quiet passages are lifted, silence and noise are not lifted.&lt;/p&gt;&lt;p&gt;The ratio tells how many dB the input level must rise above the threshold to raise the output level by 1 dB:&lt;br/&gt;- Off: no compression&lt;br/&gt;- 2:1: gentle compression&lt;br/&gt;- 3:1: noticeable compression&lt;br/&gt;- 5:1: heavy compression&lt;br/&gt;- 8:1: very heavy compression&lt;br/&gt;- 20:1: nearly a limiter, all passages are about equally loud&lt;/p&gt;&lt;p&gt;Above 5:1 the dynamics change only a little more, but side effects increase: audible &amp;quot;pumping&amp;quot; after loud passages, lifted noise in quiet passages and a flat, tiring sound. Useful for very low listening levels or noisy surroundings.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: 3:1&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="currentIndex">
              <number>2</number>
@@ -263,6 +263,16 @@
             <item>
              <property name="text">
               <string>5:1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>8:1</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>20:1</string>
              </property>
             </item>
            </widget>

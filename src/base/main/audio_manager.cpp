@@ -324,7 +324,7 @@ void AudioManager::slot_update_audio_effects_params()
 {
   SAudioEffectsParams params;
   params.enabled     = mpConfig->cbAudioEffects->isChecked();
-  params.compression = static_cast<EAudioEffectsCompression>(std::clamp(mpConfig->cmbAudioEffectsCompression->currentIndex(), 0, 3));
+  params.compression = static_cast<EAudioEffectsCompression>(std::clamp(mpConfig->cmbAudioEffectsCompression->currentIndex(), 0, 5));
   params.bassDb      = (f32)mpConfig->sbAudioEffectsBass->value();
   params.trebleDb    = (f32)mpConfig->sbAudioEffectsTreble->value();
   params.width       = (f32)mpConfig->sbAudioEffectsWidth->value() / 100.0f;

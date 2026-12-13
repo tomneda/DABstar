@@ -17,7 +17,8 @@
 #include <array>
 #include <span>
 
-enum class EAudioEffectsCompression { Off = 0, Light = 1, Medium = 2, Strong = 3 }; // Off: no compression and no expander, Light 2:1, Medium 3:1, Strong 5:1
+// Off: no compression and no expander, Light 2:1, Medium 3:1, Strong 5:1, Heavy 8:1, Limit 20:1
+enum class EAudioEffectsCompression { Off = 0, Light = 1, Medium = 2, Strong = 3, Heavy = 4, Limit = 5 };
 
 struct SAudioEffectsParams
 {

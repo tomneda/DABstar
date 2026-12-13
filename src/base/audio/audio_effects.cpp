@@ -27,13 +27,15 @@ constexpr f32 cMinGainDb      = -40.0f;
 constexpr f32 cFullScale      = 32768.0f;
 constexpr f32 cMinEnvelope    =   1.0f; // avoids log10(0)
 
-constexpr std::array<AudioEffects::SCompressorPreset, 4> cCompressorPresets
+constexpr std::array<AudioEffects::SCompressorPreset, 6> cCompressorPresets
 {{
   // threshold, ratio
   {   0.0f, 1.0f }, // Off
   { -24.0f, 2.0f }, // Light
   { -30.0f, 3.0f }, // Medium
   { -36.0f, 5.0f }, // Strong
+  { -36.0f, 8.0f }, // Heavy
+  { -36.0f, 20.0f }, // Limit (nearly a limiter)
 }};
 }
 
