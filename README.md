@@ -4,7 +4,6 @@
 
 ## Table of Content
 <!-- TOC -->
-* [What's new in V7.0.0](#whats-new-in-v700)
 * [Pictures from DABstar](#pictures-from-dabstar)
     * [Main window](#main-window)
         * [Header](#header)
@@ -64,25 +63,6 @@
 More detailed documents (audio processing, coherent demodulation, building) are listed in the [documentation index](docs/README.md).
 
 ---
-
-## What's new in V7.0.0
-
-- Redesigned [main window](#main-window) with a [header](#header) (ensemble, signal bars, received transmitter, SPI indicators, clock),
-  a [now playing card](#now-playing-card) with the running EPG programme and [grouped tool buttons](#tool-buttons-in-the-main-window).
-- [Dynamic Label Plus](#dynamic-label-and-dynamic-label-plus) display (artist, title, homepage and further tags).
-- [Service list](#service-list) with station logos, running programmes, [filter chips and filter text](#filter-chips-and-filter-text) and favorite stars.
-- [Ensemble List](#ensemble-list) with [favorites and notes](#favorites-and-notes), filter text, [filter chips](#filter-chips) with counts and scan progress.
-  After a scan the previously played service is selected again.
-- [Automatic volume leveling](#automatic-volume-leveling) and a [loudness and stereo correlation meter](#meters).
-- [Iterative Viterbi and Reed-Solomon decoding](#iterative-viterbi-and-reed-solomon-decoding-dab) for DAB+ with the RS/IT meter.
-- [EPG](#epg-electronic-programme-guide) is always received in the background, is cached persistently, can be exported as XMLTV file
-  and outdated programme data are marked.
-- New options for [saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg), including a flat folder with hard-linked slides.
-- [Drag and drop](#drag-and-drop) of files and folders for playback.
-- [Set to Defaults](#set-to-defaults) dialog to select what should be reset.
-- The configuration window was reorganized, each tooltip shows the default value.
-- Removed: the favorite button and the up/down buttons in the main window (use the stars and the filter chips in the service list),
-  and the setting "Receive EPG in background" (always active).
 
 ## Pictures from DABstar
 

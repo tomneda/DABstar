@@ -7,7 +7,6 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 
 ## Inhaltsverzeichnis
 <!-- TOC -->
-* [Neu in V7.0.0](#neu-in-v700)
 * [Bilder von DABstar](#bilder-von-dabstar)
     * [Hauptfenster](#hauptfenster)
         * [Kopfzeile](#kopfzeile)
@@ -67,25 +66,6 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 Ausführlichere Dokumente (Audioverarbeitung, kohärente Demodulation, Bauen) sind in der [Dokumentationsübersicht](docs/README.de.md) aufgeführt.
 
 ---
-
-## Neu in V7.0.0
-
-- Überarbeitetes [Hauptfenster](#hauptfenster) mit einer [Kopfzeile](#kopfzeile) (Ensemble, Signalbalken, empfangener Sender, SPI-Anzeigen, Uhr),
-  einer [Karte „Läuft gerade“](#karte-läuft-gerade) mit der laufenden EPG-Sendung und [gruppierten Werkzeug-Schaltflächen](#werkzeug-schaltflächen-im-hauptfenster).
-- Anzeige von [Dynamic Label Plus](#dynamic-label-und-dynamic-label-plus) (Interpret, Titel, Homepage und weitere Tags).
-- [Dienstliste](#dienstliste) mit Senderlogos, laufenden Sendungen, [Filter-Chips und Filtertext](#filter-chips-und-filtertext) sowie Favoritensternen.
-- [Ensemble-Liste](#ensemble-liste) mit [Favoriten und Notizen](#favoriten-und-notizen), Filtertext, [Filter-Chips](#filter-chips) mit Anzahlen und Suchlauffortschritt.
-  Nach einem Suchlauf wird der zuvor gespielte Dienst wieder ausgewählt.
-- [Automatische Lautstärkeanpassung](#automatische-lautstärkeanpassung) sowie eine [Lautheits- und Stereokorrelationsanzeige](#messinstrumente).
-- [Iterative Viterbi- und Reed-Solomon-Dekodierung](#iterative-viterbi--und-reed-solomon-dekodierung-dab) für DAB+ mit der RS/IT-Anzeige.
-- Der [EPG](#epg-elektronischer-programmführer) wird immer im Hintergrund empfangen, dauerhaft zwischengespeichert, kann als XMLTV-Datei exportiert werden,
-  und veraltete Programmdaten werden gekennzeichnet.
-- Neue Optionen zum [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg), darunter ein flacher Ordner mit per Hardlink verknüpften Slides.
-- [Drag and Drop](#drag-and-drop) von Dateien und Ordnern zur Wiedergabe.
-- Dialog [Set to Defaults](#set-to-defaults), in dem ausgewählt wird, was zurückgesetzt werden soll.
-- Das Konfigurationsfenster wurde neu gegliedert, jeder Tooltip zeigt den Standardwert.
-- Entfernt: die Favoriten-Schaltfläche und die Auf/Ab-Schaltflächen im Hauptfenster (verwenden Sie die Sterne und die Filter-Chips in der Dienstliste)
-  sowie die Einstellung „Receive EPG in background“ (immer aktiv).
 
 ## Bilder von DABstar
 
