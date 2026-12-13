@@ -1,0 +1,203 @@
+# Installation unter Linux aus dem aktuellen Mainline-Stand
+
+[English](building.md) | **Deutsch**
+
+*Dies ist die deutsche Übersetzung der [englischen Fassung](building.md). Im Zweifelsfall ist die englische Fassung maßgeblich.
+Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfläche angegeben.*
+
+Zurück zur [README](../README.de.md) · [Dokumentationsübersicht](README.de.md)
+
+## Inhaltsverzeichnis
+<!-- TOC -->
+* [VOLK installieren](#volk-installieren)
+* [FDK-AAC installieren](#fdk-aac-installieren)
+* [DABstar bauen](#dabstar-bauen)
+    * [CMake-Build-Optionen](#cmake-build-optionen)
+        * [Unterstützte SDR-Hardware](#unterstützte-sdr-hardware)
+        * [DSP-, SIMD- und Dekodier-Optionen](#dsp--simd--und-dekodier-optionen)
+        * [Empfohlene Minimalkonfiguration (RTL-SDR auf x86_64)](#empfohlene-minimalkonfiguration-rtl-sdr-auf-x86_64)
+    * [Bauen mit qmake](#bauen-mit-qmake)
+* [Installation des RTL-SDR-Treibers](#installation-des-rtl-sdr-treibers)
+* [USRP UHD installieren](#usrp-uhd-installieren)
+* [AirSpy installieren](#airspy-installieren)
+<!-- TOC -->
+
+Folgendes wird benötigt, um DABstar unter Ubuntu zu installieren (getestet unter Ubuntu 24.04).
+Ein C++20-fähiger Compiler ist erforderlich (z. B. GCC ≥ 11; der Standard-GCC 13 von Ubuntu 24.04 passt).
+
+```bash
+sudo apt-get update
+sudo apt-get install -y \
+    git cmake build-essential g++ \
+    libsndfile1-dev libfftw3-dev zlib1g-dev libusb-1.0-0-dev \
+    qt6-base-dev qt6-multimedia-dev qt6-charts-dev
+```
+
+## VOLK installieren
+
+Mehrere Teile (u. a. der OFDM-Decoder und die Frequenzkorrektur) verwenden die Bibliothek [VOLK](https://www.libvolk.org/)
+(Vector-Optimized Library of Kernels) für SIMD-vektorisierte Signalverarbeitungsoperationen.
+Das senkt die CPU-Last spürbar, besonders auf Rechnern mit SSE/AVX-fähigen Prozessoren.
+Empfohlen wird VOLK in Version 3.3.0 oder neuer.
+
+Ubuntu 24.04 liefert VOLK 3.1 aus; installieren Sie die paketierte Version oder bauen Sie für ≥ 3.3.0 aus den Quellen:
+```bash
+sudo apt-get install libvolk-dev
+```
+oder aus den Quellen bauen:
+```bash
+git clone --recursive https://github.com/gnuradio/volk.git
+cd volk
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+make -j4
+sudo make install
+sudo ldconfig
+```
+Aktivieren Sie VOLK im DABstar-Build, indem Sie dem `cmake`-Aufruf `-DSSE_OR_AVX=ON` hinzufügen (siehe unten).
+
+## FDK-AAC installieren
+
+Da libfaad Probleme mit Diensten niedriger Bitrate hatte, verwendet DABstar Fraunhofer FDK-AAC. FDK-AAC bietet außerdem eine gut funktionierende Verschleierung von Audioaussetzern.
+Da die Paketversion mancher Linux-Distributionen Fehler bei PS-Diensten (Parametric Stereo) hat, wird empfohlen, aus den Quellen zu bauen.
+Ich habe die neueste getaggte Version v2.0.3 verwendet (enthält die AAC-Decoder-Bibliothek v3.2.0):
+```bash
+git clone https://github.com/mstorsjo/fdk-aac.git
+cd fdk-aac
+git checkout v2.0.3
+mkdir build && cd build
+cmake ..
+make -j4
+sudo make install
+sudo ldconfig
+```
+
+## DABstar bauen
+```bash
+git clone https://github.com/tomneda/DABstar.git
+cd DABstar
+mkdir build && cd build
+cmake .. -DAIRSPY=ON -DSPYSERVER=ON -DSDRPLAY=ON -DHACKRF=ON -DLIMESDR=ON -DRTL_TCP=ON -DPLUTO=ON -DUHD=ON -DRTLSDR=ON -DSOAPY=ON -DVITERBI_AVX2=ON -DFDK_AAC=ON -DSSE_OR_AVX=ON
+make -j4
+```
+
+### CMake-Build-Optionen
+
+Über CMake-Flags können Sie den Build anpassen und nur die SDR-Hardware und Optimierungen aktivieren, die Sie benötigen:
+
+#### Unterstützte SDR-Hardware
+
+| CMake-Option | Standard | Beschreibung |
+|---|---|---|
+| `-DRTLSDR=ON` | ON | RTL-SDR-USB-Sticks |
+| `-DRTL_TCP=ON` | OFF | RTL-TCP-Client für SDR im Netzwerk |
+| `-DAIRSPY=ON` | OFF | AirSpy SDR |
+| `-DSPYSERVER=ON` | OFF | SpyServer-Client für SDR im Netzwerk |
+| `-DHACKRF=ON` | OFF | Great Scott Gadgets HackRF One |
+| `-DSDRPLAY=ON` | OFF | SDRplay-RSP-Geräte (RSP1, RSP1A, RSP2, RSPduo, RSPdx) |
+| `-DPLUTO=ON` | OFF | Analog Devices ADALM-PLUTO SDR |
+| `-DLIMESDR=ON` | OFF | Lime Microsystems LimeSDR |
+| `-DUHD=ON` | OFF | Ettus Research USRP UHD |
+| `-DSOAPY=ON` | OFF | SoapySDR, generischer Geräte-Wrapper |
+
+#### DSP-, SIMD- und Dekodier-Optionen
+
+| CMake-Option | Standard | Beschreibung |
+|---|---|---|
+| `-DVITERBI_AVX2=ON` | OFF | 16-fach-AVX2-SIMD-Viterbi-Decoder (am schnellsten auf modernen x86_64-CPUs) |
+| `-DVITERBI_SSE2=ON` | OFF | SSE2-SIMD-Viterbi-Decoder (für ältere x86_64-CPUs) |
+| `-DVITERBI_NEON=ON` | OFF | ARM-NEON-SIMD-Viterbi-Decoder (für ARM / Raspberry Pi) |
+| `-DSSE_OR_AVX=ON` | OFF | Vektorisierte OFDM-Dekodierung und Frequenzkorrektur (benötigt VOLK) |
+| `-DFDK_AAC=ON` | ON | Hochwertiger Fraunhofer-FDK-AAC-Audiodecoder |
+| `-DUSE_LIQUID=ON` | OFF | Liquid DSP für Halbbandfilter und Resampler (benötigt liquid-dsp) |
+| `-DDATA_STREAMER=ON` | OFF | Streamer für Rohdaten über TCP |
+
+#### Empfohlene Minimalkonfiguration (RTL-SDR auf x86_64)
+
+```bash
+cmake .. -DRTLSDR=ON -DVITERBI_AVX2=ON -DSSE_OR_AVX=ON
+```
+*(Verwenden Sie `-DVITERBI_SSE2=ON` statt `-DVITERBI_AVX2=ON`, wenn Ihr Prozessor kein AVX2 unterstützt.)*
+
+Um das Kompilieren zu beschleunigen, können Sie dem `make`-Befehl das Argument `-j<n>` mit `<n>` als Anzahl der Threads mitgeben, z. B. `make -j4`.
+Wählen Sie keine zu hohe Zahl, da dem System sonst der Speicher ausgehen kann!
+
+Optional können Sie im Build-Ordner die Unit-Tests ausführen mit
+```bash
+ctest
+```
+(das Bauen der Tests lässt sich mit `-DBUILD_TESTING=OFF` abschalten).
+
+Schließlich finden Sie im Build-Ordner die Programmdatei, die Sie starten können mit
+```bash
+./dabstar
+```
+
+Sie können versuchen, die Software im System zu installieren mit
+```bash
+sudo make install
+sudo ldconfig
+```
+Um DABstar wieder zu deinstallieren:
+```bash
+sudo make uninstall
+```
+
+### Bauen mit qmake
+
+Alternativ lässt sich DABstar mit qmake über `dabstar.pro` bauen. Unter Windows werden die Bibliotheken aus `../dabstar-libs` verwendet.
+Unter Linux werden die Bibliotheken per pkg-config aus dem System genommen (dieselben Pakete wie beim CMake-Build).
+Die Optionen werden über die Zeilen `CONFIG += ...` am Anfang von `dabstar.pro` gewählt. Unter Linux wird eine Option
+automatisch (mit einer Meldung) deaktiviert, wenn ihre Bibliothek oder ihr Header nicht installiert ist. Ohne FDK-AAC wird stattdessen libfaad verwendet.
+
+```bash
+mkdir build-qmake && cd build-qmake
+qmake6 ../dabstar.pro
+make -j4
+```
+
+## Installation des RTL-SDR-Treibers
+
+Es wird empfohlen, die RTL-SDR-Bibliothek aus dem Repository von old-dab aus den Quellen zu bauen. Siehe https://github.com/old-dab/rtlsdr.
+
+Es wird dann außerdem empfohlen, den Standardtreiber zu entfernen, falls er installiert ist.
+
+Wenn Sie beim Betrieb von DABstar den Standardtreiber verwenden, erhalten Sie ein Hinweisfenster dazu; DABstar funktioniert aber trotzdem einigermaßen damit.
+
+Der Treiber von old-dab sollte weiterhin kompatibel mit anderen Anwendungen sein, die diesen Treiber verwenden.
+
+Den Standardtreiber entfernen Sie mit:
+```bash
+sudo apt remove rtl-sdr librtlsdr-dev
+sudo ldconfig
+```
+
+Wenn Sie dennoch die Standardversion von Ubuntu verwenden möchten (was nicht empfohlen wird, da der Treiber von old-dab einige Verbesserungen enthält):
+```bash
+sudo apt install rtl-sdr librtlsdr-dev
+sudo ldconfig
+```
+
+## USRP UHD installieren
+
+Am besten funktioniert hat bei mir UHD aus dem Repository von Ettus Research.
+
+```bash
+sudo add-apt-repository ppa:ettusresearch/uhd
+sudo apt-get update
+sudo apt-get install libuhd-dev uhd-host
+```
+
+## AirSpy installieren
+
+Details siehe https://github.com/airspy/airspyone_host
+
+```bash
+git clone https://github.com/airspy/airspyone_host.git
+cd airspyone_host
+mkdir build && cd build
+cmake ../ -DINSTALL_UDEV_RULES=ON
+make -j4
+sudo make install
+sudo ldconfig
+```
