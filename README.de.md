@@ -325,6 +325,10 @@ Die Gerätekonfigurationsfenster bieten hardwarespezifische Einstellungen (Verst
 Die aktuellen AppImage-Versionen finden Sie auf der
 [Linux-Release-Seite](https://github.com/tomneda/DABstar/releases/).
 
+**Hinweis für ältere Hardware:** Die veröffentlichten Programmversionen (das Linux-AppImage und voraussichtlich auch die Windows-Version) werden mit Qt 6.12.1 gebaut.
+Qt-Versionen nach 6.9.3 benötigen eine CPU mit SSE4.2, daher laufen sie auf älteren CPUs wie dem Core 2 Duo nicht mehr.
+Bauen Sie DABstar auf solcher Hardware selbst mit Qt 6.9.3 oder älter (siehe [Bauen und Installieren](docs/building.de.md)).
+
 [old-dab](https://github.com/old-dab) stellt auch Windows-Versionen bereit, siehe die
 [Windows-Release-Seite](https://github.com/old-dab/DABstar/releases).
 Der Funktionsumfang kann sich zwischen Linux und Windows etwas unterscheiden, selbst bei gleicher Versionsnummer.

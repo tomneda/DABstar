@@ -322,6 +322,10 @@ Device configuration windows provide hardware-specific controls (gain, AGC, PPM 
 For the latest AppImage versions see the
 [Linux Release Page](https://github.com/tomneda/DABstar/releases/).
 
+**Note for older hardware:** The released binaries (the Linux AppImage and probably also the Windows version) are built with Qt 6.12.1.
+Qt versions newer than 6.9.3 need a CPU with SSE4.2, so these binaries no longer run on older CPUs like the Core 2 Duo.
+On such hardware, build DABstar yourself with Qt 6.9.3 or older (see [Building and installing](docs/building.md)).
+
 [old-dab](https://github.com/old-dab) also provides Windows versions, see the
 [Windows Release Page](https://github.com/old-dab/DABstar/releases).
 The feature-set could be a bit different between Linux and Windows, even with same version number.
