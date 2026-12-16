@@ -199,7 +199,7 @@ i32 PhaseReference::correlate_with_phase_ref_and_find_max_peak(const TArrayTn& i
   if (mSyncOnStrongestPeak)
   {
     assert(maxIndex >= 0);
-    return maxIndex;
+    return maxIndex > 1500 ? -1 : maxIndex;
   }
   else
   {
@@ -210,6 +210,8 @@ i32 PhaseReference::correlate_with_phase_ref_and_find_max_peak(const TArrayTn& i
     const i32 count = (i32)mIndices.size();
     const i32 start = mIndices[0];
     const i32 end = mIndices[count - 1];
+    if (start > 1500)
+      return -1;
     if (end - start <= cTg) // No need to use "Maximum C/I" if all peaks are in the guard interval
       return start;
     maxIndex = -1;
