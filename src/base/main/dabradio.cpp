@@ -111,7 +111,7 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   mProcessParams.frameBuffer = mpFrameBuffer;
   mProcessParams.cirBuffer = mpCirBuffer;
   mProcessParams.threshold = 3.0f;
-  mProcessParams.tiiFramesToCount = 5;
+  mProcessParams.tiiFramesToCount = 8;
 
   // set on top or not? checked at start up
   if (Settings::Config::cbAlwaysOnTop.read().toBool())
