@@ -94,6 +94,7 @@
             excludeOtherBit((COMPUTETYPE*)new_metrics, known[s]);
         }
         s++;
+        renormalize;
 
         /* Swap pointers to old and new metrics */
         tmp = old_metrics;
