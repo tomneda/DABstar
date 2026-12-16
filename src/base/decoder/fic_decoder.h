@@ -62,7 +62,7 @@ public:
 private:
   std::unique_ptr<IFibDecoder> mpFibDecoder;
   static constexpr i32 cViterbiBlockSize = 3072 + 24; // with punctation data
-  ViterbiSpiral mViterbi{ cFicSizeVitOut, true };
+  ViterbiSpiral mViterbi{ cFicSizeVitOut };
   std::array<std::byte, cFicPerFrame * cFicSizeVitOut> mFibBitsEntireFrame;
   std::array<std::byte, cFicSizeVitOut> mPRBS;
   std::array<i16, cFicSizeVitIn> mFicViterbiSoftInput;
