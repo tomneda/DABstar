@@ -14,7 +14,7 @@ typedef struct
 class ViterbiSpiral
 {
 public:
-  explicit ViterbiSpiral(const i32 iWordlength, const bool iSpiralMode = false);
+  explicit ViterbiSpiral(const i32 iWordlength);
   virtual ~ViterbiSpiral();
 
   void deconvolve(const i16* const input, u8* const output, const i8 *known = nullptr);
@@ -24,7 +24,6 @@ public:
 private:
   i32 parity(i32);
   const i32 mFrameBits;
-  const bool mSpiral;
   decision_t* decisions = nullptr;
 };
 

@@ -53,9 +53,8 @@ static const u8 PARTAB[256] =
 };
 
 
-ViterbiSpiral::ViterbiSpiral(const i32 iWordlength, const bool iSpiralMode)
+ViterbiSpiral::ViterbiSpiral(const i32 iWordlength)
   : mFrameBits(iWordlength)
-  , mSpiral(iSpiralMode)
 {
 #if defined(HAVE_VITERBI_AVX2)
   qInfo("Using AVX2 for Viterbi spiral decoder");

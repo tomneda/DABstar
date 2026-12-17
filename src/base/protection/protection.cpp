@@ -35,7 +35,7 @@
 #include <cassert>
 
 Protection::Protection(const i32 iBitRate) :
-  ViterbiSpiral(24 * iBitRate, true),
+  ViterbiSpiral(24 * iBitRate),
   bitRate(iBitRate),
   outSize(24 * iBitRate),
   viterbiBlock(outSize * 4 + 24 /*6*4 trailing bits*/, 0) // important, initializes all elements to zero
