@@ -81,12 +81,31 @@ static void set_preferred_style()
 
   if (!QStyleFactory::keys().contains(preferredStyle, Qt::CaseInsensitive))
   {
+#ifdef _WIN32
+    // on Windows the style should exist, it is missing e.g. if the style plugin was not deployed
+    qWarning() << "Style" << preferredStyle << "not available, keeping style" << QApplication::style()->name();
+#endif
     return; // not available on this platform (e.g. Linux), keep the default style
   }
 
   if (QApplication::setStyle(preferredStyle) == nullptr)
   {
     qWarning() << "Could not set style" << preferredStyle;
+  }
+}
+
+// Log the style and Qt runtime information, as the style sheet rendering depends on the active base style and Qt version
+// (e.g. to analyze user reports with missing or wrong drawn widgets).
+static void log_style_info(const bool iStyleOverriddenByUser)
+{
+  qInfo() << "Qt runtime version:" << qVersion() << "(built with" << QT_VERSION_STR ")";
+  qInfo().nospace() << "Active style: " << QApplication::style()->name() << (iStyleOverriddenByUser ? " (given by user)" : "")
+                    << ", available styles: " << QStyleFactory::keys();
+
+  if (const QByteArray styleOverride = qgetenv("QT_STYLE_OVERRIDE");
+      !styleOverride.isEmpty())
+  {
+    qInfo() << "QT_STYLE_OVERRIDE is set to" << styleOverride;
   }
 }
 
@@ -216,6 +235,8 @@ i32 main(i32 argc, char** argv)
     // qCritical() << "This is a critical message";
     // qFatal() << "This is a fatal message";
   }
+
+  log_style_info(isStyleOverriddenByUser); // after setting the message pattern and before setting the stylesheet (it wraps the style)
 
   // read stylesheet from resource file
   if (QFile file(":res/globstyle.qss");
