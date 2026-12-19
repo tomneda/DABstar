@@ -113,6 +113,8 @@ QString get_copyright_text()
                  QSL(" contributors, available under the Open Database License (ODbL).<br/>") +
                  QSL("Map tiles are provided by the OpenStreetMap Foundation and used according to their ") +
                  hyperlink_text(QSL("https://operations.osmfoundation.org/policies/tiles/"), QSL("tile usage policy")) + QSL(".</p>");
+  versionText += QSL("<p>Country flags from ") + hyperlink_text(QSL("https://flagpedia.net"), QSL("Flagpedia.net")) +
+                 QSL(" (public domain).</p>");
   versionText += QSL("</body></html>");
   return versionText;
 }

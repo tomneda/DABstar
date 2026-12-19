@@ -14,6 +14,7 @@
 
 #include "glob_data_types.h"
 #include <QSortFilterProxyModel>
+#include <QIcon>
 #include <functional>
 
 // Proxy model which additionally filters rows by a free text (case-insensitive) over all columns except the ignored ones
@@ -54,6 +55,15 @@ public:
     mNoteCol = iCol;
   }
 
+  using TDecorationProvider = std::function<QIcon(const QString& iCellText)>; // returns a null icon if no decoration is shown
+
+  // shows the icon returned by the provider in front of the text of the given column (e.g. a country flag)
+  void set_decoration_column(const i32 iCol, const TDecorationProvider& iProvider)
+  {
+    mDecorationCol = iCol;
+    mDecorationProvider = iProvider;
+  }
+
   using TRowPredicate = std::function<bool(const QAbstractItemModel* ipSrcModel, i32 iSrcRow)>; // returns true if the row is shown
 
   void set_row_predicate(const TRowPredicate& iPredicate)
@@ -88,6 +98,12 @@ public:
       }
 
       return note;
+    }
+
+    if (iRole == Qt::DecorationRole && iIndex.column() == mDecorationCol && mDecorationProvider)
+    {
+      const QIcon icon = mDecorationProvider(QSortFilterProxyModel::data(iIndex, Qt::DisplayRole).toString());
+      return (icon.isNull() ? QVariant() : QVariant(icon));
     }
 
     return QSortFilterProxyModel::data(iIndex, iRole);
@@ -154,6 +170,8 @@ private:
   QString mFilterText;
   QList<i32> mIgnoredCols;
   i32 mNoteCol = -1;
+  i32 mDecorationCol = -1;
+  TDecorationProvider mDecorationProvider;
   TRowPredicate mRowPredicate;
 
   void _begin_rows_filter_change()

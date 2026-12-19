@@ -327,7 +327,7 @@ QAbstractItemModel* EnsembleListDB::create_model()
   cols << sTeEnsembleName      + " AS 'Ensemble\nName'";
   cols << "COALESCE(" + sel_user_data_col(sTuNote) + ", '') AS 'Note'"; // see CI_CNote and CI_FNote
   cols << sTeEnsembleId        + " AS 'EId'";
-  cols << sTeItuCode           + " AS 'ITU\nCode'";
+  cols << sTeItuCode           + " AS 'ITU\nCode'"; // see CI_CItu and CI_FItu
   cols << sTeLastPlayedSId     + " AS 'Played\nSId'";
   cols << sTeNumDabDabPlus     + " AS 'Audio\nDAB|DAB+'";
   cols << sTeAudioDataRates    + " AS 'Data Rates\n[kbps]'";

@@ -57,6 +57,7 @@
 * [Installing on Linux from current mainline](#installing-on-linux-from-current-mainline)
 * [Licences](#licences)
     * [OpenStreetMap](#openstreetmap)
+    * [Country flags](#country-flags)
     * [Journaline](#journaline)
 <!-- TOC -->
 
@@ -650,6 +651,10 @@ Rights of old-dab and other contributors gratefully acknowledged.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).
 Map tiles are provided by the OpenStreetMap Foundation and used according to their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+
+### Country flags
+
+The country flags shown in the ensemble list are taken from [Flagpedia.net](https://flagpedia.net) (delivered via [flagcdn.com](https://flagcdn.com)) and are in the public domain.
 
 ### Journaline
 

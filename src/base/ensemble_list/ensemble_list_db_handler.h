@@ -17,6 +17,9 @@
 #include <QObject>
 #include <QStyledItemDelegate>
 #include "ensemble_list_filter_proxy.h"
+#include "itu_regions.h"
+#include <QHash>
+#include <QIcon>
 
 class QTableView;
 class QSettings;
@@ -94,12 +97,16 @@ private:
   bool mHideUnusedEntries = false;
   i32 mOldSortCol = -1;
   Qt::SortOrder mOldSortOrder = Qt::AscendingOrder;
+  ItuTables mItuTables;
+  mutable QHash<QString, QIcon> mFlagIcons; // key: ISO country code, also caches missing flags as null icon
 
   void _fill_table_view_from_db();
   i32 _jump_to_list_entry(i32 iSkipOffset = 0, bool iCenterContent = false); // returns row index
   i32 _get_fid_or_ch_col_idx() const;
   i32 _get_scan_level_col_idx() const;
   i32 _get_note_col_idx() const;
+  i32 _get_itu_col_idx() const;
+  [[nodiscard]] QIcon _get_flag_icon(const QString& iItuText) const; // null icon if the country is not known
   void _hide_columns() const;
   void _set_current_fid_or_ch(const QString& iFIdOrCh);
   void _update_user_data_key();

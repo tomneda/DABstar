@@ -14,6 +14,7 @@
 #include "setting_helper.h"
 #include "ensemble_list_db_handler.h"
 #include "path_elider.h"
+#include "qt_compat.h"
 #include <QApplication>
 #include <QStyle>
 #include <QEvent>
@@ -25,10 +26,13 @@
 #include <QHeaderView>
 #include <QScrollBar>
 #include <QLoggingCategory>
+#include <QFile>
 
 // Q_LOGGING_CATEGORY(sLogFilePlayerDbHandler, "FilePlayerDbHandler", QtDebugMsg)
 Q_LOGGING_CATEGORY(sLogFilePlayerDbHandler, "FilePlayerDbHandler", QtWarningMsg)
 
+constexpr i32 cFlagIconWidth  = 20; // the flags are stored with 32x24 pixels (4:3)
+constexpr i32 cFlagIconHeight = 15;
 constexpr i32 cMinSectionSize = 16 + 4; // star icon (16 px) of the Fav column with a small margin
 
 void CustomItemDelegate2::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
@@ -166,6 +170,7 @@ EnsembleListDbHandler::EnsembleListDbHandler(const DabDatabase& iDabDatabase, QT
   mpTableView->setFocusPolicy(Qt::NoFocus);
 
   mProxyModel.setSortCaseSensitivity(Qt::CaseInsensitive);
+  mpTableView->setIconSize(QSize(cFlagIconWidth, cFlagIconHeight)); // only the country flags use the decoration role
   mpTableView->setModel(&mProxyModel);
 
   mEnsembleListDb.set_data_mode(EnsembleListDB::EDataMode::Files);
@@ -250,6 +255,34 @@ i32 EnsembleListDbHandler::_get_note_col_idx() const
   return (mEnsembleListDb.get_data_mode() == EnsembleListDB::EDataMode::Device ? EnsembleListDB::CI_CNote : EnsembleListDB::CI_FNote);
 }
 
+i32 EnsembleListDbHandler::_get_itu_col_idx() const
+{
+  return (mEnsembleListDb.get_data_mode() == EnsembleListDB::EDataMode::Device ? EnsembleListDB::CI_CItu : EnsembleListDB::CI_FItu);
+}
+
+QIcon EnsembleListDbHandler::_get_flag_icon(const QString& iItuText) const
+{
+  const ItuTables::SItuEntry* const pEntry = mItuTables.find_ITU_entry_from_text(iItuText);
+
+  if (pEntry == nullptr || pEntry->ISO_Code[0] == '\0')
+  {
+    return {};
+  }
+
+  const QString isoCode = QString::fromLatin1(pEntry->ISO_Code);
+  const auto it = mFlagIcons.constFind(isoCode);
+
+  if (it != mFlagIcons.cend())
+  {
+    return it.value();
+  }
+
+  const QString fileName = QSL(":/res/flags/%1.png").arg(isoCode);
+  const QIcon icon = (QFile::exists(fileName) ? QIcon(fileName) : QIcon());
+  mFlagIcons.insert(isoCode, icon);
+  return icon;
+}
+
 void EnsembleListDbHandler::_set_current_fid_or_ch(const QString& iFIdOrCh)
 {
   mFIdOrChLast = iFIdOrCh;
@@ -315,6 +348,7 @@ void EnsembleListDbHandler::_fill_table_view_from_db()
   // the hidden scan level column and the favorite column (shown as star) should not be considered by the filter text
   mProxyModel.set_ignored_columns({ _get_scan_level_col_idx(), EnsembleListDB::CI_Fav });
   mProxyModel.set_note_column(_get_note_col_idx());
+  mProxyModel.set_decoration_column(_get_itu_col_idx(), [this](const QString& iItuText) { return _get_flag_icon(iItuText); });
   mCustomItemDelegate.set_path_col_idx(mEnsembleListDb.get_data_mode() == EnsembleListDB::EDataMode::Files ? EnsembleListDB::CI_FPath : -1);
 
   QHeaderView* const header = mpTableView->horizontalHeader();

@@ -22,11 +22,14 @@ public:
   struct SItuEntry
   {
     const char* ITU_Code;
+    const char* ISO_Code; // ISO 3166-1 alpha-2 (lower case, used for the flag icon), empty if not known
     const char* Country;
   };
 
   ItuTables();
   const SItuEntry& find_ITU_entry(u8 iEcc, u8 iCountryId) const;
+  // parses the text shown in the ITU column of the ensemble list, e.g. "D(e0/d)", returns nullptr if not parsable or unknown
+  [[nodiscard]] const SItuEntry* find_ITU_entry_from_text(const QString& iItuText) const;
 
 private:
   // key: (ecc << 8) | countryId

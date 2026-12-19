@@ -1,6 +1,7 @@
 #include "ensemble_list_filter_proxy.h"
 
-#include <QCoreApplication>
+#include <QGuiApplication>
+#include <QPixmap>
 #include <QStandardItemModel>
 #include <cstdio>
 
@@ -25,7 +26,7 @@ constexpr i32 cNoteCol = 4;
 
 int main(int argc, char** argv)
 {
-  QCoreApplication app(argc, argv);
+  QGuiApplication app(argc, argv); // QIcon needs a GUI application
 
   QStandardItemModel model;
   add_row(model, "5C", "2", "DR Deutschland", "10BC", "Good reception with roof antenna only");
@@ -159,6 +160,28 @@ int main(int argc, char** argv)
   serviceProxy.set_filter_text("");
   serviceProxy.set_row_predicate({});
   ok &= check("service: predicate removed", serviceProxy.rowCount() == numAll);
+
+  // decoration column (e.g. the country flag in front of the ITU code), the provider gets the cell text
+  QPixmap flagPixmap(4, 3);
+  flagPixmap.fill(Qt::red);
+  const QIcon flagIcon(flagPixmap);
+  QStringList providerTexts;
+  proxy.set_decoration_column(3, [&flagIcon, &providerTexts](const QString& iCellText)
+  {
+    providerTexts << iCellText;
+    return (iCellText == "10BC" ? flagIcon : QIcon());
+  });
+  proxy.sort(0); // 11D, 12A, 5C
+  const QVariant decoKnown = proxy.data(proxy.index(2, 3), Qt::DecorationRole);
+  ok &= check("decoration: icon of the provider is shown", decoKnown.canConvert<QIcon>() && decoKnown.value<QIcon>().cacheKey() == flagIcon.cacheKey());
+  ok &= check("decoration: provider gets the cell text", providerTexts.contains("10BC"));
+  ok &= check("decoration: null icon gives no decoration", !proxy.data(proxy.index(0, 3), Qt::DecorationRole).isValid());
+  ok &= check("decoration: other columns have no decoration", !proxy.data(proxy.index(2, 2), Qt::DecorationRole).isValid());
+  ok &= check("decoration: display text unchanged", proxy.data(proxy.index(2, 3)).toString() == "10BC");
+  proxy.set_ignored_columns({ 1 }); // the decoration column 3 was ignored above
+  proxy.set_filter_text("10bc");
+  ok &= check("decoration: text filter unchanged", proxy.rowCount() == 1);
+  proxy.set_filter_text("");
 
   if (!ok)
   {

@@ -35,6 +35,13 @@ add_executable(ensemble_list_filter_proxy_test ensemble_list_filter_proxy_test.c
 target_include_directories(ensemble_list_filter_proxy_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ensemble_list ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(ensemble_list_filter_proxy_test PRIVATE Qt6::Widgets)
 add_test(NAME ensemble_list_filter_proxy_test COMMAND ensemble_list_filter_proxy_test)
+set_tests_properties(ensemble_list_filter_proxy_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(itu_regions_test itu_regions_test.cpp ${PROJECT_SOURCE_DIR}/src/base/support/itu_regions.cpp)
+target_include_directories(itu_regions_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+target_compile_definitions(itu_regions_test PRIVATE DABSTAR_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(itu_regions_test PRIVATE Qt6::Core)
+add_test(NAME itu_regions_test COMMAND itu_regions_test)
 
 add_executable(signal_bars_test signal_bars_test.cpp)
 target_include_directories(signal_bars_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)

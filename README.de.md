@@ -60,6 +60,7 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
 * [Installation unter Linux aus dem aktuellen Mainline-Stand](#installation-unter-linux-aus-dem-aktuellen-mainline-stand)
 * [Lizenzen](#lizenzen)
     * [OpenStreetMap](#openstreetmap)
+    * [Landesflaggen](#landesflaggen)
     * [Journaline](#journaline)
 <!-- TOC -->
 
@@ -653,6 +654,10 @@ Die Rechte von old-dab und weiteren Mitwirkenden werden dankbar anerkannt.
 
 Kartendaten © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, verfügbar unter der Open Database License (ODbL).
 Die Kartenkacheln werden von der OpenStreetMap Foundation bereitgestellt und gemäß deren [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) verwendet.
+
+### Landesflaggen
+
+Die in der Ensemble-Liste angezeigten Landesflaggen stammen von [Flagpedia.net](https://flagpedia.net) (bezogen über [flagcdn.com](https://flagcdn.com)) und sind gemeinfrei (Public Domain).
 
 ### Journaline
 
