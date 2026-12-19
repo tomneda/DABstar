@@ -73,7 +73,11 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -DQT_NO_DEBUG_OUTPUT") #
 if (MSVC)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4 /we4716 /fp:fast /D_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING")
 else ()
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror=return-type -ffast-math -fsingle-precision-constant")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -Werror=return-type -ffast-math")
+  if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # GCC only, Clang (also Apple Clang on macOS) ignores it with a warning
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsingle-precision-constant")
+  endif ()
 endif ()
 
 # as MSVC compiler does not like VLAs (Variable Length Array) inhibit them for GCC also
@@ -82,8 +86,13 @@ if (CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 endif ()
 
 # Linux-only: override install prefix default
-if (UNIX AND CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+if (UNIX AND NOT APPLE AND CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
   set(CMAKE_INSTALL_PREFIX "/usr/local/bin" CACHE PATH "default install path" FORCE)
+endif ()
+
+# macOS-only: the app bundle "DABstar.app" is installed into /Applications by default
+if (APPLE AND CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+  set(CMAKE_INSTALL_PREFIX "/Applications" CACHE PATH "default install path" FORCE)
 endif ()
 
 print(PROJECT_NAME)
@@ -149,6 +158,18 @@ option(VITERBI_NEON "Use NEON for Viterbi" OFF)  # for ARM processors like Raspi
 
 # there are other places like the OFDM decoder which can use SSE/AVX
 option(SSE_OR_AVX "Use SSE or AVX for OFDM and others beside Viterbi" OFF)  # needs VOLK (https://github.com/gnuradio/volk)
+
+# The x86 Viterbi variants do not compile on ARM processors (e.g. Apple Silicon or Raspberry Pi).
+# On macOS CMAKE_OSX_ARCHITECTURES (if given) defines the target processor instead of the build machine.
+if (APPLE AND CMAKE_OSX_ARCHITECTURES)
+  set(targetProcessors "${CMAKE_OSX_ARCHITECTURES}")
+else ()
+  set(targetProcessors "${CMAKE_SYSTEM_PROCESSOR}")
+endif ()
+if ((VITERBI_AVX2 OR VITERBI_SSE2) AND targetProcessors MATCHES "arm|aarch64")
+  message(FATAL_ERROR "VITERBI_AVX2 and VITERBI_SSE2 need an x86 processor, but the target is '${targetProcessors}'. "
+          "Use -DVITERBI_NEON=ON (or none of the Viterbi options) instead.")
+endif ()
 
 ######################################################################
 ######################################################################
@@ -233,7 +254,7 @@ endif ()
 find_package(PkgConfig) # imports pkg_check_modules() macros
 
 # LSBId is Linux-only (uses lsb_release to detect the distribution)
-if (UNIX)
+if (UNIX AND NOT APPLE)
   find_package(LSBId REQUIRED)
 endif ()
 
@@ -266,6 +287,18 @@ add_executable(${objectName}
         src/base/main/main.cpp
 )
 
+if (APPLE)
+  # build an app bundle "DABstar.app" on macOS (Qt libraries can be added with "macdeployqt DABstar.app")
+  set_target_properties(${objectName} PROPERTIES
+          MACOSX_BUNDLE TRUE
+          OUTPUT_NAME ${PROJECT_NAME}
+          MACOSX_BUNDLE_BUNDLE_NAME ${PROJECT_NAME}
+          MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.tomneda.DABstar"
+          MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+          MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+  )
+endif ()
+
 ########################################################################
 # Add subsequent libraries
 ########################################################################
@@ -283,7 +316,10 @@ target_link_libraries(${objectName}
 # Create install / uninstall target
 ########################################################################
 
-install(TARGETS ${objectName} DESTINATION ${CMAKE_INSTALL_PREFIX})
+install(TARGETS ${objectName}
+        BUNDLE DESTINATION ${CMAKE_INSTALL_PREFIX}  # macOS app bundle
+        RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}
+)
 
 include(CTest)
 if (BUILD_TESTING)

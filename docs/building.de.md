@@ -17,6 +17,7 @@ Zurück zur [README](../README.de.md) · [Dokumentationsübersicht](README.de.md
         * [DSP-, SIMD- und Dekodier-Optionen](#dsp--simd--und-dekodier-optionen)
         * [Empfohlene Minimalkonfiguration (RTL-SDR auf x86_64)](#empfohlene-minimalkonfiguration-rtl-sdr-auf-x86_64)
     * [Bauen mit qmake](#bauen-mit-qmake)
+* [DABstar unter macOS bauen](#dabstar-unter-macos-bauen)
 * [Installation des RTL-SDR-Treibers](#installation-des-rtl-sdr-treibers)
 * [USRP UHD installieren](#usrp-uhd-installieren)
 * [AirSpy installieren](#airspy-installieren)
@@ -155,6 +156,44 @@ mkdir build-qmake && cd build-qmake
 qmake6 ../dabstar.pro
 make -j4
 ```
+
+## DABstar unter macOS bauen
+
+> **Hinweis:** Der macOS-Build ist bisher ungetestet, da kein Mac zur Verfügung stand. Rückmeldungen sind willkommen.
+
+Die Bibliotheken werden mit [Homebrew](https://brew.sh) installiert. Für den Compiler werden die Xcode-Kommandozeilenwerkzeuge (`xcode-select --install`) benötigt.
+```bash
+brew install cmake pkg-config qt fftw libsndfile fdk-aac volk librtlsdr
+```
+Weitere SDR-Bibliotheken nach Bedarf, z.B. `brew install hackrf airspy libiio soapysdr uhd`.
+Die SDRplay-API lässt sich mit dem Installer von der SDRplay-Webseite installieren.
+
+Auf Apple Silicon (M1 und neuer) sind die x86-Optionen `-DVITERBI_AVX2=ON` und `-DVITERBI_SSE2=ON` nicht verfügbar
+(CMake bricht mit einer Fehlermeldung ab), stattdessen `-DVITERBI_NEON=ON` verwenden:
+```bash
+git clone https://github.com/tomneda/DABstar.git
+cd DABstar
+mkdir build && cd build
+cmake .. -DCMAKE_PREFIX_PATH="$(brew --prefix)" -DRTLSDR=ON -DFDK_AAC=ON -DVITERBI_NEON=ON -DSSE_OR_AVX=ON
+make -j4
+```
+Auf einem Intel-Mac `-DVITERBI_AVX2=ON` (oder `-DVITERBI_SSE2=ON`) statt `-DVITERBI_NEON=ON` verwenden.
+
+Der Build erzeugt das App-Bundle `DABstar.app`, das sich mit
+```bash
+open DABstar.app
+```
+starten oder mit `sudo make install` nach `/Applications` installieren lässt.
+
+Die Bibliotheken der SDR-Geräte werden zur Laufzeit geladen. DABstar sucht sie im App-Bundle (`DABstar.app/Contents/Frameworks`),
+in `/opt/homebrew/lib`, `/usr/local/lib`, `/opt/local/lib` (MacPorts) und in `/Library/Frameworks`.
+
+Um die App an andere weiterzugeben, müssen die Qt-Bibliotheken in das Bundle kopiert werden:
+```bash
+macdeployqt DABstar.app -dmg
+```
+Da die App nicht signiert ist, verweigert macOS nach einem Download eventuell den Start. Abhilfe schafft
+`xattr -dr com.apple.quarantine DABstar.app`.
 
 ## Installation des RTL-SDR-Treibers
 

@@ -26,6 +26,7 @@
 #include "xml_filewriter.h"
 #include "device_exceptions.h"
 #include "openfiledialog.h"
+#include "library_locator.h"
 
 //  Description for the fir-filter is here:
 #include "dabFilter.h"
@@ -51,7 +52,7 @@ PlutoHandler::PlutoHandler(QSettings* s,
 
     const char* libName= "libiio";
 
-    pHandle = new QLibrary(libName);
+    pHandle = new QLibrary(locate_library(libName));
     if (pHandle == nullptr)
     {
        throw std_exception_string("could not load " + std::string (libName));

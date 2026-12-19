@@ -10,6 +10,7 @@ set(${commonLibName}_SRCS
         elided_label.cpp
         marquee_label.cpp
         path_elider.cpp
+        library_locator.cpp
         device_notifier_if.h
         eti_source_if.h
 )

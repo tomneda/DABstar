@@ -170,3 +170,8 @@ add_test(NAME phasetable_test COMMAND phasetable_test)
 add_executable(fpad_test fpad_test.cpp)
 target_include_directories(fpad_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME fpad_test COMMAND fpad_test)
+
+add_executable(library_locator_test library_locator_test.cpp ${PROJECT_SOURCE_DIR}/src/common/library_locator.cpp)
+target_include_directories(library_locator_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(library_locator_test PRIVATE Qt6::Core)
+add_test(NAME library_locator_test COMMAND library_locator_test)

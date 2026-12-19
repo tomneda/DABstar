@@ -28,6 +28,7 @@
  *    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "tii_codes.h"
+#include "library_locator.h"
 #include <array>
 #include <cstdio>
 #include <QSettings>
@@ -68,7 +69,7 @@ bool TiiHandler::_load_library()
   mpFn_loadTable = nullptr;
 
   const char libFile[] = "libtii-lib";
-  mphandle = new QLibrary(libFile);
+  mphandle = new QLibrary(locate_library(libFile));
   mphandle->load();
 
   if (mphandle->isLoaded())

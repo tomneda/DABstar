@@ -25,6 +25,7 @@
 #include "xml_filewriter.h"
 #include "device_exceptions.h"
 #include "openfiledialog.h"
+#include "library_locator.h"
 
 #define FIFO_SIZE   32768
 static i16 localBuffer [4 * FIFO_SIZE];
@@ -51,11 +52,11 @@ LimeHandler::LimeHandler(QSettings* s,
 #ifdef  _WIN32
   const char* libraryString = "LimeSuite.dll";
 #elif __APPLE__
-  const char* libraryString = "/opt/local/lib/libLimeSuite.dylib";
+  const char* libraryString = "libLimeSuite"; // QLibrary adds the suffix, locate_library() searches Homebrew and MacPorts
 #else
   const char* libraryString = "libLimeSuite.so";
 #endif
-  phandle = new QLibrary(libraryString);
+  phandle = new QLibrary(locate_library(libraryString));
   phandle->load();
 
   if (!phandle->isLoaded())

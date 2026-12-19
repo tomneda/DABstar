@@ -20,6 +20,7 @@
 #include "xml_filewriter.h"
 #include "device_exceptions.h"
 #include "openfiledialog.h"
+#include "library_locator.h"
 
 AirspyHandler::AirspyHandler(QSettings* s, QString recorderVersion):
                              myFrame(nullptr),
@@ -58,7 +59,7 @@ AirspyHandler::AirspyHandler(QSettings* s, QString recorderVersion):
 #else
     const char* libraryString = "libairspy";
 #endif
-    phandle = new QLibrary(libraryString);
+    phandle = new QLibrary(locate_library(libraryString));
     phandle->load();
 
     if (!phandle->isLoaded())

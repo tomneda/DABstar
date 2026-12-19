@@ -32,6 +32,7 @@
 #include "device_exceptions.h"
 #include "openfiledialog.h"
 #include "qt_compat.h"
+#include "library_locator.h"
 #include <QMessageBox>
 #include <QPushButton>
 #include <QCheckBox>
@@ -147,7 +148,7 @@ RtlSdrHandler::RtlSdrHandler(QSettings* ipSettings,
   workerHandle = nullptr;
   isActive.store(false);
   const char* libraryString = "librtlsdr";
-  phandle = new QLibrary(libraryString);
+  phandle = new QLibrary(locate_library(libraryString));
   phandle->load();
 
   static constexpr char cRecommText[] =

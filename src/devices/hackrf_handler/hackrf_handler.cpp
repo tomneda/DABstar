@@ -43,6 +43,7 @@
 #include "device_exceptions.h"
 #include "openfiledialog.h"
 #include "qt_compat.h"
+#include "library_locator.h"
 #include <string.h>
 
 #define CHECK_ERR_RETURN(x_)              if (!check_err(x_, __FUNCTION__, __LINE__)) return
@@ -67,7 +68,7 @@ HackRfHandler::HackRfHandler(QSettings* iSetting, const QString& iRecorderVersio
   myFrame.setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
 
   const char* libraryString = "libhackrf";
-  mpHandle = new QLibrary(libraryString);
+  mpHandle = new QLibrary(locate_library(libraryString));
   mpHandle->load();
 
   if (!mpHandle->isLoaded())

@@ -34,6 +34,7 @@
 #include "xml_filewriter.h"
 #include "setting_helper.h"
 #include "qt_compat.h"
+#include "library_locator.h"
 
 //  The Rsp's
 #include "Rsp_device.h"
@@ -486,7 +487,7 @@ void SdrPlayHandler::run()
   connect(this, &SdrPlayHandler::signal_tuner_gain, this, &SdrPlayHandler::slot_tuner_gain);
 
   const char* libraryString = "sdrplay_api";
-  phandle = new QLibrary(libraryString);
+  phandle = new QLibrary(locate_library(libraryString));
   phandle->load();
 
   if (!phandle->isLoaded())
