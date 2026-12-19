@@ -17,13 +17,13 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <numbers>
 #include <random>
 #include <vector>
 
 namespace
 {
-constexpr i32 cFrames = 60;
 constexpr i32 cWarmupFrames = 5;   // frames to build up the channel estimate, not counted
 
 class GaussRandom
@@ -61,6 +61,7 @@ struct SChannel
   bool noiseFreePrs = false;    // the PRS has no noise (artificial recording)
   f32 symbolLevelSpread = 0.0f; // the level of each data symbol is 1 minus up to this (random)
   f32 timingDrift = 0.0f;       // samples per symbol that the data symbols move against the PRS (sample clock error)
+  i32 frames = 10;              // simulated frames (including cWarmupFrames), the BER of most channels is stable after 10 frames
 };
 
 struct SBitErrors
@@ -102,7 +103,7 @@ SBitErrors run(const SChannel& iChannel)
   SBitErrors errors;
   f32 echoPhase = 0.3f;
 
-  for (i32 frame = 0; frame < cFrames; ++frame)
+  for (i32 frame = 0; frame < iChannel.frames; ++frame)
   {
     // the phase of the echo changes randomly from frame to frame by about iEchoPhaseStepDeg
     echoPhase += rnd.gauss() * iChannel.echoPhaseStepDeg * F_RAD_PER_DEG;
@@ -186,8 +187,21 @@ bool check_noise_free_prs(const char* const iName, const SChannel& iChannel)
 }
 }
 
-int main()
+// The test is split into two runs (see tests/CMakeLists.txt), so the long running channels can be skipped with "ctest -LE long":
+// - without argument: the channels which need only a few frames (about 1 s in a release build)
+// - with "--long": the channels whose estimates need many frames to settle (about 1 s more)
+int main(const int argc, char** const argv)
 {
+  const bool isLongRun = (argc > 1 && std::strcmp(argv[1], "--long") == 0);
+
+  if (isLongRun)
+  {
+    // the static SFN channel with a sample clock error at a low SNR: the timing measured again without folding must not lead
+    // the timing rate to a wrong value (the timing rate needs many frames to settle at this SNR)
+    const bool ok = check("sample clock error at low SNR", { .echoLevel = 0.6f, .echoDelay = 249, .snrDb = 3.0f, .maxBerRatio = 0.95f, .timingDrift = 0.17f, .frames = 60 });
+    return ok ? EXIT_SUCCESS : EXIT_FAILURE;
+  }
+
   // echo of about -4.4 dB 249 samples (about 120 us) after the main path
   bool ok = check("static SFN channel", { .echoLevel = 0.6f, .echoDelay = 249 });
   ok &= check("drifting SFN channel", { .echoLevel = 0.6f, .echoDelay = 249, .echoPhaseStepDeg = 40.0f });
@@ -199,8 +213,6 @@ int main()
   // the static SFN channel, the sample clock is 65 ppm wrong: the data symbols move by 0.17 samples per symbol
   // (2025-01-25_190729_6B.uff, about 13 samples until the end of the frame)
   ok &= check("sample clock error", { .echoLevel = 0.6f, .echoDelay = 249, .timingDrift = 0.17f });
-  // the same at a low SNR: the timing measured again without folding must not lead the timing rate to a wrong value
-  ok &= check("sample clock error at low SNR", { .echoLevel = 0.6f, .echoDelay = 249, .snrDb = 3.0f, .maxBerRatio = 0.95f, .timingDrift = 0.17f });
   // flat channel, the PRS without noise, the data symbols at 25 dB SNR and with levels from 1 down to 0.7
   ok &= check_noise_free_prs("noise-free PRS", { .snrDb = 25.0f, .noiseFreePrs = true, .symbolLevelSpread = 0.3f });
   return ok ? EXIT_SUCCESS : EXIT_FAILURE;
