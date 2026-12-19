@@ -542,7 +542,7 @@
                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Programme type (PTy) of the current service&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="styleSheet">
-                 <string notr="true">QLabel { color: #8ec5ff; border: 1px solid #4c6f96; border-radius: 8px; padding: 0px 6px; }</string>
+                 <string notr="true">QLabel { color: #e8c48a; border: 1px solid #8a6d3f; border-radius: 8px; padding: 0px 6px; }</string>
                 </property>
                 <property name="text">
                  <string/>
