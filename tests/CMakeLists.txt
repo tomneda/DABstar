@@ -110,6 +110,11 @@ target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets ${ZLIB_LIBRARIES})
 add_test(NAME epg_manager_test COMMAND epg_manager_test)
 set_tests_properties(epg_manager_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(epg_viewer_layout_test epg_viewer_layout_test.cpp)
+target_link_libraries(epg_viewer_layout_test PRIVATE ${objectName}_base)
+add_test(NAME epg_viewer_layout_test COMMAND epg_viewer_layout_test)
+set_tests_properties(epg_viewer_layout_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 add_executable(dl_plus_test dl_plus_test.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/dl_plus.cpp)
 target_include_directories(dl_plus_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(dl_plus_test PRIVATE Qt6::Core)

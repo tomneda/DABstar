@@ -171,7 +171,7 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   auto* const pLayout = new QVBoxLayout(this);
   pLayout->setContentsMargins(4, 4, 4, 4);
   pLayout->addWidget(mpOutdatedHint);
-  pLayout->addWidget(mpSplitterH);
+  pLayout->addWidget(mpSplitterH, 1);
 
   resize(900, 600);
   Settings::EpgViewer::posAndSize.read_widget_geometry(this);
