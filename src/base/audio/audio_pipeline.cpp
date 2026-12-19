@@ -161,7 +161,8 @@ void AudioPipeline::slot_new_audio(const i32 iNumSamples, const u32 iAudioSample
 
     const bool sbrUsed = ((iAudioFlags & 0x1) != 0); // DabRadio::AFL_SBR_USED
     const bool psUsed = ((iAudioFlags & 0x2) != 0); // DabRadio::AFL_PS_USED
-    emit signal_sample_rate_and_audio_flags((i32)iAudioSampleRate, sbrUsed, psUsed);
+    const bool drcPresent = ((iAudioFlags & 0x4) != 0); // DabRadio::AFL_DRC_PRESENT
+    emit signal_sample_rate_and_audio_flags((i32)iAudioSampleRate, sbrUsed, psUsed, drcPresent);
   }
 
   if (mpCurAudioFifo == nullptr || mpCurAudioFifo->sampleRate != iAudioSampleRate)

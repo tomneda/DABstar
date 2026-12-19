@@ -165,3 +165,7 @@ add_executable(phasetable_test phasetable_test.cpp)
 target_include_directories(phasetable_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/ofdm ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(phasetable_test PRIVATE Qt6::Core)
 add_test(NAME phasetable_test COMMAND phasetable_test)
+
+add_executable(fpad_test fpad_test.cpp)
+target_include_directories(fpad_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/common)
+add_test(NAME fpad_test COMMAND fpad_test)

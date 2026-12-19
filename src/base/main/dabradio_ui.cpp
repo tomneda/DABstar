@@ -184,6 +184,9 @@ void DabRadio::_reset_status_info(StatusInfo& ioStatusInfo) const
   _set_status_info_status(ioStatusInfo.TP, false);
   _set_status_info_status(ioStatusInfo.SBR, false);
   _set_status_info_status(ioStatusInfo.PS, false);
+  _set_status_info_status(ioStatusInfo.Drc, false);
+  _set_status_info_status(ioStatusInfo.DlPlus, false); // a still running activity timer only switches off the light, so it can keep running
+  _set_status_info_available(ioStatusInfo.DlPlus, false);
   _set_status_info_status(ioStatusInfo.Announce, false);
 }
 
@@ -364,7 +367,7 @@ void DabRadio::_initialize_status_info()
   constexpr i32 cCapMarginServ = 2; // smaller margin for the service status lines in the "now playing" card
 
   // The service related indicators are placed in a 2x6 grid of the "now playing" card (two lines to save width, left aligned columns).
-  // Each column holds indicators which belong together, the free cells are reserved for future indicators.
+  // Each column holds indicators which belong together.
   // "kbps" and "kSps" have to be in the first line (see the compaction below).
   constexpr i32 cNumServCols = 6;
   QGridLayout* const pLayoutServ = ui->layoutServiceStatus;
@@ -377,13 +380,15 @@ void DabRadio::_initialize_status_info()
   // stereo
   _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "<b>Stereo</b><br>lit: the audio is transmitted in stereo", pLayoutServ, 0, 2);
   _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used", pLayoutServ, 1, 2);
-  // audio output (second line free)
+  // audio output
   _add_status_label_elem(mStatusInfo.OutSampRate,   0xE88AC8, "OutSampRate",   "<b>Output sample rate</b><br>sample rate of the decoded audio in kSps", pLayoutServ, 0, 3);
+  _add_status_label_elem(mStatusInfo.Drc,           0xf2c629, "DRC",           "<b>DRC (Dynamic Range Control)</b><br>lit: the broadcaster sends DRC data<br>(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder; DAB: in the F-PAD)<br>The DRC data are not applied to the audio yet.", pLayoutServ, 1, 3);
   // traffic
   _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements", pLayoutServ, 0, 4);
   _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)", pLayoutServ, 1, 4);
-  // data (second line free)
+  // data (both transmitted in the PAD of the audio service)
   _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           "<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ, 0, 5);
+  _add_status_label_elem(mStatusInfo.DlPlus,        0x5A9CFF, "DL+",           "<b>DL+ (Dynamic Label Plus)</b><br>steady: DL+ tags (e.g. artist, title) are present<br>flickering: new DL+ data are received", pLayoutServ, 1, 5);
 
   for (i32 col = 0; col < cNumServCols; ++col)
   {
@@ -436,6 +441,10 @@ void DabRadio::_initialize_status_info()
     timer.setSingleShot(true);
     connect(&timer, &QTimer::timeout, this, [this, idx]() { _set_status_info_status(mStatusInfo.SpiData[idx], false); });
   }
+
+  mDlPlusActivityTimer.setInterval(cSpiActivityMs);
+  mDlPlusActivityTimer.setSingleShot(true);
+  connect(&mDlPlusActivityTimer, &QTimer::timeout, this, [this]() { _set_status_info_status(mStatusInfo.DlPlus, false); });
 
   _reset_status_info(mStatusInfo);
   _set_status_info_status(mStatusInfo.EWS, false);
@@ -1495,6 +1504,19 @@ void DabRadio::slot_show_dl_plus(const SDlPlusInfo& iInfo)
   }
   mDlPlusInfo = iInfo;
   _update_dl_form();
+
+  // DL+ indicator: steady while valid DL+ tags are present, flickering on each new DL+ data (like the SPI indicators),
+  // an empty info (clearing the DL+ display) switches it off
+  const bool hasDlPlus = !iInfo.is_empty();
+  _set_status_info_available(mStatusInfo.DlPlus, hasDlPlus);
+  if (hasDlPlus)
+  {
+    if (!mDlPlusActivityTimer.isActive())
+    {
+      _set_status_info_status(mStatusInfo.DlPlus, true);
+    }
+    mDlPlusActivityTimer.start();
+  }
 }
 
 void DabRadio::slot_set_stereo(const bool iStereo)

@@ -169,9 +169,9 @@ void AudioManager::stop_all_dumping()
   _set_frame_dump_button_idle();
 }
 
-void AudioManager::slot_show_sample_rate_and_audio_flags(const i32 iSampleRate, const bool iSbrUsed, const bool iPsUsed)
+void AudioManager::slot_show_sample_rate_and_audio_flags(const i32 iSampleRate, const bool iSbrUsed, const bool iPsUsed, const bool iDrcPresent)
 {
-  emit signal_sbr_and_ps_used(iSbrUsed, iPsUsed);
+  emit signal_audio_flags_used(iSbrUsed, iPsUsed, iDrcPresent);
 
   if (!mpTechDataWidget->isHidden())
   {

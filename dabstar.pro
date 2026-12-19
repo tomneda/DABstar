@@ -222,6 +222,7 @@ HEADERS += \
     src/base/backend/audio/mp4processor.h \
     src/base/backend/data/data_processor.h \
     src/base/backend/data/dl_plus.h \
+    src/base/backend/data/fpad.h \
     src/base/backend/data/packet_assembler.h \
     src/base/backend/data/ip_datahandler.h \
     src/base/backend/data/journaline_datahandler.h \

@@ -40,6 +40,7 @@
 #include "audio_pipeline.h"
 #include "bit_extractors.h"
 #include "pad_handler.h"
+#include "fpad.h"
 
 #ifdef _MSC_VER
   #define FASTCALL __fastcall
@@ -626,6 +627,9 @@ void Mp2Processor::_process_pad_data(const std::vector<u8>& iBits)
   const u8 fPadType = (L1 >> 6) & 0x3;
   const u8 xPadInd  = (L1 >> 4) & 0x3;
 
+  // DRC data can also be transmitted without X-PAD, so check it before the early returns below
+  mDrcPresent = FPad::is_drc_signalled(L1);
+
   if (fPadType != 0x0)
   {
     // qDebug() << "F-PAD-type" << fPadType << "not supported";
@@ -703,7 +707,7 @@ void Mp2Processor::add_to_frame(const std::vector<u8>& iBits)
           if (audioBuffer->get_ring_buffer_read_available() > audioBufferFillSize) // all 125ms
           {
             emit signal_new_mp2_frame();
-            emit signal_new_audio(audioBufferFillSize, sampleRate, 0);
+            emit signal_new_audio(audioBufferFillSize, sampleRate, mDrcPresent ? DabRadio::AFL_DRC_PRESENT : DabRadio::AFL_NONE);
           }
         }
 

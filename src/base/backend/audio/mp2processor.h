@@ -90,6 +90,7 @@ private:
   i16 MP2bitCount;
   i16 numberofFrames;
   i16 errorFrames;
+  bool mDrcPresent = false; // DRC data are signalled in the F-PAD of the last frame
 
   i32 _get_mp2_sample_rate(const std::vector<u8>& iFrame);
   i32 _mp2_decode_frame(const std::vector<u8>& iFrame, i16*);

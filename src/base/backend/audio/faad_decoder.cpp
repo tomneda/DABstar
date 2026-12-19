@@ -136,6 +136,7 @@ i16 FaadDecoder::convert_mp4_to_pcm(const SStreamParms* const iSP, const std::sp
     return -1;
   }
 
+  // faad2 does not report whether DRC data are present, so AFL_DRC_PRESENT is never set here
   const u32 audioFlags = (aacInfo.ps  ? DabRadio::AFL_PS_USED  : DabRadio::AFL_NONE) |
                          (aacInfo.sbr ? DabRadio::AFL_SBR_USED : DabRadio::AFL_NONE);
 

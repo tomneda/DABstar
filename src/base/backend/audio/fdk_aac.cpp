@@ -127,8 +127,12 @@ i16 FdkAAC::convert_mp4_to_pcm(const SStreamParms* const iSP, const std::span<co
 
   const i32 audioBufferFillSize = info->sampleRate / 8; // 6000S@48000Sps -> 125ms
   const i32 stereoFrameSize = info->frameSize * 2;
-  const u32 audioFlags = (iSP->psFlag  ? DabRadio::AFL_PS_USED  : DabRadio::AFL_NONE) |
-                         (iSP->sbrFlag ? DabRadio::AFL_SBR_USED : DabRadio::AFL_NONE);
+  // FDK-AAC does not report the DRC gain values directly, but the DRC metadata found in the stream
+  // (program reference level and presentation mode are -1 if no DRC metadata was found)
+  const bool drcPresent = info->drcProgRefLev >= 0 || info->drcPresMode >= 0;
+  const u32 audioFlags = (iSP->psFlag  ? DabRadio::AFL_PS_USED     : DabRadio::AFL_NONE) |
+                         (iSP->sbrFlag ? DabRadio::AFL_SBR_USED    : DabRadio::AFL_NONE) |
+                         (drcPresent   ? DabRadio::AFL_DRC_PRESENT : DabRadio::AFL_NONE);
 
   if (info->numChannels == 2)
   {

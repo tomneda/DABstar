@@ -79,7 +79,7 @@ signals:
   void signal_audio_data_available(i32 numSamples, i32 sampleRate);
   void signal_audio_buffer_filled_state(i32 percent, i32 qualFillState, i32 corrDir);
   void signal_output_sample_rate(u32 kSps);
-  void signal_sample_rate_and_audio_flags(i32 sampleRate, bool sbrUsed, bool psUsed);
+  void signal_sample_rate_and_audio_flags(i32 sampleRate, bool sbrUsed, bool psUsed, bool drcPresent);
   void signal_audio_dump_state_changed(bool isDumping);
   void signal_frame_dump_state_changed(bool isDumping);
 

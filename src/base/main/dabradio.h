@@ -140,8 +140,9 @@ public:
   enum EAudioFlags : u32
   {
     AFL_NONE     = 0x0,
-    AFL_SBR_USED = 0x1,
-    AFL_PS_USED  = 0x2
+    AFL_SBR_USED    = 0x1,
+    AFL_PS_USED     = 0x2,
+    AFL_DRC_PRESENT = 0x4  // DRC (Dynamic Range Control) data are present in the audio stream
   };
 
 private:
@@ -174,6 +175,8 @@ private:
     StatusInfoElem<bool> TP;          // service supports road traffic announcements (FIG 0/18)
     StatusInfoElem<bool> SBR;
     StatusInfoElem<bool> PS;
+    StatusInfoElem<bool> Drc;         // DRC data are present in the audio stream (not applied yet)
+    StatusInfoElem<bool> DlPlus;      // available: DL+ tags received for the current service, value: DL+ data are received
     StatusInfoElem<bool> Announce;
     StatusInfoElem<bool> EWS;         // ensemble related, so it is only reset on channel stop
     std::array<StatusInfoElem<bool>, Spi::cNumContentKinds> SpiData; // index Spi::EContentKind, ensemble related; available: data decoded, value: data are received
@@ -262,6 +265,7 @@ private:
   QTimer mEnsListRetriggerTimer; // if some data still missing (e.g., DateTime and EnsembleName to give more time)
   QTimer mEpgViewerFreezeTimer;  // the EPG viewer is frozen while it is active, see _freeze_epg_viewer()
   std::array<QTimer, Spi::cNumContentKinds> mSpiActivityTimers; // index Spi::EContentKind, switch off the SPI receiving indicators
+  QTimer mDlPlusActivityTimer; // switches off the DL+ receiving indicator
 
   // Booleans
   bool mIsFileMode = false;

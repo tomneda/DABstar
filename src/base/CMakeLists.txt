@@ -179,6 +179,7 @@ set(${baseLibName}_HDRS
         backend/data/virtual_datahandler.h
         backend/data/pad_handler.h
         backend/data/dl_plus.h
+        backend/data/fpad.h
         backend/data/mot/mot_handler.h
         backend/data/mot/mot_object.h
         backend/data/mot/mot_dir.h
