@@ -373,3 +373,13 @@ const ItuTables::SItuEntry* ItuTables::find_ITU_entry_from_text(const QString& i
   const auto it = mItuMap.find(key);
   return (it != mItuMap.end() ? &it->second : nullptr);
 }
+
+QString ItuTables::get_flag_file_name(const char* const iIsoCode)
+{
+  if (iIsoCode == nullptr || iIsoCode[0] == '\0')
+  {
+    return {};
+  }
+
+  return QSL(":/res/flags/%1.png").arg(QString::fromLatin1(iIsoCode));
+}

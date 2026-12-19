@@ -30,6 +30,8 @@ public:
   const SItuEntry& find_ITU_entry(u8 iEcc, u8 iCountryId) const;
   // parses the text shown in the ITU column of the ensemble list, e.g. "D(e0/d)", returns nullptr if not parsable or unknown
   [[nodiscard]] const SItuEntry* find_ITU_entry_from_text(const QString& iItuText) const;
+  // resource path of the flag image (32x24 pixels) of the ISO code of an entry, empty if no ISO code is given
+  [[nodiscard]] static QString get_flag_file_name(const char* iIsoCode);
 
 private:
   // key: (ecc << 8) | countryId

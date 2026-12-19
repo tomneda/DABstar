@@ -96,14 +96,41 @@
          </widget>
         </item>
         <item>
-         <widget class="ElidedLabel" name="lblEnsDetails">
-          <property name="styleSheet">
-           <string notr="true">QLabel { color: #8a909a; }</string>
+         <layout class="QHBoxLayout" name="layoutEnsDetails">
+          <property name="spacing">
+           <number>4</number>
           </property>
-          <property name="text">
-           <string>channel</string>
-          </property>
-         </widget>
+          <item>
+           <widget class="ElidedLabel" name="lblEnsDetails">
+            <property name="styleSheet">
+             <string notr="true">QLabel { color: #8a909a; }</string>
+            </property>
+            <property name="text">
+             <string>channel</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="lblEnsFlag">
+            <property name="toolTip">
+             <string>Flag of the country of the received ensemble</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="spacerEnsDetails">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>0</width>
+              <height>0</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+         </layout>
         </item>
        </layout>
       </item>

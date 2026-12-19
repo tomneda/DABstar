@@ -277,7 +277,7 @@ QIcon EnsembleListDbHandler::_get_flag_icon(const QString& iItuText) const
     return it.value();
   }
 
-  const QString fileName = QSL(":/res/flags/%1.png").arg(isoCode);
+  const QString fileName = ItuTables::get_flag_file_name(pEntry->ISO_Code);
   const QIcon icon = (QFile::exists(fileName) ? QIcon(fileName) : QIcon());
   mFlagIcons.insert(isoCode, icon);
   return icon;

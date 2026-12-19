@@ -47,6 +47,14 @@ int main(int argc, char* argv[])
   label.resize(minWidth, 20);
   ok &= check("long text is elided again after shrinking", label.text() != longName);
 
+  label.setFixedWidth(label.get_full_text_width()); // e.g. the ensemble details with a flag behind
+  ok &= check("full text fits in its full text width", label.text() == longName);
+  label.setFixedWidth(label.get_full_text_width() - 20); // more than the slack in the margins
+  ok &= check("text is elided clearly below its full text width", label.text() != longName);
+  label.setMinimumWidth(0);
+  label.setMaximumWidth(QWIDGETSIZE_MAX);
+  label.resize(minWidth, 20);
+
   label.set_full_text(QString());
   ok &= check("empty text", label.text().isEmpty());
 

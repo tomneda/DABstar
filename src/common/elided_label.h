@@ -37,6 +37,8 @@ public:
   void set_elide_mode(EElideMode iElideMode);
   void set_full_text(const QString& iText);
   [[nodiscard]] const QString& get_full_text() const { return mFullText; }
+  // width needed to show the full text without eliding (including the margins)
+  [[nodiscard]] i32 get_full_text_width() const;
 
   // the minimum width is set so that iRefText (measured with the current font/style) fits completely
   void set_min_width_for_text(const QString& iRefText);

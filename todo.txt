@@ -1,2 +1,0 @@
-- Zeige Landesflaggen in der Ensemble-Liste
-- NED statt HOL in ITU-Tabelle übernehmen?

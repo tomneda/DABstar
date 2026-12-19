@@ -296,6 +296,7 @@ private:
   StatusInfo mStatusInfo{};
   QString mEnsChannelInfo; // channel and frequency (or file) shown in the ensemble header
   QString mEnsCountryName; // country shown in the ensemble header
+  QString mEnsFlagFileName; // resource path of the country flag shown in the ensemble header, empty if not known
   i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
   SChannelDescriptor mChannelDesc{mIsFileMode};
   SDabService mCurPrimaryAudioService{};

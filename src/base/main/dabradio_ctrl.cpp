@@ -284,6 +284,7 @@ void DabRadio::_stop_channel()
   _display_ensemble_name("", std::nullopt);
   mEnsChannelInfo.clear();
   mEnsCountryName.clear();
+  mEnsFlagFileName.clear();
   _show_ensemble_details();
   ui->signalBars->reset();
   _cleanup_ui();

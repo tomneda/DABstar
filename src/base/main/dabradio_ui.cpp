@@ -442,6 +442,32 @@ void DabRadio::_show_ensemble_details() const
     parts << mEnsCountryName;
   }
   ui->lblEnsDetails->set_full_text(parts.join(QSL(" · ")));
+
+  // the country flag follows directly the details text, both together keep the (fixed) width of the ensemble name
+  QPixmap flag;
+  if (!mEnsCountryName.isEmpty() && !mEnsFlagFileName.isEmpty())
+  {
+    flag.load(mEnsFlagFileName);
+  }
+
+  i32 availWidth = ui->lblEnsName->minimumWidth(); // the ensemble name has a fixed width, see _initialize_ensemble_labels()
+  if (flag.isNull())
+  {
+    ui->lblEnsFlag->clear();
+    ui->lblEnsFlag->hide();
+  }
+  else
+  {
+    const i32 flagHeight = ui->lblEnsDetails->fontMetrics().ascent();
+    const f64 dpr = ui->lblEnsFlag->devicePixelRatioF();
+    QPixmap scaled = flag.scaledToHeight(qRound(flagHeight * dpr), Qt::SmoothTransformation);
+    scaled.setDevicePixelRatio(dpr);
+    ui->lblEnsFlag->setPixmap(scaled);
+    ui->lblEnsFlag->show();
+    availWidth -= qRound(scaled.width() / dpr) + ui->layoutEnsDetails->spacing();
+  }
+
+  ui->lblEnsDetails->setFixedWidth(std::max(0, std::min(ui->lblEnsDetails->get_full_text_width(), availWidth)));
 }
 
 void DabRadio::_reset_spi_status_info()
@@ -727,7 +753,8 @@ void DabRadio::_initialize_ensemble_labels() const
   constexpr i32 cSlack = 4;
   const i32 width = std::max(nameWidth, detailsWidth) + cSlack;
   ui->lblEnsName->setFixedWidth(width);
-  ui->lblEnsDetails->setFixedWidth(width);
+  ui->lblEnsFlag->hide(); // shown with a known country only
+  ui->lblEnsDetails->setFixedWidth(width); // is reduced to the text width in _show_ensemble_details() to place the flag behind
 }
 
 // The EPG button is enabled if programmes of the current or of other ensembles are available. It is red if only outdated

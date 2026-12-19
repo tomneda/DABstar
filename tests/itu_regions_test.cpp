@@ -50,6 +50,9 @@ int main()
   ok &= check("same ISO code as direct lookup", std::strcmp(itu.find_ITU_entry(0xE0, 0x0A).ISO_Code, "at") == 0);
   ok &= check("unknown direct lookup has no ISO code", itu.find_ITU_entry(0x00, 0x01).ISO_Code[0] == '\0');
 
+  ok &= check("flag file name", ItuTables::get_flag_file_name("de") == ":/res/flags/de.png");
+  ok &= check("no flag file name without ISO code", ItuTables::get_flag_file_name("").isEmpty() && ItuTables::get_flag_file_name(nullptr).isEmpty());
+
   // each ISO code used in the table needs a flag file
   for (u32 ecc = 0; ecc <= 0xFF; ++ecc)
   {

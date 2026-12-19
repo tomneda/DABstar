@@ -71,6 +71,11 @@ QSize ElidedLabel::minimumSizeHint() const
   return size;
 }
 
+i32 ElidedLabel::get_full_text_width() const
+{
+  return fontMetrics().horizontalAdvance(mFullText) + _get_horizontal_margins();
+}
+
 i32 ElidedLabel::_get_horizontal_margins() const
 {
   return contentsMargins().left() + contentsMargins().right() + 2 * margin() + 4;
