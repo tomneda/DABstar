@@ -92,6 +92,13 @@ int main(int argc, char** argv)
   ok &= check("small logo by name", manager.get_logo(0xD210, 32).width() == 32);
   ok &= check("other SId", manager.get_logo(0xD230, 64).isNull());
 
+  // all services with a received logo are given, also if they are not in the service list (e.g. of another ensemble)
+  manager.set_service_list({ { .serviceLabel = "Dlf", .SId = 0xD210, .isAudioChannel = true, .hasSpiEpgData = false } });
+  manager.handle_spi_object(make_logo("96c017897d0a42e18e275d665fba90f4.png", 32)); // no SId in the name
+  ok &= check("logo services", manager.get_logo_services() == std::map<u32, u8>{ { 0xD210, 0 }, { 0xD220, 0 } });
+  ok &= check("logo of a service of another ensemble", manager.get_logo(0xD220, 64).width() == 128);
+  ok &= check("no logo services without logos", EpgManager().get_logo_services().empty());
+
   // GZIP compressed SPI objects (ETSI TS 102 371, 6.4.4)
   {
     QByteArray data;

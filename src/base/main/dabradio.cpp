@@ -1750,7 +1750,8 @@ void DabRadio::_update_service_filter_chips() const
   ui->btnFilterChannel->setText(mIsFileMode || fIdOrCh.isEmpty() ? QSL("Ch") : fIdOrCh);
 }
 
-// Stores the logos of the running ensemble received via SPI in the persistent logo cache (for the service list)
+// Stores the logos received via SPI in the persistent logo cache (for the service list). The SPI data can also contain
+// the logos of services of other ensembles (e.g. of a regional multiplex), these are stored as well.
 void DabRadio::_store_received_logos() const
 {
   if (mChannelDesc.ecc_byte == 0)
@@ -1758,12 +1759,41 @@ void DabRadio::_store_received_logos() const
     return; // the logos are identified by ECC and SId, wait for the ECC
   }
 
+  std::map<u32, u8> services = mpEpgManager->get_logo_services(); // SId -> ECC (0 if not known)
+
+  // the services of the running ensemble get the ECC of the ensemble (as in the service list)
   for (const auto& service : mServiceList)
   {
-    const QPixmap logo = mpEpgManager->get_logo(service.SId, LogoCache::cLogoSize);
+    services[service.SId] = mChannelDesc.ecc_byte;
+  }
+
+  for (const auto& [SId, bearerEcc] : services)
+  {
+    u8 ecc = bearerEcc;
+
+    if (ecc == 0)
+    {
+      if (SId > 0xFFFF)
+      {
+        ecc = (u8)(SId >> 24); // a 32 bit SId (data service) contains the ECC
+      }
+      else if (((SId >> 12) & 0xF) == ((mChannelDesc.Eid >> 12) & 0xF))
+      {
+        ecc = mChannelDesc.ecc_byte; // same country id as the running ensemble
+      }
+      else
+      {
+        continue; // the country of the service is unknown
+      }
+    }
+
+    const QPixmap logo = mpEpgManager->get_logo(SId, LogoCache::cLogoSize);
     if (!logo.isNull())
     {
-      mpLogoCache->store(mChannelDesc.ecc_byte, service.SId, logo.toImage());
+      if (mpLogoCache->store(ecc, SId, logo.toImage()))
+      {
+        qCInfo(sLogDabRadio).nospace() << "Stored new logo of SId " << Qt::hex << SId << " (ECC " << (u32)ecc << ")";
+      }
     }
   }
 }

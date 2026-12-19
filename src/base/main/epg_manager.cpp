@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <ranges>
 #include <zlib.h>
 
 Q_LOGGING_CATEGORY(sLogEpgManager, "EpgManager", QtInfoMsg)
@@ -184,6 +185,10 @@ void EpgManager::_handle_service_information(const Spi::SServiceInformation& iSI
       s.longDescription = service.longDescription;
       s.multimedia = service.multimedia;
       s.genres = service.genres;
+      if (bearer.hasEnsemble)
+      {
+        s.ecc = bearer.ECC;
+      }
     }
   }
 
@@ -656,6 +661,35 @@ const QByteArray* EpgManager::_find_logo_data_by_name(const u32 iSId, const i32 
     }
   }
   return pBest;
+}
+
+// The SPI data can also contain the services and logos of other ensembles (e.g. of a regional multiplex), these are
+// included here. If a SId has no logo, get_logo() returns a null pixmap.
+std::map<u32, u8> EpgManager::get_logo_services() const
+{
+  std::map<u32, u8> services; // SId -> ECC
+
+  if (mLogos.empty())
+  {
+    return services;
+  }
+
+  for (const auto& [SId, service] : mServices)
+  {
+    if (SId != 0 && !service.multimedia.empty())
+    {
+      services[SId] = service.ecc;
+    }
+  }
+
+  for (const auto& name : mLogos | std::views::keys)
+  {
+    if (const u32 SId = parse_logo_name(name).SId; SId != 0)
+    {
+      services.try_emplace(SId, 0);
+    }
+  }
+  return services;
 }
 
 QPixmap EpgManager::get_logo(const u32 iSId, const i32 iPreferredSize) const

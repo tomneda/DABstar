@@ -37,6 +37,7 @@ public:
     QString longDescription;
     std::vector<Spi::SMultimedia> multimedia;
     std::vector<QString> genres;
+    u8 ecc = 0; // ECC of the bearer, 0 if not given
   };
 
   enum class EData
@@ -72,6 +73,7 @@ public:
   [[nodiscard]] std::vector<Spi::SProgramme> get_programmes(u32 iSId, EData iData = EData::Current) const; // sorted by start time
   [[nodiscard]] std::optional<Spi::SProgramme> get_current_programme(u32 iSId) const; // the programme running at the current time
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
+  [[nodiscard]] std::map<u32, u8> get_logo_services() const; // SId -> ECC (0 if not known) of all services a logo could be received for, also of other ensembles
   [[nodiscard]] static SLogoName parse_logo_name(const QString& iContentName);
   [[nodiscard]] static std::optional<QByteArray> decompress_gzip(const QByteArray& iData); // empty if the data are invalid or too large
   [[nodiscard]] QDateTime get_current_time() const; // UTC, of the ensemble if known, else of the system
@@ -84,7 +86,7 @@ signals:
 private:
   static constexpr i32 cChangeNotifyDelayMs = 500;
   static constexpr i32 cKeepPastProgrammesSec = 6 * 3600; // keep programmes this long after their end
-  static constexpr usize cMaxLogos = 256;
+  static constexpr usize cMaxLogos = 512; // the SPI data can contain the logos of the services of several ensembles
   static constexpr i64 cMaxDecompressedSize = 16 * 1024 * 1024; // limit of a decompressed SPI object
 
   SpiDecoder mDecoder;
