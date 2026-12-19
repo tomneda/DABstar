@@ -13,6 +13,7 @@
 
 #include "setting_helper.h"
 #include "ensemble_list_db_handler.h"
+#include "band_handler.h"
 #include "path_elider.h"
 #include "qt_compat.h"
 #include <QApplication>
@@ -260,6 +261,25 @@ i32 EnsembleListDbHandler::_get_itu_col_idx() const
   return (mEnsembleListDb.get_data_mode() == EnsembleListDB::EDataMode::Device ? EnsembleListDB::CI_CItu : EnsembleListDB::CI_FItu);
 }
 
+QString EnsembleListDbHandler::_get_channel_text(const QString& iFreqkHzText)
+{
+  const i32 freqkHz = iFreqkHzText.toInt();
+
+  if (freqkHz <= 0)
+  {
+    return {}; // the file contains no frequency (e.g. ETI file)
+  }
+
+  const QString channel = BandHandler::get_channel_name(freqkHz);
+  return (channel.isEmpty() ? iFreqkHzText : channel); // show at least the frequency if it is no DAB channel
+}
+
+QString EnsembleListDbHandler::_get_frequency_tool_tip(const QString& iFreqkHzText)
+{
+  const i32 freqkHz = iFreqkHzText.toInt();
+  return (freqkHz > 0 ? QSL("Frequency: %1 MHz").arg((f64)freqkHz / 1000.0, 0, 'f', 3) : QString());
+}
+
 QIcon EnsembleListDbHandler::_get_flag_icon(const QString& iItuText) const
 {
   const ItuTables::SItuEntry* const pEntry = mItuTables.find_ITU_entry_from_text(iItuText);
@@ -349,6 +369,15 @@ void EnsembleListDbHandler::_fill_table_view_from_db()
   mProxyModel.set_ignored_columns({ _get_scan_level_col_idx(), EnsembleListDB::CI_Fav });
   mProxyModel.set_note_column(_get_note_col_idx());
   mProxyModel.set_decoration_column(_get_itu_col_idx(), [this](const QString& iItuText) { return _get_flag_icon(iItuText); });
+  if (mEnsembleListDb.get_data_mode() == EnsembleListDB::EDataMode::Files)
+  {
+    // in file mode the nominal frequency of the file is shown as channel name (more common in DAB), the frequency as tool tip
+    mProxyModel.set_text_mapper_column(EnsembleListDB::CI_FFreq, &EnsembleListDbHandler::_get_channel_text, &EnsembleListDbHandler::_get_frequency_tool_tip);
+  }
+  else
+  {
+    mProxyModel.set_text_mapper_column(-1, {}, {});
+  }
   mCustomItemDelegate.set_path_col_idx(mEnsembleListDb.get_data_mode() == EnsembleListDB::EDataMode::Files ? EnsembleListDB::CI_FPath : -1);
 
   QHeaderView* const header = mpTableView->horizontalHeader();

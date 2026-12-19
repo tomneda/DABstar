@@ -36,6 +36,7 @@
 #include <QHeaderView>
 #include <QDomDocument>
 #include <cstdio>
+#include <cstdlib>
 
 static BandHandler::SDabFrequencies frequencies_1[] =
 {
@@ -389,6 +390,34 @@ i32 BandHandler::get_frequency_Hz(const QString& Channel) const
   }
 
   return tunedFrequency;
+}
+
+QString BandHandler::get_channel_name(const i32 iFreqkHz)
+{
+  if (iFreqkHz <= 0)
+  {
+    return {};
+  }
+
+  // a file could be recorded in each band, so the selected band is not considered
+  QString channel;
+  i32 minDiffkHz = cChannelFreqTolerancekHz + 1;
+
+  for (const SDabFrequencies* const pBand : { frequencies_1, frequencies_2 })
+  {
+    for (i32 i = 0; pBand[i].fKHz > 0; i++)
+    {
+      const i32 diffkHz = std::abs(pBand[i].fKHz - iFreqkHz);
+
+      if (diffkHz < minDiffkHz)
+      {
+        minDiffkHz = diffkHz;
+        channel = pBand[i].channel;
+      }
+    }
+  }
+
+  return channel;
 }
 
 i32 BandHandler::firstChannel() const

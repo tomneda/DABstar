@@ -106,6 +106,8 @@ private:
   i32 _get_scan_level_col_idx() const;
   i32 _get_note_col_idx() const;
   i32 _get_itu_col_idx() const;
+  [[nodiscard]] static QString _get_channel_text(const QString& iFreqkHzText); // channel name of a frequency in kHz, empty if no frequency
+  [[nodiscard]] static QString _get_frequency_tool_tip(const QString& iFreqkHzText); // empty if no frequency
   [[nodiscard]] QIcon _get_flag_icon(const QString& iItuText) const; // null icon if the country is not known
   void _hide_columns() const;
   void _set_current_fid_or_ch(const QString& iFIdOrCh);

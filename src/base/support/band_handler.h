@@ -65,6 +65,8 @@ public:
   void setupChannels(QComboBox* s, EBand iBand);
   void setup_skipList(const QString&);
   i32 get_frequency_Hz(const QString& Channel) const;
+  // returns the DAB channel (Band III or L-Band) nearest to the given frequency, empty if no channel is near enough
+  static QString get_channel_name(i32 iFreqkHz);
   i32 firstChannel() const;
   i32 nextChannel(i32) const;
   // i32 prevChannel(i32);
@@ -77,6 +79,7 @@ public slots:
   void slot_cell_selected(i32, i32) const;
 
 private:
+  static constexpr i32 cChannelFreqTolerancekHz = 100; // the channels are at least 1568 kHz apart
   QSettings* dabSettings;
   QString fileName;
   SDabFrequencies* selectedBand;

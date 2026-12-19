@@ -2,6 +2,7 @@
 // Created by tomneda on 2026-04-04.
 //
 #include "dabradio.h"
+#include "band_handler.h"
 #include "device_notifier_if.h"
 #include "spectrum_viewer.h"
 #include "cir_viewer.h"
@@ -194,8 +195,11 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
     mChannelDesc.deferredData.bbOffset = 0;
   }
   mpSpectrumViewer->show_nominal_frequency_MHz((f32)tunedFrequencyHz / 1'000'000.0f);
-  mEnsChannelInfo = (mIsFileMode ? QSL("File") : iFIdOrCh);
-  mEnsChannelToolTip = (tunedFrequencyHz > 0 ? QSL("%1: %2 MHz").arg(mIsFileMode ? QSL("Frequency") : QSL("Channel ") + iFIdOrCh)
+  // in file mode the channel is looked up from the frequency of the file (if it contains one)
+  const QString channel = (mIsFileMode ? BandHandler::get_channel_name(tunedFrequencyHz / 1000) : iFIdOrCh);
+  mEnsChannelInfo = (channel.isEmpty() ? QSL("File") : channel); // "File" only if the channel is not known (no space for both)
+  mEnsChannelToolTip = (tunedFrequencyHz > 0 ? QSL("%1%2: %3 MHz").arg(mIsFileMode ? QSL("File, ") : QString(),
+                                                                       channel.isEmpty() ? QSL("Frequency") : QSL("Channel ") + channel)
                                                                  .arg((f64)tunedFrequencyHz / 1'000'000.0, 0, 'f', 3)
                                              : QString());
   _show_ensemble_details();

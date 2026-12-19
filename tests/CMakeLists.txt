@@ -43,6 +43,11 @@ target_compile_definitions(itu_regions_test PRIVATE DABSTAR_SOURCE_DIR="${PROJEC
 target_link_libraries(itu_regions_test PRIVATE Qt6::Core)
 add_test(NAME itu_regions_test COMMAND itu_regions_test)
 
+add_executable(band_handler_test band_handler_test.cpp ${PROJECT_SOURCE_DIR}/src/base/support/band_handler.cpp ${PROJECT_SOURCE_DIR}/src/base/support/band_handler.h)
+target_include_directories(band_handler_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(band_handler_test PRIVATE Qt6::Widgets Qt6::Xml)
+add_test(NAME band_handler_test COMMAND band_handler_test)
+
 add_executable(signal_bars_test signal_bars_test.cpp)
 target_include_directories(signal_bars_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(signal_bars_test PRIVATE Qt6::Widgets)

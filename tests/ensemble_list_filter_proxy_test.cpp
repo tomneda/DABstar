@@ -183,6 +183,30 @@ int main(int argc, char** argv)
   ok &= check("decoration: text filter unchanged", proxy.rowCount() == 1);
   proxy.set_filter_text("");
 
+  // text mapper column (e.g. the frequency of a file shown as channel name with the frequency as tool tip)
+  QStandardItemModel freqModel;
+  add_row(freqModel, "225648", "", "", "", "");
+  add_row(freqModel, "0", "", "", "", "");
+  add_row(freqModel, "1452960", "", "", "", "");
+  EnsembleListFilterProxy freqProxy;
+  freqProxy.setSourceModel(&freqModel);
+  freqProxy.set_text_mapper_column(0,
+                                   [](const QString& iText) { return (iText == "225648" ? QString("12B") : iText == "1452960" ? QString("LA") : QString()); },
+                                   [](const QString& iText) { return (iText == "0" ? QString() : "Frequency " + iText); });
+  freqProxy.sort(0); // sorted by the original text: 0, 1452960, 225648
+  ok &= check("mapper: display text is mapped", freqProxy.data(freqProxy.index(2, 0)).toString() == "12B");
+  ok &= check("mapper: tool tip is mapped", freqProxy.data(freqProxy.index(2, 0), Qt::ToolTipRole).toString() == "Frequency 225648");
+  ok &= check("mapper: empty tool tip gives no tool tip", !freqProxy.data(freqProxy.index(0, 0), Qt::ToolTipRole).isValid());
+  ok &= check("mapper: sorting uses the original text", freqProxy.data(freqProxy.index(1, 0)).toString() == "LA");
+  ok &= check("mapper: other columns unchanged", freqProxy.data(freqProxy.index(2, 1)).toString().isEmpty());
+  freqProxy.set_filter_text("12b");
+  ok &= check("mapper: filter matches mapped text", freqProxy.rowCount() == 1 && freqProxy.data(freqProxy.index(0, 0)).toString() == "12B");
+  freqProxy.set_filter_text("1452");
+  ok &= check("mapper: filter matches original text", freqProxy.rowCount() == 1 && freqProxy.data(freqProxy.index(0, 0)).toString() == "LA");
+  freqProxy.set_filter_text("");
+  freqProxy.set_text_mapper_column(-1, {}, {});
+  ok &= check("mapper: removed mapper shows original text", freqProxy.data(freqProxy.index(2, 0)).toString() == "225648");
+
   if (!ok)
   {
     return 1;

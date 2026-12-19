@@ -64,6 +64,19 @@ public:
     mDecorationProvider = iProvider;
   }
 
+  using TTextMapper = std::function<QString(const QString& iCellText)>; // an empty tool tip text shows no tool tip
+
+  // shows the text of the given column mapped by the display mapper (e.g. a frequency as channel name) and the text of the
+  // tool tip mapper as tool tip, the sorting considers the original text, the filtering both texts
+  void set_text_mapper_column(const i32 iCol, const TTextMapper& iDisplayMapper, const TTextMapper& iToolTipMapper)
+  {
+    _begin_rows_filter_change();
+    mMapperCol = iCol;
+    mDisplayMapper = iDisplayMapper;
+    mToolTipMapper = iToolTipMapper;
+    _end_rows_filter_change();
+  }
+
   using TRowPredicate = std::function<bool(const QAbstractItemModel* ipSrcModel, i32 iSrcRow)>; // returns true if the row is shown
 
   void set_row_predicate(const TRowPredicate& iPredicate)
@@ -98,6 +111,17 @@ public:
       }
 
       return note;
+    }
+
+    if (iIndex.column() == mMapperCol && iRole == Qt::DisplayRole && mDisplayMapper)
+    {
+      return mDisplayMapper(QSortFilterProxyModel::data(iIndex, Qt::DisplayRole).toString());
+    }
+
+    if (iIndex.column() == mMapperCol && iRole == Qt::ToolTipRole && mToolTipMapper)
+    {
+      const QString toolTip = mToolTipMapper(QSortFilterProxyModel::data(iIndex, Qt::DisplayRole).toString());
+      return (toolTip.isEmpty() ? QVariant() : QVariant(toolTip));
     }
 
     if (iRole == Qt::DecorationRole && iIndex.column() == mDecorationCol && mDecorationProvider)
@@ -157,7 +181,14 @@ protected:
         continue;
       }
 
-      if (pModel->data(pModel->index(iSrcRow, col, iSrcParent)).toString().contains(mFilterText, Qt::CaseInsensitive))
+      const QString cellText = pModel->data(pModel->index(iSrcRow, col, iSrcParent)).toString();
+
+      if (cellText.contains(mFilterText, Qt::CaseInsensitive))
+      {
+        return true;
+      }
+
+      if (col == mMapperCol && mDisplayMapper && mDisplayMapper(cellText).contains(mFilterText, Qt::CaseInsensitive))
       {
         return true;
       }
@@ -172,6 +203,9 @@ private:
   i32 mNoteCol = -1;
   i32 mDecorationCol = -1;
   TDecorationProvider mDecorationProvider;
+  i32 mMapperCol = -1;
+  TTextMapper mDisplayMapper;
+  TTextMapper mToolTipMapper;
   TRowPredicate mRowPredicate;
 
   void _begin_rows_filter_change()

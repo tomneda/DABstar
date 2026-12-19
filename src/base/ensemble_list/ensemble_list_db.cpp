@@ -336,7 +336,14 @@ QAbstractItemModel* EnsembleListDB::create_model()
   cols << sTeSNR               + " AS 'SNR\n(dB)'";
   cols << sTeMER               + " AS 'MER\n(dB)'";
   cols << sTeBasebandOffset    + " AS 'Offset\n(Hz)'";
-  cols << sTeNomFreq           + " AS 'Freq\n(kHz)'";
+  if (mDataMode == EDataMode::Files)
+  {
+    cols << sTeNomFreq         + " AS 'Ch'"; // see CI_FFreq, the channel is shown instead of the frequency
+  }
+  else
+  {
+    cols << sTeNomFreq         + " AS 'Freq\n(kHz)'";
+  }
   if (mDataMode == EDataMode::Files)
   {
     cols << sTeDateUtc         + " AS 'Date\n(UTC)'";
