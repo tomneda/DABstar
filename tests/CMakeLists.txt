@@ -117,8 +117,19 @@ target_link_libraries(epg_manager_test PRIVATE Qt6::Widgets ${ZLIB_LIBRARIES})
 add_test(NAME epg_manager_test COMMAND epg_manager_test)
 set_tests_properties(epg_manager_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-add_executable(epg_viewer_layout_test epg_viewer_layout_test.cpp)
-target_link_libraries(epg_viewer_layout_test PRIVATE ${objectName}_base)
+# built from the needed sources only: linking the static base library would pull in the whole application (via the
+# combined moc object of AUTOMOC, which references e.g. DabRadio) and with it the device library
+add_executable(epg_viewer_layout_test epg_viewer_layout_test.cpp
+        ${PROJECT_SOURCE_DIR}/src/base/support/epg_viewer.cpp
+        ${PROJECT_SOURCE_DIR}/src/base/support/gui_helpers.cpp
+        ${PROJECT_SOURCE_DIR}/src/base/main/epg_manager.cpp
+        ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp
+        ${PROJECT_SOURCE_DIR}/src/common/setting_helper.cpp)
+target_include_directories(epg_viewer_layout_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/base/main
+        ${PROJECT_SOURCE_DIR}/src/base/backend/data/mot ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common
+        ${PROJECT_SOURCE_DIR}/src/base ${ZLIB_INCLUDE_DIRS})
+target_link_directories(epg_viewer_layout_test PRIVATE ${ZLIB_LIBRARY_DIRS})
+target_link_libraries(epg_viewer_layout_test PRIVATE Qt6::Widgets ${ZLIB_LIBRARIES})
 add_test(NAME epg_viewer_layout_test COMMAND epg_viewer_layout_test)
 set_tests_properties(epg_viewer_layout_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
