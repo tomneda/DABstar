@@ -63,9 +63,10 @@ QString make_date_str(const QLocale& iLocale, const QDate& iDate)
 } // namespace
 
 template<typename T>
-void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* const iopLayout)
+void DabRadio::_add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QGridLayout* const iopLayout,
+                                      const i32 iRow, const i32 iCol)
 {
-  iopLayout->addWidget(_create_status_label_elem(ioElem, iColor, iName, iToolTip));
+  iopLayout->addWidget(_create_status_label_elem(ioElem, iColor, iName, iToolTip), iRow, iCol, Qt::AlignLeft);
 }
 
 template<typename T>
@@ -357,20 +358,42 @@ void DabRadio::_initialize_status_info()
     R"( </tbody>)"
     R"(</table>)";
 
-  // the service related indicators are placed equidistantly in one line of the "now playing" card,
+  // The indicators contain only capital letters, so the label height can be reduced to the cap height (plus a small margin)
+  // instead of the full line height. This brings the rows of indicators closer together.
+  constexpr i32 cCapMargin = 8;
+  constexpr i32 cCapMarginServ = 2; // smaller margin for the service status lines in the "now playing" card
+
+  // the service related indicators are placed in a 2x5 grid of the "now playing" card (two lines to save width, left aligned columns),
   // ordered from the sub-channel (bit rate, protection) over the audio decoder and its output to the data and traffic flags
-  QBoxLayout* const pLayoutServ = ui->layoutServiceStatus;
-  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "<b>Input bit rate</b><br>bit rate of the audio service in kbps", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutServ);
-  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "<b>Audio standard</b><br>used audio decoder standard (MP2 for DAB, AAC variants for DAB+)", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.OutSampRate,   0xE88AC8, "OutSampRate",   "<b>Output sample rate</b><br>sample rate of the decoded audio in kSps", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "<b>Stereo</b><br>lit: the audio is transmitted in stereo", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "<b>SBR (Spectral Band Replication)</b><br>lit: the HE-AAC bandwidth extension is used", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           "<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements", pLayoutServ);
-  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)", pLayoutServ);
-  // pLayoutServ->addStretch(8);
+  QGridLayout* const pLayoutServ = ui->layoutServiceStatus;
+  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "<b>Input bit rate</b><br>bit rate of the audio service in kbps", pLayoutServ, 0, 0);
+  _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutServ, 0, 1);
+  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", "<b>Audio standard</b><br>used audio decoder standard (MP2 for DAB, AAC variants for DAB+)", pLayoutServ, 0, 2);
+  _add_status_label_elem(mStatusInfo.OutSampRate,   0xE88AC8, "OutSampRate",   "<b>Output sample rate</b><br>sample rate of the decoded audio in kSps", pLayoutServ, 0, 3);
+  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        "<b>Stereo</b><br>lit: the audio is transmitted in stereo", pLayoutServ, 0, 4);
+  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           "<b>SBR (Spectral Band Replication)</b><br>lit: the HE-AAC bandwidth extension is used", pLayoutServ, 1, 0);
+  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            "<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used", pLayoutServ, 1, 1);
+  _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           "<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ, 1, 2);
+  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            "<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements", pLayoutServ, 1, 3);
+  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           "<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)", pLayoutServ, 1, 4);
+
+  for (i32 col = 0; col < pLayoutServ->columnCount(); ++col)
+  {
+    // the columns share the width of the card equally
+    pLayoutServ->setColumnStretch(col, 1);
+
+    // Both lines are compacted to their text height, so the "now playing" card gets as low as possible (near the logo height).
+    // The first line needs room for the descenders of "kbps" and "kSps", so its text is bottom aligned and only the
+    // (unused) space above the capital letters is cut off.
+    QLabel* const pLblTop = static_cast<QLabel*>(pLayoutServ->itemAtPosition(0, col)->widget());
+    const QFontMetrics fmTop = pLblTop->fontMetrics();
+    pLblTop->setAlignment(Qt::AlignLeft | Qt::AlignBottom);
+    pLblTop->setFixedHeight(fmTop.capHeight() + fmTop.descent() + cCapMarginServ);
+
+    // the second line has only capital letters (no descenders), so the text can stay vertically centered
+    QWidget* const pWidgetBottom = pLayoutServ->itemAtPosition(1, col)->widget();
+    pWidgetBottom->setFixedHeight(pWidgetBottom->fontMetrics().capHeight() + 2 * cCapMarginServ);
+  }
 
   // the ensemble related indicators are placed in the ensemble header (in two rows to save width), they do not belong to the audio service
   QGridLayout* const pLayoutEns = ui->layoutEnsembleStatus;
@@ -382,9 +405,6 @@ void DabRadio::_initialize_status_info()
   pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   "<b>SI (Service Information)</b><br>service information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received"), 2, 0);
   pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", "<b>LOGO</b><br>station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received"), 2, 1);
 
-  // The indicators contain only capital letters, so the label height can be reduced to the cap height (plus a small margin)
-  // instead of the full line height. This brings both rows closer together.
-  constexpr i32 cCapMargin = 8;
   for (i32 idx = 0; idx < pLayoutEns->count(); ++idx)
   {
     QWidget* const pWidget = pLayoutEns->itemAt(idx)->widget();

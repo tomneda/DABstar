@@ -366,7 +366,7 @@ private:
   QString _seconds_to_timestring(u32 iTimer) const;
 
   // UI Display and Status Updates
-  template <typename T> void _add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QBoxLayout* iopLayout);
+  template <typename T> void _add_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip, QGridLayout* iopLayout, const i32 iRow, const i32 iCol);
   template <typename T> QLabel* _create_status_label_elem(StatusInfoElem<T>& ioElem, u32 iColor, const QString& iName, const QString& iToolTip);
   template <typename T> void _set_status_info_status(StatusInfoElem<T>& iElem, const T iValue) const;
   void _set_status_info_available(StatusInfoElem<bool>& ioElem, bool iAvailable) const;

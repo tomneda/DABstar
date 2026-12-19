@@ -477,7 +477,7 @@
           <item>
            <layout class="QVBoxLayout" name="layoutNowPlayingInfo">
             <property name="spacing">
-             <number>2</number>
+             <number>0</number>
             </property>
             <item>
              <layout class="QHBoxLayout" name="layoutServiceNameRow">
@@ -505,6 +505,12 @@
               </item>
               <item>
                <widget class="QLabel" name="lblProgType">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
                 <property name="toolTip">
                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Programme type (PTy) of the current service&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
@@ -532,9 +538,12 @@
              </layout>
             </item>
             <item>
-             <layout class="QHBoxLayout" name="layoutServiceStatus">
-              <property name="spacing">
+             <layout class="QGridLayout" name="layoutServiceStatus">
+              <property name="horizontalSpacing">
                <number>4</number>
+              </property>
+              <property name="verticalSpacing">
+               <number>0</number>
               </property>
              </layout>
             </item>
