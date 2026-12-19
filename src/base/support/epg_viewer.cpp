@@ -13,6 +13,7 @@
 #include "epg_viewer.h"
 #include "epg_manager.h"
 #include "gui_helpers.h"
+#include "logo_cache.h"
 #include "setting_helper.h"
 #include <QHeaderView>
 #include <QLabel>
@@ -260,9 +261,11 @@ void EpgViewer::set_show_all_services(const bool iShowAll)
   slot_update();
 }
 
-void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iLocation, const QString& iEnsembleLabel, const EEpgService iEpgService)
+void EpgViewer::set_current_ensemble(const QString& iChannel, const QString& iLocation, const QString& iEnsembleLabel, const EEpgService iEpgService,
+                                     const u8 iEcc)
 {
   mEnsembles.front().channel = iChannel;
+  mEnsembles.front().ecc = iEcc;
   mEnsembles.front().location = iLocation;
   mEnsembles.front().epgService = iEpgService;
   mEnsembles.front().ensembleLabel = iEnsembleLabel.trimmed();
@@ -303,7 +306,7 @@ void EpgViewer::set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles)
 
 void EpgViewer::_update_ensembles()
 {
-  SEnsemble current{ .channel = QString(), .location = QString(), .ensembleLabel = QString(), .epgService = EEpgService::Unknown, .pEpgManager = mpEpgManager };
+  SEnsemble current{ .channel = QString(), .location = QString(), .ensembleLabel = QString(), .epgService = EEpgService::Unknown, .ecc = 0, .pEpgManager = mpEpgManager };
   if (!mEnsembles.empty())
   {
     current = mEnsembles.front();
@@ -320,7 +323,7 @@ void EpgViewer::_update_ensembles()
       continue;
     }
 
-    mEnsembles.push_back({ .channel = other.channel, .location = other.location, .ensembleLabel = other.ensembleLabel, .epgService = other.epgService, .pEpgManager = other.pEpgManager.get() });
+    mEnsembles.push_back({ .channel = other.channel, .location = other.location, .ensembleLabel = other.ensembleLabel, .epgService = other.epgService, .ecc = other.ecc, .pEpgManager = other.pEpgManager.get() });
   }
 
   mSelectedEnsembleIdx = std::min(mSelectedEnsembleIdx, mEnsembles.size() - 1);
@@ -566,7 +569,7 @@ void EpgViewer::_update_service_list()
         }
       }
 
-      if (const QPixmap logo = epgManager.get_logo(SId, cLogoSize); !logo.isNull())
+      if (const QPixmap logo = _get_logo(idx, SId); !logo.isNull())
       {
         pItem->setIcon(QIcon(logo.scaled(cLogoSize, cLogoSize, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
       }
@@ -586,6 +589,25 @@ void EpgViewer::_update_service_list()
   mpServiceList->setAutoScroll(true);
   mpServiceList->doItemsLayout(); // else the scroll range is not updated yet and the position would be limited to 0
   mpServiceList->verticalScrollBar()->setValue(scrollPos);
+}
+
+// The logo received with the EPG data of the ensemble, else the cached one (like in the service list)
+QPixmap EpgViewer::_get_logo(const usize iEnsembleIdx, const u32 iSId) const
+{
+  const SEnsemble& ensemble = mEnsembles[iEnsembleIdx];
+
+  if (QPixmap logo = ensemble.pEpgManager->get_logo(iSId, cLogoSize); !logo.isNull())
+  {
+    return logo;
+  }
+
+  if (!mLogoProvider || ensemble.ecc == 0)
+  {
+    return {};
+  }
+
+  const QImage logo = mLogoProvider(ensemble.ecc, iSId);
+  return (logo.isNull() ? QPixmap() : QPixmap::fromImage(LogoCache::to_square(logo)));
 }
 
 QListWidgetItem* EpgViewer::_find_service_item(const usize iEnsembleIdx, const u32 iSId) const

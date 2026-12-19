@@ -1408,7 +1408,8 @@ void DabRadio::_update_epg_viewer_ensembles()
         ensembleLabel = mpEnsembleList->get_ensemble_name(channel);
       }
 
-      others.push_back({ .channel = channel, .location = channel, .ensembleLabel = ensembleLabel, .epgService = epgService, .pEpgManager = std::move(pEpgManager) });
+      others.push_back({ .channel = channel, .location = channel, .ensembleLabel = ensembleLabel, .epgService = epgService,
+                         .ecc = mpServiceListHandler->get_ecc_of_channel(channel), .pEpgManager = std::move(pEpgManager) });
     }
   }
   else // only the played files with cached EPG are shown (their programmes are usually outdated)
@@ -1447,7 +1448,8 @@ void DabRadio::_update_epg_viewer_ensembles()
       const QString ensembleLabel = (info.ensembleLabel.isEmpty() ? mpEnsembleList->get_ensemble_name(fId) : info.ensembleLabel);
       const QString fileName = mpEnsembleList->get_file_name(fId);
       others.push_back({ .channel = fId, .location = (fileName.isEmpty() ? fId : fileName), .ensembleLabel = ensembleLabel,
-                         .epgService = EpgViewer::EEpgService::Available, .pEpgManager = std::move(pEpgManager) });
+                         .epgService = EpgViewer::EEpgService::Available, .ecc = mpServiceListHandler->get_ecc_of_channel(fId),
+                         .pEpgManager = std::move(pEpgManager) });
     }
   }
 
@@ -1516,7 +1518,8 @@ void DabRadio::_update_epg_viewer_ensembles()
   }
 
   mpEpgViewer->set_show_all_services(!mIsFileMode); // the played files show only the services with programmes
-  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), curLocation, curLabel, getCurrentEpgService());
+  const u8 curEcc = (mChannelDesc.ecc_byte != 0 ? mChannelDesc.ecc_byte : mpServiceListHandler->get_ecc_of_channel(mChannelDesc.get_fId_or_ch()));
+  mpEpgViewer->set_current_ensemble(mChannelDesc.get_fId_or_ch(), curLocation, curLabel, getCurrentEpgService(), curEcc);
   mpEpgViewer->set_other_ensembles(std::move(others));
 }
 
@@ -1525,6 +1528,7 @@ void DabRadio::_slot_handle_epg_button()
   if (mpEpgViewer == nullptr)
   {
     mpEpgViewer.reset(new EpgViewer(mpEpgManager.get()));
+    mpEpgViewer->set_logo_provider([this](const u8 iEcc, const u32 iSId) { return mpLogoCache->get(iEcc, iSId); });
     connect(mpEpgViewer.get(), &EpgViewer::signal_service_selected, this, [this](const u32 iSId)
     {
       // only audio services of the current ensemble can be selected

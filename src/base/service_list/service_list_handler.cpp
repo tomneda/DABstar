@@ -584,6 +584,30 @@ std::vector<SServiceId> ServiceListHandler::get_services_in_channel(const QStrin
   return services;
 }
 
+u8 ServiceListHandler::get_ecc_of_channel(const QString& iChannel) const
+{
+  if (iChannel.isEmpty())
+  {
+    return 0;
+  }
+
+  const QAbstractItemModel* const pModel = mProxyModel.sourceModel(); // consider also the entries hidden by the filter text
+  assert(pModel != nullptr);
+
+  for (i32 rowIdx = 0; rowIdx < pModel->rowCount(); ++rowIdx)
+  {
+    if (pModel->data(pModel->index(rowIdx, ServiceDB::CI_Channel)).toString() == iChannel)
+    {
+      if (const u8 ecc = (u8)pModel->data(pModel->index(rowIdx, ServiceDB::CI_Ecc)).toUInt(); ecc != 0)
+      {
+        return ecc;
+      }
+    }
+  }
+
+  return 0;
+}
+
 QString ServiceListHandler::find_channel_of_SIds(const std::span<const u32>& iSIds) const
 {
   const QAbstractItemModel* const pModel = mProxyModel.sourceModel(); // consider also the entries hidden by the filter text

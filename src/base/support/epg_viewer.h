@@ -18,6 +18,7 @@
 #include <QPixmap>
 #include <QTimer>
 #include <QWidget>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -54,13 +55,17 @@ public:
     QString location;      // shown in the title: the channel or the file name
     QString ensembleLabel; // empty if not known
     EEpgService epgService = EEpgService::Unknown;
+    u8 ecc = 0;            // ECC of the ensemble (0 if unknown), used for the cached station logos
     std::unique_ptr<EpgManager> pEpgManager;
   };
+
+  using TLogoProvider = std::function<QImage(u8 iEcc, u32 iSId)>; // cached station logo, null image if not known
 
   explicit EpgViewer(const EpgManager* ipEpgManager); // the EPG of the current ensemble
   ~EpgViewer() override;
 
-  void set_current_ensemble(const QString& iChannel, const QString& iLocation, const QString& iEnsembleLabel, EEpgService iEpgService);
+  void set_current_ensemble(const QString& iChannel, const QString& iLocation, const QString& iEnsembleLabel, EEpgService iEpgService, u8 iEcc);
+  void set_logo_provider(const TLogoProvider& iProvider) { mLogoProvider = iProvider; } // used if the EPG data contain no logo of a service
   void set_show_all_services(bool iShowAll); // else only the services with programmes are shown (e.g. for the played files), the "EPG only" chip is hidden
   void set_other_ensembles(std::vector<SOtherEnsemble>&& iEnsembles); // ensembles without selectable services are not shown
   [[nodiscard]] bool has_other_ensembles() const { return mEnsembles.size() > 1; }
@@ -89,6 +94,7 @@ private:
     QString location;
     QString ensembleLabel;
     EEpgService epgService = EEpgService::Unknown;
+    u8 ecc = 0;
     const EpgManager* pEpgManager = nullptr;
   };
 
@@ -97,6 +103,7 @@ private:
 
   const EpgManager* const mpEpgManager; // of the current ensemble
   std::vector<SOtherEnsemble> mOtherEnsembles;
+  TLogoProvider mLogoProvider;
   std::vector<SEnsemble> mEnsembles; // the current ensemble first, then the other ensembles (see _get_display_order() for the shown order)
   QLabel* mpOutdatedHint = nullptr;
   QPushButton* mpBtnEpgOnly = nullptr; // filter chip: only services with programmes
@@ -133,6 +140,7 @@ private:
   void _scroll_to_selected_service() const;
   void _scroll_to_played_service() const;
   [[nodiscard]] QListWidgetItem* _find_service_item(usize iEnsembleIdx, u32 iSId) const;
+  [[nodiscard]] QPixmap _get_logo(usize iEnsembleIdx, u32 iSId) const;
   QPixmap _create_logo_placeholder(const QString& iServiceLabel) const;
   void _update_day_bar();
   void _update_programme_table();

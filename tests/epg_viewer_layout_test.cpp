@@ -15,6 +15,7 @@
 
 #include <QApplication>
 #include <QLabel>
+#include <QListWidget>
 #include <QSettings>
 #include <QSplitter>
 #include <QTemporaryDir>
@@ -53,6 +54,49 @@ QSplitter* find_horizontal_splitter(const EpgViewer& iViewer)
     }
   }
   return nullptr;
+}
+
+// the center color of the icon of the first service item, invalid if there is none
+QColor get_service_icon_color(const EpgViewer& iViewer)
+{
+  const QListWidget* const pList = iViewer.findChild<QListWidget*>();
+  if (pList == nullptr || pList->count() == 0)
+  {
+    return {};
+  }
+  const QImage image = pList->item(0)->icon().pixmap(32, 32).toImage();
+  return image.pixelColor(image.width() / 2, image.height() / 2);
+}
+
+// A service without logo in the EPG data shows the cached logo of the logo provider (identified by ECC and SId)
+bool check_logo_fallback()
+{
+  constexpr u8 cEcc = 0xE0;
+  constexpr u32 cSId = 0xD123;
+
+  EpgManager epgManager;
+  epgManager.set_service_list({ { .serviceLabel = "Test Radio", .SId = cSId, .isAudioChannel = true, .hasSpiEpgData = false } });
+  EpgViewer viewer(&epgManager);
+
+  u8 requestedEcc = 0;
+  u32 requestedSId = 0;
+  viewer.set_logo_provider([&](const u8 iEcc, const u32 iSId)
+  {
+    requestedEcc = iEcc;
+    requestedSId = iSId;
+    QImage logo(64, 64, QImage::Format_ARGB32);
+    logo.fill(Qt::red);
+    return logo;
+  });
+
+  bool ok = true;
+  viewer.set_current_ensemble("5C", "5C", "Test", EpgViewer::EEpgService::Available, 0);
+  ok &= check("no cached logo without ECC", get_service_icon_color(viewer) != QColor(Qt::red));
+
+  viewer.set_current_ensemble("5C", "5C", "Test", EpgViewer::EEpgService::Available, cEcc);
+  ok &= check("cached logo shown", get_service_icon_color(viewer) == QColor(Qt::red));
+  ok &= check("cached logo requested with ECC and SId", requestedEcc == cEcc && requestedSId == cSId);
+  return ok;
 }
 }
 
@@ -101,6 +145,8 @@ int main(int argc, char* argv[])
   app.processEvents();
   ok &= check("splitter shrinks to make room for the shown hint", pSplitter->height() < splitterHeightWithoutHint);
   ok &= check("shown hint still fits its wrapped text", pHint->height() <= pHint->heightForWidth(pHint->width()) + 1);
+
+  ok &= check_logo_fallback();
 
   return ok ? 0 : 1;
 }

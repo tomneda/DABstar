@@ -95,6 +95,7 @@ public:
   TSIdList get_list_of_SId_in_channel(const QString& iChannel) const;
   [[nodiscard]] TChannelList get_list_of_channels() const; // of all services (also the ones hidden by the filters), sorted
   [[nodiscard]] std::vector<SServiceId> get_services_in_channel(const QString& iChannel) const; // only SId and label are set
+  [[nodiscard]] u8 get_ecc_of_channel(const QString& iChannel) const; // 0 if not known
   [[nodiscard]] QString find_channel_of_SIds(const std::span<const u32>& iSIds) const; // the channel containing the most of the services, empty if none
   void set_logo_provider(const CustomItemDelegate::TLogoProvider& iProvider) { mCustomItemDelegate.set_logo_provider(iProvider); }
   void set_programme_provider(const CustomItemDelegate::TProgrammeProvider& iProvider) { mCustomItemDelegate.set_programme_provider(iProvider); }

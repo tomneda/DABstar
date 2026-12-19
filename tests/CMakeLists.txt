@@ -127,6 +127,7 @@ set_tests_properties(epg_manager_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=of
 add_executable(epg_viewer_layout_test epg_viewer_layout_test.cpp
         ${PROJECT_SOURCE_DIR}/src/base/support/epg_viewer.cpp
         ${PROJECT_SOURCE_DIR}/src/base/support/gui_helpers.cpp
+        ${PROJECT_SOURCE_DIR}/src/base/support/logo_cache.cpp
         ${PROJECT_SOURCE_DIR}/src/base/main/epg_manager.cpp
         ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp
         ${PROJECT_SOURCE_DIR}/src/common/setting_helper.cpp)
