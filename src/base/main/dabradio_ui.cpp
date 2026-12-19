@@ -442,6 +442,7 @@ void DabRadio::_show_ensemble_details() const
     parts << mEnsCountryName;
   }
   ui->lblEnsDetails->set_full_text(parts.join(QSL(" · ")));
+  ui->lblEnsDetails->setToolTip(mEnsChannelToolTip);
 
   // the country flag follows directly the details text, both together keep the (fixed) width of the ensemble name
   QPixmap flag;
@@ -744,8 +745,8 @@ void DabRadio::_initialize_ensemble_labels() const
   ui->lblEnsName->setFont(font);
 
   // Keep the width of the ensemble block constant, otherwise the following header elements (e.g. the SNR bars) would move
-  // with each ensemble change. The ensemble label has up to 16 characters, the details contain the channel, the frequency
-  // and the country. Longer texts are elided with "…".
+  // with each ensemble change. The ensemble label has up to 16 characters, the details contain the channel and the country
+  // with its flag (the frequency is shown as tool tip only). Longer texts are elided with "…".
   ui->lblEnsName->ensurePolished();
   ui->lblEnsDetails->ensurePolished();
   const i32 nameWidth = ui->lblEnsName->fontMetrics().horizontalAdvance(QSL("BBC NATIONAL DAB"));

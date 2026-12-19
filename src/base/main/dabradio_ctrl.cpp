@@ -194,7 +194,10 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
     mChannelDesc.deferredData.bbOffset = 0;
   }
   mpSpectrumViewer->show_nominal_frequency_MHz((f32)tunedFrequencyHz / 1'000'000.0f);
-  mEnsChannelInfo = (mIsFileMode ? QSL("File") : QSL("%1 · %2 MHz").arg(iFIdOrCh).arg((f64)tunedFrequencyHz / 1'000'000.0, 0, 'f', 3));
+  mEnsChannelInfo = (mIsFileMode ? QSL("File") : iFIdOrCh);
+  mEnsChannelToolTip = (tunedFrequencyHz > 0 ? QSL("%1: %2 MHz").arg(mIsFileMode ? QSL("Frequency") : QSL("Channel ") + iFIdOrCh)
+                                                                 .arg((f64)tunedFrequencyHz / 1'000'000.0, 0, 'f', 3)
+                                             : QString());
   _show_ensemble_details();
   _update_service_filter_chips(); // the channel chip shows the channel
   ui->signalBars->reset();
@@ -283,6 +286,7 @@ void DabRadio::_stop_channel()
 
   _display_ensemble_name("", std::nullopt);
   mEnsChannelInfo.clear();
+  mEnsChannelToolTip.clear();
   mEnsCountryName.clear();
   mEnsFlagFileName.clear();
   _show_ensemble_details();

@@ -294,7 +294,8 @@ private:
 
   // Structures
   StatusInfo mStatusInfo{};
-  QString mEnsChannelInfo; // channel and frequency (or file) shown in the ensemble header
+  QString mEnsChannelInfo; // channel (or file) shown in the ensemble header
+  QString mEnsChannelToolTip; // frequency of the channel, shown as tool tip of the ensemble details (the text has no space for it)
   QString mEnsCountryName; // country shown in the ensemble header
   QString mEnsFlagFileName; // resource path of the country flag shown in the ensemble header, empty if not known
   i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
