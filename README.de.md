@@ -334,6 +334,12 @@ Bauen Sie DABstar auf solcher Hardware selbst mit Qt 6.9.3 oder älter (siehe [B
 [Windows-Release-Seite](https://github.com/old-dab/DABstar/releases).
 Der Funktionsumfang kann sich zwischen Linux und Windows etwas unterscheiden, selbst bei gleicher Versionsnummer.
 
+Für Macs mit Apple Silicon (M1 und neuer) kann die Release-Seite auch eine `DABstar-<Version>-macos-arm64.dmg` bereitstellen.
+Diese Version ist experimentell, da sie automatisch gebaut und vom Autor nicht auf einem echten Mac getestet wird.
+Öffnen Sie die `.dmg`-Datei und ziehen Sie `DABstar.app` nach `Programme`. Da die App nicht mit einer Apple-Developer-ID signiert ist,
+verweigert macOS den ersten Start. Erlauben Sie ihn einmalig unter **Systemeinstellungen → Datenschutz & Sicherheit → Trotzdem öffnen**.
+Die Treiber für RTL-SDR, HackRF und AirSpy sind enthalten.
+
 ## Einführung und Geschichte
 Der Vorgänger von [DABstar](https://github.com/tomneda/DABstar) wurde im Juni 2023 ursprünglich von Jan van Katwijks großartiger Arbeit [Qt-DAB](https://github.com/JvanKatwijk/qt-dab)
 abgespalten (Fork), und zwar von [Commit](https://github.com/JvanKatwijk/qt-dab/commits/b083a8e169ca2b7dd47167a07b92fa5a1970b249) ([Tree](https://github.com/JvanKatwijk/qt-dab/tree/b083a8e169ca2b7dd47167a07b92fa5a1970b249)) vom 30.05.2023. Einige danach in Qt-DAB vorgenommene Korrekturen und Anpassungen sind übernommen.

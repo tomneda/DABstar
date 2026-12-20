@@ -49,8 +49,34 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
 
-      - name: Upload app bundle
+      # bundles all libraries, signs the app ad-hoc and creates build/DABstar-<version>-macos-arm64.dmg
+      - name: Create .dmg
+        run: bash scripts/create-dmg-macos.sh build/DABstar.app build
+
+      # starts the app from the mounted .dmg (without a window) and checks that it is still running after 10 s,
+      # a missing library would let it terminate immediately
+      - name: Start check of the .dmg
+        run: |
+          dmg="$(ls build/DABstar-*.dmg)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          "$RUNNER_TEMP/dmg/DABstar.app/Contents/MacOS/DABstar" -platform offscreen > "$RUNNER_TEMP/dabstar.log" 2>&1 &
+          pid=$!
+          sleep 10
+          if kill -0 "$pid" 2> /dev/null; then
+            echo "DABstar is running, start check passed"
+            kill "$pid"
+            result=0
+          else
+            echo "DABstar terminated within 10 s, start check failed"
+            result=1
+          fi
+          cat "$RUNNER_TEMP/dabstar.log"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+          exit "$result"
+
+      # uploaded as single file (not zipped), the artifact name is the file name
+      - name: Upload .dmg
         uses: actions/upload-artifact@v7
         with:
-          name: DABstar-macos-arm64
-          path: build/DABstar.app
+          path: build/DABstar-*.dmg
+          archive: false

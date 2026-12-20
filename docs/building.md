@@ -187,12 +187,17 @@ or installed into `/Applications` with `sudo make install`.
 The SDR device libraries are loaded at runtime. DABstar searches them in the app bundle (`DABstar.app/Contents/Frameworks`),
 in `/opt/homebrew/lib`, `/usr/local/lib`, `/opt/local/lib` (MacPorts) and in `/Library/Frameworks`.
 
-To pass the app to other users, the Qt libraries have to be copied into the bundle:
+To pass the app to other users, create a self-contained `.dmg` file in the build folder with
 ```bash
-macdeployqt DABstar.app -dmg
+bash ../scripts/create-dmg-macos.sh DABstar.app .
 ```
-As the app is not signed, macOS may refuse to start it after a download. This can be solved with
-`xattr -dr com.apple.quarantine DABstar.app`.
+It copies Qt, all other needed libraries and the RTL-SDR, HackRF and AirSpy libraries (if installed with Homebrew) into the app,
+signs it ad-hoc and creates `DABstar-<version>-macos-<arch>.dmg`. It also shows the minimum macOS version the bundled
+libraries need. The GitHub workflow `.github/workflows/macos.yml` does the same and provides the `.dmg` file as artifact.
+
+As the app is not signed with an Apple Developer ID, macOS refuses the first start after a download.
+It can be allowed once in **System Settings → Privacy & Security → Open Anyway**
+(or with `xattr -dr com.apple.quarantine DABstar.app`).
 
 ## RTL-SDR driver installation
 

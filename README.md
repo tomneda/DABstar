@@ -331,6 +331,12 @@ On such hardware, build DABstar yourself with Qt 6.9.3 or older (see [Building a
 [Windows Release Page](https://github.com/old-dab/DABstar/releases).
 The feature-set could be a bit different between Linux and Windows, even with same version number.
 
+For Macs with Apple Silicon (M1 and newer), the release page may also provide a `DABstar-<version>-macos-arm64.dmg`.
+This version is experimental, as it is built automatically and not tested on a real Mac by the author.
+Open the `.dmg` file and drag `DABstar.app` into `Applications`. As the app is not signed with an Apple Developer ID,
+macOS refuses the first start. Allow it once in **System Settings → Privacy & Security → Open Anyway**.
+The RTL-SDR, HackRF and AirSpy drivers are included.
+
 ## Introduction and history
 The predecessor of [DABstar](https://github.com/tomneda/DABstar) was originally forked in June 2023 from Jan van Katwijk's great work of [Qt-DAB](https://github.com/JvanKatwijk/qt-dab)
 from [commit](https://github.com/JvanKatwijk/qt-dab/commits/b083a8e169ca2b7dd47167a07b92fa5a1970b249) ([tree](https://github.com/JvanKatwijk/qt-dab/tree/b083a8e169ca2b7dd47167a07b92fa5a1970b249)) from 2023-05-30. Some fixes and adaptations from Qt-DAB made afterwards are included.

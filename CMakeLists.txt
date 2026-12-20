@@ -288,7 +288,11 @@ add_executable(${objectName}
 )
 
 if (APPLE)
-  # build an app bundle "DABstar.app" on macOS (Qt libraries can be added with "macdeployqt DABstar.app")
+  # build an app bundle "DABstar.app" on macOS (the .dmg file is created with scripts/macos/create_dmg.sh)
+  set(appIconFile "${CMAKE_CURRENT_SOURCE_DIR}/res/logo/dabstar.icns")
+  target_sources(${objectName} PRIVATE ${appIconFile})
+  set_source_files_properties(${appIconFile} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
+
   set_target_properties(${objectName} PROPERTIES
           MACOSX_BUNDLE TRUE
           OUTPUT_NAME ${PROJECT_NAME}
@@ -296,6 +300,7 @@ if (APPLE)
           MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.tomneda.DABstar"
           MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
           MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+          MACOSX_BUNDLE_ICON_FILE dabstar.icns
   )
 endif ()
 
