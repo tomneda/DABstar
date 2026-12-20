@@ -16,6 +16,7 @@
 #include "techdata.h"
 #include "setting_helper.h"
 #include "glob_defs.h"
+#include "qt_compat.h"
 #include <QSlider>
 #include <QThread>
 #include <cassert>
@@ -116,19 +117,19 @@ AudioManager::~AudioManager()
 void AudioManager::set_channel_running(const bool isRunning)
 {
   mIsChannelRunning = isRunning;
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_channel_running, Qt::QueuedConnection, isRunning);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_channel_running, Qt::QueuedConnection, isRunning);
 }
 
 void AudioManager::set_scanning(const bool isScanning)
 {
   mIsScanning = isScanning;
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_scanning, Qt::QueuedConnection, isScanning);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_scanning, Qt::QueuedConnection, isScanning);
 }
 
 void AudioManager::set_service_label(const QString& label)
 {
   mServiceLabel = label;
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_service_label, Qt::QueuedConnection, label);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_service_label, Qt::QueuedConnection, label);
 }
 
 void AudioManager::set_audio_frame_type(const EAudioFrameType type)
@@ -140,7 +141,7 @@ void AudioManager::set_audio_frame_type(const EAudioFrameType type)
   {
     _set_frame_dump_button_idle();
   }
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_audio_frame_type, Qt::QueuedConnection, type);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_audio_frame_type, Qt::QueuedConnection, type);
 }
 
 void AudioManager::set_level_meters_enabled(const bool isEnabled)
@@ -287,29 +288,29 @@ void AudioManager::slot_handle_volume_slider(const i32 iSliderValue)
     emit signal_unmute_requested();
   }
 
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_volume, Qt::QueuedConnection, iSliderValue);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_volume, Qt::QueuedConnection, iSliderValue);
 }
 
 void AudioManager::slot_set_mute(const bool iMuted)
 {
   mMutingActive = iMuted;
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_mute, Qt::QueuedConnection, iMuted);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_mute, Qt::QueuedConnection, iMuted);
 }
 
 void AudioManager::slot_set_test_tone(const bool iActive)
 {
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_test_tone, Qt::QueuedConnection, iActive);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_test_tone, Qt::QueuedConnection, iActive);
 }
 
 void AudioManager::slot_set_audio_device(const QByteArray& iDeviceId)
 {
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_audio_device, Qt::QueuedConnection, iDeviceId);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_audio_device, Qt::QueuedConnection, iDeviceId);
 }
 
 void AudioManager::slot_update_peak_level_delay(i32 /*iDelaySteps = -1*/)
 {
   const i32 val = mpConfig->sbPeakLevelDelay->value();
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_peak_level_delay, Qt::QueuedConnection, val);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_peak_level_delay, Qt::QueuedConnection, val);
 }
 
 void AudioManager::slot_update_audio_leveler_params()
@@ -320,7 +321,7 @@ void AudioManager::slot_update_audio_leveler_params()
   params.maxBoostDb = (f32)mpConfig->sbLevelingMaxBoost->value();
   params.maxCutDb   = (f32)mpConfig->sbLevelingMaxCut->value();
   params.adaptTimeS = (f32)mpConfig->sbLevelingAdaptTime->value();
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_audio_leveler_params, Qt::QueuedConnection, params);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_audio_leveler_params, Qt::QueuedConnection, params);
 }
 
 void AudioManager::slot_update_audio_effects_params()
@@ -335,7 +336,7 @@ void AudioManager::slot_update_audio_effects_params()
   params.trebleDb    = (f32)mpConfig->sbAudioEffectsTreble->value();
   params.width       = (f32)mpConfig->sbAudioEffectsWidth->value() / 100.0f;
   params.reverbLevel = (f32)mpConfig->sbAudioEffectsReverb->value() / 100.0f;
-  QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_set_audio_effects_params, Qt::QueuedConnection, params);
+  invoke_method(mpAudioPipeline, &AudioPipeline::slot_set_audio_effects_params, Qt::QueuedConnection, params);
 }
 
 void AudioManager::slot_handle_audio_dump_button()
@@ -363,7 +364,7 @@ void AudioManager::slot_handle_audio_dump_button()
     }
 
     mAudioDumpTimer = 0;
-    QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_start_audio_dump, Qt::QueuedConnection, fileName);
+    invoke_method(mpAudioPipeline, &AudioPipeline::slot_start_audio_dump, Qt::QueuedConnection, fileName);
   }
 }
 
@@ -402,7 +403,7 @@ void AudioManager::slot_handle_frame_dump_button()
     }
 
     mFrameDumpTimer = 0;
-    QMetaObject::invokeMethod(mpAudioPipeline, &AudioPipeline::slot_start_frame_dump, Qt::QueuedConnection, fileName);
+    invoke_method(mpAudioPipeline, &AudioPipeline::slot_start_frame_dump, Qt::QueuedConnection, fileName);
   }
 }
 

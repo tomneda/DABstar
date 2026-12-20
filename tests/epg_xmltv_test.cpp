@@ -1,4 +1,5 @@
 #include "epg_xmltv.h"
+#include "qt_compat.h"
 
 #include <QTimeZone>
 #include <QXmlStreamReader>
@@ -29,7 +30,7 @@ Spi::SProgramme make_programme(const QString& iName, const QDateTime& iStartUtc,
 int main()
 {
   bool ok = true;
-  const QDateTime start(QDate(2026, 11, 17), QTime(23, 0, 0), QTimeZone::UTC);
+  const QDateTime start(QDate(2026, 11, 17), QTime(23, 0, 0), utc_time_zone());
 
   ok &= check("channel id", EpgXmltv::channel_id(0xE0, 0xD210) == "d210.e0.dab");
   ok &= check("channel id without ECC", EpgXmltv::channel_id(0, 0xD210) == "d210.dab");

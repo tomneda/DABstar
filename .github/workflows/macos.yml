@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-latest # always the current macOS image on Apple Silicon (arm64)
     timeout-minutes: 60
     steps:
       - name: Git checkout

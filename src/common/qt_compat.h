@@ -18,8 +18,13 @@
 
 #pragma once
 
+#include "glob_data_types.h"
 #include <QtGlobal>
+#include <QMetaObject>
 #include <QString>
+#include <QTimeZone>
+#include <type_traits>
+#include <utility>
 
 #ifndef QSL
   #define QSL QStringLiteral
@@ -40,3 +45,45 @@
 #else
   #define stateChangedSubst stateChanged
 #endif
+
+/*
+ * Qt 6.5 introduced QTimeZone::UTC and QTimeZone::fromSecondsAheadOfUtc(). Qt 6.4 (e.g. the packages of Ubuntu 24.04)
+ * provides only QTimeZone::utc() and the QTimeZone(int) constructor for this.
+ */
+[[nodiscard]] inline QTimeZone utc_time_zone()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+  return QTimeZone::UTC;
+#else
+  return QTimeZone::utc();
+#endif
+}
+
+[[nodiscard]] inline QTimeZone time_zone_from_offset(const i32 iSecondsAheadOfUtc)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+  return QTimeZone::fromSecondsAheadOfUtc(iSecondsAheadOfUtc);
+#else
+  return QTimeZone(iSecondsAheadOfUtc);
+#endif
+}
+
+/*
+ * Qt 6.7 introduced QMetaObject::invokeMethod() with a member function pointer plus its arguments.
+ *
+ * Write
+ *   invoke_method(mpObj, &MyClass::slot_set_value, Qt::QueuedConnection, value);
+ * instead of QMetaObject::invokeMethod(...) with arguments. Before Qt 6.7, the arguments are copied into a lambda which
+ * calls the member function (in the thread of ipObj for queued connections).
+ * Calls without arguments can use QMetaObject::invokeMethod() directly, as this is available in all Qt 6 versions.
+ */
+template<typename TObj, typename TClass, typename... TParams, typename... TArgs>
+inline void invoke_method(TObj* const ipObj, void (TClass::*iFn)(TParams...), const Qt::ConnectionType iType, TArgs&&... iArgs)
+{
+  static_assert(sizeof...(TParams) == sizeof...(TArgs), "number of arguments does not match the member function");
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+  QMetaObject::invokeMethod(ipObj, iFn, iType, std::forward<TArgs>(iArgs)...);
+#else
+  QMetaObject::invokeMethod(ipObj, [ipObj, iFn, ...args = std::decay_t<TParams>(std::forward<TArgs>(iArgs))]() { (ipObj->*iFn)(args...); }, iType);
+#endif
+}

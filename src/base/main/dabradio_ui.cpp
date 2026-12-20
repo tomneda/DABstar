@@ -283,7 +283,7 @@ void DabRadio::_initialize_ui_elements()
   ui->lblServiceName->clear();
 
   // only the queued call will consider the button size
-  QMetaObject::invokeMethod(this, &DabRadio::_slot_update_mute_state, Qt::QueuedConnection, false);
+  invoke_method(this, &DabRadio::_slot_update_mute_state, Qt::QueuedConnection, false);
   QMetaObject::invokeMethod(this, &DabRadio::_slot_set_static_button_style, Qt::QueuedConnection);
 }
 
@@ -1267,7 +1267,7 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
 
   _get_ymd_from_mod_julian_date(mUTC.year, mUTC.month, mUTC.day, iFibTimeInfo.ModJulianDate);
 
-  mpEpgManager->set_current_time(QDateTime(QDate(mUTC.year, mUTC.month, mUTC.day), QTime(mUTC.hour, mUTC.minute, std::max<i32>(iFibTimeInfo.Second, 0)), QTimeZone::UTC),
+  mpEpgManager->set_current_time(QDateTime(QDate(mUTC.year, mUTC.month, mUTC.day), QTime(mUTC.hour, mUTC.minute, std::max<i32>(iFibTimeInfo.Second, 0)), utc_time_zone()),
                                  iFibTimeInfo.LTO_Minutes);
 
   if (mUTC.minute != mServiceListMinute) // the current programmes in the service list could have changed

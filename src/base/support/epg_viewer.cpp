@@ -15,6 +15,7 @@
 #include "gui_helpers.h"
 #include "logo_cache.h"
 #include "setting_helper.h"
+#include "qt_compat.h"
 #include <QHeaderView>
 #include <QLabel>
 #include <QListWidget>
@@ -419,10 +420,10 @@ QDateTime EpgViewer::_to_display_time(const QDateTime& iUtc) const
 {
   if (Settings::Config::cbUseUtcTime.read().toBool())
   {
-    return iUtc.toTimeZone(QTimeZone::UTC);
+    return iUtc.toTimeZone(utc_time_zone());
   }
   // show the times in the local time of the ensemble, as the programmes are billed in this time
-  return iUtc.toTimeZone(QTimeZone::fromSecondsAheadOfUtc(_selected_epg_manager().get_lto_minutes() * 60));
+  return iUtc.toTimeZone(time_zone_from_offset(_selected_epg_manager().get_lto_minutes() * 60));
 }
 
 void EpgViewer::_update_outdated_hint()

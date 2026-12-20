@@ -158,7 +158,7 @@ i32 main(i32 argc, char** argv)
   const QString configPath = QDir::homePath() + QSL("/.config/" APP_NAME "/");
   if (!QDir().mkpath(configPath))
   {
-    qFatal() << "Could not create directory:" << configPath;
+    qFatal("Could not create directory: %s", qUtf8Printable(configPath)); // the stream form qFatal() << ... needs Qt 6.5
     return -1;
   }
 

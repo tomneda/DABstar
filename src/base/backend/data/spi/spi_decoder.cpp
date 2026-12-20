@@ -11,6 +11,7 @@
  * Foundation, Inc. 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "spi_decoder.h"
+#include "qt_compat.h"
 #include <QTimeZone>
 
 namespace
@@ -679,7 +680,7 @@ bool SpiDecoder::decode_time_point(const std::span<const u8>& iData, QDateTime& 
     return false;
   }
 
-  oUtc = QDateTime(QDate::fromJulianDay(mjd + cMjdToJulianDay), QTime(hours, minutes, seconds), QTimeZone::UTC);
+  oUtc = QDateTime(QDate::fromJulianDay(mjd + cMjdToJulianDay), QTime(hours, minutes, seconds), utc_time_zone());
   oLtoMinutes = lto;
   return oUtc.isValid();
 }

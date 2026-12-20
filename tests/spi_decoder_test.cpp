@@ -1,4 +1,5 @@
 #include "spi_decoder.h"
+#include "qt_compat.h"
 
 #include <QTimeZone>
 #include <cstdio>
@@ -18,7 +19,7 @@ bool check(const char* const iName, const bool iCondition)
 
 QDateTime utc(const i32 iYear, const i32 iMonth, const i32 iDay, const i32 iHour, const i32 iMinute, const i32 iSecond = 0)
 {
-  return QDateTime(QDate(iYear, iMonth, iDay), QTime(iHour, iMinute, iSecond), QTimeZone::UTC);
+  return QDateTime(QDate(iYear, iMonth, iDay), QTime(iHour, iMinute, iSecond), utc_time_zone());
 }
 
 // appends a tag-length-value entry, uses the extended length forms if needed

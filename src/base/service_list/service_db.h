@@ -13,6 +13,7 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include <QObject>
 #include <QtSql/QSqlDatabase>
 
 class DabDatabase;

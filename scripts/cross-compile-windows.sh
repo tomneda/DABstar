@@ -160,9 +160,12 @@ download_qt() {
     # Qt addon modules required by DABstar (not part of the base package)
     local qt_modules="qtmultimedia qtcharts"
 
+    # aqt installs e.g. the arch "linux_gcc_64" into the folder "gcc_64" (without the "linux_" prefix)
+    local linux_dir="${linux_arch#linux_}"
+
     info "Downloading Qt ${QT_VERSION} for Linux (host tools)..."
     mkdir -p "${QT_HOST_DIR}"
-    if [[ ! -d "${QT_HOST_DIR}/${QT_VERSION}/${linux_arch}" ]]; then
+    if [[ ! -d "${QT_HOST_DIR}/${QT_VERSION}/${linux_dir}" ]]; then
         aqt install-qt linux desktop "${QT_VERSION}" "${linux_arch}" \
             --outputdir "${QT_HOST_DIR}" \
             --modules ${qt_modules}
@@ -180,8 +183,11 @@ download_qt() {
         info "Qt Windows target already downloaded – skipping."
     fi
 
-    # Export for use in build_dabstar and deploy
-    QT_LINUX_ARCH="${linux_arch}"
+    [[ -d "${QT_HOST_DIR}/${QT_VERSION}/${linux_dir}" ]] \
+        || error "Qt Linux host not found in ${QT_HOST_DIR}/${QT_VERSION}/${linux_dir}"
+
+    # Export for use in build_dabstar and deploy (this is the folder name, not the aqt arch)
+    QT_LINUX_ARCH="${linux_dir}"
 }
 
 # ==============================================================================
@@ -366,7 +372,7 @@ EOF
 # ==============================================================================
 patch_qt_win_tools() {
     local qt_win_root="${QT_WIN_DIR}/${QT_VERSION}/mingw_64"
-    local qt_host_root="${QT_HOST_DIR}/${QT_VERSION}/${QT_LINUX_ARCH:-linux_gcc_64}"
+    local qt_host_root="${QT_HOST_DIR}/${QT_VERSION}/${QT_LINUX_ARCH:-gcc_64}"
     local win_bin="${qt_win_root}/bin"
 
     info "Patching Windows Qt tool binaries with symlinks to Linux ELF tools..."
@@ -385,6 +391,8 @@ patch_qt_win_tools() {
             fi
         done
         if [[ -z "${host_exe}" ]]; then
+            # moc, uic and rcc are needed by the build, CMake would fail later with a misleading message
+            [[ "${tool}" == "qdoc" ]] || error "Host tool not found: ${qt_host_root}/{libexec,bin}/${tool}"
             warn "  Host tool not found: ${tool} – skipping"
             continue
         fi
@@ -411,7 +419,7 @@ build_dabstar() {
     mkdir -p "${BUILD_DIR}"
 
     local qt_win_root="${QT_WIN_DIR}/${QT_VERSION}/mingw_64"
-    local qt_host_root="${QT_HOST_DIR}/${QT_VERSION}/${QT_LINUX_ARCH:-linux_gcc_64}"
+    local qt_host_root="${QT_HOST_DIR}/${QT_VERSION}/${QT_LINUX_ARCH:-gcc_64}"
 
     local qt_host_cmake="${qt_host_root}/lib/cmake"
 
