@@ -367,9 +367,10 @@ void DabRadio::_initialize_status_info()
   constexpr i32 cCapMarginServ = 2; // smaller margin for the service status lines in the "now playing" card
 
   // The service related indicators are placed in a 2x6 grid of the "now playing" card (two lines to save width, left aligned columns).
-  // Each column holds indicators which belong together.
+  // Each column holds indicators which belong together. Each column is as wide as its widest label and all columns have
+  // the same gap in between, an additional empty column on the right takes the remaining width.
   // "kbps" and "kSps" have to be in the first line (see the compaction below).
-  constexpr i32 cNumServCols = 6;
+  constexpr i32 cNumServCols = 7; // 6 used columns + 1 empty column
   QGridLayout* const pLayoutServ = ui->layoutServiceStatus;
   // sub-channel
   _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    "<b>Input bit rate</b><br>bit rate of the audio service in kbps", pLayoutServ, 0, 0);
@@ -408,10 +409,32 @@ void DabRadio::_initialize_status_info()
     pWidget->setFont(font);
   }
 
+  // The value labels change their text with the service, so they get the width of their widest (usual) text.
+  // Otherwise, the column widths would jump on a service change. (Rare error texts like "EEP unknown" may still widen a column.)
+  const auto set_min_text_width = [](QLabel* const iopLbl, const std::initializer_list<const char*> iTexts)
+  {
+    const QFontMetrics fm = iopLbl->fontMetrics();
+    i32 maxWidth = 0;
+    for (const char* const pText : iTexts)
+    {
+      maxWidth = std::max(maxWidth, fm.horizontalAdvance(QString::fromUtf8(pText)));
+    }
+    iopLbl->setMinimumWidth(maxWidth + 2 * iopLbl->margin());
+  };
+  set_min_text_width(mStatusInfo.InpBitRate.pLbl,    { "-- kbps", "888 kbps" });
+  set_min_text_width(mStatusInfo.ProtLevel.pLbl,     { "--- --- ---", "EEP 4-B", "UEP 5" });
+  set_min_text_width(mStatusInfo.AudioStandard.pLbl, { "--- --- ---", "HE-AAC", "MP2" });
+  set_min_text_width(mStatusInfo.OutSampRate.pLbl,   { "-- kSps", "88 kSps" });
+
+  // equal gaps between the columns, scaled with the font size
+  const QFontMetrics fmServ = mStatusInfo.Stereo.pLbl->fontMetrics();
+  constexpr f64 cServColGapEm = 1.2; // gap between the columns in multiples of the width of an "M"
+  pLayoutServ->setHorizontalSpacing(qRound(cServColGapEm * fmServ.horizontalAdvance(QChar('M'))));
+
   for (i32 col = 0; col < cNumServCols; ++col)
   {
-    // the columns share the width of the card equally
-    pLayoutServ->setColumnStretch(col, 1);
+    // the used columns keep the width of their widest label, only the empty last column takes the remaining width
+    pLayoutServ->setColumnStretch(col, col == cNumServCols - 1 ? 1 : 0);
 
     // Both lines are compacted to their text height, so the "now playing" card gets as low as possible (near the logo height).
     // The first line needs room for the descenders of "kbps" and "kSps", so its text is bottom aligned and only the
