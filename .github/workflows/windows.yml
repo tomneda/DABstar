@@ -1,0 +1,32 @@
+name: Windows build
+# Windows x86_64 build, cross-compiled on Ubuntu with MinGW-w64 (scripts/cross-compile-windows.sh).
+# started manually only: Actions tab -> select the workflow -> "Run workflow"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer manual start on the same branch cancels the still running build
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Windows (cross-compiled with MinGW-w64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v4
+
+      # installs the host tools, downloads Qt and builds the dependencies, see the script header for details
+      - name: Cross-compile
+        run: bash scripts/cross-compile-windows.sh
+
+      - name: Upload deploy folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: DABstar-windows-x86_64
+          path: win-cross-build/dabstar-deploy
