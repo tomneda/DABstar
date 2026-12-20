@@ -692,6 +692,7 @@ void FibDecoder::_process_Fig0s15(const u8* const d)
   if (fh.Length == 1) // heartbeat form with empty type 0 field, no alert is active
   {
     mEwsPrintedSet.clear(); // allow printing of upcoming alerts again
+    mEwsLastTriggerSec = -1;
     return;
   }
 
@@ -699,6 +700,7 @@ void FibDecoder::_process_Fig0s15(const u8* const d)
   const i16 endOffset = (fh.Length + 1) * 8;
   i16 bitOffset = 16;
   bool hasStatus = true;
+  i32 triggerSec = -1; // pre-trigger countdown, kept out of str as it changes every second
   QString str;
   QTextStream ts(&str);
 
@@ -713,7 +715,7 @@ void FibDecoder::_process_Fig0s15(const u8* const d)
 
     if (phase == 0) // Pre-trigger
     {
-      ts << " TriggerSec " << (i32)getBits_6(d, bitOffset + 2); // skip Rfa
+      triggerSec = (i32)getBits_6(d, bitOffset + 2); // skip Rfa
       bitOffset += 8;
     }
     hasStatus = (phase <= 1); // Sustain and End carry the Id field only
@@ -744,9 +746,17 @@ void FibDecoder::_process_Fig0s15(const u8* const d)
     ts << " <invalid length " << (i32)fh.Length << ">";
   }
 
+  const QString triggerSecStr = (triggerSec >= 0 ? QSL(" TriggerSec %1").arg(triggerSec) : QString());
+
   if (mEwsPrintedSet.insert(str).second) // print only changes, FIG 0/15 is repeated several times per second
   {
-    qInfo().noquote() << str;
+    qInfo().noquote() << str + triggerSecStr;
+    mEwsLastTriggerSec = triggerSec;
+  }
+  else if (triggerSec >= 0 && triggerSec != mEwsLastTriggerSec) // the pre-trigger countdown only as debug output
+  {
+    qDebug().noquote() << str + triggerSecStr;
+    mEwsLastTriggerSec = triggerSec;
   }
 }
 

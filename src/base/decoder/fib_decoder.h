@@ -75,6 +75,7 @@ private:
   std::set<u8> mUnhandledFig0Set;
   std::set<u8> mUnhandledFig1Set;
   std::set<QString> mEwsPrintedSet;  // already printed FIG 0/15 alert contents
+  i32 mEwsLastTriggerSec = -1;       // last printed pre-trigger countdown value, -1 if none
   bool mEwsAvailable = false;        // FIG 0/15 seen, ensemble is part of an EWS (ASA)
   std::chrono::milliseconds mDiffTimeMax{};
   std::chrono::time_point<std::chrono::system_clock> mLastTimePoint{};
