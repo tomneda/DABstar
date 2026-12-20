@@ -16,6 +16,8 @@ jobs:
   build-macos:
     runs-on: macos-latest # always the current macOS image on Apple Silicon (arm64)
     timeout-minutes: 60
+    env:
+      QT_VERSION: 6.12.1  # same Qt version as for the other released binaries
     steps:
       - name: Git checkout
         uses: actions/checkout@v7
@@ -23,7 +25,14 @@ jobs:
       - name: Install dependencies
         run: |
           brew update
-          brew install cmake qt fftw libsndfile volk libusb hackrf airspy
+          brew install cmake pipx fftw libsndfile volk libusb hackrf airspy
+
+      # The official Qt (one folder with all frameworks) is used instead of the Homebrew packages, as macdeployqt
+      # does not find all frameworks of the split Homebrew Qt packages (e.g. QtSvg, needed for the SVG icons).
+      - name: Install Qt ${{ env.QT_VERSION }} (aqtinstall)
+        run: |
+          pipx run --spec aqtinstall aqt install-qt mac desktop "$QT_VERSION" clang_64 -m qtmultimedia qtcharts --outputdir "$RUNNER_TEMP/Qt"
+          echo "QT_DIR=$RUNNER_TEMP/Qt/$QT_VERSION/macos" >> "$GITHUB_ENV"
 
       # RTL-SDR library from old-dab (recommended for DABstar) instead of the Homebrew package.
       # Only the library is built (not the rtl_* tools) and installed to /usr/local like a manual installation.
@@ -50,7 +59,7 @@ jobs:
 
       - name: Configure
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix);$RUNNER_TEMP/fdk-aac-install" \
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$QT_DIR;$(brew --prefix);$RUNNER_TEMP/fdk-aac-install" \
             -DRTLSDR=ON -DRTL_TCP=ON -DHACKRF=ON -DAIRSPY=ON -DSPYSERVER=ON \
             -DFDK_AAC=ON -DVITERBI_NEON=ON -DSSE_OR_AVX=ON
 
@@ -64,7 +73,7 @@ jobs:
 
       # bundles all libraries, signs the app ad-hoc and creates build/DABstar-<version>-macos-arm64.dmg
       - name: Create .dmg
-        run: bash scripts/create-dmg-macos.sh build/DABstar.app build
+        run: MACDEPLOYQT="$QT_DIR/bin/macdeployqt" bash scripts/create-dmg-macos.sh build/DABstar.app build
 
       # starts the app from the mounted .dmg (without a window) and checks that it is still running after 10 s,
       # a missing library would let it terminate immediately

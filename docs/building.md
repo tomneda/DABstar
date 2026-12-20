@@ -201,9 +201,14 @@ or installed into `/Applications` with `sudo make install`.
 The SDR device libraries are loaded at runtime. DABstar searches them in this order in the app bundle (`DABstar.app/Contents/Frameworks`),
 in `/usr/local/lib`, `/opt/homebrew/lib`, `/opt/local/lib` (MacPorts) and in `/Library/Frameworks`.
 
-To pass the app to other users, create a self-contained `.dmg` file in the build folder with
+To pass the app to other users, create a self-contained `.dmg` file. This needs DABstar built with the official Qt
+(from the Qt online installer or with [aqtinstall](https://github.com/miurahr/aqtinstall)), as `macdeployqt` does not find
+all frameworks of the split Homebrew Qt packages (e.g. QtSvg for the SVG icons):
 ```bash
-bash ../scripts/create-dmg-macos.sh DABstar.app .
+aqt install-qt mac desktop 6.12.1 clang_64 -m qtmultimedia qtcharts --outputdir ~/Qt
+cmake .. -DCMAKE_PREFIX_PATH="$HOME/Qt/6.12.1/macos;$(brew --prefix)" ...   # options as above
+make -j4
+MACDEPLOYQT=~/Qt/6.12.1/macos/bin/macdeployqt bash ../scripts/create-dmg-macos.sh DABstar.app .
 ```
 It copies Qt, all other needed libraries and the RTL-SDR, HackRF and AirSpy libraries (if installed, taken from `/usr/local/lib` or else from Homebrew) into the app,
 signs it ad-hoc and creates `DABstar-<version>-macos-<arch>.dmg`. It also shows the minimum macOS version the bundled

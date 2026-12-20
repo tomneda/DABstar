@@ -30,6 +30,9 @@
 #
 # Requirements:
 #   macOS with Homebrew, the DABstar build dependencies installed and DABstar built (see docs/building.md)
+#   DABstar has to be built with the official Qt (Qt online installer or aqtinstall), not with the Homebrew Qt:
+#   macdeployqt does not find all frameworks of the split Homebrew Qt packages (e.g. QtSvg). Set MACDEPLOYQT to
+#   <Qt folder>/bin/macdeployqt of this Qt (otherwise macdeployqt is taken from PATH or Homebrew).
 #
 # Usage:
 #   bash scripts/create-dmg-macos.sh [<path to DABstar.app> [<output folder>]]
@@ -66,12 +69,6 @@ if [[ -z "${MACDEPLOYQT:-}" ]]; then
 fi
 [[ -x "${MACDEPLOYQT:-}" ]] || error "macdeployqt not found (set MACDEPLOYQT to its path)"
 
-# Homebrew splits Qt into several packages (qtbase, qtsvg, qtdeclarative, ...). macdeployqt does not find the
-# frameworks of all of them by itself ("Cannot resolve rpath"), so all of their library folders are given.
-QT_LIBPATH_ARGS=()
-for dir in "${BREW_PREFIX}"/opt/qt*/lib; do
-    [[ -d "${dir}" ]] && QT_LIBPATH_ARGS+=("-libpath=${dir}")
-done
 
 FRAMEWORKS_DIR="${APP_PATH}/Contents/Frameworks"
 VERSION="$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "${APP_PATH}/Contents/Info.plist")"
@@ -138,7 +135,7 @@ resolve_reference() {
 # 1. Qt and linked libraries
 # ==============================================================================
 info "Deploying Qt and linked libraries with ${MACDEPLOYQT}..."
-"${MACDEPLOYQT}" "${APP_PATH}" -verbose=1 "${QT_LIBPATH_ARGS[@]}"
+"${MACDEPLOYQT}" "${APP_PATH}" -verbose=1
 
 # ==============================================================================
 # 2. SDR device libraries
