@@ -52,8 +52,8 @@ QString locate_library(const QString& iLibName)
 #ifdef Q_OS_MACOS
   const QStringList dirs{
     QCoreApplication::applicationDirPath() + QSL("/../Frameworks"), // libraries deployed into the app bundle
+    QSL("/usr/local/lib"),                                          // manual installations (e.g. old-dab rtlsdr), Homebrew on Intel
     QSL("/opt/homebrew/lib"),                                       // Homebrew on Apple Silicon
-    QSL("/usr/local/lib"),                                          // Homebrew on Intel, manual installations
     QSL("/opt/local/lib"),                                          // MacPorts
   };
   // the SDRplay API installer provides the library with ".so" suffix also on macOS

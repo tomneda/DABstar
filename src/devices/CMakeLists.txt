@@ -164,6 +164,17 @@ if (RTL_TCP)
   list(APPEND devicesExtraIncludes rtl_tcp)
 endif ()
 
+if (RTLSDR OR RTL_TCP)
+  # Only the header rtl-sdr.h is needed for building, the library is loaded at runtime.
+  # Searching it explicitly is needed on macOS, as there /usr/local/include (default prefix of a manual installation,
+  # e.g. of https://github.com/old-dab/rtlsdr) is not searched by the compiler due to the SDK sysroot.
+  # If not found here, the header has to be in a default include path (as before).
+  find_path(RTLSDR_INCLUDE_DIR NAMES rtl-sdr.h PATHS /usr/local/include)
+  if (RTLSDR_INCLUDE_DIR)
+    list(APPEND devicesExtraIncludes ${RTLSDR_INCLUDE_DIR})
+  endif ()
+endif ()
+
 if (SOAPY)
   find_package(SoapySDR REQUIRED)
 

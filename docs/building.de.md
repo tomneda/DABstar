@@ -163,10 +163,24 @@ make -j4
 
 Die Bibliotheken werden mit [Homebrew](https://brew.sh) installiert. Für den Compiler werden die Xcode-Kommandozeilenwerkzeuge (`xcode-select --install`) benötigt.
 ```bash
-brew install cmake pkg-config qt fftw libsndfile volk librtlsdr
+brew install cmake pkg-config qt fftw libsndfile volk libusb
 ```
 Homebrew stellt FDK-AAC nicht mehr bereit (wegen der Lizenz deaktiviert), daher wie unter
 [FDK-AAC installieren](#fdk-aac-installieren) beschrieben aus den Quellen bauen, ohne `sudo ldconfig` (unter macOS weder vorhanden noch nötig).
+
+Für RTL-SDR-Sticks wird (wie unter Linux) die Bibliothek von [old-dab](https://github.com/old-dab/rtlsdr) empfohlen.
+Benötigt wird nur die Bibliothek (nicht die `rtl_*`-Werkzeuge), sie wird nach `/usr/local` installiert:
+```bash
+git clone https://github.com/old-dab/rtlsdr.git
+cd rtlsdr
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix)"
+make rtlsdr_shared
+sudo mkdir -p /usr/local/lib /usr/local/include
+sudo cp src/librtlsdr.dylib /usr/local/lib/
+sudo cp ../include/rtl-sdr.h ../include/rtl-sdr_export.h /usr/local/include/
+```
+Alternativ lässt sich das Homebrew-Paket mit `brew install librtlsdr` verwenden.
 Weitere SDR-Bibliotheken nach Bedarf, z.B. `brew install hackrf airspy libiio soapysdr uhd`.
 Die SDRplay-API lässt sich mit dem Installer von der SDRplay-Webseite installieren.
 
@@ -187,14 +201,14 @@ open DABstar.app
 ```
 starten oder mit `sudo make install` nach `/Applications` installieren lässt.
 
-Die Bibliotheken der SDR-Geräte werden zur Laufzeit geladen. DABstar sucht sie im App-Bundle (`DABstar.app/Contents/Frameworks`),
-in `/opt/homebrew/lib`, `/usr/local/lib`, `/opt/local/lib` (MacPorts) und in `/Library/Frameworks`.
+Die Bibliotheken der SDR-Geräte werden zur Laufzeit geladen. DABstar sucht sie in dieser Reihenfolge im App-Bundle (`DABstar.app/Contents/Frameworks`),
+in `/usr/local/lib`, `/opt/homebrew/lib`, `/opt/local/lib` (MacPorts) und in `/Library/Frameworks`.
 
 Um die App an andere weiterzugeben, im Build-Ordner eine eigenständige `.dmg`-Datei erzeugen mit
 ```bash
 bash ../scripts/create-dmg-macos.sh DABstar.app .
 ```
-Das Skript kopiert Qt, alle weiteren benötigten Bibliotheken sowie die RTL-SDR-, HackRF- und AirSpy-Bibliotheken (falls mit Homebrew installiert)
+Das Skript kopiert Qt, alle weiteren benötigten Bibliotheken sowie die RTL-SDR-, HackRF- und AirSpy-Bibliotheken (falls installiert, aus `/usr/local/lib` oder sonst von Homebrew)
 in die App, signiert sie ad-hoc und erzeugt `DABstar-<Version>-macos-<Architektur>.dmg`. Es zeigt außerdem die minimale macOS-Version an,
 die die mitgelieferten Bibliotheken benötigen. Der GitHub-Workflow `.github/workflows/macos.yml` macht dasselbe und stellt die `.dmg`-Datei als Artefakt bereit.
 

@@ -23,6 +23,7 @@
 
 // Returns the name or path to be given to QLibrary for loading the library iLibName.
 // On macOS, dyld finds a library given only by name in /usr/local/lib and /usr/lib only, so the app bundle,
-// Homebrew (/opt/homebrew/lib), MacPorts (/opt/local/lib) and /Library/Frameworks are searched additionally.
+// /usr/local/lib (preferred over Homebrew), Homebrew (/opt/homebrew/lib), MacPorts (/opt/local/lib) and
+// /Library/Frameworks are searched in this order.
 // On other platforms iLibName is returned unchanged (QLibrary searches the system library paths itself).
 [[nodiscard]] QString locate_library(const QString& iLibName);

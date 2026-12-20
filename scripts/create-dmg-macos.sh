@@ -20,6 +20,7 @@
 #   1. Copies Qt and all other needed (Homebrew) libraries into the app bundle (macdeployqt)
 #   2. Copies the SDR device libraries (and their dependencies like libusb) into the app bundle.
 #      They are loaded at runtime with QLibrary, so macdeployqt does not see them.
+#      They are taken from /usr/local/lib (manual installation) or else from Homebrew.
 #   3. Checks that no library outside the app bundle and the system is referenced anymore
 #   4. Signs the app ad-hoc (needed on Apple Silicon, as the changes above invalidate the signature)
 #   5. Creates the .dmg file (with a link to /Applications for installing via drag and drop)
@@ -54,6 +55,9 @@ error() { echo -e "${RED}[ERROR]${NC} $*" >&2; exit 1; }
 command -v brew > /dev/null      || error "Homebrew not found."
 
 BREW_PREFIX="$(brew --prefix)"
+# folders searched for the device libraries, first match wins: a manual installation (e.g. the RTL-SDR library
+# from https://github.com/old-dab/rtlsdr) in /usr/local/lib is preferred over the Homebrew package
+DEVICE_LIB_DIRS=(/usr/local/lib "${BREW_PREFIX}/lib")
 MACDEPLOYQT="${MACDEPLOYQT:-$(brew --prefix qt)/bin/macdeployqt}"
 [[ -x "${MACDEPLOYQT}" ]] || error "macdeployqt not found: ${MACDEPLOYQT} (set MACDEPLOYQT to its path)"
 
@@ -106,12 +110,18 @@ info "Deploying Qt and linked libraries with ${MACDEPLOYQT}..."
 info "Copying SDR device libraries..."
 mkdir -p "${FRAMEWORKS_DIR}"
 for lib in "${DEVICE_LIBS[@]}"; do
-    src="${BREW_PREFIX}/lib/${lib}.dylib"
-    if [[ ! -f "${src}" ]]; then
-        warn "  ${src} not found - skipped (install it with Homebrew to include it)"
+    src=""
+    for dir in "${DEVICE_LIB_DIRS[@]}"; do
+        if [[ -f "${dir}/${lib}.dylib" ]]; then
+            src="${dir}/${lib}.dylib"
+            break
+        fi
+    done
+    if [[ -z "${src}" ]]; then
+        warn "  ${lib}.dylib not found in ${DEVICE_LIB_DIRS[*]} - skipped"
         continue
     fi
-    info "  + ${lib}.dylib"
+    info "  + ${lib}.dylib (from ${src})"
     dst="${FRAMEWORKS_DIR}/${lib}.dylib"   # this name is searched by locate_library()
     cp -L "${src}" "${dst}"
     chmod u+w "${dst}"

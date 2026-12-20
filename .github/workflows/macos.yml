@@ -23,7 +23,20 @@ jobs:
       - name: Install dependencies
         run: |
           brew update
-          brew install cmake qt fftw libsndfile volk librtlsdr hackrf airspy
+          brew install cmake qt fftw libsndfile volk libusb hackrf airspy
+
+      # RTL-SDR library from old-dab (recommended for DABstar) instead of the Homebrew package.
+      # Only the library is built (not the rtl_* tools) and installed to /usr/local like a manual installation.
+      - name: Build RTL-SDR library (old-dab)
+        run: |
+          # latest state of the default branch (master)
+          git clone --depth 1 https://github.com/old-dab/rtlsdr.git "$RUNNER_TEMP/rtlsdr"
+          git -C "$RUNNER_TEMP/rtlsdr" log -1 --format="old-dab rtlsdr commit: %h (%cs) %s"
+          cmake -S "$RUNNER_TEMP/rtlsdr" -B "$RUNNER_TEMP/rtlsdr/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix)"
+          cmake --build "$RUNNER_TEMP/rtlsdr/build" --target rtlsdr_shared -j "$(sysctl -n hw.logicalcpu)"
+          sudo mkdir -p /usr/local/lib /usr/local/include
+          sudo cp "$RUNNER_TEMP/rtlsdr/build/src/librtlsdr.dylib" /usr/local/lib/
+          sudo cp "$RUNNER_TEMP/rtlsdr/include/rtl-sdr.h" "$RUNNER_TEMP/rtlsdr/include/rtl-sdr_export.h" /usr/local/include/
 
       # Homebrew disabled the fdk-aac package (license policy), so it is built from source.
       # As static library it becomes part of the executable, so the app bundle does not need an extra dylib.
