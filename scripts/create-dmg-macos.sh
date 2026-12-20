@@ -17,7 +17,9 @@
 # Creates a self-contained DABstar-<version>-macos-<arch>.dmg from a built DABstar.app (Homebrew based build).
 #
 # What this script does:
-#   1. Copies Qt and all other needed (Homebrew) libraries into the app bundle (macdeployqt)
+#   1. Copies Qt and all other needed (Homebrew) libraries into the app bundle (macdeployqt),
+#      removes the not needed SQL driver plugins (only SQLite is used) and reduces universal (fat) files to the
+#      architecture of the build machine (the Homebrew libraries exist only for this architecture anyway)
 #   2. Copies the SDR device libraries (and their dependencies like libusb) into the app bundle.
 #      They are loaded at runtime with QLibrary, so macdeployqt does not see them.
 #      They are taken from /usr/local/lib (manual installation) or else from Homebrew.
@@ -88,7 +90,8 @@ list_macho_files() {
 list_dependencies() {
     local own_id
     own_id="$(otool -D "$1" | tail -n +2 | head -1)"
-    otool -L "$1" | tail -n +2 | awk '{print $1}' | while read -r dep; do
+    # skips the file name line(s), e.g. "<file>:" or "<file> (architecture arm64):" for universal files
+    otool -L "$1" | awk '!/:$/ {print $1}' | while read -r dep; do
         [[ "${dep}" == "${own_id}" ]] || echo "${dep}"
     done
 }
@@ -136,6 +139,19 @@ resolve_reference() {
 # ==============================================================================
 info "Deploying Qt and linked libraries with ${MACDEPLOYQT}..."
 "${MACDEPLOYQT}" "${APP_PATH}" -verbose=1
+
+# macdeployqt copies all SQL driver plugins, some need database client libraries which are not available
+# (ODBC, PostgreSQL, Mimer, ...). DABstar uses only SQLite.
+info "Removing not needed SQL driver plugins..."
+find "${APP_PATH}/Contents/PlugIns/sqldrivers" -type f ! -name "libqsqlite.dylib" -print -delete 2> /dev/null || true
+
+# The official Qt provides universal files (x86_64 and arm64). Keep only the architecture of this build.
+info "Reducing universal files to ${ARCH}..."
+while IFS= read -r f; do
+    if [[ "$(lipo -archs "${f}" 2> /dev/null | wc -w)" -gt 1 ]]; then
+        lipo "${f}" -thin "${ARCH}" -output "${f}"
+    fi
+done < <(list_macho_files)
 
 # ==============================================================================
 # 2. SDR device libraries
