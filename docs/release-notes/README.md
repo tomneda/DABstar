@@ -6,6 +6,7 @@ The changes of each DABstar version, newest version first.
 
 | Version             | Content                                                                      |
 |---------------------|------------------------------------------------------------------------------|
+| [V7.2.0](v7.2.0.md) | macOS version, DRC and DL+ indicators, country flags, EPG logos              |
 | [V7.1.0](v7.1.0.md) | Audio effects with presets, EPG of other ensembles, C/D demodulation button  |
 | [V7.0.0](v7.0.0.md) | Redesigned main window, Dynamic Label Plus, EPG cache, volume leveling       |
 
