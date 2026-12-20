@@ -1,0 +1,65 @@
+name: CI
+# started manually only: Actions tab -> select the workflow -> "Run workflow"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer manual start on the same branch cancels the still running build
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-linux:
+    name: Linux (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            git cmake build-essential g++ pkg-config \
+            libsndfile1-dev libfftw3-dev zlib1g-dev libusb-1.0-0-dev \
+            qt6-base-dev qt6-multimedia-dev qt6-charts-dev \
+            libfdk-aac-dev libvolk-dev \
+            librtlsdr-dev libairspy-dev libhackrf-dev libsoapysdr-dev libuhd-dev
+
+      # SDRPLAY is not built, as the SDRplay API header is only available from the vendor installer
+      - name: Configure
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DRTLSDR=ON -DRTL_TCP=ON -DAIRSPY=ON -DSPYSERVER=ON -DHACKRF=ON \
+            -DLIMESDR=ON -DPLUTO=ON -DUHD=ON -DSOAPY=ON \
+            -DFDK_AAC=ON -DVITERBI_AVX2=ON -DSSE_OR_AVX=ON
+
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -LE long
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+  build-windows:
+    name: Windows (cross-compiled with MinGW-w64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v4
+
+      # installs the host tools, downloads Qt and builds the dependencies, see the script header for details
+      - name: Cross-compile
+        run: bash scripts/cross-compile-windows.sh
+
+      - name: Upload deploy folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: DABstar-windows-x86_64
+          path: win-cross-build/dabstar-deploy

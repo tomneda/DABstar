@@ -1,0 +1,46 @@
+name: macOS build
+# Build check for macOS on Apple Silicon (arm64), as no Mac is available for local tests.
+# started manually only: Actions tab -> select the workflow -> "Run workflow"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer manual start on the same branch cancels the still running build
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          brew update
+          brew install cmake pkg-config qt fftw libsndfile fdk-aac volk librtlsdr hackrf airspy
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
+            -DRTLSDR=ON -DRTL_TCP=ON -DHACKRF=ON -DAIRSPY=ON -DSPYSERVER=ON \
+            -DFDK_AAC=ON -DVITERBI_NEON=ON -DSSE_OR_AVX=ON
+
+      - name: Build
+        run: cmake --build build -j "$(sysctl -n hw.logicalcpu)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -LE long
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Upload app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: DABstar-macos-arm64
+          path: build/DABstar.app
