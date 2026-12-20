@@ -112,7 +112,7 @@ private:
   bool libraryLoaded = false;
   lms_stream_meta_t meta;
   lms_stream_t stream;
-  void run();
+  void run() override;
 
   FILE* xmlDumper;
   XmlFileWriter* xmlWriter;

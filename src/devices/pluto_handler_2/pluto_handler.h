@@ -147,7 +147,7 @@ private:
     bool            setup_xmlDump   ();
     std::atomic<bool>   dumping;
     bool            filterOn;
-    void            run     ();
+    void            run     () override;
     i32         inputRate;
     i32         vfoFrequency;
     std::atomic<bool>   running;

@@ -183,7 +183,7 @@ void open_folder_and_select_file(const QString& iFilePath, const QString& iFallb
     {
       return;
     }
-#elif defined(Q_OS_MAC)
+#elif defined(Q_OS_MACOS)
     if (QProcess::startDetached("open", QStringList() << "-R" << fileInfo.absoluteFilePath()))
     {
       return;

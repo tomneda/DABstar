@@ -122,7 +122,7 @@ UpdateDialog::UpdateDialog(const QString& version, const QString& releaseNotes, 
 
   connect(ui->btnOpenReleaseSite, &QPushButton::clicked, this, &QDialog::accept);
   connect(ui->btnDeferToNextUpdate, &QPushButton::clicked, this, &QDialog::reject);
-  connect(ui->btnOpenReleaseSite, &QPushButton::clicked, this, [this, version]()
+  connect(ui->btnOpenReleaseSite, &QPushButton::clicked, this, [version]()
   {
 #ifdef _WIN32
     QDesktopServices::openUrl(QUrl::fromUserInput(QSL("https://github.com/old-dab/DABstar/releases/tag/%1").arg(version)));

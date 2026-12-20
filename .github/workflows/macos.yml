@@ -18,12 +18,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Git checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |
           brew update
-          brew install cmake pkg-config qt fftw libsndfile volk librtlsdr hackrf airspy
+          brew install cmake qt fftw libsndfile volk librtlsdr hackrf airspy
 
       # Homebrew disabled the fdk-aac package (license policy), so it is built from source.
       # As static library it becomes part of the executable, so the app bundle does not need an extra dylib.
@@ -31,7 +31,7 @@ jobs:
         run: |
           git clone --depth 1 --branch v2.0.3 https://github.com/mstorsjo/fdk-aac.git "$RUNNER_TEMP/fdk-aac"
           cmake -S "$RUNNER_TEMP/fdk-aac" -B "$RUNNER_TEMP/fdk-aac/build" -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/fdk-aac-install"
+            -DBUILD_SHARED_LIBS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.10 -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/fdk-aac-install"
           cmake --build "$RUNNER_TEMP/fdk-aac/build" -j "$(sysctl -n hw.logicalcpu)"
           cmake --install "$RUNNER_TEMP/fdk-aac/build"
 
@@ -50,7 +50,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
 
       - name: Upload app bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DABstar-macos-arm64
           path: build/DABstar.app

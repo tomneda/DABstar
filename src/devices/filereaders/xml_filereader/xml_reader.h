@@ -72,7 +72,7 @@ private:
   std::atomic<bool> running;
   std::atomic<i64> mSetNewFilePos = -1;
   std::atomic<bool> mPaused = false;
-  void run();
+  void run() override;
   i32 readSamples(FILE* f, void(XmlReader::*)(FILE*, const std::span<cf32>&));
   void readElements_IQ(FILE* f, const std::span<cf32>& oBuffer);
   void readElements_QI(FILE* f, const std::span<cf32>& oBuffer);

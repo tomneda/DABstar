@@ -300,7 +300,7 @@ void Mp4Processor::_process_super_frame()
 
   streamParameters.ExtensionSrIndex = streamParameters.dacRate ? 3 : 5;
 
-  u8 numAUs;
+  u8 numAUs = 0; // the switch below covers all possible values, this is only for the (unreachable) default
   mAuStartArr[1] = mOutVec[3] * 16 + (mOutVec[4] >> 4);
 
   switch (2 * streamParameters.dacRate + streamParameters.sbrFlag)

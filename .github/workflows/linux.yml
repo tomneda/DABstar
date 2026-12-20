@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Git checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |

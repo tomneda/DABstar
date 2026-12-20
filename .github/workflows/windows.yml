@@ -19,14 +19,14 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Git checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # installs the host tools, downloads Qt and builds the dependencies, see the script header for details
       - name: Cross-compile
         run: bash scripts/cross-compile-windows.sh
 
       - name: Upload deploy folder
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: DABstar-windows-x86_64
           path: win-cross-build/dabstar-deploy

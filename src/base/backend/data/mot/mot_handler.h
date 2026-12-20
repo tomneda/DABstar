@@ -47,7 +47,7 @@ public:
   MotHandler(DabRadio* ipRadio, bool iIsSpi); // iIsSpi: MOT carousel of an SPI (EPG) service
   ~MotHandler() override;
 
-  void add_MSC_data_group(const std::vector<u8>&);
+  void add_MSC_data_group(const std::vector<u8>&) override;
 private:
   // we "cache" the most recent single motSlides (not those in a directory)
   struct SMotTable
