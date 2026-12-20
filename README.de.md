@@ -99,20 +99,23 @@ Die Karte oberhalb des Slides zeigt das Senderlogo (über SPI empfangen, sonst e
 den Dienstnamen (der Tooltip zeigt die SId), den Programmtyp sowie die gerade laufende Sendung aus dem [EPG](#epg-elektronischer-programmführer)
 mit ihrer Startzeit, den verbleibenden Minuten und einem Fortschrittsbalken (der Tooltip zeigt auch die nächste Sendung).
 
-Die Statusanzeigen unter dem Dienstnamen zeigen:
+Die Statusanzeigen unter dem Dienstnamen sind in zwei Zeilen angeordnet; jede Spalte enthält zwei zusammengehörende Anzeigen
+(Subkanal, Audiocodec, Stereo, Audioausgabe, Verkehrsfunk, PAD-Daten). Inaktive Anzeigen sind grau dargestellt:
 
-| Anzeige   | Bedeutung                                                                                                             |
-|-----------|-----------------------------------------------------------------------------------------------------------------------|
-| 72 kbps   | Eingangsbitrate des AAC-Decoders (einschließlich MOT-Daten)                                                           |
-| EEP 3-A   | Der aktuelle (Viterbi-)Fehlerschutzmodus                                                                              |
-| HE-AAC    | Der verwendete Audiodecoder (DAB+: HE-AAC, DAB: MP2)                                                                  |
-| 48 kSps   | Die Abtastrate des Audiosignals                                                                                       |
-| Stereo    | Ob der Stereomodus aktiv ist                                                                                          |
-| SBR       | Ob Spectral Band Replication aktiv ist                                                                                |
-| PS        | Ob Parametric Stereo aktiv ist                                                                                        |
-| SLS       | Slideshow: leuchtet dauerhaft, wenn der Dienst sie signalisiert, flackert während MOT-Slideshow-Daten empfangen werden |
-| TP        | Traffic Programme: Der Dienst unterstützt Verkehrsdurchsagen (FIG 0/18)                                              |
-| ANN       | Ob gerade eine Durchsage (Announcement) gesendet wird                                                                 |
+| Anzeige | Bedeutung                                                                                                                                                                                             |
+|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 72 kbps | Eingangsbitrate des AAC-Decoders (einschließlich MOT-Daten)                                                                                                                                           |
+| EEP 3-A | Der aktuelle (Viterbi-)Fehlerschutzmodus                                                                                                                                                              |
+| HE-AAC  | Der verwendete Audiodecoder (DAB+: HE-AAC, DAB: MP2)                                                                                                                                                  |
+| SBR     | Ob Spectral Band Replication aktiv ist                                                                                                                                                                |
+| Stereo  | Ob der Stereomodus aktiv ist                                                                                                                                                                          |
+| PS      | Ob Parametric Stereo aktiv ist                                                                                                                                                                        |
+| 48 kSps | Die Abtastrate des Audiosignals                                                                                                                                                                       |
+| DRC     | Dynamic Range Control: Der Sender überträgt DRC-Daten (DAB+: im AAC-Datenstrom, nur mit dem FDK-AAC-Decoder erkennbar; DAB: im F-PAD). Die DRC-Daten werden noch nicht auf das Audiosignal angewendet |
+| TP      | Traffic Programme: Der Dienst unterstützt Verkehrsdurchsagen (FIG 0/18)                                                                                                                               |
+| ANN     | Ob gerade eine Durchsage (Announcement) gesendet wird                                                                                                                                                 |
+| SLS     | Slideshow: leuchtet dauerhaft, wenn der Dienst sie signalisiert, flackert während MOT-Slideshow-Daten empfangen werden                                                                                |
+| DL+     | Dynamic Label Plus: leuchtet dauerhaft, solange DL-Plus-Tags (z. B. Interpret, Titel) vorliegen, flackert, wenn neue DL-Plus-Daten empfangen werden                                                   |
 
 #### Dynamic Label und Dynamic Label Plus
 
