@@ -73,7 +73,7 @@ template<typename T>
 QLabel* DabRadio::_create_status_label_elem(StatusInfoElem<T>& ioElem, const u32 iColor, const QString& iName, const QString& iToolTip)
 {
   ioElem.colorOn = iColor;
-  ioElem.colorOff = 0x444444;
+  ioElem.colorOff = 0x5A5A5A; // color of the inactive ("disabled") indicators, still readable on the dark card background
 
   // invalidate cache
   if constexpr (std::is_same_v<T, const char*>)
