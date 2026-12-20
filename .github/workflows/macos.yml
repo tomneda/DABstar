@@ -32,7 +32,10 @@ jobs:
       - name: Install Qt ${{ env.QT_VERSION }} (aqtinstall)
         run: |
           pipx run --spec aqtinstall aqt install-qt mac desktop "$QT_VERSION" clang_64 -m qtmultimedia qtcharts --outputdir "$RUNNER_TEMP/Qt"
-          echo "QT_DIR=$RUNNER_TEMP/Qt/$QT_VERSION/macos" >> "$GITHUB_ENV"
+          qt_dir="$RUNNER_TEMP/Qt/$QT_VERSION/macos"
+          # DABstar uses only SQLite, the other SQL drivers need not available client libraries (macdeployqt errors)
+          find "$qt_dir/plugins/sqldrivers" -type f ! -name "libqsqlite.dylib" -delete
+          echo "QT_DIR=$qt_dir" >> "$GITHUB_ENV"
 
       # RTL-SDR library from old-dab (recommended for DABstar) instead of the Homebrew package.
       # Only the library is built (not the rtl_* tools) and installed to /usr/local like a manual installation.
@@ -75,25 +78,28 @@ jobs:
       - name: Create .dmg
         run: MACDEPLOYQT="$QT_DIR/bin/macdeployqt" bash scripts/create-dmg-macos.sh build/DABstar.app build
 
-      # starts the app from the mounted .dmg (without a window) and checks that it is still running after 10 s,
-      # a missing library would let it terminate immediately
+      # starts the app from the mounted .dmg and checks that it is still running after 15 s,
+      # a missing library would let it terminate immediately (the macOS runner has a desktop session)
       - name: Start check of the .dmg
         run: |
           dmg="$(ls build/DABstar-*.dmg)"
-          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
-          "$RUNNER_TEMP/dmg/DABstar.app/Contents/MacOS/DABstar" -platform offscreen > "$RUNNER_TEMP/dabstar.log" 2>&1 &
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          "$RUNNER_TEMP/dmg/DABstar.app/Contents/MacOS/DABstar" > "$RUNNER_TEMP/dabstar.log" 2>&1 &
           pid=$!
-          sleep 10
+          sleep 15
           if kill -0 "$pid" 2> /dev/null; then
             echo "DABstar is running, start check passed"
             kill "$pid"
+            wait "$pid" 2> /dev/null || true
             result=0
           else
-            echo "DABstar terminated within 10 s, start check failed"
+            echo "DABstar terminated within 15 s, start check failed"
             result=1
           fi
+          echo "----- DABstar output -----"
           cat "$RUNNER_TEMP/dabstar.log"
-          hdiutil detach "$RUNNER_TEMP/dmg"
+          # only cleanup, an error here is not relevant for the check
+          hdiutil detach -force "$RUNNER_TEMP/dmg" > /dev/null || echo "Note: unmounting the .dmg failed"
           exit "$result"
 
       # uploaded as single file (not zipped), the artifact name is the file name
