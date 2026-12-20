@@ -390,6 +390,24 @@ void DabRadio::_initialize_status_info()
   _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           "<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received", pLayoutServ, 0, 5);
   _add_status_label_elem(mStatusInfo.DlPlus,        0x5A9CFF, "DL+",           "<b>DL+ (Dynamic Label Plus)</b><br>steady: DL+ tags (e.g. artist, title) are present<br>flickering: new DL+ data are received", pLayoutServ, 1, 5);
 
+  // a slightly smaller font keeps the "now playing" card compact (must be set before the label heights are calculated below)
+  constexpr f64 cServFontReductionPt = 1.0;
+  for (i32 idx = 0; idx < pLayoutServ->count(); ++idx)
+  {
+    QWidget* const pWidget = pLayoutServ->itemAt(idx)->widget();
+    QFont font = pWidget->font();
+    if (font.pointSizeF() > 0)
+    {
+      font.setPointSizeF(font.pointSizeF() - cServFontReductionPt);
+    }
+    else // the font size is given in pixels, so convert the reduction from points to pixels (1 pt = 1/72 inch)
+    {
+      const i32 reductionPx = std::max(1, qRound(cServFontReductionPt * pWidget->logicalDpiY() / 72.0));
+      font.setPixelSize(font.pixelSize() - reductionPx);
+    }
+    pWidget->setFont(font);
+  }
+
   for (i32 col = 0; col < cNumServCols; ++col)
   {
     // the columns share the width of the card equally
