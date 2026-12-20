@@ -32,10 +32,7 @@ jobs:
       - name: Install Qt ${{ env.QT_VERSION }} (aqtinstall)
         run: |
           pipx run --spec aqtinstall aqt install-qt mac desktop "$QT_VERSION" clang_64 -m qtmultimedia qtcharts --outputdir "$RUNNER_TEMP/Qt"
-          qt_dir="$RUNNER_TEMP/Qt/$QT_VERSION/macos"
-          # DABstar uses only SQLite, the other SQL drivers need not available client libraries (macdeployqt errors)
-          find "$qt_dir/plugins/sqldrivers" -type f ! -name "libqsqlite.dylib" -delete
-          echo "QT_DIR=$qt_dir" >> "$GITHUB_ENV"
+          echo "QT_DIR=$RUNNER_TEMP/Qt/$QT_VERSION/macos" >> "$GITHUB_ENV"
 
       # RTL-SDR library from old-dab (recommended for DABstar) instead of the Homebrew package.
       # Only the library is built (not the rtl_* tools) and installed to /usr/local like a manual installation.
@@ -76,7 +73,11 @@ jobs:
 
       # bundles all libraries, signs the app ad-hoc and creates build/DABstar-<version>-macos-arm64.dmg
       - name: Create .dmg
-        run: MACDEPLOYQT="$QT_DIR/bin/macdeployqt" bash scripts/create-dmg-macos.sh build/DABstar.app build
+        run: |
+          # DABstar uses only SQLite, the other SQL drivers need client libraries which are not available, so remove them
+          # before macdeployqt sees them (avoids its error messages). Not earlier: the Qt CMake files expect all plugins.
+          find "$QT_DIR/plugins/sqldrivers" -type f ! -name "libqsqlite.dylib" -delete
+          MACDEPLOYQT="$QT_DIR/bin/macdeployqt" bash scripts/create-dmg-macos.sh build/DABstar.app build
 
       # starts the app from the mounted .dmg and checks that it is still running after 15 s,
       # a missing library would let it terminate immediately (the macOS runner has a desktop session)
