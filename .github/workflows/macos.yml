@@ -23,11 +23,21 @@ jobs:
       - name: Install dependencies
         run: |
           brew update
-          brew install cmake pkg-config qt fftw libsndfile fdk-aac volk librtlsdr hackrf airspy
+          brew install cmake pkg-config qt fftw libsndfile volk librtlsdr hackrf airspy
+
+      # Homebrew disabled the fdk-aac package (license policy), so it is built from source.
+      # As static library it becomes part of the executable, so the app bundle does not need an extra dylib.
+      - name: Build FDK-AAC
+        run: |
+          git clone --depth 1 --branch v2.0.3 https://github.com/mstorsjo/fdk-aac.git "$RUNNER_TEMP/fdk-aac"
+          cmake -S "$RUNNER_TEMP/fdk-aac" -B "$RUNNER_TEMP/fdk-aac/build" -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/fdk-aac-install"
+          cmake --build "$RUNNER_TEMP/fdk-aac/build" -j "$(sysctl -n hw.logicalcpu)"
+          cmake --install "$RUNNER_TEMP/fdk-aac/build"
 
       - name: Configure
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix);$RUNNER_TEMP/fdk-aac-install" \
             -DRTLSDR=ON -DRTL_TCP=ON -DHACKRF=ON -DAIRSPY=ON -DSPYSERVER=ON \
             -DFDK_AAC=ON -DVITERBI_NEON=ON -DSSE_OR_AVX=ON
 

@@ -160,8 +160,10 @@ make -j4
 
 The libraries are installed with [Homebrew](https://brew.sh). The Xcode command line tools (`xcode-select --install`) are needed for the compiler.
 ```bash
-brew install cmake pkg-config qt fftw libsndfile fdk-aac volk librtlsdr
+brew install cmake pkg-config qt fftw libsndfile volk librtlsdr
 ```
+Homebrew no longer provides FDK-AAC (disabled due to its license), so build it from source as described in
+[Installing FDK-AAC](#installing-fdk-aac), without the `sudo ldconfig` (not available and not needed on macOS).
 Further SDR libraries as needed, e.g. `brew install hackrf airspy libiio soapysdr uhd`.
 The SDRplay API can be installed with the installer from the SDRplay website.
 
