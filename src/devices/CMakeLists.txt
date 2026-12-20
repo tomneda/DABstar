@@ -1,6 +1,19 @@
 
 set(devicesLibName ${objectName}_devices)
 
+# The device libraries are loaded at runtime, only their headers are needed for building.
+# Adds the folder containing the header iHeader (e.g. "libairspy/airspy.h") to the include folders of the devices library.
+# This is needed on macOS: due to the SDK sysroot, the compiler does not search the Homebrew folder (/opt/homebrew/include)
+# and /usr/local/include (manual installations, e.g. of https://github.com/old-dab/rtlsdr) by itself.
+# If not found here, the header has to be in a default include folder (as before).
+function(add_device_header_dir iHeader)
+  string(MAKE_C_IDENTIFIER "${iHeader}" headerId)
+  find_path(DEVICE_HEADER_DIR_${headerId} NAMES ${iHeader} PATHS /usr/local/include)
+  if (DEVICE_HEADER_DIR_${headerId})
+    set(devicesExtraIncludes ${devicesExtraIncludes} ${DEVICE_HEADER_DIR_${headerId}} PARENT_SCOPE)
+  endif ()
+endfunction()
+
 # UI files with no filtered preselection
 set(devices_ui
         forms/xmlfiles.ui
@@ -32,6 +45,7 @@ if (SDRPLAY)
 
   list(APPEND devices_ui forms/sdrplay_widget.ui)
   list(APPEND devicesExtraIncludes sdrplay_handler)
+  add_device_header_dir(sdrplay_api.h)
 endif ()
 
 if (AIRSPY)
@@ -47,6 +61,7 @@ if (AIRSPY)
 
   list(APPEND devices_ui forms/airspy_widget.ui)
   list(APPEND devicesExtraIncludes airspy_handler)
+  add_device_header_dir(libairspy/airspy.h)
 endif ()
 
 if (SPYSERVER)
@@ -82,6 +97,7 @@ if (HACKRF)
 
   list(APPEND devices_ui forms/hackrf_widget.ui)
   list(APPEND devicesExtraIncludes hackrf_handler)
+  add_device_header_dir(libhackrf/hackrf.h)
 endif ()
 
 if (PLUTO)
@@ -165,14 +181,7 @@ if (RTL_TCP)
 endif ()
 
 if (RTLSDR OR RTL_TCP)
-  # Only the header rtl-sdr.h is needed for building, the library is loaded at runtime.
-  # Searching it explicitly is needed on macOS, as there /usr/local/include (default prefix of a manual installation,
-  # e.g. of https://github.com/old-dab/rtlsdr) is not searched by the compiler due to the SDK sysroot.
-  # If not found here, the header has to be in a default include path (as before).
-  find_path(RTLSDR_INCLUDE_DIR NAMES rtl-sdr.h PATHS /usr/local/include)
-  if (RTLSDR_INCLUDE_DIR)
-    list(APPEND devicesExtraIncludes ${RTLSDR_INCLUDE_DIR})
-  endif ()
+  add_device_header_dir(rtl-sdr.h)
 endif ()
 
 if (SOAPY)
