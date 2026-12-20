@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef> // std::size_t, std::ptrdiff_t (libc++ of macOS does not include it via <cstdint>)
 #include <cstdint>
 
 // use the nice short type definitions from Rust

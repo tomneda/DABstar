@@ -78,6 +78,11 @@ SpyServerTcpClient::SpyServerTcpClient(const QString& addr, i32 port,
        return;
     }
 #endif
+#ifdef __APPLE__
+  // macOS has no MSG_NOSIGNAL (see above), so suppress SIGPIPE (would terminate the app on a closed connection) per socket
+  const i32 noSigPipe = 1;
+  setsockopt(SendingSocket, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, sizeof(noSigPipe));
+#endif
   i32 bufSize = 8 * 32768;
   setsockopt(SendingSocket, SOL_SOCKET, SO_RCVBUF,
              (char*)&bufSize, sizeof(bufSize));

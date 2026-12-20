@@ -27,6 +27,9 @@
 #include <iomanip>
 #include <numbers>
 #include <span>
+#ifndef _WIN32
+  #include <alloca.h> // for make_vla(), on macOS not included indirectly
+#endif
 
 
 // "Mode 1" constants, other modes are not used anymore in the DAB standard
