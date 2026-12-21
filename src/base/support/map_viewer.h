@@ -26,8 +26,8 @@ class QSplitter;
 struct STiiDataEntry;
 
 // Transmitter map window: shows the home position and the received transmitters on an OpenStreetMap
-// map, plus a side bar with details. While playing a file, the receiver position is estimated from the
-// received transmitters and shown as well (the home position is optional then).
+// map, plus a side bar with details. The receiver position is also estimated from the received transmitters
+// and shown (the home position is optional while playing a file).
 // When the user closes the window, DabRadio::slot_map_terminate() is called (queued), which deletes this object.
 class MapViewer : public QWidget
 {
@@ -38,7 +38,6 @@ public:
   ~MapViewer() override;
 
   void reset();
-  void set_file_mode(bool iIsFileMode);
   [[nodiscard]] bool has_home() const { return mHomeValid; }
   void add_transmitter(const STiiDataEntry& iTiiDataEntry, f32 iStrength, f32 iDistance, f32 iAzimuth, bool iNonEtsi);
 
@@ -93,7 +92,6 @@ private:
   usize mNrTransmittersFramed = 0;
   bool mSuppressAutoFrame = false;
   bool mTerminating = false;
-  bool mIsFileMode = false;
 
   QString _get_transmitter_text(const STransmitter& iTr) const;
   static QColor _get_marker_color(f32 iStrength);

@@ -16,10 +16,11 @@
 #include "map_projection.h"
 #include <vector>
 
-// Rough estimation of the receiver position from the received TII transmitters (used while playing a file, where the
-// recording location is unknown). A real triangulation is not possible as neither the direction nor the distance of
-// the transmitters is known. Instead, the strength-weighted centroid of the strongest transmitters is taken and pulled
-// into the intersection of their radio horizon circles (the receiver has to be within reach of each of them).
+// Rough estimation of the receiver position from the received TII transmitters (of interest while playing a file, where
+// the recording location is unknown, and to judge the estimation quality against the known home position).
+// A real triangulation is not possible as neither the direction nor the distance of the transmitters is known.
+// Instead, the strength-weighted centroid of the strongest transmitters is taken and pulled into the intersection
+// of their radio horizon circles (the receiver has to be within reach of each of them).
 namespace RxPositionEstimator
 {
 inline constexpr usize cMinUsedTx     = 2;      // fewer transmitters give no meaningful estimation
@@ -50,5 +51,6 @@ struct SRxEstimate
 };
 
 [[nodiscard]] f64 horizon_radius_km(i32 iTxHeight_m);
+[[nodiscard]] f64 distance_km(const MapProjection::SGeoPos& iPos1, const MapProjection::SGeoPos& iPos2);  // great circle distance
 [[nodiscard]] SRxEstimate estimate(const std::vector<STxInput>& iTxVec);
 }

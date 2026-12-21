@@ -2,7 +2,6 @@
 
 #include <cmath>
 #include <cstdio>
-#include <numbers>
 
 using namespace RxPositionEstimator;
 using MapProjection::SGeoPos;
@@ -27,20 +26,18 @@ bool nearly_equal(const char* const iName, const f64 iActual, const f64 iExpecte
   std::fprintf(stderr, "%s: got %.6f, expected %.6f (tolerance %.3g)\n", iName, iActual, iExpected, iTolerance);
   return false;
 }
-
-// approximate distance in km (equirectangular, sufficient for the test distances)
-f64 distance_km(const SGeoPos& iPos1, const SGeoPos& iPos2)
-{
-  const f64 kmPerDeg = 6371.0 * std::numbers::pi / 180.0;
-  const f64 dy = (iPos2.lat - iPos1.lat) * kmPerDeg;
-  const f64 dx = (iPos2.lon - iPos1.lon) * kmPerDeg * std::cos((iPos1.lat + iPos2.lat) / 2.0 * std::numbers::pi / 180.0);
-  return std::hypot(dx, dy);
-}
 }
 
 int main()
 {
   bool ok = true;
+
+  // great circle distance
+  {
+    ok &= nearly_equal("distance zero", distance_km({ 50.0, 10.0 }, { 50.0, 10.0 }), 0.0, 1e-6);
+    ok &= nearly_equal("distance 1 deg latitude", distance_km({ 50.0, 10.0 }, { 51.0, 10.0 }), 111.195, 0.01);
+    ok &= nearly_equal("distance Munich-Berlin", distance_km({ 48.1374, 11.5755 }, { 52.5200, 13.4050 }), 504.4, 1.0);
+  }
 
   // not enough transmitters
   {

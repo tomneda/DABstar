@@ -1591,7 +1591,6 @@ void DabRadio::_slot_handle_map_button()
   if (mpMapViewer == nullptr)
   {
     mpMapViewer.reset(new MapViewer(this, mLocalPos));
-    mpMapViewer->set_file_mode(mIsFileMode);
     mMaxDistance = -1;
     mpTiiManager->set_map_viewer(mpMapViewer.get());
     _set_map_button(EMapButtonState::On);
@@ -1607,7 +1606,7 @@ bool DabRadio::_is_local_pos_valid() const
   return std::real(mLocalPos) != 0 && std::imag(mLocalPos) != 0;
 }
 
-void DabRadio::_set_map_viewer_file_mode(const bool iIsFileMode)
+void DabRadio::_adapt_map_viewer_to_play_mode(const bool iIsFileMode)
 {
   if (mpMapViewer == nullptr)
   {
@@ -1621,7 +1620,6 @@ void DabRadio::_set_map_viewer_file_mode(const bool iIsFileMode)
   }
 
   mpMapViewer->reset();
-  mpMapViewer->set_file_mode(iIsFileMode);
 }
 
 void DabRadio::slot_map_terminate()

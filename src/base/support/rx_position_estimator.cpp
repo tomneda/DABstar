@@ -38,6 +38,17 @@ f64 horizon_radius_km(const i32 iTxHeight_m)
   return cHorizonMargin * cHorizonFactor * (std::sqrt(txHeight) + std::sqrt(cRxHeight_m));
 }
 
+f64 distance_km(const MapProjection::SGeoPos& iPos1, const MapProjection::SGeoPos& iPos2)
+{
+  // haversine formula
+  const f64 lat1 = iPos1.lat * cRadPerDeg;
+  const f64 lat2 = iPos2.lat * cRadPerDeg;
+  const f64 sinDLat = std::sin((lat2 - lat1) / 2.0);
+  const f64 sinDLon = std::sin((iPos2.lon - iPos1.lon) * cRadPerDeg / 2.0);
+  const f64 a = sinDLat * sinDLat + std::cos(lat1) * std::cos(lat2) * sinDLon * sinDLon;
+  return 2.0 * cEarthRadius_km * std::asin(std::min<f64>(std::sqrt(a), 1.0));
+}
+
 SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
 {
   SRxEstimate result;

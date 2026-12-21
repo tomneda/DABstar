@@ -115,18 +115,6 @@ void MapViewer::reset()
   _update_side_bar();
 }
 
-void MapViewer::set_file_mode(const bool iIsFileMode)
-{
-  mIsFileMode = iIsFileMode;
-  if (!mIsFileMode) // the estimation is only of interest if the receiver position is not known
-  {
-    mAveragedTransmitters.clear();
-    mRxEstimate = {};
-    mpMap->clear_estimate();
-  }
-  _update_side_bar();
-}
-
 void MapViewer::add_transmitter(const STiiDataEntry& iTiiDataEntry, const f32 iStrength, const f32 iDistance, const f32 iAzimuth, const bool iNonEtsi)
 {
   // check if entry was already added to the transmitter list
@@ -184,11 +172,6 @@ void MapViewer::_slot_update_timeout()
 
 void MapViewer::_update_rx_estimate()
 {
-  if (!mIsFileMode)
-  {
-    return;
-  }
-
   // smooth the strengths over the updates, so that the estimation does not jump around
   const auto is_same = [](const STransmitter& iTr1, const STransmitter& iTr2)
   {
@@ -325,22 +308,25 @@ void MapViewer::_update_side_bar() const
   {
     html += "<b>Channel: " + mShownTransmitters.front().channelName.toHtmlEscaped() + "</b><br>";
   }
-  if (mIsFileMode)
+  if (mRxEstimate.valid)
   {
-    if (mRxEstimate.valid)
+    html += QString("<b>Estimated receiver position:</b><br>"
+                    "Latitude %1&deg;, Longitude %2&deg;<br>"
+                    "Uncertainty &plusmn;%3km (from %4 transmitters)<br>")
+      .arg(mRxEstimate.pos.lat, 0, 'f', 4)
+      .arg(mRxEstimate.pos.lon, 0, 'f', 4)
+      .arg(mRxEstimate.radius_km, 0, 'f', 0)
+      .arg(mRxEstimate.numUsed);
+
+    if (mHomeValid) // shows the quality of the estimation
     {
-      html += QString("<b>Estimated receiver position:</b><br>"
-                      "Latitude %1&deg;, Longitude %2&deg;<br>"
-                      "Uncertainty &plusmn;%3km (from %4 transmitters)<br>")
-        .arg(mRxEstimate.pos.lat, 0, 'f', 4)
-        .arg(mRxEstimate.pos.lon, 0, 'f', 4)
-        .arg(mRxEstimate.radius_km, 0, 'f', 0)
-        .arg(mRxEstimate.numUsed);
+      const SGeoPos home{ std::real(mHomeLocation), std::imag(mHomeLocation) };
+      html += QString("Deviation from home %1km<br>").arg(RxPositionEstimator::distance_km(mRxEstimate.pos, home), 0, 'f', 1);
     }
-    else
-    {
-      html += QSL("<b>Estimated receiver position:</b> needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
-    }
+  }
+  else
+  {
+    html += QSL("<b>Estimated receiver position:</b> needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
   }
   html += "<br>";
 

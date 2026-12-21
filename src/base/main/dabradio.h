@@ -399,7 +399,7 @@ private:
   enum class EMapButtonState { Off, On };
   void _set_map_button(EMapButtonState iMapButtonState) const;
   [[nodiscard]] bool _is_local_pos_valid() const;
-  void _set_map_viewer_file_mode(bool iIsFileMode);
+  void _adapt_map_viewer_to_play_mode(bool iIsFileMode);
   void _set_clock_text(const QString& iText = QString());
   void _enable_ui_elements_for_safety(bool iEnable) const;
   void _enable_dab_processor_dependent_buttons() const;

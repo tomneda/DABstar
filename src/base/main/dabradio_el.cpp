@@ -366,7 +366,7 @@ void DabRadio::_set_service_list_src(const EServiceListSrc iServiceListSrc, cons
     // Switch to device mode
     mIsFileMode = false;
     mpTiiManager->set_file_mode(false);
-    _set_map_viewer_file_mode(false);
+    _adapt_map_viewer_to_play_mode(false);
     _adapt_gui_for_device_or_file_play(true);
     _create_new_input_device_and_dab_processor(mChannelDesc.get_device_or_file_name());
     ui->cmbDeviceSelect->setEnabled(true);
@@ -387,7 +387,7 @@ void DabRadio::_set_service_list_src(const EServiceListSrc iServiceListSrc, cons
     // Switch to file player mode
     mIsFileMode = true;
     mpTiiManager->set_file_mode(true);
-    _set_map_viewer_file_mode(true);
+    _adapt_map_viewer_to_play_mode(true);
     _adapt_gui_for_device_or_file_play(false);
     disconnect(ui->cmbDeviceSelect, &QComboBox::textActivated, this, &DabRadio::_slot_device_selected);
     // _create_new_input_device_and_dab_processor is called later as the file path is not known yet, but we can stop current processes
