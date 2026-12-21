@@ -1579,10 +1579,10 @@ void DabRadio::slot_load_table()
   mpTiiManager->load_table();  // emits signal_tii_file_status which updates mChannelDesc.tiiFile
 }
 
-// ensure that we only get a handler if we have a start location
+// ensure that we only get a handler if we have a start location (optional while playing a file, the position is estimated then)
 void DabRadio::_slot_handle_map_button()
 {
-  if (std::real(mLocalPos) == 0 || std::imag(mLocalPos) == 0)
+  if (!mIsFileMode && !_is_local_pos_valid())
   {
     QMessageBox::information(this, "Data missing", "Provide your coordinates first on the configuration window!");
     return;
@@ -1591,6 +1591,7 @@ void DabRadio::_slot_handle_map_button()
   if (mpMapViewer == nullptr)
   {
     mpMapViewer.reset(new MapViewer(this, mLocalPos));
+    mpMapViewer->set_file_mode(mIsFileMode);
     mMaxDistance = -1;
     mpTiiManager->set_map_viewer(mpMapViewer.get());
     _set_map_button(EMapButtonState::On);
@@ -1599,6 +1600,28 @@ void DabRadio::_slot_handle_map_button()
   {
     slot_map_terminate();
   }
+}
+
+bool DabRadio::_is_local_pos_valid() const
+{
+  return std::real(mLocalPos) != 0 && std::imag(mLocalPos) != 0;
+}
+
+void DabRadio::_set_map_viewer_file_mode(const bool iIsFileMode)
+{
+  if (mpMapViewer == nullptr)
+  {
+    return;
+  }
+
+  if (!iIsFileMode && !mpMapViewer->has_home()) // the map needs the home position while receiving from a device
+  {
+    slot_map_terminate();
+    return;
+  }
+
+  mpMapViewer->reset();
+  mpMapViewer->set_file_mode(iIsFileMode);
 }
 
 void DabRadio::slot_map_terminate()

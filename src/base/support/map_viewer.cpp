@@ -15,6 +15,7 @@
 #include "dabradio.h"
 #include "setting_helper.h"
 #include "tii_codes.h"
+#include "qt_compat.h"
 #include <QCloseEvent>
 #include <QHBoxLayout>
 #include <QScrollBar>
@@ -28,6 +29,7 @@ using namespace MapProjection;
 MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   : QWidget(nullptr)
   , mHomeLocation(iHomeLocation)
+  , mHomeValid(std::real(iHomeLocation) != 0.0f && std::imag(iHomeLocation) != 0.0f)
 {
   setWindowTitle(PRJ_NAME " - TII map");
   setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
@@ -59,9 +61,16 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     mpSplitter->setSizes({ std::max(200, width() - sideBarWidth), sideBarWidth });
   }
 
-  const SGeoPos home{ std::real(mHomeLocation), std::imag(mHomeLocation) };
-  mpMap->set_home(home);
-  mpMap->set_view(home, 8);
+  if (mHomeValid) // the home position is optional while playing a file
+  {
+    const SGeoPos home{ std::real(mHomeLocation), std::imag(mHomeLocation) };
+    mpMap->set_home(home);
+    mpMap->set_view(home, 8);
+  }
+  else
+  {
+    mpMap->clear_home();
+  }
 
   connect(mpMap, &TileMapWidget::signal_marker_clicked, this, &MapViewer::_slot_marker_clicked);
   connect(mpMap, &TileMapWidget::signal_view_changed_by_user, this, [this]() { mSuppressAutoFrame = true; });
@@ -96,10 +105,25 @@ void MapViewer::reset()
 {
   mPendingTransmitters.clear();
   mShownTransmitters.clear();
+  mAveragedTransmitters.clear();
+  mRxEstimate = {};
+  mpMap->clear_estimate();
   mSelectedText.clear();
   mNrTransmittersFramed = 0;
   mSuppressAutoFrame = false;
   mpMap->set_markers({});
+  _update_side_bar();
+}
+
+void MapViewer::set_file_mode(const bool iIsFileMode)
+{
+  mIsFileMode = iIsFileMode;
+  if (!mIsFileMode) // the estimation is only of interest if the receiver position is not known
+  {
+    mAveragedTransmitters.clear();
+    mRxEstimate = {};
+    mpMap->clear_estimate();
+  }
   _update_side_bar();
 }
 
@@ -153,8 +177,63 @@ void MapViewer::_slot_update_timeout()
   }
   mpMap->set_markers(markers);
 
+  _update_rx_estimate();
   _update_side_bar();
   _auto_frame();
+}
+
+void MapViewer::_update_rx_estimate()
+{
+  if (!mIsFileMode)
+  {
+    return;
+  }
+
+  // smooth the strengths over the updates, so that the estimation does not jump around
+  const auto is_same = [](const STransmitter& iTr1, const STransmitter& iTr2)
+  {
+    return iTr1.latitude == iTr2.latitude && iTr1.longitude == iTr2.longitude && iTr1.transmitterName == iTr2.transmitterName;
+  };
+
+  for (SAveragedTx& avgTx : mAveragedTransmitters)
+  {
+    const auto it = std::ranges::find_if(mShownTransmitters, [&](const STransmitter& iTr) { return is_same(iTr, avgTx.tr); });
+    if (it != mShownTransmitters.end())
+    {
+      avgTx.tr = *it;
+      avgTx.avgStrength += cStrengthAvgAlpha * (it->strength - avgTx.avgStrength);
+    }
+    else
+    {
+      avgTx.avgStrength -= cMissingTxDecay_dB; // fades out transmitters which are not received anymore
+    }
+  }
+
+  for (const STransmitter& tr : mShownTransmitters)
+  {
+    if (std::ranges::none_of(mAveragedTransmitters, [&](const SAveragedTx& iAvgTx) { return is_same(iAvgTx.tr, tr); }))
+    {
+      mAveragedTransmitters.push_back({ tr, tr.strength });
+    }
+  }
+
+  std::vector<RxPositionEstimator::STxInput> txInputs;
+  txInputs.reserve(mAveragedTransmitters.size());
+  for (const SAveragedTx& avgTx : mAveragedTransmitters)
+  {
+    txInputs.push_back({ { avgTx.tr.latitude, avgTx.tr.longitude }, avgTx.avgStrength, avgTx.tr.power, avgTx.tr.height });
+  }
+
+  mRxEstimate = RxPositionEstimator::estimate(txInputs);
+
+  if (mRxEstimate.valid)
+  {
+    mpMap->set_estimate(mRxEstimate.pos, mRxEstimate.radius_km);
+  }
+  else
+  {
+    mpMap->clear_estimate();
+  }
 }
 
 void MapViewer::_auto_frame()
@@ -173,9 +252,13 @@ void MapViewer::_auto_frame()
     minDistKm = std::min(minDistKm, tr.distance);
   }
 
-  if (minDistKm < cHomeInFrameMaxDistKm) // add home to zoom range if a transmitter is near enough
+  if (mHomeValid && minDistKm < cHomeInFrameMaxDistKm) // add home to zoom range if a transmitter is near enough
   {
     positions.push_back({ std::real(mHomeLocation), std::imag(mHomeLocation) });
+  }
+  else if (!mHomeValid && mRxEstimate.valid)
+  {
+    positions.push_back(mRxEstimate.pos);
   }
 
   mNrTransmittersFramed = mShownTransmitters.size();
@@ -201,14 +284,13 @@ QColor MapViewer::_get_marker_color(const f32 iStrength)
   return color;
 }
 
-QString MapViewer::_get_transmitter_text(const STransmitter& iTr)
+QString MapViewer::_get_transmitter_text(const STransmitter& iTr) const
 {
-  return QString("<b>%1</b> (%2 kW)<br>"
-                 "Altitude %3m, Height %4m<br>"
-                 "Latitude %5&deg;, Longitude %6&deg;<br>"
-                 "Polarization %7, Direction %8<br>"
-                 "TII %9-%10%11, Level %12dB<br>"
-                 "Distance from home %13km %14&deg;")
+  QString text = QString("<b>%1</b> (%2 kW)<br>"
+                         "Altitude %3m, Height %4m<br>"
+                         "Latitude %5&deg;, Longitude %6&deg;<br>"
+                         "Polarization %7, Direction %8<br>"
+                         "TII %9-%10%11, Level %12dB")
     .arg(iTr.transmitterName.toHtmlEscaped())
     .arg(iTr.power, 0, 'f', 2)
     .arg(iTr.altitude)
@@ -220,9 +302,13 @@ QString MapViewer::_get_transmitter_text(const STransmitter& iTr)
     .arg(iTr.mainId)
     .arg(iTr.subId)
     .arg(iTr.nonEtsi ? ", non-ETSI phases" : "")
-    .arg(iTr.strength, 0, 'f', 1)
-    .arg(iTr.distance, 0, 'f', 1)
-    .arg(iTr.azimuth, 0, 'f', 1);
+    .arg(iTr.strength, 0, 'f', 1);
+
+  if (mHomeValid)
+  {
+    text += QString("<br>Distance from home %1km %2&deg;").arg(iTr.distance, 0, 'f', 1).arg(iTr.azimuth, 0, 'f', 1);
+  }
+  return text;
 }
 
 void MapViewer::_update_side_bar() const
@@ -238,6 +324,23 @@ void MapViewer::_update_side_bar() const
   if (!mShownTransmitters.empty())
   {
     html += "<b>Channel: " + mShownTransmitters.front().channelName.toHtmlEscaped() + "</b><br>";
+  }
+  if (mIsFileMode)
+  {
+    if (mRxEstimate.valid)
+    {
+      html += QString("<b>Estimated receiver position:</b><br>"
+                      "Latitude %1&deg;, Longitude %2&deg;<br>"
+                      "Uncertainty &plusmn;%3km (from %4 transmitters)<br>")
+        .arg(mRxEstimate.pos.lat, 0, 'f', 4)
+        .arg(mRxEstimate.pos.lon, 0, 'f', 4)
+        .arg(mRxEstimate.radius_km, 0, 'f', 0)
+        .arg(mRxEstimate.numUsed);
+    }
+    else
+    {
+      html += QSL("<b>Estimated receiver position:</b> needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
+    }
   }
   html += "<br>";
 

@@ -12,6 +12,7 @@
  */
 #include "tile_map_widget.h"
 #include "app_paths.h"
+#include "qt_compat.h"
 #include <QDateTime>
 #include <QDir>
 #include <QHelpEvent>
@@ -38,6 +39,9 @@ constexpr char cUserAgent[] = PRJ_NAME "/" PRJ_VERS " (+https://github.com/tomne
 constexpr char cAttribution[] = "© OpenStreetMap contributors";
 constexpr char cTileKeyProperty[] = "tileKey";
 constexpr i64 cDiskCacheSize = 200 * 1024 * 1024;
+constexpr f64 cEarthCircumference_km = 40075.017;  // at the equator
+constexpr f64 cEstimateCrossSizePx = 9.0;
+constexpr f64 cEstimateMinRadiusPx = 12.0;
 }
 
 TileMapWidget::TileMapWidget(QWidget* const ipParent)
@@ -89,6 +93,29 @@ void TileMapWidget::set_home(const SGeoPos& iHome)
   mHome = iHome;
   mHomeValid = true;
   update();
+}
+
+void TileMapWidget::clear_home()
+{
+  mHomeValid = false;
+  update();
+}
+
+void TileMapWidget::set_estimate(const SGeoPos& iPos, const f32 iRadius_km)
+{
+  mEstimate = iPos;
+  mEstimateRadius_km = iRadius_km;
+  mEstimateValid = true;
+  update();
+}
+
+void TileMapWidget::clear_estimate()
+{
+  if (mEstimateValid)
+  {
+    mEstimateValid = false;
+    update();
+  }
 }
 
 void TileMapWidget::set_markers(const std::vector<SMarker>& iMarkers)
@@ -233,9 +260,37 @@ void TileMapWidget::_draw_tile(QPainter& ioPainter, const i32 iZoom, const i32 i
   }
 }
 
+void TileMapWidget::_draw_estimate(QPainter& ioPainter) const
+{
+  if (!mEstimateValid)
+  {
+    return;
+  }
+
+  const QPointF p = _geo_to_screen(mEstimate);
+  const f64 kmPerPx = cEarthCircumference_km * std::cos(mEstimate.lat * std::numbers::pi / 180.0) / world_size(mZoom);
+  const f64 radiusPx = std::max((f64)mEstimateRadius_km / kmPerPx, cEstimateMinRadiusPx);
+  const QColor color(0x20, 0x50, 0xE0);
+  QColor fillColor(color);
+  fillColor.setAlpha(40);
+
+  // uncertainty area
+  ioPainter.setPen(QPen(color, 1, Qt::DashLine));
+  ioPainter.setBrush(fillColor);
+  ioPainter.drawEllipse(p, radiusPx, radiusPx);
+
+  // crosshair at the estimated position
+  ioPainter.setPen(QPen(color, 3));
+  ioPainter.setBrush(Qt::NoBrush);
+  ioPainter.drawLine(QPointF(p.x() - cEstimateCrossSizePx, p.y()), QPointF(p.x() + cEstimateCrossSizePx, p.y()));
+  ioPainter.drawLine(QPointF(p.x(), p.y() - cEstimateCrossSizePx), QPointF(p.x(), p.y() + cEstimateCrossSizePx));
+}
+
 void TileMapWidget::_draw_markers(QPainter& ioPainter)
 {
   ioPainter.setRenderHint(QPainter::Antialiasing, true);
+
+  _draw_estimate(ioPainter);
 
   if (mHomeValid)
   {
@@ -361,6 +416,16 @@ i32 TileMapWidget::_marker_at(const QPoint& iPos) const
   return -1;
 }
 
+bool TileMapWidget::_is_at_estimate(const QPoint& iPos) const
+{
+  if (!mEstimateValid)
+  {
+    return false;
+  }
+  const QPointF d = QPointF(iPos) - _geo_to_screen(mEstimate);
+  return std::hypot(d.x(), d.y()) <= cEstimateCrossSizePx;
+}
+
 void TileMapWidget::mousePressEvent(QMouseEvent* const ipEvent)
 {
   if (ipEvent->button() == Qt::LeftButton)
@@ -456,6 +521,11 @@ bool TileMapWidget::event(QEvent* const ipEvent)
     if (idx >= 0 && idx < (i32)mMarkers.size())
     {
       QToolTip::showText(pHelpEvent->globalPos(), mMarkers[idx].toolTip, this, mMarkerRects[idx]);
+    }
+    else if (_is_at_estimate(pHelpEvent->pos()))
+    {
+      QToolTip::showText(pHelpEvent->globalPos(), QSL("Estimated receiver position, derived from the strongest received TII transmitters.\n"
+                                                      "The circle shows the rough uncertainty area."), this);
     }
     else
     {

@@ -6,6 +6,10 @@ add_executable(map_projection_test map_projection_test.cpp)
 target_include_directories(map_projection_test PRIVATE ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME map_projection_test COMMAND map_projection_test)
 
+add_executable(rx_position_estimator_test rx_position_estimator_test.cpp ${PROJECT_SOURCE_DIR}/src/base/support/rx_position_estimator.cpp)
+target_include_directories(rx_position_estimator_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/support ${PROJECT_SOURCE_DIR}/src/common)
+add_test(NAME rx_position_estimator_test COMMAND rx_position_estimator_test)
+
 add_executable(spi_decoder_test spi_decoder_test.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi/spi_decoder.cpp)
 target_include_directories(spi_decoder_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data/spi ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(spi_decoder_test PRIVATE Qt6::Core)

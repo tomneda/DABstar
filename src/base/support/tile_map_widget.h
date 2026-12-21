@@ -48,6 +48,9 @@ public:
   ~TileMapWidget() override = default;
 
   void set_home(const MapProjection::SGeoPos& iHome);
+  void clear_home();
+  void set_estimate(const MapProjection::SGeoPos& iPos, f32 iRadius_km);
+  void clear_estimate();
   void set_markers(const std::vector<SMarker>& iMarkers);
   void set_view(const MapProjection::SGeoPos& iCenter, i32 iZoom);
   void fit_to(const std::vector<MapProjection::SGeoPos>& iPositions, i32 iPadding, i32 iMaxZoom);
@@ -84,6 +87,9 @@ private:
   i32 mZoom = 8;
   MapProjection::SGeoPos mHome{};
   bool mHomeValid = false;
+  MapProjection::SGeoPos mEstimate{};     // estimated receiver position
+  f32 mEstimateRadius_km = 0.0f;
+  bool mEstimateValid = false;
   std::vector<SMarker> mMarkers;
   std::vector<QRect> mMarkerRects;        // screen rectangles of the markers of the last paint
 
@@ -100,7 +106,9 @@ private:
   void _normalize_center();
   [[nodiscard]] QPointF _geo_to_screen(const MapProjection::SGeoPos& iGeo) const;
   [[nodiscard]] i32 _marker_at(const QPoint& iPos) const;
+  [[nodiscard]] bool _is_at_estimate(const QPoint& iPos) const;
   void _draw_tile(QPainter& ioPainter, i32 iZoom, i32 iX, i32 iY, const QRect& iTarget);
+  void _draw_estimate(QPainter& ioPainter) const;
   void _draw_markers(QPainter& ioPainter);
   void _draw_attribution(QPainter& ioPainter) const;
 };

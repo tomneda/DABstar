@@ -207,6 +207,7 @@ set(${baseLibName}_HDRS
         support/itu_regions.h
         support/map_projection.h
         support/map_viewer.h
+        support/rx_position_estimator.h
         support/tile_map_widget.h
         support/tii_library/tii_codes.h
         support/gui_helpers.h
@@ -332,6 +333,7 @@ set(${baseLibName}_SRCS
         support/dl_cache.cpp
         support/itu_regions.cpp
         support/map_viewer.cpp
+        support/rx_position_estimator.cpp
         support/tile_map_widget.cpp
         support/tii_list_display.cpp
         support/tii_library/tii_codes.cpp

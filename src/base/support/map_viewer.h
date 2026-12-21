@@ -13,6 +13,7 @@
 #pragma once
 
 #include "glob_defs.h"
+#include "rx_position_estimator.h"
 #include <QWidget>
 #include <QString>
 #include <QTimer>
@@ -25,8 +26,9 @@ class QSplitter;
 struct STiiDataEntry;
 
 // Transmitter map window: shows the home position and the received transmitters on an OpenStreetMap
-// map, plus a side bar with details. When the user closes the window, DabRadio::slot_map_terminate()
-// is called (queued), which deletes this object.
+// map, plus a side bar with details. While playing a file, the receiver position is estimated from the
+// received transmitters and shown as well (the home position is optional then).
+// When the user closes the window, DabRadio::slot_map_terminate() is called (queued), which deletes this object.
 class MapViewer : public QWidget
 {
   Q_OBJECT
@@ -36,6 +38,8 @@ public:
   ~MapViewer() override;
 
   void reset();
+  void set_file_mode(bool iIsFileMode);
+  [[nodiscard]] bool has_home() const { return mHomeValid; }
   void add_transmitter(const STiiDataEntry& iTiiDataEntry, f32 iStrength, f32 iDistance, f32 iAzimuth, bool iNonEtsi);
 
 protected:
@@ -46,6 +50,8 @@ private:
   static constexpr f32 cHomeInFrameMaxDistKm = 200.0f;
   static constexpr i32 cFramePaddingPx       = 20;
   static constexpr i32 cFrameMaxZoom         = 13;
+  static constexpr f32 cStrengthAvgAlpha     = 0.3f;  // smoothing of the transmitter strengths for the position estimation
+  static constexpr f32 cMissingTxDecay_dB    = 1.0f;  // strength decay per update of a transmitter which was not received
 
   struct STransmitter
   {
@@ -66,7 +72,14 @@ private:
     bool nonEtsi;
   };
 
+  struct SAveragedTx  // input of the receiver position estimation
+  {
+    STransmitter tr;
+    f32 avgStrength;
+  };
+
   const cf32 mHomeLocation;
+  const bool mHomeValid;
   TileMapWidget* mpMap = nullptr;
   QTextBrowser* mpSideBar = nullptr;
   QSplitter* mpSplitter = nullptr;
@@ -74,15 +87,19 @@ private:
 
   std::vector<STransmitter> mPendingTransmitters;   // collected since last update
   std::vector<STransmitter> mShownTransmitters;
+  std::vector<SAveragedTx> mAveragedTransmitters;   // collected since last reset, used for the position estimation
+  RxPositionEstimator::SRxEstimate mRxEstimate;
   QString mSelectedText;
   usize mNrTransmittersFramed = 0;
   bool mSuppressAutoFrame = false;
   bool mTerminating = false;
+  bool mIsFileMode = false;
 
-  static QString _get_transmitter_text(const STransmitter& iTr);
+  QString _get_transmitter_text(const STransmitter& iTr) const;
   static QColor _get_marker_color(f32 iStrength);
   void _update_side_bar() const;
   void _auto_frame();
+  void _update_rx_estimate();
 
 private slots:
   void _slot_update_timeout();

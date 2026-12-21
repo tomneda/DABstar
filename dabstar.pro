@@ -315,6 +315,7 @@ HEADERS += \
     src/base/support/logo_cache.h \
     src/base/support/map_projection.h \
     src/base/support/map_viewer.h \
+    src/base/support/rx_position_estimator.h \
     src/base/support/plotter.h \
     src/base/support/process_params.h \
     src/base/support/signal_bars.h \
@@ -466,6 +467,7 @@ SOURCES += \
     src/base/support/itu_regions.cpp \
     src/base/support/logo_cache.cpp \
     src/base/support/map_viewer.cpp \
+    src/base/support/rx_position_estimator.cpp \
     src/base/support/ringbuffer.cpp \
     src/base/support/signal_bars.cpp \
     src/base/support/techdata.cpp \
