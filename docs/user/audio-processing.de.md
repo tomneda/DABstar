@@ -92,7 +92,7 @@ Danach lässt sich jeder Parameter von Hand ändern.
 | Night   | Nachtmodus: gleichmäßige Lautstärke, weichere Bässe, etwas dumpfer und schmaler mit einem Hauch Raum | 3:1 | −30 dB | 5 ms | 250 ms | −7 dB | −5 dB | 70 % | 30 % |
 | Mono    | Beide Kanäle bekommen dasselbe Signal, sonst ändert sich nichts | Off | −30 dB | 5 ms | 250 ms | 0 dB | 0 dB | 0 % | 0 % |
 | Speech  | Klare Sprache (Wortbeiträge, Nachrichten) bei Umgebungslärm oder geringer Lautstärke | 5:1 | −36 dB | 5 ms | 250 ms | −8 dB | +2 dB | 100 % | 0 % |
-| Distant | „Hinterm Haus“: Musik von weit weg, dumpf, ohne Druck, mit Hall | Off | −30 dB | 5 ms | 250 ms | −10 dB | −8 dB | 70 % | 75 % |
+| Far     | Musik von weit weg, dumpf, ohne Druck, mit Hall | Off | −30 dB | 5 ms | 250 ms | −10 dB | −8 dB | 70 % | 75 % |
 | Punch   | Gibt stark komprimierten Sendungen etwas Lebendigkeit zurück | 1:1.25 | −6 dB | 5 ms | 250 ms | +2 dB | +2 dB | 100 % | 0 % |
 
 ### User-Presets
@@ -178,7 +178,7 @@ Der Hall wird von der Stereobreite nicht verändert.
 ### Reverb (Hall)
 
 Der Hall ist dunkel und diffus (kurze Vorverzögerung, stark gedämpfte Höhen) und stereo, auch bei einem Mono-Eingang.
-Zusammen mit abgesenkten Bässen und Höhen klingt es, als hörte man die Musik hinter einer Wand oder einem Haus.
+Zusammen mit abgesenkten Bässen und Höhen klingt es, als hörte man die Musik aus der Ferne.
 
 Mit steigendem Wert wird der Direktschall leiser und der Hall lauter, die Lautheit bleibt etwa gleich.
 Die Skala ist bei kleinen Werten feiner, sodass sich ein dezenter Raumeindruck leicht einstellen lässt:
@@ -198,7 +198,7 @@ Die Skala ist bei kleinen Werten feiner, sodass sich ein dezenter Raumeindruck l
 - **Mono**: Preset **Mono**, z. B. bei schwachem Stereosignal oder einem einzelnen Lautsprecher.
 - **Breiterer Klang**: Width auf etwa 120 … 150 % stellen (bei Stereomusik mit guter Bitrate).
 - **Wortbeiträge und Nachrichten**: Preset **Speech**, auch hilfreich bei Umgebungslärm.
-- **„Disko hinterm Haus“**: Preset **Distant**, mehr Hall ergibt mehr Entfernung.
+- **Entfernter Klang**: Preset **Far**, mehr Hall ergibt mehr Entfernung.
 - **Stark komprimierte Pop-Sender**: Preset **Punch** gibt etwas Lebendigkeit zurück.
 - Lautstärkeanpassung (**L**) und Audio-Effekte (**E**) lassen sich gemeinsam nutzen: Die Anpassung gleicht Dienste aus, die Effekte formen den Klang.
 

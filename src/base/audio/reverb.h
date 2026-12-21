@@ -18,7 +18,7 @@
 
 // Dark, diffuse reverb (mono in, stereo out) in the style of the "Freeverb" algorithm (J. Jezar):
 // - pre-delay, 8 parallel damped comb filters and 4 serial allpass filters per channel
-// - the decay time is set via the comb feedback (RT60), the highs are damped strongly ("heard from behind a wall")
+// - the decay time is set via the comb feedback (RT60), the highs are damped strongly (distant sound)
 // - the output level is normalized to about the input level (steady state), the caller scales the wet signal
 class Reverb
 {

@@ -611,7 +611,7 @@ The settings and details are described in [Audio processing](docs/user/audio-pro
 The audio effects change the sound of the audio output: dynamics (compression or expansion with threshold, attack and release), bass, treble, stereo width and reverb.
 They were inspired by the "night mode" of older surround amplifiers. Switch them on with "Audio effects" in the configuration window or with the **E** button in the main window.
 
-- Prepared presets: **Reset**, **Night**, **Mono**, **Speech**, **Distant** ("behind the house") and **Punch**.
+- Prepared presets: **Reset**, **Night**, **Mono**, **Speech**, **Far** and **Punch**.
 - Six user presets store your own settings (right click on **User 1** … **User 6** to save).
 - The preset matching the current settings is highlighted. A right click on the **E** button opens a menu to choose a preset.
 

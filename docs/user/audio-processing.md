@@ -89,7 +89,7 @@ Afterwards each parameter can be changed by hand.
 | Night   | Night mode: even volume, softer bass, slightly duller and narrower with a touch of room | 3:1 | −30 dB | 5 ms | 250 ms | −7 dB | −5 dB | 70 % | 30 % |
 | Mono    | Both channels get the same signal, nothing else changes | Off | −30 dB | 5 ms | 250 ms | 0 dB | 0 dB | 0 % | 0 % |
 | Speech  | Clear speech (talk, news) in noisy surroundings or at low volume | 5:1 | −36 dB | 5 ms | 250 ms | −8 dB | +2 dB | 100 % | 0 % |
-| Distant | "Behind the house": music from far away, dull, without punch, with reverb | Off | −30 dB | 5 ms | 250 ms | −10 dB | −8 dB | 70 % | 75 % |
+| Far     | Music from far away, dull, without punch, with reverb | Off | −30 dB | 5 ms | 250 ms | −10 dB | −8 dB | 70 % | 75 % |
 | Punch   | Gives some liveliness back to strongly compressed broadcasts | 1:1.25 | −6 dB | 5 ms | 250 ms | +2 dB | +2 dB | 100 % | 0 % |
 
 ### User presets
@@ -175,7 +175,7 @@ The reverb is not changed by the stereo width.
 ### Reverb
 
 The reverb is dark and diffuse (short pre-delay, strongly damped highs) and in stereo, also with a mono input.
-Together with lowered bass and treble it sounds as if the music is heard from behind a wall or a house.
+Together with lowered bass and treble it sounds as if the music is heard from a distance.
 
 With increasing value the direct sound is lowered and the reverb is raised, the loudness stays about the same.
 The scale is finer at small values, so a subtle room impression is easy to set:
@@ -195,7 +195,7 @@ The scale is finer at small values, so a subtle room impression is easy to set:
 - **Mono**: preset **Mono**, e.g. for a weak stereo signal or a single loudspeaker.
 - **Wider sound**: set Width to about 120 … 150 % (with stereo music at a good bit rate).
 - **Talk and news**: preset **Speech**, also helpful in a noisy environment.
-- **"Disco behind the house"**: preset **Distant**, more reverb gives more distance.
+- **Distant sound**: preset **Far**, more reverb gives more distance.
 - **Strongly compressed pop stations**: preset **Punch** gives some liveliness back.
 - The volume leveling (**L**) and the audio effects (**E**) can be used together: the leveling evens out services, the effects shape the sound.
 
