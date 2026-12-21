@@ -22,6 +22,7 @@
 class DabRadio;
 class TileMapWidget;
 class QTextBrowser;
+class QCheckBox;
 class QSplitter;
 struct STiiDataEntry;
 
@@ -82,6 +83,7 @@ private:
   const bool mHomeValid;
   TileMapWidget* mpMap = nullptr;
   QTextBrowser* mpSideBar = nullptr;
+  QCheckBox* mpCbShowRxEstimate = nullptr;
   QSplitter* mpSplitter = nullptr;
   QTimer mUpdateTimer;
 
@@ -93,16 +95,19 @@ private:
   usize mNrTransmittersFramed = 0;
   bool mSuppressAutoFrame = false;
   bool mTerminating = false;
+  bool mShowRxEstimate = true;
 
   QString _get_transmitter_text(const STransmitter& iTr) const;
   static QColor _get_marker_color(f32 iStrength);
   void _update_side_bar() const;
   void _auto_frame();
+  void _update_averaged_transmitters();
   void _update_rx_estimate();
 
 private slots:
   void _slot_update_timeout();
   void _slot_marker_clicked(i32 iIdx);
+  void _slot_show_rx_estimate_toggled(bool iChecked);
 
 signals:
   void signal_terminating();

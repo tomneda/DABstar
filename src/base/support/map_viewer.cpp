@@ -16,11 +16,13 @@
 #include "setting_helper.h"
 #include "tii_codes.h"
 #include "qt_compat.h"
+#include <QCheckBox>
 #include <QCloseEvent>
 #include <QHBoxLayout>
 #include <QScrollBar>
 #include <QSplitter>
 #include <QTextBrowser>
+#include <QVBoxLayout>
 #include <algorithm>
 #include <limits>
 
@@ -40,9 +42,41 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpSideBar->setOpenLinks(false);
   mpSideBar->setMinimumWidth(150);
 
+  mShowRxEstimate = Settings::MapViewer::varShowRxEstimate.read().toBool();
+  mpCbShowRxEstimate = new QCheckBox(QSL("Estimate receiver position"), this);
+  mpCbShowRxEstimate->setChecked(mShowRxEstimate);
+  mpCbShowRxEstimate->setToolTip(QSL(
+    "<p><b>Estimate the receiver position from the received TII transmitters</b></p>"
+    "<p>The levels of the received transmitters are compared with a simple propagation model: "
+    "the level decreases with the distance and increases with the transmitter power (ERP) from the TII database. "
+    "A grid search looks for the position where this model fits the measured levels best. "
+    "The receiver has also to be within the radio horizon of each received transmitter.</p>"
+    "<p>The blue cross marks the estimated position, the circle encloses the area where the receiver can be with "
+    "about 95% probability. It grows if the measured levels do not fit the model well.</p>"
+    "<p>This is useful while playing a recorded file, where the recording location is unknown. "
+    "With a known home position, the deviation from home shows the quality of the estimation.</p>"
+    "<p><b>Limitations:</b></p>"
+    "<ul>"
+    "<li>The result is only a rough region, not an exact position. Errors of several tens of kilometers are normal.</li>"
+    "<li>Terrain, line of sight (e.g. to transmitters on mountains), directional antennas and building shadowing "
+    "influence the levels much more than the model covers.</li>"
+    "<li>If all transmitters are on one side of the receiver, distance and path loss can hardly be distinguished.</li>"
+    "<li>Wrong or missing entries in the TII database (position, power, height) falsify the result.</li>"
+    "<li>At least 3 transmitters with database entries are needed.</li>"
+    "</ul>"
+    "<p>The side bar shows the level deviation from the model (dB RMS): up to about 3 dB the estimation is useful, "
+    "with much larger values it is only a hint for the region.</p>"));
+  connect(mpCbShowRxEstimate, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_estimate_toggled);
+
+  auto* const pSidePanel = new QWidget(this);
+  auto* const pSideLayout = new QVBoxLayout(pSidePanel);
+  pSideLayout->setContentsMargins(4, 4, 0, 0);
+  pSideLayout->addWidget(mpCbShowRxEstimate);
+  pSideLayout->addWidget(mpSideBar);
+
   mpSplitter = new QSplitter(Qt::Horizontal, this);
   mpSplitter->addWidget(mpMap);
-  mpSplitter->addWidget(mpSideBar);
+  mpSplitter->addWidget(pSidePanel);
   mpSplitter->setStretchFactor(0, 1); // only the map grows when the window is resized
   mpSplitter->setStretchFactor(1, 0);
   mpSplitter->setChildrenCollapsible(false);
@@ -165,12 +199,21 @@ void MapViewer::_slot_update_timeout()
   }
   mpMap->set_markers(markers);
 
+  _update_averaged_transmitters();
   _update_rx_estimate();
   _update_side_bar();
   _auto_frame();
 }
 
-void MapViewer::_update_rx_estimate()
+void MapViewer::_slot_show_rx_estimate_toggled(const bool iChecked)
+{
+  mShowRxEstimate = iChecked;
+  Settings::MapViewer::varShowRxEstimate.write(iChecked);
+  _update_rx_estimate();
+  _update_side_bar();
+}
+
+void MapViewer::_update_averaged_transmitters()
 {
   // smooth the strengths over the updates, so that the estimation does not jump around
   const auto is_same = [](const STransmitter& iTr1, const STransmitter& iTr2)
@@ -202,6 +245,16 @@ void MapViewer::_update_rx_estimate()
     {
       mAveragedTransmitters.push_back({ tr, tr.strength, 0 });
     }
+  }
+}
+
+void MapViewer::_update_rx_estimate()
+{
+  if (!mShowRxEstimate)
+  {
+    mRxEstimate = {};
+    mpMap->clear_estimate();
+    return;
   }
 
   std::vector<RxPositionEstimator::STxInput> txInputs;
@@ -314,10 +367,11 @@ void MapViewer::_update_side_bar() const
   }
   if (mRxEstimate.valid)
   {
-    html += QString("<b>Estimated receiver position:</b><br>"
+    html += QString("<br><b>Estimated receiver position:</b><br>"
                     "Latitude %1&deg;, Longitude %2&deg;<br>"
                     "Uncertainty &plusmn;%3km (from %4 transmitters)<br>"
-                    "Level model: path loss exponent %5, deviation %6dB RMS<br>")
+                    "Path loss exponent %5<br>"
+                    "Level deviation %6dB RMS<br>")
       .arg(mRxEstimate.pos.lat, 0, 'f', 4)
       .arg(mRxEstimate.pos.lon, 0, 'f', 4)
       .arg(mRxEstimate.radius_km, 0, 'f', 0)
@@ -331,9 +385,9 @@ void MapViewer::_update_side_bar() const
       html += QString("Deviation from home %1km<br>").arg(RxPositionEstimator::distance_km(mRxEstimate.pos, home), 0, 'f', 1);
     }
   }
-  else
+  else if (mShowRxEstimate)
   {
-    html += QSL("<b>Estimated receiver position:</b> needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
+    html += QSL("<br><b>Estimated receiver position:</b> needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
   }
   html += "<br>";
 
