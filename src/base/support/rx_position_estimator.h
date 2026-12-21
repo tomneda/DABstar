@@ -18,39 +18,56 @@
 
 // Rough estimation of the receiver position from the received TII transmitters (of interest while playing a file, where
 // the recording location is unknown, and to judge the estimation quality against the known home position).
-// A real triangulation is not possible as neither the direction nor the distance of the transmitters is known.
-// Instead, the strength-weighted centroid of the strongest transmitters is taken and pulled into the intersection
-// of their radio horizon circles (the receiver has to be within reach of each of them).
+// Neither the direction nor the distance of the transmitters is measured, so the distances are derived from the levels:
+// received level [dB] = ERP [dB] - 10 * n * log10(distance) + C, with the unknown offset C (the TII levels are only
+// relative) and the path loss exponent n. A grid search looks for the position where this model fits the measured levels
+// best (C and n are solved in closed form per grid point, n with a prior). A soft penalty keeps the position within the
+// radio horizon of each received transmitter. In contrast to a centroid, the result can be outside of the transmitter
+// group. The uncertainty radius is derived from the area where the model fits nearly as well as at the best position;
+// if the measured levels deviate more from the model than expected (terrain, antenna patterns), this area grows.
 namespace RxPositionEstimator
 {
-inline constexpr usize cMinUsedTx     = 2;      // fewer transmitters give no meaningful estimation
-inline constexpr usize cMaxUsedTx     = 3;      // only the strongest transmitters are used
-inline constexpr f64 cRxHeight_m      = 10.0;   // assumed receiver antenna height
-inline constexpr f64 cMinTxHeight_m   = 10.0;   // used if the transmitter height is missing or very low
-inline constexpr f64 cDefaultPower_kW = 1.0;    // used if the transmitter power is missing
-inline constexpr f64 cHorizonFactor   = 4.12;   // radio horizon in km = cHorizonFactor * (sqrt(h1/m) + sqrt(h2/m)), k = 4/3
-inline constexpr f64 cHorizonMargin   = 1.2;    // tolerance as reception is often possible a bit beyond the radio horizon
-inline constexpr f64 cMinRadius_km    = 5.0;    // minimum shown uncertainty radius
-inline constexpr i32 cMaxIterations   = 200;    // alternating projections into the horizon circles
-inline constexpr f64 cInsideTol_km    = 0.01;   // tolerance to accept a point inside a horizon circle
+inline constexpr usize cMinUsedTx          = 3;      // unknowns are x, y and C (n has a prior), so at least 3 levels are needed
+inline constexpr usize cMaxUsedTx          = 16;     // the strongest transmitters are used
+inline constexpr f64 cRxHeight_m           = 10.0;   // assumed receiver antenna height
+inline constexpr f64 cMinTxHeight_m        = 10.0;   // used if the transmitter height is missing or very low
+inline constexpr f64 cDefaultPower_kW      = 1.0;    // used if the transmitter power is missing
+inline constexpr f64 cHorizonFactor        = 4.12;   // radio horizon in km = cHorizonFactor * (sqrt(h1/m) + sqrt(h2/m)), k = 4/3
+inline constexpr f64 cHorizonMargin        = 1.2;    // tolerance as reception is often possible a bit beyond the radio horizon
+inline constexpr f64 cHorizonSoftness_km   = 10.0;   // beyond the horizon, the penalty grows by 1 per this distance (squared)
+inline constexpr f64 cLevelSigma_dB        = 6.0;    // typical level spread due to terrain, shadowing and antenna patterns
+inline constexpr f64 cPathLossExp          = 3.0;    // expected path loss exponent (2 = free space)
+inline constexpr f64 cPathLossExpSigma     = 0.5;    // allowed deviation of the path loss exponent from the expected value
+inline constexpr f64 cMinPathLossExp       = 2.0;
+inline constexpr f64 cMaxPathLossExp       = 5.0;
+inline constexpr f64 cMinDist_km           = 1.0;    // avoids the singularity at the transmitter position
+inline constexpr i32 cCoarseGridSize       = 150;    // number of grid points per axis of the coarse search
+inline constexpr f64 cMinCoarseStep_km     = 1.0;
+inline constexpr i32 cFineGridSize         = 32;     // number of grid points per axis of the fine search around the coarse minimum
+inline constexpr f64 cDeltaCostUncertainty = 5.99;   // cost increase of the uncertainty area (95% for 2 parameters)
+inline constexpr f64 cMinRadius_km         = 2.0;    // minimum shown uncertainty radius
+inline constexpr usize cNumFitParams       = 3;      // x, y and C (n is mainly given by its prior)
 
 struct STxInput
 {
   MapProjection::SGeoPos pos;
-  f32 strength_dB;   // relative TII strength
+  f32 strength_dB;   // relative TII level (power)
   f32 power_kW;      // ERP from the TII database (<= 0 if unknown)
   i32 height_m;      // antenna height above ground from the TII database (<= 0 if unknown)
+  i32 altitude_m;    // ground altitude of the transmitter site from the TII database (<= 0 if unknown)
 };
 
 struct SRxEstimate
 {
   MapProjection::SGeoPos pos{};
-  f32 radius_km = 0.0f;   // rough uncertainty radius
-  i32 numUsed = 0;        // number of used transmitters
+  f32 radius_km = 0.0f;       // rough uncertainty radius
+  f32 pathLossExp = 0.0f;     // fitted path loss exponent at the estimated position
+  f32 levelRms_dB = 0.0f;     // RMS deviation of the measured levels from the model (shows how well the model fits)
+  i32 numUsed = 0;            // number of used transmitters
   bool valid = false;
 };
 
-[[nodiscard]] f64 horizon_radius_km(i32 iTxHeight_m);
+[[nodiscard]] f64 horizon_radius_km(i32 iTxHeight_m);  // iTxHeight_m above the surrounding terrain
 [[nodiscard]] f64 distance_km(const MapProjection::SGeoPos& iPos1, const MapProjection::SGeoPos& iPos2);  // great circle distance
 [[nodiscard]] SRxEstimate estimate(const std::vector<STxInput>& iTxVec);
 }

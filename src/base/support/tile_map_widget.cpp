@@ -524,7 +524,7 @@ bool TileMapWidget::event(QEvent* const ipEvent)
     }
     else if (_is_at_estimate(pHelpEvent->pos()))
     {
-      QToolTip::showText(pHelpEvent->globalPos(), QSL("Estimated receiver position, derived from the strongest received TII transmitters.\n"
+      QToolTip::showText(pHelpEvent->globalPos(), QSL("Estimated receiver position, derived from the levels of the received TII transmitters.\n"
                                                       "The circle shows the rough uncertainty area."), this);
     }
     else

@@ -185,18 +185,22 @@ void MapViewer::_update_rx_estimate()
     {
       avgTx.tr = *it;
       avgTx.avgStrength += cStrengthAvgAlpha * (it->strength - avgTx.avgStrength);
+      avgTx.missingCnt = 0;
     }
     else
     {
-      avgTx.avgStrength -= cMissingTxDecay_dB; // fades out transmitters which are not received anymore
+      ++avgTx.missingCnt;
     }
   }
+
+  // a lowered level would distort the level model, so transmitters which are not received anymore are removed
+  std::erase_if(mAveragedTransmitters, [](const SAveragedTx& iAvgTx) { return iAvgTx.missingCnt > cMaxMissingUpdates; });
 
   for (const STransmitter& tr : mShownTransmitters)
   {
     if (std::ranges::none_of(mAveragedTransmitters, [&](const SAveragedTx& iAvgTx) { return is_same(iAvgTx.tr, tr); }))
     {
-      mAveragedTransmitters.push_back({ tr, tr.strength });
+      mAveragedTransmitters.push_back({ tr, tr.strength, 0 });
     }
   }
 
@@ -204,7 +208,7 @@ void MapViewer::_update_rx_estimate()
   txInputs.reserve(mAveragedTransmitters.size());
   for (const SAveragedTx& avgTx : mAveragedTransmitters)
   {
-    txInputs.push_back({ { avgTx.tr.latitude, avgTx.tr.longitude }, avgTx.avgStrength, avgTx.tr.power, avgTx.tr.height });
+    txInputs.push_back({ { avgTx.tr.latitude, avgTx.tr.longitude }, avgTx.avgStrength, avgTx.tr.power, avgTx.tr.height, avgTx.tr.altitude });
   }
 
   mRxEstimate = RxPositionEstimator::estimate(txInputs);
@@ -312,11 +316,14 @@ void MapViewer::_update_side_bar() const
   {
     html += QString("<b>Estimated receiver position:</b><br>"
                     "Latitude %1&deg;, Longitude %2&deg;<br>"
-                    "Uncertainty &plusmn;%3km (from %4 transmitters)<br>")
+                    "Uncertainty &plusmn;%3km (from %4 transmitters)<br>"
+                    "Level model: path loss exponent %5, deviation %6dB RMS<br>")
       .arg(mRxEstimate.pos.lat, 0, 'f', 4)
       .arg(mRxEstimate.pos.lon, 0, 'f', 4)
       .arg(mRxEstimate.radius_km, 0, 'f', 0)
-      .arg(mRxEstimate.numUsed);
+      .arg(mRxEstimate.numUsed)
+      .arg(mRxEstimate.pathLossExp, 0, 'f', 1)
+      .arg(mRxEstimate.levelRms_dB, 0, 'f', 1);
 
     if (mHomeValid) // shows the quality of the estimation
     {

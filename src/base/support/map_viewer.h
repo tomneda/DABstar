@@ -50,7 +50,7 @@ private:
   static constexpr i32 cFramePaddingPx       = 20;
   static constexpr i32 cFrameMaxZoom         = 13;
   static constexpr f32 cStrengthAvgAlpha     = 0.3f;  // smoothing of the transmitter strengths for the position estimation
-  static constexpr f32 cMissingTxDecay_dB    = 1.0f;  // strength decay per update of a transmitter which was not received
+  static constexpr i32 cMaxMissingUpdates    = 5;     // a transmitter is no longer used for the estimation if not received that often
 
   struct STransmitter
   {
@@ -75,6 +75,7 @@ private:
   {
     STransmitter tr;
     f32 avgStrength;
+    i32 missingCnt;
   };
 
   const cf32 mHomeLocation;

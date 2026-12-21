@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <numbers>
 
 using namespace RxPositionEstimator;
 using MapProjection::SGeoPos;
@@ -26,6 +27,27 @@ bool nearly_equal(const char* const iName, const f64 iActual, const f64 iExpecte
   std::fprintf(stderr, "%s: got %.6f, expected %.6f (tolerance %.3g)\n", iName, iActual, iExpected, iTolerance);
   return false;
 }
+
+bool near_pos(const char* const iName, const SRxEstimate& iEstimate, const SGeoPos& iExpected, const f64 iMaxDist_km)
+{
+  const f64 dist = distance_km(iEstimate.pos, iExpected);
+  if (iEstimate.valid && dist <= iMaxDist_km)
+  {
+    return true;
+  }
+  std::fprintf(stderr, "%s: valid %d, deviation %.2f km (max %.2f km), estimate %.4f / %.4f, radius %.1f km, n %.2f, rms %.2f dB\n",
+               iName, (int)iEstimate.valid, dist, iMaxDist_km, iEstimate.pos.lat, iEstimate.pos.lon, iEstimate.radius_km,
+               iEstimate.pathLossExp, iEstimate.levelRms_dB);
+  return false;
+}
+
+// transmitter with a level following the model of the estimator, iOffset_dB simulates terrain effects
+STxInput make_tx(const SGeoPos& iRx, const SGeoPos& iTx, const f32 iPower_kW, const f64 iPathLossExp, const f64 iOffset_dB = 0.0,
+                 const i32 iHeight_m = 500, const i32 iAltitude_m = 0)
+{
+  const f64 level = -20.0 + 10.0 * std::log10(iPower_kW) - 10.0 * iPathLossExp * std::log10(distance_km(iRx, iTx)) + iOffset_dB;
+  return { iTx, (f32)level, iPower_kW, iHeight_m, iAltitude_m };
+}
 }
 
 int main()
@@ -41,79 +63,148 @@ int main()
 
   // not enough transmitters
   {
+    const SGeoPos rx{ 50.0, 10.0 };
     ok &= check("empty input invalid", !estimate({}).valid);
-    ok &= check("single transmitter invalid", !estimate({ { { 50.0, 10.0 }, 0.0f, 10.0f, 100 } }).valid);
+    ok &= check("two transmitters invalid", !estimate({ make_tx(rx, { 50.3, 10.0 }, 10.0f, 3.0), make_tx(rx, { 49.7, 10.0 }, 10.0f, 3.0) }).valid);
   }
 
-  // three equal transmitters around (50, 10): estimate in the centre
-  const std::vector<STxInput> symmetric{ { { 50.50, 10.0 }, -3.0f, 10.0f, 300 },
-                                         { { 49.75,  9.4 }, -3.0f, 10.0f, 300 },
-                                         { { 49.75, 10.6 }, -3.0f, 10.0f, 300 } };
+  // receiver within a group of transmitters with different powers
   {
-    const SRxEstimate e = estimate(symmetric);
-    ok &= check("symmetric valid", e.valid);
-    ok &= check("symmetric uses 3 transmitters", e.numUsed == 3);
-    ok &= nearly_equal("symmetric lat", e.pos.lat, 50.0, 1e-3);
-    ok &= nearly_equal("symmetric lon", e.pos.lon, 10.0, 1e-3);
-    ok &= check("symmetric radius within limits", e.radius_km >= (f32)cMinRadius_km && e.radius_km <= (f32)horizon_radius_km(300) + 0.1f);
+    const SGeoPos rx{ 50.1, 10.2 };
+    const std::vector<STxInput> txVec{ make_tx(rx, { 50.6, 10.0 }, 10.0f, 3.0),
+                                       make_tx(rx, { 49.6, 9.5 }, 2.0f, 3.0),
+                                       make_tx(rx, { 49.8, 10.9 }, 20.0f, 3.0),
+                                       make_tx(rx, { 50.4, 11.0 }, 1.0f, 3.0),
+                                       make_tx(rx, { 49.9, 9.6 }, 5.0f, 3.0) };
+    const SRxEstimate e = estimate(txVec);
+    ok &= near_pos("inside group position", e, rx, 1.5);
+    ok &= check("inside group uses all", e.numUsed == 5);
+    ok &= nearly_equal("inside group path loss exponent", e.pathLossExp, 3.0, 0.1);
+    ok &= check("inside group small rms", e.levelRms_dB < 0.5f);
   }
 
-  // only the 3 strongest transmitters are used: a weak far away transmitter does not change the result
+  // all transmitters south of the receiver: the estimate has to be outside of the transmitter group
+  const SGeoPos rxNorth{ 51.0, 10.0 };
+  const std::vector<SGeoPos> southTxPos{ { 50.7, 9.6 }, { 50.6, 10.5 }, { 50.4, 9.9 }, { 50.3, 10.8 }, { 50.2, 9.2 }, { 50.1, 10.3 }, { 50.5, 9.1 } };
+  const f32 southTxPower[] = { 5.0f, 10.0f, 2.0f, 20.0f, 10.0f, 5.0f, 1.0f };
   {
-    std::vector<STxInput> withWeak = symmetric;
-    withWeak.push_back({ { 50.0, 20.0 }, -30.0f, 10.0f, 1000 });
-    const SRxEstimate e = estimate(withWeak);
-    ok &= check("weak 4th transmitter ignored, count", e.numUsed == 3);
-    ok &= nearly_equal("weak 4th transmitter ignored, lat", e.pos.lat, 50.0, 1e-3);
-    ok &= nearly_equal("weak 4th transmitter ignored, lon", e.pos.lon, 10.0, 1e-3);
+    std::vector<STxInput> txVec;
+    for (usize i = 0; i < southTxPos.size(); ++i)
+    {
+      txVec.push_back(make_tx(rxNorth, southTxPos[i], southTxPower[i], 3.0));
+    }
+    const SRxEstimate e = estimate(txVec);
+    ok &= near_pos("all south position", e, rxNorth, 3.0);
+    ok &= check("all south is north of all transmitters", e.pos.lat > 50.8);
   }
 
-  // a much stronger transmitter pulls the estimate towards it
+  // other real path loss exponent with all transmitters on one side: exponent and distance can hardly be distinguished,
+  // so the prior exponent is taken and the deviation has to be covered by the uncertainty
   {
-    std::vector<STxInput> oneStrong = symmetric;
-    oneStrong[0].strength_dB = 17.0f;
-    const SRxEstimate e = estimate(oneStrong);
-    ok &= check("strong transmitter valid", e.valid);
-    ok &= check("strong transmitter pulls", distance_km(e.pos, oneStrong[0].pos) < 0.3 * distance_km({ 50.0, 10.0 }, oneStrong[0].pos));
+    std::vector<STxInput> txVec;
+    for (usize i = 0; i < southTxPos.size(); ++i)
+    {
+      txVec.push_back(make_tx(rxNorth, southTxPos[i], southTxPower[i], 3.5));
+    }
+    const SRxEstimate e = estimate(txVec);
+    ok &= near_pos("other exponent one side position", e, rxNorth, 15.0);
+    ok &= check("other exponent one side within uncertainty", distance_km(e.pos, rxNorth) <= e.radius_km);
   }
 
-  // a high power transmitter pulls less than a low power transmitter with the same strength
+  // other real path loss exponent with transmitters around the receiver: position and exponent are strongly coupled, so the
+  // prior keeps the exponent stable, the position deviation remains small
   {
-    std::vector<STxInput> highPower = symmetric;
-    highPower[0].power_kW = 100.0f;
-    const SRxEstimate e = estimate(highPower);
-    ok &= check("high power transmitter pulls less", distance_km(e.pos, highPower[0].pos) > distance_km({ 50.0, 10.0 }, highPower[0].pos));
+    const SGeoPos rx{ 50.1, 10.2 };
+    const std::vector<STxInput> txVec{ make_tx(rx, { 50.6, 10.0 }, 10.0f, 3.5),
+                                       make_tx(rx, { 49.6, 9.5 }, 2.0f, 3.5),
+                                       make_tx(rx, { 49.8, 10.9 }, 20.0f, 3.5),
+                                       make_tx(rx, { 50.4, 11.0 }, 1.0f, 3.5),
+                                       make_tx(rx, { 50.15, 10.3 }, 1.0f, 3.5),
+                                       make_tx(rx, { 49.9, 9.6 }, 5.0f, 3.5) };
+    const SRxEstimate e = estimate(txVec);
+    ok &= near_pos("other exponent around position", e, rx, 3.0);
+    ok &= check("other exponent around within uncertainty", distance_km(e.pos, rx) <= e.radius_km);
   }
 
-  // the weighted centroid is outside the small horizon circle of the weak transmitter A, so it is pulled into it
+  // level deviations as due to terrain: estimate gets worse, but is still north and within the uncertainty
   {
-    const STxInput txA{ { 50.0, 10.0 }, -20.0f, 1.0f, 10 };
-    const STxInput txB{ { 50.0, 11.0 }, 0.0f, 1.0f, 300 };
-    const SRxEstimate e = estimate({ txA, txB });
-    const f64 distA = distance_km(e.pos, txA.pos);
-    const f64 distB = distance_km(e.pos, txB.pos);
-    ok &= check("constraint valid", e.valid);
-    ok &= check("constraint inside circle of A", distA <= horizon_radius_km(txA.height_m) + 0.5);
-    ok &= check("constraint on border of circle of A", distA >= horizon_radius_km(txA.height_m) - 0.5);
-    ok &= check("constraint inside circle of B", distB <= horizon_radius_km(txB.height_m) + 0.5);
-    ok &= nearly_equal("constraint lat", e.pos.lat, 50.0, 1e-3);
+    const f64 offsets_dB[] = { 3.0, -4.0, 2.0, -3.0, 5.0, -2.0, -1.0 };
+    std::vector<STxInput> txVec;
+    for (usize i = 0; i < southTxPos.size(); ++i)
+    {
+      txVec.push_back(make_tx(rxNorth, southTxPos[i], southTxPower[i], 3.0, offsets_dB[i]));
+    }
+    const SRxEstimate e = estimate(txVec);
+    ok &= near_pos("terrain position", e, rxNorth, 30.0);
+    ok &= check("terrain within uncertainty", distance_km(e.pos, rxNorth) <= e.radius_km);
+    ok &= check("terrain rms visible", e.levelRms_dB > 1.0f);
+    ok &= check("terrain is north of most transmitters", e.pos.lat > 50.6);
   }
 
-  // non intersecting horizon circles: fall back to the weighted centroid
+  // the ERP is taken into account: changing the power and the level of a transmitter consistently gives the same result
   {
-    const SRxEstimate e = estimate({ { { 50.0, 10.0 }, -6.0f, 1.0f, 10 }, { { 50.0, 13.0 }, -6.0f, 1.0f, 10 } });
-    ok &= check("no intersection valid", e.valid);
-    ok &= nearly_equal("no intersection lat", e.pos.lat, 50.0, 1e-3);
-    ok &= nearly_equal("no intersection lon", e.pos.lon, 11.5, 1e-3);
-    ok &= check("no intersection radius limited by horizon", e.radius_km <= (f32)horizon_radius_km(10) + 0.1f);
+    const SGeoPos rx{ 50.1, 10.2 };
+    std::vector<STxInput> txVec{ make_tx(rx, { 50.6, 10.0 }, 10.0f, 3.0),
+                                 make_tx(rx, { 49.6, 9.5 }, 10.0f, 3.0),
+                                 make_tx(rx, { 49.8, 10.9 }, 10.0f, 3.0) };
+    const SRxEstimate e1 = estimate(txVec);
+    txVec[0].power_kW *= 10.0f;
+    txVec[0].strength_dB += 10.0f;
+    const SRxEstimate e2 = estimate(txVec);
+    ok &= check("ERP consistent", e1.valid && e2.valid && distance_km(e1.pos, e2.pos) < 0.1);
+  }
+
+  // only the strongest transmitters are used
+  {
+    const SGeoPos rx{ 50.0, 10.0 };
+    std::vector<STxInput> txVec;
+    for (i32 i = 0; i < 20; ++i)
+    {
+      const f64 angle = i * 2.0 * std::numbers::pi / 20.0;
+      txVec.push_back(make_tx(rx, { 50.0 + 0.5 * std::sin(angle), 10.0 + 0.7 * std::cos(angle) }, 1.0f + (f32)i, 3.0));
+    }
+    const SRxEstimate e = estimate(txVec);
+    ok &= check("max used transmitters", e.numUsed == (i32)cMaxUsedTx);
+    ok &= near_pos("max used position", e, rx, 1.5);
+  }
+
+  // horizon of mountain transmitters: the low antenna height above ground would give a too small horizon,
+  // the height above the lowest transmitter site has to be used
+  {
+    const SGeoPos rx{ 48.6, 11.5 };
+    const std::vector<STxInput> txVec{ make_tx(rx, { 47.6, 11.0 }, 10.0f, 3.0, 0.0, 20, 1700),
+                                       make_tx(rx, { 47.7, 12.0 }, 10.0f, 3.0, 0.0, 30, 1800),
+                                       make_tx(rx, { 47.6, 11.8 }, 5.0f, 3.0, 0.0, 25, 1600),
+                                       make_tx(rx, { 47.8, 11.4 }, 5.0f, 3.0, 0.0, 300, 700) };
+    ok &= check("mountain horizon larger", horizon_radius_km(1700 + 20 - 700) > 3.0 * horizon_radius_km(20));
+    ok &= near_pos("mountain horizon position", estimate(txVec), rx, 3.0);
+  }
+
+  // real data of channel 07A received in Munich: the levels do not follow the distance (mountain transmitters with
+  // line of sight are much too strong), so the estimate is wrong, but the uncertainty has to cover the real position
+  {
+    const SGeoPos rx{ 48.115, 11.523 };
+    const std::vector<STxInput> txVec{ { { 47.6616, 11.7941 },  -0.4f,  1.0f, 23, 1620 },
+                                       { { 47.7038, 12.0129 },  -4.7f, 10.0f, 41, 1828 },
+                                       { { 47.5861, 11.1029 },  -5.1f,  5.0f, 26, 1673 },
+                                       { { 47.8011, 11.0246 },  -9.5f, 10.0f, 66,  936 },
+                                       { { 47.6070, 11.3162 }, -17.7f,  5.0f, 15, 1620 },
+                                       { { 47.7230, 13.0088 }, -18.2f,  5.0f, 25, 1755 },
+                                       { { 47.8418, 12.6536 }, -23.9f, 10.0f, 69,  772 },
+                                       { { 47.7498, 11.5745 }, -30.2f,  1.0f, 56,  729 } };
+    const SRxEstimate e = estimate(txVec);
+    std::printf("07A: estimate %.4f / %.4f, deviation %.1f km, radius %.1f km, n %.2f, rms %.1f dB\n",
+                e.pos.lat, e.pos.lon, distance_km(e.pos, rx), e.radius_km, e.pathLossExp, e.levelRms_dB);
+    ok &= check("07A valid", e.valid);
+    ok &= check("07A large deviation is visible as rms", e.levelRms_dB > 6.0f);
+    ok &= check("07A uncertainty covers real position", distance_km(e.pos, rx) <= e.radius_km);
   }
 
   // missing power and height values from the database
   {
-    const SRxEstimate e = estimate({ { { 50.0, 10.0 }, -6.0f, 0.0f, 0 }, { { 50.0, 10.5 }, -6.0f, 0.0f, 0 } });
+    const SRxEstimate e = estimate({ { { 50.0, 10.0 }, -6.0f, 0.0f, 0, 0 }, { { 50.0, 10.5 }, -8.0f, 0.0f, 0, 0 }, { { 50.3, 10.2 }, -9.0f, 0.0f, 0, 0 } });
     ok &= check("missing values valid", e.valid);
     ok &= check("missing values finite", std::isfinite(e.pos.lat) && std::isfinite(e.pos.lon) && std::isfinite(e.radius_km));
-    ok &= nearly_equal("missing values lon", e.pos.lon, 10.25, 1e-3);
   }
 
   if (ok)

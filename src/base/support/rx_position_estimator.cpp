@@ -27,9 +27,67 @@ struct SLocalTx  // transmitter in a local flat frame (km)
 {
   f64 x;
   f64 y;
-  f64 weight;
-  f64 radius;  // radio horizon
+  f64 levelMinusErp_dB;  // measured level minus ERP, so that the model is: levelMinusErp_dB = C - n * 10 * log10(distance)
+  f64 horizon_km;
 };
+
+struct SFit
+{
+  f64 cost;
+  f64 pathLossExp;
+  f64 levelRms_dB;
+};
+
+// fits the level model for a receiver at (iX, iY), C and n are solved in closed form (weighted least squares with prior on n)
+SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std::vector<f64>& ioLogDist)
+{
+  const f64 numTx = (f64)iTxVec.size();
+  f64 meanLogDist = 0.0;
+  f64 meanLevel = 0.0;
+  f64 horizonCost = 0.0;
+
+  for (usize i = 0; i < iTxVec.size(); ++i)
+  {
+    const SLocalTx& tx = iTxVec[i];
+    const f64 dist = std::hypot(iX - tx.x, iY - tx.y);
+    ioLogDist[i] = 10.0 * std::log10(std::max(dist, cMinDist_km));
+    meanLogDist += ioLogDist[i];
+    meanLevel += tx.levelMinusErp_dB;
+
+    if (dist > tx.horizon_km)
+    {
+      const f64 excess = (dist - tx.horizon_km) / cHorizonSoftness_km;
+      horizonCost += excess * excess;
+    }
+  }
+  meanLogDist /= numTx;
+  meanLevel /= numTx;
+
+  // with a = logDist - mean(logDist) and b = level - mean(level), C is eliminated and the residual is b + n * a
+  f64 sumAA = 0.0;
+  f64 sumAB = 0.0;
+  for (usize i = 0; i < iTxVec.size(); ++i)
+  {
+    const f64 a = ioLogDist[i] - meanLogDist;
+    const f64 b = iTxVec[i].levelMinusErp_dB - meanLevel;
+    sumAA += a * a;
+    sumAB += a * b;
+  }
+
+  const f64 invVarLevel = 1.0 / (cLevelSigma_dB * cLevelSigma_dB);
+  const f64 invVarExp = 1.0 / (cPathLossExpSigma * cPathLossExpSigma);
+  const f64 n = std::clamp((cPathLossExp * invVarExp - sumAB * invVarLevel) / (sumAA * invVarLevel + invVarExp), cMinPathLossExp, cMaxPathLossExp);
+
+  f64 sumSqRes = 0.0;
+  for (usize i = 0; i < iTxVec.size(); ++i)
+  {
+    const f64 res = (iTxVec[i].levelMinusErp_dB - meanLevel) + n * (ioLogDist[i] - meanLogDist);
+    sumSqRes += res * res;
+  }
+
+  const f64 expDev = n - cPathLossExp;
+  return { sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost, n, std::sqrt(sumSqRes / numTx) };
+}
 }
 
 f64 horizon_radius_km(const i32 iTxHeight_m)
@@ -80,75 +138,118 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
 
   std::vector<SLocalTx> localTx;
   localTx.reserve(usedTx.size());
-  f64 sumWeight = 0.0;
-  f64 centerX = 0.0;
-  f64 centerY = 0.0;
+  f64 minX = std::numeric_limits<f64>::max();
+  f64 maxX = std::numeric_limits<f64>::lowest();
+  f64 minY = std::numeric_limits<f64>::max();
+  f64 maxY = std::numeric_limits<f64>::lowest();
+  f64 maxHorizon = 0.0;
+
+  // The antenna height above ground underestimates the horizon of transmitters on mountains, so the height above the
+  // lowest transmitter site is taken, which approximates the height above the surrounding terrain.
+  i32 refAltitude_m = std::numeric_limits<i32>::max();
+  for (const STxInput& tx : usedTx)
+  {
+    refAltitude_m = std::min(refAltitude_m, std::max(tx.altitude_m, 0));
+  }
 
   for (const STxInput& tx : usedTx)
   {
-    // a strong signal points to a near transmitter, but a high power transmitter is also received from far away
+    const i32 effHeight_m = std::max(tx.height_m, std::max(tx.altitude_m, 0) + tx.height_m - refAltitude_m);
     const f64 power = (tx.power_kW > 0.0f ? (f64)tx.power_kW : cDefaultPower_kW);
-    const f64 amplitude = std::pow(10.0, (f64)tx.strength_dB / 20.0);
     const SLocalTx lt{ (tx.pos.lon - ref.lon) * kmPerDegLon,
                        (tx.pos.lat - ref.lat) * kmPerDegLat,
-                       amplitude / std::sqrt(power),
-                       horizon_radius_km(tx.height_m) };
+                       (f64)tx.strength_dB - 10.0 * std::log10(power),
+                       horizon_radius_km(effHeight_m) };
     localTx.push_back(lt);
-    sumWeight += lt.weight;
-    centerX += lt.weight * lt.x;
-    centerY += lt.weight * lt.y;
+    minX = std::min(minX, lt.x);
+    maxX = std::max(maxX, lt.x);
+    minY = std::min(minY, lt.y);
+    maxY = std::max(maxY, lt.y);
+    maxHorizon = std::max(maxHorizon, lt.horizon_km);
   }
 
-  if (sumWeight <= 0.0)
-  {
-    return result;
-  }
-  centerX /= sumWeight;
-  centerY /= sumWeight;
+  // coarse search over the transmitter area extended by the largest horizon (beyond, the horizon penalty dominates)
+  minX -= maxHorizon;
+  maxX += maxHorizon;
+  minY -= maxHorizon;
+  maxY += maxHorizon;
+  const f64 coarseStep = std::max(std::max(maxX - minX, maxY - minY) / (f64)cCoarseGridSize, cMinCoarseStep_km);
+  const i32 numX = (i32)std::ceil((maxX - minX) / coarseStep) + 1;
+  const i32 numY = (i32)std::ceil((maxY - minY) / coarseStep) + 1;
 
-  // pull the centroid into the intersection of the horizon circles (all circles are convex, so alternating projections
-  // converge to a point inside the intersection if there is one)
-  f64 posX = centerX;
-  f64 posY = centerY;
-  bool isInsideAll = false;
+  std::vector<f64> logDist(localTx.size());
+  std::vector<f64> coarseCost((usize)numX * (usize)numY);
+  f64 bestCost = std::numeric_limits<f64>::max();
+  f64 bestX = 0.0;
+  f64 bestY = 0.0;
 
-  for (i32 iter = 0; iter < cMaxIterations && !isInsideAll; ++iter)
+  for (i32 iy = 0; iy < numY; ++iy)
   {
-    isInsideAll = true;
-    for (const SLocalTx& lt : localTx)
+    for (i32 ix = 0; ix < numX; ++ix)
     {
-      const f64 dx = posX - lt.x;
-      const f64 dy = posY - lt.y;
-      const f64 dist = std::hypot(dx, dy);
-      if (dist > lt.radius + cInsideTol_km)
+      const f64 x = minX + ix * coarseStep;
+      const f64 y = minY + iy * coarseStep;
+      const f64 cost = fit_at(localTx, x, y, logDist).cost;
+      coarseCost[(usize)iy * (usize)numX + (usize)ix] = cost;
+      if (cost < bestCost)
       {
-        isInsideAll = false;
-        posX = lt.x + dx * lt.radius / dist;
-        posY = lt.y + dy * lt.radius / dist;
+        bestCost = cost;
+        bestX = x;
+        bestY = y;
       }
     }
   }
 
-  if (!isInsideAll) // the horizon circles do not intersect, so they give no hint
+  // fine search around the coarse minimum
+  const f64 fineStep = 4.0 * coarseStep / (f64)cFineGridSize;
+  const f64 fineX0 = bestX - 2.0 * coarseStep;
+  const f64 fineY0 = bestY - 2.0 * coarseStep;
+  for (i32 iy = 0; iy <= cFineGridSize; ++iy)
   {
-    posX = centerX;
-    posY = centerY;
+    for (i32 ix = 0; ix <= cFineGridSize; ++ix)
+    {
+      const f64 x = fineX0 + ix * fineStep;
+      const f64 y = fineY0 + iy * fineStep;
+      const f64 cost = fit_at(localTx, x, y, logDist).cost;
+      if (cost < bestCost)
+      {
+        bestCost = cost;
+        bestX = x;
+        bestY = y;
+      }
+    }
   }
 
-  // uncertainty: weighted spread of the transmitters around the estimation, but not more than the smallest horizon
-  f64 sumSqDist = 0.0;
-  f64 minRadius = std::numeric_limits<f64>::max();
-  for (const SLocalTx& lt : localTx)
-  {
-    const f64 dx = posX - lt.x;
-    const f64 dy = posY - lt.y;
-    sumSqDist += lt.weight * (dx * dx + dy * dy);
-    minRadius = std::min(minRadius, lt.radius);
-  }
-  const f64 spread = std::sqrt(sumSqDist / sumWeight);
+  const SFit bestFit = fit_at(localTx, bestX, bestY, logDist);
 
-  result.pos = { ref.lat + posY / kmPerDegLat, ref.lon + posX / kmPerDegLon };
-  result.radius_km = (f32)std::max(std::min(spread, minRadius), cMinRadius_km);
+  // uncertainty: radius of the circle around the estimate which encloses the area where the model fits nearly as well as
+  // at the best position (the area is often stretched, an equal-area circle would underestimate the uncertainty).
+  // If the levels deviate more than cLevelSigma_dB from the model, the cost differences are scaled down accordingly
+  // (the assumed level spread is replaced by the observed one), which enlarges the area.
+  const f64 numTx = (f64)localTx.size();
+  const f64 dof = std::max<f64>(numTx - (f64)cNumFitParams, 1.0);
+  const f64 observedSigma_dB = bestFit.levelRms_dB * std::sqrt(numTx / dof);
+  const f64 sigmaRatio = std::max<f64>(observedSigma_dB / cLevelSigma_dB, 1.0);
+  const f64 costLimit = bestCost + cDeltaCostUncertainty * sigmaRatio * sigmaRatio;
+  f64 maxDistSq = 0.0;
+
+  for (i32 iy = 0; iy < numY; ++iy)
+  {
+    for (i32 ix = 0; ix < numX; ++ix)
+    {
+      if (coarseCost[(usize)iy * (usize)numX + (usize)ix] <= costLimit)
+      {
+        const f64 dx = minX + ix * coarseStep - bestX;
+        const f64 dy = minY + iy * coarseStep - bestY;
+        maxDistSq = std::max(maxDistSq, dx * dx + dy * dy);
+      }
+    }
+  }
+
+  result.pos = { ref.lat + bestY / kmPerDegLat, ref.lon + bestX / kmPerDegLon };
+  result.radius_km = (f32)std::max(std::sqrt(maxDistSq), cMinRadius_km);
+  result.pathLossExp = (f32)bestFit.pathLossExp;
+  result.levelRms_dB = (f32)bestFit.levelRms_dB;
   result.numUsed = (i32)localTx.size();
   result.valid = true;
   return result;
