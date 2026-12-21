@@ -614,7 +614,7 @@ Die Einstellungen und Details stehen in [Audioverarbeitung](docs/user/audio-proc
 Die Audio-Effekte verändern den Klang der Audioausgabe: Dynamik (Kompression oder Expansion mit Threshold, Attack und Release), Bässe, Höhen, Stereobreite und Hall.
 Vorbild war der „Nachtmodus“ älterer Surround-Verstärker. Eingeschaltet werden sie mit „Audio effects“ im Konfigurationsfenster oder mit der Schaltfläche **E** im Hauptfenster.
 
-- Fertige Presets: **Reset**, **Night**, **Mono**, **Speech**, **Far** und **Punch**.
+- Fertige Presets: **Neutral**, **Night**, **Mono**, **Speech**, **Far** und **Punch**.
 - Sechs User-Presets speichern eigene Einstellungen (Rechtsklick auf **User 1** … **User 6** zum Speichern).
 - Das Preset, das den aktuellen Einstellungen entspricht, ist hervorgehoben. Ein Rechtsklick auf die Schaltfläche **E** öffnet ein Menü zur Wahl eines Presets.
 

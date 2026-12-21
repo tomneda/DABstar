@@ -228,7 +228,7 @@
             <item>
              <widget class="QCheckBox" name="cbAudioEffects">
               <property name="toolTip">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;The buttons right of this switch set all effect parameters to prepared presets (Reset, Night, Mono, Speech, Far, Punch). The parameters can be changed afterwards. The buttons User 1 ... User 6 store own settings (right click to save). The preset matching the current settings is highlighted, no highlight means own settings.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio effects&lt;/span&gt;&lt;/p&gt;&lt;p&gt;When &lt;b&gt;enabled&lt;/b&gt;, the audio is processed by these effects (in this order): bass and treble shelving filters, stereo width, dynamics (compression or expansion) and reverb. A peak limiter avoids clipping.&lt;/p&gt;&lt;p&gt;The buttons right of this switch set all effect parameters to prepared presets (Neutral, Night, Mono, Speech, Far, Punch). The parameters can be changed afterwards. The buttons User 1 ... User 6 store own settings (right click to save). The preset matching the current settings is highlighted, no highlight means own settings.&lt;/p&gt;&lt;p&gt;Switching on and off is done with a short crossfade. The audio effects work after the automatic volume leveling, both can be used together.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: disabled&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
               <property name="text">
                <string>Audio effects</string>
@@ -244,17 +244,17 @@
                <number>20</number>
               </property>
               <item>
-               <widget class="QPushButton" name="btnAudioEffectsReset">
+               <widget class="QPushButton" name="btnAudioEffectsNeutral">
                 <property name="font">
                  <font>
                   <pointsize>8</pointsize>
                  </font>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Reset&lt;/span&gt;&lt;/p&gt;&lt;p&gt;All audio effects neutral, the sound is unchanged.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off (threshold -30 dB, attack 5 ms, release 250 ms), bass 0 dB, treble 0 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Preset: Neutral&lt;/span&gt;&lt;/p&gt;&lt;p&gt;All audio effects neutral, the sound is unchanged. A good starting point for own settings.&lt;/p&gt;&lt;p&gt;Sets: dynamics Off (threshold -30 dB, attack 5 ms, release 250 ms), bass 0 dB, treble 0 dB, stereo width 100 %, reverb 0 %&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
-                 <string>Reset</string>
+                 <string>Neutral</string>
                 </property>
                </widget>
               </item>

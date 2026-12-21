@@ -85,7 +85,7 @@ Afterwards each parameter can be changed by hand.
 
 | Button  | Purpose | Dynamics | Threshold | Attack | Release | Bass | Treble | Width | Reverb |
 |---------|---------|:--------:|:---------:|:------:|:-------:|:----:|:------:|:-----:|:------:|
-| Reset   | All effects neutral, the sound is unchanged | Off | −30 dB | 5 ms | 250 ms | 0 dB | 0 dB | 100 % | 0 % |
+| Neutral | All effects neutral, the sound is unchanged, a good starting point for own settings | Off | −30 dB | 5 ms | 250 ms | 0 dB | 0 dB | 100 % | 0 % |
 | Night   | Night mode: even volume, softer bass, slightly duller and narrower with a touch of room | 3:1 | −30 dB | 5 ms | 250 ms | −7 dB | −5 dB | 70 % | 30 % |
 | Mono    | Both channels get the same signal, nothing else changes | Off | −30 dB | 5 ms | 250 ms | 0 dB | 0 dB | 0 % | 0 % |
 | Speech  | Clear speech (talk, news) in noisy surroundings or at low volume | 5:1 | −36 dB | 5 ms | 250 ms | −8 dB | +2 dB | 100 % | 0 % |

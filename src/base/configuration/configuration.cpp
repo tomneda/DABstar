@@ -178,7 +178,7 @@ void Configuration::_setup_audio_effects_presets()
   mAudioEffectsPresets =
   {
     // button, name, { dynamics, threshold, attack, release, bass, treble, width, reverb }
-    { btnAudioEffectsReset,   QSL("Reset"),            SAudioEffectsValues{ QSL("Off"),    -30, 5, 250,   0,  0, 100,  0 }, 0 },
+    { btnAudioEffectsNeutral, QSL("Neutral"),          SAudioEffectsValues{ QSL("Off"),    -30, 5, 250,   0,  0, 100,  0 }, 0 },
     { btnAudioEffectsNight,   QSL("Night"),            SAudioEffectsValues{ QSL("3:1"),    -30, 5, 250,  -7, -5,  70, 30 }, 0 },
     { btnAudioEffectsMono,    QSL("Mono"),             SAudioEffectsValues{ QSL("Off"),    -30, 5, 250,   0,  0,   0,  0 }, 0 },
     { btnAudioEffectsSpeech,  QSL("Speech"),           SAudioEffectsValues{ QSL("5:1"),    -36, 5, 250,  -8,  2, 100,  0 }, 0 },
@@ -363,7 +363,7 @@ void Configuration::_slot_update_audio_effects_enabled(const bool iEnabled)
 {
   for (QWidget* const pW : std::initializer_list<QWidget*>{ lblAudioEffectsDynamics, cmbAudioEffectsDynamics, lblAudioEffectsBass, sbAudioEffectsBass,
                                                            lblAudioEffectsTreble, sbAudioEffectsTreble, lblAudioEffectsWidth, sbAudioEffectsWidth,
-                                                           lblAudioEffectsReverb, sbAudioEffectsReverb, btnAudioEffectsReset, btnAudioEffectsNight,
+                                                           lblAudioEffectsReverb, sbAudioEffectsReverb, btnAudioEffectsNeutral, btnAudioEffectsNight,
                                                            btnAudioEffectsMono, btnAudioEffectsSpeech, btnAudioEffectsFar, btnAudioEffectsPunch,
                                                            btnAudioEffectsUser1, btnAudioEffectsUser2, btnAudioEffectsUser3,
                                                            btnAudioEffectsUser4, btnAudioEffectsUser5, btnAudioEffectsUser6 })
