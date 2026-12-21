@@ -15,11 +15,23 @@
 #include "dabradio.h"
 #include "setting_helper.h"
 #include "tii_codes.h"
+#include "kml_writer.h"
 #include "qt_compat.h"
 #include <QCheckBox>
 #include <QCloseEvent>
+#include <QComboBox>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QHBoxLayout>
+#include <QLabel>
+#include <QMessageBox>
+#include <QProcess>
+#include <QPushButton>
 #include <QScrollBar>
+#include <QStandardPaths>
+#include <QUrl>
 #include <QSplitter>
 #include <QTextBrowser>
 #include <QVBoxLayout>
@@ -68,9 +80,42 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "with much larger values it is only a hint for the region.</p>"));
   connect(mpCbShowRxEstimate, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_estimate_toggled);
 
+  mpCmbMapLayer = new QComboBox(this);
+  mpCmbMapLayer->addItems(TileMapWidget::layer_names());
+  mpCmbMapLayer->setToolTip(QSL(
+    "<p><b>Map background</b></p>"
+    "<ul>"
+    "<li><b>OpenStreetMap:</b> street map.</li>"
+    "<li><b>OpenTopoMap:</b> topographic map with contour lines and hill shading. "
+    "Shows transmitters on mountains and shadowed valleys, which influence the received levels a lot.</li>"
+    "<li><b>Sentinel-2 (satellite):</b> cloudless satellite image. The resolution is only 10m per pixel, "
+    "so it gets blurred when zooming in closely.</li>"
+    "</ul>"
+    "<p>The map tiles are loaded from the internet and cached on disk.</p>"));
+  connect(mpCmbMapLayer, &QComboBox::currentIndexChanged, this, &MapViewer::_slot_map_layer_selected);
+  mpCmbMapLayer->setCurrentIndex(std::clamp(Settings::MapViewer::varMapLayer.read().toInt(), 0, mpCmbMapLayer->count() - 1));
+
+  mpBtnGoogleEarth = new QPushButton(QSL("Google Earth"), this);
+  mpBtnGoogleEarth->setToolTip(QSL(
+    "<p><b>Show in Google Earth</b></p>"
+    "<p>Exports the shown transmitters, the home position and the estimated receiver position with its uncertainty circle "
+    "into a KML file and opens it in Google Earth Pro. There the transmitters are shown with their antenna height "
+    "in a 3D view of the terrain.</p>"
+    "<p>Google Earth Pro (desktop) has to be installed. If it is not found, the KML file is opened with the "
+    "application registered for KML files.</p>"
+    "<p>The export shows the state at the time of the click, it is not updated afterwards.</p>"));
+  connect(mpBtnGoogleEarth, &QPushButton::clicked, this, &MapViewer::_slot_open_google_earth);
+
+  auto* const pMapRow = new QHBoxLayout();
+  pMapRow->setContentsMargins(0, 0, 4, 0); // the side panel has no right margin, so the button would end at the window border
+  pMapRow->addWidget(new QLabel(QSL("Map"), this));
+  pMapRow->addWidget(mpCmbMapLayer, 1);
+  pMapRow->addWidget(mpBtnGoogleEarth);
+
   auto* const pSidePanel = new QWidget(this);
   auto* const pSideLayout = new QVBoxLayout(pSidePanel);
   pSideLayout->setContentsMargins(4, 4, 0, 0);
+  pSideLayout->addLayout(pMapRow);
   pSideLayout->addWidget(mpCbShowRxEstimate);
   pSideLayout->addWidget(mpSideBar);
 
@@ -213,6 +258,101 @@ void MapViewer::_slot_show_rx_estimate_toggled(const bool iChecked)
   _update_side_bar();
 }
 
+void MapViewer::_slot_map_layer_selected(const i32 iIdx)
+{
+  if (iIdx < 0)
+  {
+    return;
+  }
+  mpMap->set_layer((TileMapWidget::ELayer)iIdx);
+  Settings::MapViewer::varMapLayer.write(iIdx);
+}
+
+QByteArray MapViewer::_create_kml() const
+{
+  KmlWriter::SData data;
+  data.title = QSL(PRJ_NAME " TII map");
+  if (!mShownTransmitters.empty())
+  {
+    data.title += " - Channel " + mShownTransmitters.front().channelName;
+  }
+
+  for (const STransmitter& tr : mShownTransmitters)
+  {
+    data.transmitters.push_back({ { tr.latitude, tr.longitude },
+                                  QString("%1-%2").arg(tr.mainId).arg(tr.subId),
+                                  tr.transmitterName,
+                                  _get_transmitter_text(tr),
+                                  _get_kml_marker_color(tr.strength),
+                                  tr.height });
+  }
+
+  if (mHomeValid)
+  {
+    data.home = SGeoPos{ std::real(mHomeLocation), std::imag(mHomeLocation) };
+  }
+
+  if (mRxEstimate.valid)
+  {
+    data.estimate = KmlWriter::SEstimate{ mRxEstimate.pos, mRxEstimate.radius_km, _get_rx_estimate_text() };
+  }
+
+  return KmlWriter::create(data);
+}
+
+void MapViewer::_slot_open_google_earth()
+{
+  const QString filePath = QDir::tempPath() + QSL("/dabstar_tii_map.kml");
+  QFile file(filePath);
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(_create_kml()) < 0)
+  {
+    QMessageBox::warning(this, QSL("Google Earth"), QSL("The KML file could not be written:\n%1").arg(filePath));
+    return;
+  }
+  file.close();
+
+  // prefer Google Earth Pro if it is installed, otherwise take the application registered for KML files
+  QString program;
+  QStringList arguments;
+#if defined(Q_OS_WIN)
+  for (const QString& path : { QSL("C:/Program Files/Google/Google Earth Pro/client/googleearth.exe"),
+                               QSL("C:/Program Files (x86)/Google/Google Earth Pro/client/googleearth.exe") })
+  {
+    if (QFileInfo::exists(path))
+    {
+      program = path;
+      arguments = { QDir::toNativeSeparators(filePath) };
+      break;
+    }
+  }
+#elif defined(Q_OS_MACOS)
+  if (QFileInfo::exists(QSL("/Applications/Google Earth Pro.app")))
+  {
+    program = QSL("open");
+    arguments = { QSL("-a"), QSL("Google Earth Pro"), filePath };
+  }
+#else
+  program = QStandardPaths::findExecutable(QSL("google-earth-pro"));
+  if (program.isEmpty() && QFileInfo::exists(QSL("/opt/google/earth/pro/google-earth-pro")))
+  {
+    program = QSL("/opt/google/earth/pro/google-earth-pro");
+  }
+  arguments = { filePath };
+#endif
+
+  if (!program.isEmpty() && QProcess::startDetached(program, arguments))
+  {
+    return;
+  }
+
+  if (!QDesktopServices::openUrl(QUrl::fromLocalFile(filePath)))
+  {
+    QMessageBox::information(this, QSL("Google Earth"),
+                             QSL("Google Earth Pro was not found and no application is registered for KML files.\n"
+                                 "Please install Google Earth Pro, or open the file manually:\n%1").arg(filePath));
+  }
+}
+
 void MapViewer::_update_averaged_transmitters()
 {
   // smooth the strengths over the updates, so that the estimation does not jump around
@@ -324,6 +464,14 @@ QColor MapViewer::_get_marker_color(const f32 iStrength)
   return color;
 }
 
+QColor MapViewer::_get_kml_marker_color(const f32 iStrength)
+{
+  // On the satellite images of Google Earth, a bright yellow is better distinguishable from the terrain, the red home
+  // and the blue estimation than red. The strength is shown by the saturation (transparent icons are hard to see).
+  const f32 alpha = _get_marker_color(iStrength).alphaF(); // 0.2 (weak) ... 1.0 (strong)
+  return QColor::fromHsvF(cKmlMarkerHue, cKmlMarkerMinSaturation + (1.0f - cKmlMarkerMinSaturation) * (alpha - 0.2f) / 0.8f, 1.0f);
+}
+
 QString MapViewer::_get_transmitter_text(const STransmitter& iTr) const
 {
   QString text = QString("<b>%1</b> (%2 kW)<br>"
@@ -351,6 +499,27 @@ QString MapViewer::_get_transmitter_text(const STransmitter& iTr) const
   return text;
 }
 
+QString MapViewer::_get_rx_estimate_text() const
+{
+  QString text = QString("Latitude %1&deg;, Longitude %2&deg;<br>"
+                         "Uncertainty &plusmn;%3km (from %4 transmitters)<br>"
+                         "Path loss exponent %5<br>"
+                         "Level deviation %6dB RMS<br>")
+    .arg(mRxEstimate.pos.lat, 0, 'f', 4)
+    .arg(mRxEstimate.pos.lon, 0, 'f', 4)
+    .arg(mRxEstimate.radius_km, 0, 'f', 0)
+    .arg(mRxEstimate.numUsed)
+    .arg(mRxEstimate.pathLossExp, 0, 'f', 1)
+    .arg(mRxEstimate.levelRms_dB, 0, 'f', 1);
+
+  if (mHomeValid) // shows the quality of the estimation
+  {
+    const SGeoPos home{ std::real(mHomeLocation), std::imag(mHomeLocation) };
+    text += QString("Deviation from home %1km<br>").arg(RxPositionEstimator::distance_km(mRxEstimate.pos, home), 0, 'f', 1);
+  }
+  return text;
+}
+
 void MapViewer::_update_side_bar() const
 {
   QString html;
@@ -367,23 +536,7 @@ void MapViewer::_update_side_bar() const
   }
   if (mRxEstimate.valid)
   {
-    html += QString("<br><b>Estimated receiver position:</b><br>"
-                    "Latitude %1&deg;, Longitude %2&deg;<br>"
-                    "Uncertainty &plusmn;%3km (from %4 transmitters)<br>"
-                    "Path loss exponent %5<br>"
-                    "Level deviation %6dB RMS<br>")
-      .arg(mRxEstimate.pos.lat, 0, 'f', 4)
-      .arg(mRxEstimate.pos.lon, 0, 'f', 4)
-      .arg(mRxEstimate.radius_km, 0, 'f', 0)
-      .arg(mRxEstimate.numUsed)
-      .arg(mRxEstimate.pathLossExp, 0, 'f', 1)
-      .arg(mRxEstimate.levelRms_dB, 0, 'f', 1);
-
-    if (mHomeValid) // shows the quality of the estimation
-    {
-      const SGeoPos home{ std::real(mHomeLocation), std::imag(mHomeLocation) };
-      html += QString("Deviation from home %1km<br>").arg(RxPositionEstimator::distance_km(mRxEstimate.pos, home), 0, 'f', 1);
-    }
+    html += "<br><b>Estimated receiver position:</b><br>" + _get_rx_estimate_text();
   }
   else if (mShowRxEstimate)
   {

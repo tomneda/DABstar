@@ -23,11 +23,13 @@ class DabRadio;
 class TileMapWidget;
 class QTextBrowser;
 class QCheckBox;
+class QComboBox;
+class QPushButton;
 class QSplitter;
 struct STiiDataEntry;
 
-// Transmitter map window: shows the home position and the received transmitters on an OpenStreetMap
-// map, plus a side bar with details. The receiver position is also estimated from the received transmitters
+// Transmitter map window: shows the home position and the received transmitters on a selectable map
+// (streets, terrain or satellite), plus a side bar with details. The elements can be exported to Google Earth. The receiver position is also estimated from the received transmitters
 // and shown (the home position is optional while playing a file).
 // When the user closes the window, DabRadio::slot_map_terminate() is called (queued), which deletes this object.
 class MapViewer : public QWidget
@@ -51,6 +53,8 @@ private:
   static constexpr i32 cFramePaddingPx       = 20;
   static constexpr i32 cFrameMaxZoom         = 13;
   static constexpr f32 cStrengthAvgAlpha     = 0.3f;  // smoothing of the transmitter strengths for the position estimation
+  static constexpr f32 cKmlMarkerHue          = 55.0f / 360.0f;  // yellow
+  static constexpr f32 cKmlMarkerMinSaturation = 0.25f;           // pale yellow for weak transmitters
   static constexpr i32 cMaxMissingUpdates    = 5;     // a transmitter is no longer used for the estimation if not received that often
 
   struct STransmitter
@@ -84,6 +88,8 @@ private:
   TileMapWidget* mpMap = nullptr;
   QTextBrowser* mpSideBar = nullptr;
   QCheckBox* mpCbShowRxEstimate = nullptr;
+  QComboBox* mpCmbMapLayer = nullptr;
+  QPushButton* mpBtnGoogleEarth = nullptr;
   QSplitter* mpSplitter = nullptr;
   QTimer mUpdateTimer;
 
@@ -98,7 +104,10 @@ private:
   bool mShowRxEstimate = true;
 
   QString _get_transmitter_text(const STransmitter& iTr) const;
+  QString _get_rx_estimate_text() const;
+  QByteArray _create_kml() const;
   static QColor _get_marker_color(f32 iStrength);
+  static QColor _get_kml_marker_color(f32 iStrength);
   void _update_side_bar() const;
   void _auto_frame();
   void _update_averaged_transmitters();
@@ -108,6 +117,8 @@ private slots:
   void _slot_update_timeout();
   void _slot_marker_clicked(i32 iIdx);
   void _slot_show_rx_estimate_toggled(bool iChecked);
+  void _slot_map_layer_selected(i32 iIdx);
+  void _slot_open_google_earth();
 
 signals:
   void signal_terminating();

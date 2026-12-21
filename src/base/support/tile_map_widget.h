@@ -23,13 +23,14 @@
 #include <QRect>
 #include <QSet>
 #include <QString>
+#include <QStringList>
 #include <vector>
 
 class QNetworkAccessManager;
 class QNetworkReply;
 class QToolButton;
 
-// Simple slippy map widget showing OpenStreetMap tiles with some text markers on top.
+// Simple slippy map widget showing map tiles (OpenStreetMap, OpenTopoMap or Sentinel-2 satellite images) with some text markers on top.
 // Tiles are cached in memory and on disk (respecting the HTTP cache headers of the tile server).
 class TileMapWidget : public QWidget
 {
@@ -44,9 +45,13 @@ public:
     QColor color;
   };
 
+  enum class ELayer : u8 { OpenStreetMap = 0, OpenTopoMap, Sentinel2 }; // index of the layer table and the combo box
+
   explicit TileMapWidget(QWidget* ipParent = nullptr);
   ~TileMapWidget() override = default;
 
+  [[nodiscard]] static QStringList layer_names();
+  void set_layer(ELayer iLayer);
   void set_home(const MapProjection::SGeoPos& iHome);
   void clear_home();
   void set_estimate(const MapProjection::SGeoPos& iPos, f32 iRadius_km);
@@ -85,6 +90,7 @@ private:
 
   MapProjection::SWorldPos mCenter{};     // world pixel position of the widget center at mZoom
   i32 mZoom = 8;
+  ELayer mLayer = ELayer::OpenStreetMap;
   MapProjection::SGeoPos mHome{};
   bool mHomeValid = false;
   MapProjection::SGeoPos mEstimate{};     // estimated receiver position
@@ -99,7 +105,7 @@ private:
   bool mDragging = false;
   i32 mWheelAccu = 0;
 
-  static u64 _tile_key(i32 iZoom, i32 iX, i32 iY);
+  static u64 _tile_key(ELayer iLayer, i32 iZoom, i32 iX, i32 iY);
   void _request_tiles();
   void _slot_tile_received(QNetworkReply* ipReply);
   void _zoom_at(i32 iNewZoom, const QPointF& iScreenPos);

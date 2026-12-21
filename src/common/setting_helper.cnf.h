@@ -132,6 +132,7 @@ CATEGORY_BEGIN(MapViewer)
   DEFINE_POS_SIZE(MapViewer)
   DEFINE_VARIANT(MapViewer, varSplitterState, QByteArray())
   DEFINE_VARIANT(MapViewer, varShowRxEstimate, true)
+  DEFINE_VARIANT(MapViewer, varMapLayer, 0)
 CATEGORY_END(MapViewer)
 
 CATEGORY_BEGIN(EpgViewer)

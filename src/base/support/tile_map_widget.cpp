@@ -34,9 +34,30 @@ using namespace MapProjection;
 
 namespace
 {
-constexpr char cTileUrlTemplate[] = "https://tile.openstreetmap.org/%1/%2/%3.png";
 constexpr char cUserAgent[] = PRJ_NAME "/" PRJ_VERS " (+https://github.com/tomneda/DABstar)";
-constexpr char cAttribution[] = "© OpenStreetMap contributors";
+
+struct STileLayer
+{
+  const char* name;
+  const char* urlTemplate;  // with the placeholders {z}, {x} and {y}
+  const char* attribution;
+  i32 maxZoom;              // tiles of higher zoom levels are not available, the tiles of this level are shown enlarged
+};
+
+// order according to TileMapWidget::ELayer
+constexpr STileLayer cTileLayers[] =
+{
+  { "OpenStreetMap", "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap contributors", 18 },
+  { "OpenTopoMap", "https://tile.opentopomap.org/{z}/{x}/{y}.png",
+    "Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)", 17 },
+  { "Sentinel-2 (satellite)", "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg",
+    "Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020)", 15 },
+};
+
+const STileLayer& tile_layer(const TileMapWidget::ELayer iLayer)
+{
+  return cTileLayers[std::min<usize>((usize)iLayer, std::size(cTileLayers) - 1)];
+}
 constexpr char cTileKeyProperty[] = "tileKey";
 constexpr i64 cDiskCacheSize = 200 * 1024 * 1024;
 constexpr f64 cEarthCircumference_km = 40075.017;  // at the equator
@@ -86,6 +107,23 @@ TileMapWidget::TileMapWidget(QWidget* const ipParent)
   mpBtnZoomOut->move(8, 8 + 28 + 2);
 
   set_view({ 50.0, 10.0 }, 5);
+}
+
+QStringList TileMapWidget::layer_names()
+{
+  QStringList names;
+  for (const STileLayer& layer : cTileLayers)
+  {
+    names.append(QString::fromUtf8(layer.name));
+  }
+  return names;
+}
+
+void TileMapWidget::set_layer(const ELayer iLayer)
+{
+  // tiles of the former layer which are still requested just fill the cache, as the layer is part of the tile key
+  mLayer = iLayer;
+  update();
 }
 
 void TileMapWidget::set_home(const SGeoPos& iHome)
@@ -158,9 +196,9 @@ void TileMapWidget::fit_to(const std::vector<SGeoPos>& iPositions, const i32 iPa
   update();
 }
 
-u64 TileMapWidget::_tile_key(const i32 iZoom, const i32 iX, const i32 iY)
+u64 TileMapWidget::_tile_key(const ELayer iLayer, const i32 iZoom, const i32 iX, const i32 iY)
 {
-  return ((u64)iZoom << 48) | ((u64)(u32)iX << 24) | (u64)(u32)iY;
+  return ((u64)iLayer << 56) | ((u64)(u32)iZoom << 48) | ((u64)(u32)iX << 24) | (u64)(u32)iY;
 }
 
 void TileMapWidget::_normalize_center()
@@ -237,19 +275,22 @@ void TileMapWidget::paintEvent(QPaintEvent* /*ipEvent*/)
 
 void TileMapWidget::_draw_tile(QPainter& ioPainter, const i32 iZoom, const i32 iX, const i32 iY, const QRect& iTarget)
 {
-  const u64 key = _tile_key(iZoom, iX, iY);
-  if (const QPixmap* const pPixmap = mTileCache.object(key))
-  {
-    ioPainter.drawPixmap(iTarget, *pPixmap);
-    return;
-  }
+  // above the maximum zoom level of the layer, the tile of the maximum zoom level is shown enlarged
+  const i32 tileZoom = std::min(iZoom, tile_layer(mLayer).maxZoom);
+  const i32 dWanted = iZoom - tileZoom;
 
-  mWantedTiles.push_back(key);
-
-  // fill the gap with an upscaled part of a coarser tile, if available
-  for (i32 d = 1; d <= cMaxFallbackLevels && iZoom - d >= 0; ++d)
+  // take the wanted tile, or fill the gap with an upscaled part of a coarser tile, if available
+  for (i32 d = dWanted; d <= dWanted + cMaxFallbackLevels && iZoom - d >= 0; ++d)
   {
-    if (const QPixmap* const pPixmap = mTileCache.object(_tile_key(iZoom - d, iX >> d, iY >> d)))
+    const u64 key = _tile_key(mLayer, iZoom - d, iX >> d, iY >> d);
+    const QPixmap* const pPixmap = mTileCache.object(key);
+
+    if (d == dWanted && pPixmap == nullptr)
+    {
+      mWantedTiles.push_back(key);
+    }
+
+    if (pPixmap != nullptr)
     {
       const f64 sub = (f64)pPixmap->width() / (f64)(1 << d);
       const i32 mask = (1 << d) - 1;
@@ -330,7 +371,7 @@ void TileMapWidget::_draw_attribution(QPainter& ioPainter) const
   font.setPointSizeF(font.pointSizeF() * 0.85);
   ioPainter.setFont(font);
   const QFontMetrics fm(font);
-  const QString text = cAttribution;
+  const QString text = QString::fromUtf8(tile_layer(mLayer).attribution);
   const i32 w = fm.horizontalAdvance(text) + 8;
   const i32 h = fm.height() + 2;
   const QRect r(width() - w, height() - h, w, h);
@@ -360,11 +401,16 @@ void TileMapWidget::_request_tiles()
       continue;
     }
 
-    const i32 zoom = (i32)(key >> 48);
+    const ELayer layer = (ELayer)(key >> 56);
+    const i32 zoom = (i32)((key >> 48) & 0xFF);
     const i32 x = (i32)((key >> 24) & 0xFFFFFF);
     const i32 y = (i32)(key & 0xFFFFFF);
 
-    QNetworkRequest request(QUrl(QString(cTileUrlTemplate).arg(zoom).arg(x).arg(y)));
+    const QString url = QString::fromUtf8(tile_layer(layer).urlTemplate)
+                          .replace(QSL("{z}"), QString::number(zoom))
+                          .replace(QSL("{x}"), QString::number(x))
+                          .replace(QSL("{y}"), QString::number(y));
+    QNetworkRequest request{ QUrl(url) };
     request.setHeader(QNetworkRequest::UserAgentHeader, cUserAgent);
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
     QNetworkReply* const pReply = mpNetMgr->get(request);
