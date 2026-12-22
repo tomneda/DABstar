@@ -197,6 +197,7 @@ DabRadio::DabRadio(QSettings* const ipSettings, const DabDatabase& iDabDatabase,
   const i32 deviceFilePlayerId = Settings::Main::varDeviceFilePlayerId.read().toInt(); // device or file player?
 
   _slot_service_list_src_change(deviceFilePlayerId);
+  _restore_map_viewer_from_config(); // needs the device or file mode
 
   QTimer::singleShot(5000, this, &DabRadio::_slot_check_for_update);
 }
@@ -1590,14 +1591,29 @@ void DabRadio::_slot_handle_map_button()
 
   if (mpMapViewer == nullptr)
   {
-    mpMapViewer.reset(new MapViewer(this, mLocalPos));
-    mMaxDistance = -1;
-    mpTiiManager->set_map_viewer(mpMapViewer.get());
-    _set_map_button(EMapButtonState::On);
+    _open_map_viewer();
   }
   else
   {
     slot_map_terminate();
+  }
+}
+
+void DabRadio::_open_map_viewer()
+{
+  mpMapViewer.reset(new MapViewer(this, mLocalPos));
+  mMaxDistance = -1;
+  mpTiiManager->set_map_viewer(mpMapViewer.get());
+  _set_map_button(EMapButtonState::On);
+  Settings::MapViewer::varUiVisible.write(true);
+}
+
+// reopen the map if it was open at the last shutdown (silently skipped if the needed data are missing)
+void DabRadio::_restore_map_viewer_from_config()
+{
+  if (mpMapViewer == nullptr && Settings::MapViewer::varUiVisible.read().toBool() && mChannelDesc.tiiFile && (mIsFileMode || _is_local_pos_valid()))
+  {
+    _open_map_viewer();
   }
 }
 
@@ -1627,6 +1643,11 @@ void DabRadio::slot_map_terminate()
   mpTiiManager->set_map_viewer(nullptr);
   mpMapViewer.reset();
   _set_map_button(EMapButtonState::Off);
+
+  if (!DabRadio::is_terminating()) // keep the state for the next start when the application is closed
+  {
+    Settings::MapViewer::varUiVisible.write(false);
+  }
 }
 
 void DabRadio::_get_local_position_from_config(cf32& oLocalPos) const

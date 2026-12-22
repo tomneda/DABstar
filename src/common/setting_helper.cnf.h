@@ -134,6 +134,7 @@ CATEGORY_BEGIN(MapViewer)
   DEFINE_VARIANT(MapViewer, varShowRxEstimate, true)
   DEFINE_VARIANT(MapViewer, varShowRxArea, true)
   DEFINE_VARIANT(MapViewer, varMapLayer, 0)
+  DEFINE_VARIANT(MapViewer, varUiVisible, false)
 CATEGORY_END(MapViewer)
 
 CATEGORY_BEGIN(EpgViewer)
