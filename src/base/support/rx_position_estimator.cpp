@@ -222,8 +222,8 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
 
   const SFit bestFit = fit_at(localTx, bestX, bestY, logDist);
 
-  // uncertainty: radius of the circle around the estimate which encloses the area where the model fits nearly as well as
-  // at the best position (the area is often stretched, an equal-area circle would underestimate the uncertainty).
+  // uncertainty: the area where the model fits nearly as well as at the best position, weighted with the relative
+  // likelihood exp(-cost difference / 2); the radius is the largest distance of this area from the estimate.
   // If the levels deviate more than cLevelSigma_dB from the model, the cost differences are scaled down accordingly
   // (the assumed level spread is replaced by the observed one), which enlarges the area.
   const f64 numTx = (f64)localTx.size();
@@ -231,17 +231,29 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
   const f64 observedSigma_dB = bestFit.levelRms_dB * std::sqrt(numTx / dof);
   const f64 sigmaRatio = std::max<f64>(observedSigma_dB / cLevelSigma_dB, 1.0);
   const f64 costLimit = bestCost + cDeltaCostUncertainty * sigmaRatio * sigmaRatio;
+  const f64 invCostScale = 1.0 / (sigmaRatio * sigmaRatio);
   f64 maxDistSq = 0.0;
+
+  SAreaGrid& area = result.area;
+  area.south = ref.lat + minY / kmPerDegLat;
+  area.west = ref.lon + minX / kmPerDegLon;
+  area.latStep = coarseStep / kmPerDegLat;
+  area.lonStep = coarseStep / kmPerDegLon;
+  area.numLat = numY;
+  area.numLon = numX;
+  area.weight.assign((usize)numX * (usize)numY, 0.0f);
 
   for (i32 iy = 0; iy < numY; ++iy)
   {
     for (i32 ix = 0; ix < numX; ++ix)
     {
-      if (coarseCost[(usize)iy * (usize)numX + (usize)ix] <= costLimit)
+      const usize idx = (usize)iy * (usize)numX + (usize)ix;
+      if (coarseCost[idx] <= costLimit)
       {
         const f64 dx = minX + ix * coarseStep - bestX;
         const f64 dy = minY + iy * coarseStep - bestY;
         maxDistSq = std::max(maxDistSq, dx * dx + dy * dy);
+        area.weight[idx] = (f32)std::exp(-0.5 * std::max<f64>(coarseCost[idx] - bestCost, 0.0) * invCostScale);
       }
     }
   }

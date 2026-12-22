@@ -18,6 +18,7 @@
 #include <QCache>
 #include <QColor>
 #include <QHash>
+#include <QImage>
 #include <QPixmap>
 #include <QPoint>
 #include <QRect>
@@ -54,7 +55,9 @@ public:
   void set_layer(ELayer iLayer);
   void set_home(const MapProjection::SGeoPos& iHome);
   void clear_home();
-  void set_estimate(const MapProjection::SGeoPos& iPos, f32 iRadius_km);
+  // iAreaImage is linear in latitude and longitude (top row = north) and covers the area from iAreaNorthWest to iAreaSouthEast (outer edges)
+  void set_estimate(const MapProjection::SGeoPos& iPos, const QImage& iAreaImage, const MapProjection::SGeoPos& iAreaNorthWest,
+                    const MapProjection::SGeoPos& iAreaSouthEast);
   void clear_estimate();
   void set_markers(const std::vector<SMarker>& iMarkers);
   void set_view(const MapProjection::SGeoPos& iCenter, i32 iZoom);
@@ -94,7 +97,9 @@ private:
   MapProjection::SGeoPos mHome{};
   bool mHomeValid = false;
   MapProjection::SGeoPos mEstimate{};     // estimated receiver position
-  f32 mEstimateRadius_km = 0.0f;
+  QImage mEstimateArea;                   // uncertainty area
+  MapProjection::SGeoPos mEstimateAreaNorthWest{};
+  MapProjection::SGeoPos mEstimateAreaSouthEast{};
   bool mEstimateValid = false;
   std::vector<SMarker> mMarkers;
   std::vector<QRect> mMarkerRects;        // screen rectangles of the markers of the last paint

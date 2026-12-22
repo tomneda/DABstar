@@ -14,6 +14,7 @@
 
 #include "glob_defs.h"
 #include "rx_position_estimator.h"
+#include <QImage>
 #include <QWidget>
 #include <QString>
 #include <QTimer>
@@ -56,6 +57,7 @@ private:
   static constexpr f32 cKmlMarkerHue          = 55.0f / 360.0f;  // yellow
   static constexpr f32 cKmlMarkerMinSaturation = 0.25f;           // pale yellow for weak transmitters
   static constexpr i32 cMaxMissingUpdates    = 5;     // a transmitter is no longer used for the estimation if not received that often
+  static constexpr i32 cAreaMaxAlpha         = 150;   // opacity of the most probable part of the uncertainty area
 
   struct STransmitter
   {
@@ -97,6 +99,14 @@ private:
   std::vector<STransmitter> mShownTransmitters;
   std::vector<SAveragedTx> mAveragedTransmitters;   // collected since last reset, used for the position estimation
   RxPositionEstimator::SRxEstimate mRxEstimate;
+
+  struct SAreaImage  // uncertainty area as image, linear in latitude and longitude, top row = north
+  {
+    QImage image;
+    MapProjection::SGeoPos northWest{};  // outer edges
+    MapProjection::SGeoPos southEast{};
+  };
+  SAreaImage mAreaImage;
   QString mSelectedText;
   usize mNrTransmittersFramed = 0;
   bool mSuppressAutoFrame = false;
@@ -105,9 +115,10 @@ private:
 
   QString _get_transmitter_text(const STransmitter& iTr) const;
   QString _get_rx_estimate_text() const;
-  QByteArray _create_kml() const;
+  QByteArray _create_kml(const QString& iAreaImageHref) const;
   static QColor _get_marker_color(f32 iStrength);
   static QColor _get_kml_marker_color(f32 iStrength);
+  static SAreaImage _create_area_image(const RxPositionEstimator::SAreaGrid& iArea);
   void _update_side_bar() const;
   void _auto_frame();
   void _update_averaged_transmitters();

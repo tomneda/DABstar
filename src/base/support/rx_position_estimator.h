@@ -57,10 +57,24 @@ struct STxInput
   i32 altitude_m;    // ground altitude of the transmitter site from the TII database (<= 0 if unknown)
 };
 
+// Plausibility of the receiver position on the coarse search grid, which is linear in latitude and longitude.
+// The weight is 1 at the best position and decreases to about 0.05 at the border of the uncertainty area, outside it is 0.
+struct SAreaGrid
+{
+  f64 south = 0.0;     // latitude of the cell centers of the first row
+  f64 west = 0.0;      // longitude of the cell centers of the first column
+  f64 latStep = 0.0;   // cell size in degree
+  f64 lonStep = 0.0;
+  i32 numLat = 0;      // number of rows (from south to north)
+  i32 numLon = 0;      // number of columns (from west to east)
+  std::vector<f32> weight;  // row major, index = latIdx * numLon + lonIdx
+};
+
 struct SRxEstimate
 {
   MapProjection::SGeoPos pos{};
-  f32 radius_km = 0.0f;       // rough uncertainty radius
+  SAreaGrid area;
+  f32 radius_km = 0.0f;       // largest distance of the uncertainty area from the estimated position
   f32 pathLossExp = 0.0f;     // fitted path loss exponent at the estimated position
   f32 levelRms_dB = 0.0f;     // RMS deviation of the measured levels from the model (shows how well the model fits)
   i32 numUsed = 0;            // number of used transmitters

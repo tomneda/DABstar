@@ -12,7 +12,6 @@
  */
 #include "kml_writer.h"
 #include "qt_compat.h"
-#include <QStringList>
 #include <QXmlStreamWriter>
 #include <algorithm>
 #include <cmath>
@@ -36,7 +35,6 @@ const QString cHomeIcon = QSL("https://maps.google.com/mapfiles/kml/shapes/homeg
 const QString cEstimateIcon = QSL("https://maps.google.com/mapfiles/kml/shapes/target.png");
 const QColor cHomeColor(0xE0, 0x20, 0x20);
 const QColor cEstimateColor(0x20, 0x50, 0xE0);
-constexpr i32 cEstimateFillAlpha = 64;
 
 QString coordinates(const SGeoPos& iPos, const f64 iAltitude_m = 0.0)
 {
@@ -85,39 +83,21 @@ void write_point_placemark(QXmlStreamWriter& ioXml, const QString& iName, const 
   ioXml.writeEndElement(); // Placemark
 }
 
-void write_circle_placemark(QXmlStreamWriter& ioXml, const SEstimate& iEstimate)
+void write_area_overlay(QXmlStreamWriter& ioXml, const SEstimate& iEstimate)
 {
-  QColor fillColor(cEstimateColor);
-  fillColor.setAlpha(cEstimateFillAlpha);
-
-  ioXml.writeStartElement(QSL("Placemark"));
+  ioXml.writeStartElement(QSL("GroundOverlay"));
   ioXml.writeTextElement(QSL("name"), QSL("Uncertainty area"));
-  ioXml.writeStartElement(QSL("Style"));
-  ioXml.writeStartElement(QSL("LineStyle"));
-  ioXml.writeTextElement(QSL("color"), kml_color(cEstimateColor));
-  ioXml.writeTextElement(QSL("width"), QSL("2"));
-  ioXml.writeEndElement(); // LineStyle
-  ioXml.writeStartElement(QSL("PolyStyle"));
-  ioXml.writeTextElement(QSL("color"), kml_color(fillColor));
-  ioXml.writeEndElement(); // PolyStyle
-  ioXml.writeEndElement(); // Style
-
-  QStringList coords;
-  for (const SGeoPos& p : circle_points(iEstimate.pos, iEstimate.radius_km))
-  {
-    coords.append(coordinates(p));
-  }
-
-  ioXml.writeStartElement(QSL("Polygon"));
-  ioXml.writeTextElement(QSL("tessellate"), QSL("1"));
+  ioXml.writeStartElement(QSL("Icon"));
+  ioXml.writeTextElement(QSL("href"), iEstimate.areaImageHref);
+  ioXml.writeEndElement(); // Icon
   ioXml.writeTextElement(QSL("altitudeMode"), QSL("clampToGround"));
-  ioXml.writeStartElement(QSL("outerBoundaryIs"));
-  ioXml.writeStartElement(QSL("LinearRing"));
-  ioXml.writeTextElement(QSL("coordinates"), coords.join(' '));
-  ioXml.writeEndElement(); // LinearRing
-  ioXml.writeEndElement(); // outerBoundaryIs
-  ioXml.writeEndElement(); // Polygon
-  ioXml.writeEndElement(); // Placemark
+  ioXml.writeStartElement(QSL("LatLonBox"));
+  ioXml.writeTextElement(QSL("north"), QString::number(iEstimate.areaNorthWest.lat, 'f', 6));
+  ioXml.writeTextElement(QSL("south"), QString::number(iEstimate.areaSouthEast.lat, 'f', 6));
+  ioXml.writeTextElement(QSL("east"), QString::number(iEstimate.areaSouthEast.lon, 'f', 6));
+  ioXml.writeTextElement(QSL("west"), QString::number(iEstimate.areaNorthWest.lon, 'f', 6));
+  ioXml.writeEndElement(); // LatLonBox
+  ioXml.writeEndElement(); // GroundOverlay
 }
 
 void write_look_at(QXmlStreamWriter& ioXml, const SData& iData)
@@ -171,26 +151,6 @@ QString kml_color(const QColor& iColor)
   return QString::asprintf("%02x%02x%02x%02x", iColor.alpha(), iColor.blue(), iColor.green(), iColor.red());
 }
 
-std::vector<SGeoPos> circle_points(const SGeoPos& iCenter, const f64 iRadius_km)
-{
-  // destination point formula on a sphere
-  const f64 lat1 = iCenter.lat * cRadPerDeg;
-  const f64 lon1 = iCenter.lon * cRadPerDeg;
-  const f64 delta = iRadius_km / cEarthRadius_km;
-
-  std::vector<SGeoPos> points;
-  points.reserve(cCirclePoints + 1);
-  for (i32 i = 0; i < cCirclePoints; ++i)
-  {
-    const f64 bearing = 2.0 * std::numbers::pi * i / cCirclePoints;
-    const f64 lat2 = std::asin(std::sin(lat1) * std::cos(delta) + std::cos(lat1) * std::sin(delta) * std::cos(bearing));
-    const f64 lon2 = lon1 + std::atan2(std::sin(bearing) * std::sin(delta) * std::cos(lat1), std::cos(delta) - std::sin(lat1) * std::sin(lat2));
-    points.push_back({ lat2 / cRadPerDeg, lon2 / cRadPerDeg });
-  }
-  points.push_back(points.front()); // closed ring
-  return points;
-}
-
 QByteArray create(const SData& iData)
 {
   QByteArray kml;
@@ -216,7 +176,10 @@ QByteArray create(const SData& iData)
   if (iData.estimate.has_value())
   {
     write_point_placemark(xml, QSL("Estimated receiver position"), {}, iData.estimate->descriptionHtml, cEstimateIcon, cEstimateColor, iData.estimate->pos, 0);
-    write_circle_placemark(xml, *iData.estimate);
+    if (!iData.estimate->areaImageHref.isEmpty())
+    {
+      write_area_overlay(xml, *iData.estimate);
+    }
   }
 
   xml.writeEndElement(); // Document

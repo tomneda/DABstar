@@ -21,11 +21,9 @@
 #include <vector>
 
 // Creates a KML document (e.g. for Google Earth) with the elements of the TII map: transmitters, home position and the
-// estimated receiver position with its uncertainty circle.
+// estimated receiver position with its uncertainty area.
 namespace KmlWriter
 {
-inline constexpr i32 cCirclePoints = 64;   // number of segments of the uncertainty circle
-
 struct STransmitter
 {
   MapProjection::SGeoPos pos;
@@ -39,8 +37,10 @@ struct STransmitter
 struct SEstimate
 {
   MapProjection::SGeoPos pos;
-  f32 radius_km;
   QString descriptionHtml;
+  QString areaImageHref;                  // image of the uncertainty area (linear in latitude and longitude), empty if none
+  MapProjection::SGeoPos areaNorthWest;   // outer edges of the image
+  MapProjection::SGeoPos areaSouthEast;
 };
 
 struct SData
@@ -52,6 +52,5 @@ struct SData
 };
 
 [[nodiscard]] QString kml_color(const QColor& iColor);  // KML color format "aabbggrr"
-[[nodiscard]] std::vector<MapProjection::SGeoPos> circle_points(const MapProjection::SGeoPos& iCenter, f64 iRadius_km);  // closed ring
 [[nodiscard]] QByteArray create(const SData& iData);
 }

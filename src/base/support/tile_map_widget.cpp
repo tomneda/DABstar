@@ -60,9 +60,7 @@ const STileLayer& tile_layer(const TileMapWidget::ELayer iLayer)
 }
 constexpr char cTileKeyProperty[] = "tileKey";
 constexpr i64 cDiskCacheSize = 200 * 1024 * 1024;
-constexpr f64 cEarthCircumference_km = 40075.017;  // at the equator
 constexpr f64 cEstimateCrossSizePx = 9.0;
-constexpr f64 cEstimateMinRadiusPx = 12.0;
 }
 
 TileMapWidget::TileMapWidget(QWidget* const ipParent)
@@ -139,10 +137,12 @@ void TileMapWidget::clear_home()
   update();
 }
 
-void TileMapWidget::set_estimate(const SGeoPos& iPos, const f32 iRadius_km)
+void TileMapWidget::set_estimate(const SGeoPos& iPos, const QImage& iAreaImage, const SGeoPos& iAreaNorthWest, const SGeoPos& iAreaSouthEast)
 {
   mEstimate = iPos;
-  mEstimateRadius_km = iRadius_km;
+  mEstimateArea = iAreaImage;
+  mEstimateAreaNorthWest = iAreaNorthWest;
+  mEstimateAreaSouthEast = iAreaSouthEast;
   mEstimateValid = true;
   update();
 }
@@ -308,19 +308,20 @@ void TileMapWidget::_draw_estimate(QPainter& ioPainter) const
     return;
   }
 
-  const QPointF p = _geo_to_screen(mEstimate);
-  const f64 kmPerPx = cEarthCircumference_km * std::cos(mEstimate.lat * std::numbers::pi / 180.0) / world_size(mZoom);
-  const f64 radiusPx = std::max((f64)mEstimateRadius_km / kmPerPx, cEstimateMinRadiusPx);
-  const QColor color(0x20, 0x50, 0xE0);
-  QColor fillColor(color);
-  fillColor.setAlpha(40);
-
-  // uncertainty area
-  ioPainter.setPen(QPen(color, 1, Qt::DashLine));
-  ioPainter.setBrush(fillColor);
-  ioPainter.drawEllipse(p, radiusPx, radiusPx);
+  // uncertainty area: the image is stretched smoothly over its area (the Mercator distortion within it is negligible)
+  if (!mEstimateArea.isNull())
+  {
+    const QPointF northWest = _geo_to_screen(mEstimateAreaNorthWest);
+    const QPointF southEast = _geo_to_screen(mEstimateAreaSouthEast);
+    ioPainter.save();
+    ioPainter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    ioPainter.drawImage(QRectF(northWest, southEast), mEstimateArea);
+    ioPainter.restore();
+  }
 
   // crosshair at the estimated position
+  const QPointF p = _geo_to_screen(mEstimate);
+  const QColor color(0x20, 0x50, 0xE0);
   ioPainter.setPen(QPen(color, 3));
   ioPainter.setBrush(Qt::NoBrush);
   ioPainter.drawLine(QPointF(p.x() - cEstimateCrossSizePx, p.y()), QPointF(p.x() + cEstimateCrossSizePx, p.y()));
@@ -571,7 +572,7 @@ bool TileMapWidget::event(QEvent* const ipEvent)
     else if (_is_at_estimate(pHelpEvent->pos()))
     {
       QToolTip::showText(pHelpEvent->globalPos(), QSL("Estimated receiver position, derived from the levels of the received TII transmitters.\n"
-                                                      "The circle shows the rough uncertainty area."), this);
+                                                      "The blue area shows where the receiver can be: the more intense, the more probable."), this);
     }
     else
     {

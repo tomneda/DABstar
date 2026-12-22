@@ -1,5 +1,6 @@
 #include "rx_position_estimator.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <numbers>
@@ -39,6 +40,18 @@ bool near_pos(const char* const iName, const SRxEstimate& iEstimate, const SGeoP
                iName, (int)iEstimate.valid, dist, iMaxDist_km, iEstimate.pos.lat, iEstimate.pos.lon, iEstimate.radius_km,
                iEstimate.pathLossExp, iEstimate.levelRms_dB);
   return false;
+}
+
+// weight of the grid cell containing iPos (0 outside of the grid)
+f32 area_weight_at(const SAreaGrid& iArea, const SGeoPos& iPos)
+{
+  const i32 latIdx = (i32)std::lround((iPos.lat - iArea.south) / iArea.latStep);
+  const i32 lonIdx = (i32)std::lround((iPos.lon - iArea.west) / iArea.lonStep);
+  if (latIdx < 0 || latIdx >= iArea.numLat || lonIdx < 0 || lonIdx >= iArea.numLon)
+  {
+    return 0.0f;
+  }
+  return iArea.weight[(usize)latIdx * (usize)iArea.numLon + (usize)lonIdx];
 }
 
 // transmitter with a level following the model of the estimator, iOffset_dB simulates terrain effects
@@ -198,6 +211,29 @@ int main()
     ok &= check("07A valid", e.valid);
     ok &= check("07A large deviation is visible as rms", e.levelRms_dB > 6.0f);
     ok &= check("07A uncertainty covers real position", distance_km(e.pos, rx) <= e.radius_km);
+    ok &= check("07A real position within area", area_weight_at(e.area, rx) > 0.0f);
+  }
+
+  // uncertainty area grid: weight about 1 at the estimate, decreasing outwards, 0 far away
+  {
+    const SGeoPos rx{ 50.1, 10.2 };
+    const std::vector<STxInput> txVec{ make_tx(rx, { 50.6, 10.0 }, 10.0f, 3.0, 2.0),
+                                       make_tx(rx, { 49.6, 9.5 }, 2.0f, 3.0, -3.0),
+                                       make_tx(rx, { 49.8, 10.9 }, 20.0f, 3.0, 1.0),
+                                       make_tx(rx, { 50.4, 11.0 }, 1.0f, 3.0, -1.0),
+                                       make_tx(rx, { 49.9, 9.6 }, 5.0f, 3.0, 2.0) };
+    const SRxEstimate e = estimate(txVec);
+    const SAreaGrid& a = e.area;
+    ok &= check("area grid size", a.numLat > 10 && a.numLon > 10 && a.weight.size() == (usize)a.numLat * (usize)a.numLon);
+    ok &= check("area weight at estimate", area_weight_at(a, e.pos) > 0.7f);
+    ok &= check("area weight at real position", area_weight_at(a, rx) > 0.0f);
+    ok &= check("area weight far away", area_weight_at(a, { e.pos.lat + 2.0, e.pos.lon }) == 0.0f);
+    f32 maxWeight = 0.0f;
+    for (const f32 w : a.weight)
+    {
+      maxWeight = std::max(maxWeight, w);
+    }
+    ok &= check("area max weight", maxWeight <= 1.0f && maxWeight > 0.9f);
   }
 
   // missing power and height values from the database

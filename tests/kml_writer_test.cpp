@@ -1,10 +1,8 @@
 #include "kml_writer.h"
-#include "rx_position_estimator.h"
 
 #include <QString>
 #include <QStringList>
 #include <QXmlStreamReader>
-#include <cmath>
 #include <cstdio>
 
 using MapProjection::SGeoPos;
@@ -26,7 +24,9 @@ struct SParsed
   QStringList placemarkNames;
   QStringList descriptions;
   QStringList snippets;
-  i32 numPolygons = 0;
+  i32 numGroundOverlays = 0;
+  QStringList overlayHrefs;
+  QStringList latLonBox;  // north, south, east, west
   bool hasLookAt = false;
 };
 
@@ -35,6 +35,7 @@ SParsed parse(const QByteArray& iKml)
   SParsed result;
   QXmlStreamReader xml(iKml);
   bool inPlacemark = false;
+  bool inGroundOverlay = false;
 
   while (!xml.atEnd())
   {
@@ -58,9 +59,18 @@ SParsed parse(const QByteArray& iKml)
       {
         result.snippets.append(xml.readElementText());
       }
-      else if (name == u"Polygon")
+      else if (name == u"GroundOverlay")
       {
-        ++result.numPolygons;
+        ++result.numGroundOverlays;
+        inGroundOverlay = true;
+      }
+      else if (name == u"href" && inGroundOverlay)
+      {
+        result.overlayHrefs.append(xml.readElementText());
+      }
+      else if (inGroundOverlay && (name == u"north" || name == u"south" || name == u"east" || name == u"west"))
+      {
+        result.latLonBox.append(xml.readElementText());
       }
       else if (name == u"LookAt")
       {
@@ -70,6 +80,10 @@ SParsed parse(const QByteArray& iKml)
     else if (xml.isEndElement() && xml.name() == u"Placemark")
     {
       inPlacemark = false;
+    }
+    else if (xml.isEndElement() && xml.name() == u"GroundOverlay")
+    {
+      inGroundOverlay = false;
     }
   }
 
@@ -90,20 +104,6 @@ int main()
   ok &= check("color red half transparent", KmlWriter::kml_color(QColor(255, 0, 0, 128)) == QStringLiteral("800000ff"));
   ok &= check("color mixed", KmlWriter::kml_color(QColor(0x12, 0x34, 0x56)) == QStringLiteral("ff563412"));
 
-  // circle: closed ring with all points on the radius
-  {
-    const SGeoPos center{ 47.7, 11.8 };
-    const std::vector<SGeoPos> points = KmlWriter::circle_points(center, 50.0);
-    ok &= check("circle point count", points.size() == (usize)KmlWriter::cCirclePoints + 1);
-    ok &= check("circle closed", points.front().lat == points.back().lat && points.front().lon == points.back().lon);
-    bool allOnRadius = true;
-    for (const SGeoPos& p : points)
-    {
-      allOnRadius &= std::abs(RxPositionEstimator::distance_km(center, p) - 50.0) < 0.1;
-    }
-    ok &= check("circle radius", allOnRadius);
-  }
-
   // complete document with special characters
   KmlWriter::SData data;
   data.title = QStringLiteral("DABstar TII map - Channel 07A");
@@ -112,19 +112,33 @@ int main()
   data.transmitters.push_back({ { 47.6616, 11.7941 }, QStringLiteral("35-11"), QStringLiteral("A <test> & \"quote\""),
                                 QStringLiteral("text with ]]> inside"), QColor(255, 0, 0, 100), 23 });
   data.home = SGeoPos{ 48.115, 11.523 };
-  data.estimate = KmlWriter::SEstimate{ { 47.55, 11.83 }, 92.7f, QStringLiteral("Uncertainty &plusmn;93km") };
+  data.estimate = KmlWriter::SEstimate{ { 47.55, 11.83 }, QStringLiteral("Uncertainty up to 93km"), QStringLiteral("dabstar_tii_map_area.png"),
+                                        { 48.5, 10.875 }, { 46.75, 12.625 } };  // exact in f32 (-fsingle-precision-constant)
   {
     const SParsed parsed = parse(KmlWriter::create(data));
     ok &= check("full valid XML", parsed.valid);
-    ok &= check("full placemark count", parsed.placemarkNames.size() == 5); // 2 transmitters, home, estimate, circle
+    ok &= check("full placemark count", parsed.placemarkNames.size() == 4); // 2 transmitters, home, estimate
     ok &= check("full transmitter labels", parsed.placemarkNames.contains(QStringLiteral("35-3")) && parsed.placemarkNames.contains(QStringLiteral("35-11")));
     ok &= check("full home", parsed.placemarkNames.contains(QStringLiteral("Home")));
     ok &= check("full estimate", parsed.placemarkNames.contains(QStringLiteral("Estimated receiver position")));
-    ok &= check("full one polygon", parsed.numPolygons == 1);
+    ok &= check("full one ground overlay", parsed.numGroundOverlays == 1);
+    ok &= check("full overlay href", parsed.overlayHrefs == QStringList{ QStringLiteral("dabstar_tii_map_area.png") });
+    ok &= check("full overlay box", parsed.latLonBox == QStringList{ QStringLiteral("48.500000"), QStringLiteral("46.750000"),
+                                                                    QStringLiteral("12.625000"), QStringLiteral("10.875000") });
     ok &= check("full look at", parsed.hasLookAt);
     ok &= check("full umlaut and ampersand", parsed.descriptions.contains(QStringLiteral("<b>Hohenpeißenberg</b> (10.00 kW)<br>Polarization V & H")));
     ok &= check("full CDATA end marker", parsed.descriptions.contains(QStringLiteral("text with ]]> inside")));
     ok &= check("full escaped snippet", parsed.snippets.contains(QStringLiteral("A <test> & \"quote\"")));
+  }
+
+  // estimate without area image: no ground overlay
+  {
+    KmlWriter::SData noArea = data;
+    noArea.estimate->areaImageHref.clear();
+    const SParsed parsed = parse(KmlWriter::create(noArea));
+    ok &= check("no area valid XML", parsed.valid);
+    ok &= check("no area estimate placemark", parsed.placemarkNames.contains(QStringLiteral("Estimated receiver position")));
+    ok &= check("no area no ground overlay", parsed.numGroundOverlays == 0);
   }
 
   // without home and estimate
@@ -134,7 +148,7 @@ int main()
     const SParsed parsed = parse(KmlWriter::create(data));
     ok &= check("reduced valid XML", parsed.valid);
     ok &= check("reduced placemark count", parsed.placemarkNames.size() == 2);
-    ok &= check("reduced no polygon", parsed.numPolygons == 0);
+    ok &= check("reduced no ground overlay", parsed.numGroundOverlays == 0);
   }
 
   // empty document

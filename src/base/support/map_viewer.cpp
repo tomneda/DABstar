@@ -63,8 +63,10 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "the level decreases with the distance and increases with the transmitter power (ERP) from the TII database. "
     "A grid search looks for the position where this model fits the measured levels best. "
     "The receiver has also to be within the radio horizon of each received transmitter.</p>"
-    "<p>The blue cross marks the estimated position, the circle encloses the area where the receiver can be with "
-    "about 95% probability. It grows if the measured levels do not fit the model well.</p>"
+    "<p>The blue cross marks the estimated position. The blue area shows where the receiver can be: the more intense, "
+    "the more probable. Its outer border encloses the receiver with about 95% probability. The area is often stretched, "
+    "as the distance to the transmitters is harder to estimate than the direction, and it grows if the measured levels "
+    "do not fit the model well.</p>"
     "<p>This is useful while playing a recorded file, where the recording location is unknown. "
     "With a known home position, the deviation from home shows the quality of the estimation.</p>"
     "<p><b>Limitations:</b></p>"
@@ -98,7 +100,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpBtnGoogleEarth = new QPushButton(QSL("Google Earth"), this);
   mpBtnGoogleEarth->setToolTip(QSL(
     "<p><b>Show in Google Earth</b></p>"
-    "<p>Exports the shown transmitters, the home position and the estimated receiver position with its uncertainty circle "
+    "<p>Exports the shown transmitters, the home position and the estimated receiver position with its uncertainty area "
     "into a KML file and opens it in Google Earth Pro. There the transmitters are shown with their antenna height "
     "in a 3D view of the terrain.</p>"
     "<p>Google Earth Pro (desktop) has to be installed. If it is not found, the KML file is opened with the "
@@ -186,6 +188,7 @@ void MapViewer::reset()
   mShownTransmitters.clear();
   mAveragedTransmitters.clear();
   mRxEstimate = {};
+  mAreaImage = {};
   mpMap->clear_estimate();
   mSelectedText.clear();
   mNrTransmittersFramed = 0;
@@ -268,7 +271,7 @@ void MapViewer::_slot_map_layer_selected(const i32 iIdx)
   Settings::MapViewer::varMapLayer.write(iIdx);
 }
 
-QByteArray MapViewer::_create_kml() const
+QByteArray MapViewer::_create_kml(const QString& iAreaImageHref) const
 {
   KmlWriter::SData data;
   data.title = QSL(PRJ_NAME " TII map");
@@ -294,7 +297,7 @@ QByteArray MapViewer::_create_kml() const
 
   if (mRxEstimate.valid)
   {
-    data.estimate = KmlWriter::SEstimate{ mRxEstimate.pos, mRxEstimate.radius_km, _get_rx_estimate_text() };
+    data.estimate = KmlWriter::SEstimate{ mRxEstimate.pos, _get_rx_estimate_text(), iAreaImageHref, mAreaImage.northWest, mAreaImage.southEast };
   }
 
   return KmlWriter::create(data);
@@ -302,9 +305,15 @@ QByteArray MapViewer::_create_kml() const
 
 void MapViewer::_slot_open_google_earth()
 {
-  const QString filePath = QDir::tempPath() + QSL("/dabstar_tii_map.kml");
+  const QDir tempDir(QDir::tempPath());
+  const QString filePath = tempDir.filePath(QSL("dabstar_tii_map.kml"));
+
+  // the uncertainty area is a separate image next to the KML file, referenced relatively
+  const QString areaImageName = QSL("dabstar_tii_map_area.png");
+  const bool hasAreaImage = mRxEstimate.valid && !mAreaImage.image.isNull() && mAreaImage.image.save(tempDir.filePath(areaImageName), "PNG");
+
   QFile file(filePath);
-  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(_create_kml()) < 0)
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(_create_kml(hasAreaImage ? areaImageName : QString())) < 0)
   {
     QMessageBox::warning(this, QSL("Google Earth"), QSL("The KML file could not be written:\n%1").arg(filePath));
     return;
@@ -393,6 +402,7 @@ void MapViewer::_update_rx_estimate()
   if (!mShowRxEstimate)
   {
     mRxEstimate = {};
+    mAreaImage = {};
     mpMap->clear_estimate();
     return;
   }
@@ -408,12 +418,41 @@ void MapViewer::_update_rx_estimate()
 
   if (mRxEstimate.valid)
   {
-    mpMap->set_estimate(mRxEstimate.pos, mRxEstimate.radius_km);
+    mAreaImage = _create_area_image(mRxEstimate.area);
+    mpMap->set_estimate(mRxEstimate.pos, mAreaImage.image, mAreaImage.northWest, mAreaImage.southEast);
   }
   else
   {
+    mAreaImage = {};
     mpMap->clear_estimate();
   }
+}
+
+MapViewer::SAreaImage MapViewer::_create_area_image(const RxPositionEstimator::SAreaGrid& iArea)
+{
+  SAreaImage result;
+  if (iArea.numLat <= 0 || iArea.numLon <= 0)
+  {
+    return result;
+  }
+
+  // the more probable, the more opaque
+  const QColor color(0x20, 0x50, 0xE0);
+  result.image = QImage(iArea.numLon, iArea.numLat, QImage::Format_ARGB32);
+  for (i32 latIdx = 0; latIdx < iArea.numLat; ++latIdx)
+  {
+    QRgb* const pLine = reinterpret_cast<QRgb*>(result.image.scanLine(iArea.numLat - 1 - latIdx)); // top row = north
+    for (i32 lonIdx = 0; lonIdx < iArea.numLon; ++lonIdx)
+    {
+      const f32 weight = iArea.weight[(usize)latIdx * (usize)iArea.numLon + (usize)lonIdx];
+      pLine[lonIdx] = qRgba(color.red(), color.green(), color.blue(), (i32)std::lround(weight * cAreaMaxAlpha));
+    }
+  }
+
+  // the grid values are given at the cell centers, the image covers the whole cells
+  result.northWest = { iArea.south + (iArea.numLat - 0.5) * iArea.latStep, iArea.west - 0.5 * iArea.lonStep };
+  result.southEast = { iArea.south - 0.5 * iArea.latStep, iArea.west + (iArea.numLon - 0.5) * iArea.lonStep };
+  return result;
 }
 
 void MapViewer::_auto_frame()
@@ -502,7 +541,7 @@ QString MapViewer::_get_transmitter_text(const STransmitter& iTr) const
 QString MapViewer::_get_rx_estimate_text() const
 {
   QString text = QString("Latitude %1&deg;, Longitude %2&deg;<br>"
-                         "Uncertainty &plusmn;%3km (from %4 transmitters)<br>"
+                         "Uncertainty up to %3km (from %4 transmitters)<br>"
                          "Path loss exponent %5<br>"
                          "Level deviation %6dB RMS<br>")
     .arg(mRxEstimate.pos.lat, 0, 'f', 4)
