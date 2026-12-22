@@ -76,6 +76,9 @@ export LINUXDEPLOY_OUTPUT_VERSION="$APP_VERS"
 export LDAI_OUTPUT="$FN_DST"
 export EXTRA_QT_MODULES="sql;multimedia;charts;network;xml;widgets"
 export DISABLE_COPYRIGHT_FILES_DEPLOYMENT=1
+# Without the GTK3 platform theme, Qt does not use the desktop font on GTK based desktops (Cinnamon, GNOME, XFCE...).
+# The fallback font can be wider and enlarges the minimum window width.
+export DEPLOY_PLATFORM_THEMES=1
 
 # Execute linuxdeploy with the Qt plugin to deploy dependencies into the AppDir
 if ! ./"$LINUXDEPLOY" \
@@ -85,6 +88,11 @@ if ! ./"$LINUXDEPLOY" \
     -i appdir/usr/share/icons/hicolor/256x256/apps/dabstar.png \
     --plugin qt; then
   echo "linuxdeploy (deploy) failed"
+  exit 1
+fi
+
+if [ ! -f appdir/usr/plugins/platformthemes/libqgtk3.so ]; then
+  echo "The GTK3 platform theme plugin (libqgtk3.so) was not deployed"
   exit 1
 fi
 

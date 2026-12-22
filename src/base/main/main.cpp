@@ -101,6 +101,8 @@ static void log_style_info(const bool iStyleOverriddenByUser)
   qInfo() << "Qt runtime version:" << qVersion() << "(built with" << QT_VERSION_STR ")";
   qInfo().nospace() << "Active style: " << QApplication::style()->name() << (iStyleOverriddenByUser ? " (given by user)" : "")
                     << ", available styles: " << QStyleFactory::keys();
+  // the font is given by the platform theme (if available) and influences the minimum window width
+  qInfo().nospace() << "Application font: " << QApplication::font().family() << ", " << QApplication::font().pointSizeF() << " pt";
 
   if (const QByteArray styleOverride = qgetenv("QT_STYLE_OVERRIDE");
       !styleOverride.isEmpty())
