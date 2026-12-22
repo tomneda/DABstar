@@ -82,6 +82,18 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "with much larger values it is only a hint for the region.</p>"));
   connect(mpCbShowRxEstimate, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_estimate_toggled);
 
+  mShowRxArea = Settings::MapViewer::varShowRxArea.read().toBool();
+  mpCbShowRxArea = new QCheckBox(QSL("Show uncertainty area"), this);
+  mpCbShowRxArea->setChecked(mShowRxArea);
+  mpCbShowRxArea->setEnabled(mShowRxEstimate);
+  mpCbShowRxArea->setToolTip(QSL(
+    "<p><b>Show the uncertainty area of the estimated receiver position</b></p>"
+    "<p>The blue area around the estimated position shows where the receiver can be: the more intense, "
+    "the more probable. Its outer border encloses the receiver with about 95% probability.</p>"
+    "<p>If switched off, only the blue cross and the values in the side bar are shown. "
+    "This applies also to the Google Earth export.</p>"));
+  connect(mpCbShowRxArea, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_area_toggled);
+
   mpCmbMapLayer = new QComboBox(this);
   mpCmbMapLayer->addItems(TileMapWidget::layer_names());
   mpCmbMapLayer->setToolTip(QSL(
@@ -119,6 +131,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   pSideLayout->setContentsMargins(4, 4, 0, 0);
   pSideLayout->addLayout(pMapRow);
   pSideLayout->addWidget(mpCbShowRxEstimate);
+  pSideLayout->addWidget(mpCbShowRxArea);
   pSideLayout->addWidget(mpSideBar);
 
   mpSplitter = new QSplitter(Qt::Horizontal, this);
@@ -257,8 +270,16 @@ void MapViewer::_slot_show_rx_estimate_toggled(const bool iChecked)
 {
   mShowRxEstimate = iChecked;
   Settings::MapViewer::varShowRxEstimate.write(iChecked);
+  mpCbShowRxArea->setEnabled(iChecked);
   _update_rx_estimate();
   _update_side_bar();
+}
+
+void MapViewer::_slot_show_rx_area_toggled(const bool iChecked)
+{
+  mShowRxArea = iChecked;
+  Settings::MapViewer::varShowRxArea.write(iChecked);
+  _show_rx_estimate_on_map(); // the area image is already calculated
 }
 
 void MapViewer::_slot_map_layer_selected(const i32 iIdx)
@@ -310,7 +331,7 @@ void MapViewer::_slot_open_google_earth()
 
   // the uncertainty area is a separate image next to the KML file, referenced relatively
   const QString areaImageName = QSL("dabstar_tii_map_area.png");
-  const bool hasAreaImage = mRxEstimate.valid && !mAreaImage.image.isNull() && mAreaImage.image.save(tempDir.filePath(areaImageName), "PNG");
+  const bool hasAreaImage = mRxEstimate.valid && mShowRxArea && !mAreaImage.image.isNull() && mAreaImage.image.save(tempDir.filePath(areaImageName), "PNG");
 
   QFile file(filePath);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(_create_kml(hasAreaImage ? areaImageName : QString())) < 0)
@@ -419,11 +440,22 @@ void MapViewer::_update_rx_estimate()
   if (mRxEstimate.valid)
   {
     mAreaImage = _create_area_image(mRxEstimate.area);
-    mpMap->set_estimate(mRxEstimate.pos, mAreaImage.image, mAreaImage.northWest, mAreaImage.southEast);
   }
   else
   {
     mAreaImage = {};
+  }
+  _show_rx_estimate_on_map();
+}
+
+void MapViewer::_show_rx_estimate_on_map()
+{
+  if (mRxEstimate.valid)
+  {
+    mpMap->set_estimate(mRxEstimate.pos, (mShowRxArea ? mAreaImage.image : QImage()), mAreaImage.northWest, mAreaImage.southEast);
+  }
+  else
+  {
     mpMap->clear_estimate();
   }
 }
@@ -579,7 +611,7 @@ void MapViewer::_update_side_bar() const
   }
   else if (mShowRxEstimate)
   {
-    html += QSL("<br><b>Estimated receiver position:</b> needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
+    html += QSL("<br><b>Estimated receiver position:</b><br>needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
   }
   html += "<br>";
 

@@ -90,6 +90,7 @@ private:
   TileMapWidget* mpMap = nullptr;
   QTextBrowser* mpSideBar = nullptr;
   QCheckBox* mpCbShowRxEstimate = nullptr;
+  QCheckBox* mpCbShowRxArea = nullptr;
   QComboBox* mpCmbMapLayer = nullptr;
   QPushButton* mpBtnGoogleEarth = nullptr;
   QSplitter* mpSplitter = nullptr;
@@ -112,6 +113,7 @@ private:
   bool mSuppressAutoFrame = false;
   bool mTerminating = false;
   bool mShowRxEstimate = true;
+  bool mShowRxArea = true;
 
   QString _get_transmitter_text(const STransmitter& iTr) const;
   QString _get_rx_estimate_text() const;
@@ -123,11 +125,13 @@ private:
   void _auto_frame();
   void _update_averaged_transmitters();
   void _update_rx_estimate();
+  void _show_rx_estimate_on_map();
 
 private slots:
   void _slot_update_timeout();
   void _slot_marker_clicked(i32 iIdx);
   void _slot_show_rx_estimate_toggled(bool iChecked);
+  void _slot_show_rx_area_toggled(bool iChecked);
   void _slot_map_layer_selected(i32 iIdx);
   void _slot_open_google_earth();
 
