@@ -333,6 +333,12 @@ void DabRadio::_initialize_indicator_buttons()
   });
 
   mpFibWindowWatcher = WindowVisibilityWatcher::bind(mpFibContentTable ? mpFibContentTable->get_widget() : nullptr, ui->btnFib);
+  connect(mpFibWindowWatcher, &WindowVisibilityWatcher::signal_visibility_changed, this, [this](bool visible) {
+    if (!DabRadio::is_terminating() && !mFibTableClosedByApp)
+    {
+      Settings::FibContentViewer::varUiVisible.write(visible);
+    }
+  });
   mpJournalineWindowWatcher = WindowVisibilityWatcher::bind(nullptr, ui->btnJournaline);
 }
 
@@ -1755,6 +1761,24 @@ void DabRadio::slot_name_of_ensemble(const i32 iEId, const QString& iEnsName, co
   {
     _check_for_itu_code();
   }
+}
+
+// closes the FIB window without changing the stored visibility state (used on channel stop and shutdown)
+void DabRadio::_close_fib_content_table()
+{
+  if (mpFibContentTable == nullptr)
+  {
+    return;
+  }
+
+  mFibTableClosedByApp = true;
+  mpFibContentTable->hide();
+  mpFibContentTable.reset();
+  if (mpFibWindowWatcher != nullptr)
+  {
+    mpFibWindowWatcher->attach(nullptr);
+  }
+  mFibTableClosedByApp = false;
 }
 
 void DabRadio::_slot_handle_content_button()

@@ -256,15 +256,7 @@ void DabRadio::_stop_channel()
   _stop_services(true);
   _stop_source_dumping(mDumpStatus);
 
-  if (mpFibContentTable != nullptr)
-  {
-    mpFibContentTable->hide();
-    mpFibContentTable.reset();
-    if (mpFibWindowWatcher != nullptr)
-    {
-      mpFibWindowWatcher->attach(nullptr);
-    }
-  }
+  _close_fib_content_table();
 
   if (mpFicDumpPointer != nullptr)
   {

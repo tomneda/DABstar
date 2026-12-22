@@ -356,16 +356,7 @@ void DabRadio::_slot_terminate_process()
 
   mpTechDataWidget->hide();
 
-  if (mpFibContentTable != nullptr)
-  {
-    // mpContentTable->clearTable();
-    mpFibContentTable->hide();
-    mpFibContentTable.reset();
-    if (mpFibWindowWatcher != nullptr)
-    {
-      mpFibWindowWatcher->attach(nullptr);
-    }
-  }
+  _close_fib_content_table();
 
   // mBandHandler.saveSettings();
   // mBandHandler.hide();
@@ -1046,6 +1037,13 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
   if (!mIsChannelRunning)
   {
     return;
+  }
+
+  // reopen the FIB window if it was open before the last channel stop or shutdown (S4 is emitted also on timeout, S5 is not guaranteed)
+  if (iFibLoadingState == IFibDecoder::EFibLoadingState::S4_FullyPacketDataLoaded && !mIsScanning && mpFibContentTable == nullptr &&
+      Settings::FibContentViewer::varUiVisible.read().toBool())
+  {
+    _slot_handle_content_button();
   }
 
   if (!mChannelDesc.itu_code_decoded)

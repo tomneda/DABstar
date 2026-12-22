@@ -271,6 +271,7 @@ private:
   bool mIsFileMode = false;
   bool mIsEtiMode = false;                // the input device delivers ETI frames, so no sample related displays are possible
   bool mSuppressVisibilityStore = false;  // windows are hidden/shown temporarily, do not store this in the settings
+  bool mFibTableClosedByApp = false;      // FIB window is closed due to a channel stop, do not store this in the settings
   struct SEtiHiddenWindows { bool spectrum = false; bool cir = false; bool tii = false; bool map = false; } mEtiHiddenWindows;
   i32 mFileSliderMovementPos = -1;
   bool mFilePaused = false;
@@ -402,6 +403,7 @@ private:
   void _adapt_map_viewer_to_play_mode(bool iIsFileMode);
   void _open_map_viewer();
   void _restore_map_viewer_from_config();
+  void _close_fib_content_table();
   void _set_clock_text(const QString& iText = QString());
   void _enable_ui_elements_for_safety(bool iEnable) const;
   void _enable_dab_processor_dependent_buttons() const;

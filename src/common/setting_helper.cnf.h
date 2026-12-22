@@ -217,6 +217,7 @@ CATEGORY_END(EnsembleList)
 
 CATEGORY_BEGIN(FibContentViewer)
   DEFINE_POS_SIZE(FibContentViewer)
+  DEFINE_VARIANT(FibContentViewer, varUiVisible, false)
 CATEGORY_END(FibContentViewer)
 
 CATEGORY_BEGIN(Journaline)
