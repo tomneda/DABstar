@@ -25,6 +25,12 @@ target_include_directories(setting_reset_test PRIVATE ${PROJECT_SOURCE_DIR}/src/
 target_link_libraries(setting_reset_test PRIVATE Qt6::Widgets)
 add_test(NAME setting_reset_test COMMAND setting_reset_test)
 
+add_executable(checkbox_state_test checkbox_state_test.cpp ${PROJECT_SOURCE_DIR}/src/common/setting_helper.cpp ${PROJECT_SOURCE_DIR}/resources.qrc)
+target_include_directories(checkbox_state_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(checkbox_state_test PRIVATE Qt6::Widgets)
+add_test(NAME checkbox_state_test COMMAND checkbox_state_test)
+set_tests_properties(checkbox_state_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 add_executable(pos_and_size_test pos_and_size_test.cpp ${PROJECT_SOURCE_DIR}/src/common/setting_helper.cpp)
 target_include_directories(pos_and_size_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(pos_and_size_test PRIVATE Qt6::Widgets)

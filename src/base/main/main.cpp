@@ -40,6 +40,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImageReader>
 #include <QMessageBox>
 #include <QPalette>
 #include <QProcess>
@@ -108,6 +109,16 @@ static void log_style_info(const bool iStyleOverriddenByUser)
       !styleOverride.isEmpty())
   {
     qInfo() << "QT_STYLE_OVERRIDE is set to" << styleOverride;
+  }
+
+  // the check boxes are drawn with SVG images, this needs the Qt SVG plugin
+  for (const QString& fileName : { QSL(":/res/icons/cb_on.svg"), QSL(":/res/icons/cb_off.svg") })
+  {
+    QImageReader reader(fileName);
+    if (reader.read().isNull())
+    {
+      qWarning() << "Could not load image" << fileName << ":" << reader.errorString();
+    }
   }
 }
 

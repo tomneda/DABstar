@@ -26,6 +26,7 @@
 #include <QSlider>
 #include <QTimer>
 #include <QDateTime>
+#include <QDebug>
 #include <QLineEdit>
 #include <algorithm>
 
@@ -140,7 +141,11 @@ void Widget::_update_ui_state_from_setting()
   if (auto* const pD = dynamic_cast<QCheckBox*>(mpWidget); pD != nullptr)
   {
     const i32 var = Storage::instance().value(mKey, mDefaultValue).toInt();
-    pD->setCheckState(static_cast<Qt::CheckState>(var));
+    if (var != Qt::Unchecked && var != Qt::Checked)
+    {
+      qWarning() << "Unexpected check box value" << var << "for setting" << mKey << ", treat it as checked";
+    }
+    pD->setCheckState(var != Qt::Unchecked ? Qt::Checked : Qt::Unchecked); // no check box is tristate, so never set Qt::PartiallyChecked
     return;
   }
 
