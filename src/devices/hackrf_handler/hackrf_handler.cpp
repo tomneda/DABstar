@@ -90,8 +90,8 @@ HackRfHandler::HackRfHandler(QSettings* iSetting, const QString& iRecorderVersio
   mpHackrfSettings->beginGroup("hackrfSettings");
   sliderLnaGain->setValue(mpHackrfSettings->value("hack_lnaGain", DEFAULT_LNA_GAIN).toInt());
   sliderVgaGain->setValue(mpHackrfSettings->value("hack_vgaGain", DEFAULT_VGA_GAIN).toInt());
-  btnBiasTEnable->setCheckState((Qt::CheckState)mpHackrfSettings->value("hack_BiasTEnable", Qt::Unchecked).toInt());
-  btnAmpEnable->setCheckState((Qt::CheckState)mpHackrfSettings->value("hack_AmpEnable", Qt::Checked).toInt());
+  btnBiasTEnable->setChecked(mpHackrfSettings->value("hack_BiasTEnable", false).toBool());
+  btnAmpEnable->setChecked(mpHackrfSettings->value("hack_AmpEnable", true).toBool());
   ppm_correction->setValue(mpHackrfSettings->value("hack_ppmCorrection", 0).toInt());
   save_gain_settings = mpHackrfSettings->value("save_gainSettings", 1).toInt() != 0;
   mpHackrfSettings->endGroup();
@@ -166,8 +166,8 @@ HackRfHandler::~HackRfHandler()
   mpHackrfSettings->setValue("position-y", myFrame.pos().y());
   mpHackrfSettings->setValue("hack_lnaGain", sliderLnaGain->value());
   mpHackrfSettings->setValue("hack_vgaGain", sliderVgaGain->value());
-  mpHackrfSettings->setValue("hack_BiasTEnable", btnBiasTEnable->checkState() == Qt::Checked);
-  mpHackrfSettings->setValue("hack_AmpEnable", btnAmpEnable->checkState() == Qt::Checked);
+  mpHackrfSettings->setValue("hack_BiasTEnable", btnBiasTEnable->isChecked());
+  mpHackrfSettings->setValue("hack_AmpEnable", btnAmpEnable->isChecked());
   mpHackrfSettings->setValue("hack_ppmCorrection", ppm_correction->value());
   mpHackrfSettings->endGroup();
 
