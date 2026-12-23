@@ -55,31 +55,32 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpSideBar->setMinimumWidth(150);
 
   mShowRxEstimate = Settings::MapViewer::varShowRxEstimate.read().toBool();
-  mpCbShowRxEstimate = new QCheckBox(QSL("Estimate receiver position"), this);
+  mpCbShowRxEstimate = new QCheckBox(QSL("Estimate receiver position (experimental)"), this);
   mpCbShowRxEstimate->setChecked(mShowRxEstimate);
   mpCbShowRxEstimate->setToolTip(QSL(
-    "<p><b>Estimate the receiver position from the received TII transmitters</b></p>"
+    "<p><b>Estimate the receiver position from the received TII transmitters (experimental)</b></p>"
+    "<p><b>This is an experimental function to play with. The result can be totally wrong, so do not rely on it.</b></p>"
     "<p>The levels of the received transmitters are compared with a simple propagation model: "
     "the level decreases with the distance and increases with the transmitter power (ERP) from the TII database. "
     "A grid search looks for the position where this model fits the measured levels best. "
     "The receiver has also to be within the radio horizon of each received transmitter.</p>"
-    "<p>The blue cross marks the estimated position. The blue area shows where the receiver can be: the more intense, "
-    "the more probable. Its outer border encloses the receiver with about 95% probability. The area is often stretched, "
+    "<p>The blue cross marks the estimated position. The blue area shows where the receiver could be according to the model: "
+    "the more intense, the more probable. The real position can also be outside of it. The area is often stretched, "
     "as the distance to the transmitters is harder to estimate than the direction, and it grows if the measured levels "
     "do not fit the model well.</p>"
     "<p>This is useful while playing a recorded file, where the recording location is unknown. "
     "With a known home position, the deviation from home shows the quality of the estimation.</p>"
     "<p><b>Limitations:</b></p>"
     "<ul>"
-    "<li>The result is only a rough region, not an exact position. Errors of several tens of kilometers are normal.</li>"
+    "<li>The result is at best a rough region, not an exact position. Errors of several tens of kilometers and more are normal.</li>"
     "<li>Terrain, line of sight (e.g. to transmitters on mountains), directional antennas and building shadowing "
     "influence the levels much more than the model covers.</li>"
     "<li>If all transmitters are on one side of the receiver, distance and path loss can hardly be distinguished.</li>"
     "<li>Wrong or missing entries in the TII database (position, power, height) falsify the result.</li>"
     "<li>At least 3 transmitters with database entries are needed.</li>"
     "</ul>"
-    "<p>The side bar shows the level deviation from the model (dB RMS): up to about 3 dB the estimation is useful, "
-    "with much larger values it is only a hint for the region.</p>"));
+    "<p>The side bar shows the level deviation from the model (dB RMS). A large value means that the levels do not fit the model, "
+    "but also a small value is no guarantee for a correct position.</p>"));
   connect(mpCbShowRxEstimate, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_estimate_toggled);
 
   mShowRxArea = Settings::MapViewer::varShowRxArea.read().toBool();
@@ -87,9 +88,9 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpCbShowRxArea->setChecked(mShowRxArea);
   mpCbShowRxArea->setEnabled(mShowRxEstimate);
   mpCbShowRxArea->setToolTip(QSL(
-    "<p><b>Show the uncertainty area of the estimated receiver position</b></p>"
-    "<p>The blue area around the estimated position shows where the receiver can be: the more intense, "
-    "the more probable. Its outer border encloses the receiver with about 95% probability.</p>"
+    "<p><b>Show the uncertainty area of the estimated receiver position (experimental)</b></p>"
+    "<p>The blue area around the estimated position shows where the receiver could be according to the model: "
+    "the more intense, the more probable. The real position can also be outside of it.</p>"
     "<p>If switched off, only the blue cross and the values in the side bar are shown. "
     "This applies also to the Google Earth export.</p>"));
   connect(mpCbShowRxArea, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_area_toggled);
@@ -607,11 +608,11 @@ void MapViewer::_update_side_bar() const
   }
   if (mRxEstimate.valid)
   {
-    html += "<br><b>Estimated receiver position:</b><br>" + _get_rx_estimate_text();
+    html += "<br><b>Estimated position (experimental):</b><br>" + _get_rx_estimate_text();
   }
   else if (mShowRxEstimate)
   {
-    html += QSL("<br><b>Estimated receiver position:</b><br>needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
+    html += QSL("<br><b>Estimated position (experimental):</b><br>needs at least %1 transmitters<br>").arg(RxPositionEstimator::cMinUsedTx);
   }
   html += "<br>";
 

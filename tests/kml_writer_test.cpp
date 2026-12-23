@@ -120,7 +120,7 @@ int main()
     ok &= check("full placemark count", parsed.placemarkNames.size() == 4); // 2 transmitters, home, estimate
     ok &= check("full transmitter labels", parsed.placemarkNames.contains(QStringLiteral("35-3")) && parsed.placemarkNames.contains(QStringLiteral("35-11")));
     ok &= check("full home", parsed.placemarkNames.contains(QStringLiteral("Home")));
-    ok &= check("full estimate", parsed.placemarkNames.contains(QStringLiteral("Estimated receiver position")));
+    ok &= check("full estimate", parsed.placemarkNames.contains(QStringLiteral("Estimated receiver position (experimental)")));
     ok &= check("full one ground overlay", parsed.numGroundOverlays == 1);
     ok &= check("full overlay href", parsed.overlayHrefs == QStringList{ QStringLiteral("dabstar_tii_map_area.png") });
     ok &= check("full overlay box", parsed.latLonBox == QStringList{ QStringLiteral("48.500000"), QStringLiteral("46.750000"),
@@ -137,7 +137,7 @@ int main()
     noArea.estimate->areaImageHref.clear();
     const SParsed parsed = parse(KmlWriter::create(noArea));
     ok &= check("no area valid XML", parsed.valid);
-    ok &= check("no area estimate placemark", parsed.placemarkNames.contains(QStringLiteral("Estimated receiver position")));
+    ok &= check("no area estimate placemark", parsed.placemarkNames.contains(QStringLiteral("Estimated receiver position (experimental)")));
     ok &= check("no area no ground overlay", parsed.numGroundOverlays == 0);
   }
 

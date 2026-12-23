@@ -16,7 +16,7 @@
 #include "map_projection.h"
 #include <vector>
 
-// Rough estimation of the receiver position from the received TII transmitters (of interest while playing a file, where
+// Experimental: rough estimation of the receiver position from the received TII transmitters (of interest while playing a file, where
 // the recording location is unknown, and to judge the estimation quality against the known home position).
 // Neither the direction nor the distance of the transmitters is measured, so the distances are derived from the levels:
 // received level [dB] = ERP [dB] - 10 * n * log10(distance) + C, with the unknown offset C (the TII levels are only

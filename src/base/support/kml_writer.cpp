@@ -86,7 +86,7 @@ void write_point_placemark(QXmlStreamWriter& ioXml, const QString& iName, const 
 void write_area_overlay(QXmlStreamWriter& ioXml, const SEstimate& iEstimate)
 {
   ioXml.writeStartElement(QSL("GroundOverlay"));
-  ioXml.writeTextElement(QSL("name"), QSL("Uncertainty area"));
+  ioXml.writeTextElement(QSL("name"), QSL("Uncertainty area (experimental)"));
   ioXml.writeStartElement(QSL("Icon"));
   ioXml.writeTextElement(QSL("href"), iEstimate.areaImageHref);
   ioXml.writeEndElement(); // Icon
@@ -175,7 +175,7 @@ QByteArray create(const SData& iData)
 
   if (iData.estimate.has_value())
   {
-    write_point_placemark(xml, QSL("Estimated receiver position"), {}, iData.estimate->descriptionHtml, cEstimateIcon, cEstimateColor, iData.estimate->pos, 0);
+    write_point_placemark(xml, QSL("Estimated receiver position (experimental)"), {}, iData.estimate->descriptionHtml, cEstimateIcon, cEstimateColor, iData.estimate->pos, 0);
     if (!iData.estimate->areaImageHref.isEmpty())
     {
       write_area_overlay(xml, *iData.estimate);
