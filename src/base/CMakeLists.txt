@@ -153,7 +153,6 @@ set(${baseLibName}_HDRS
         backend/crc.h
         backend/frame_processor.h
         backend/charsets.h
-        backend/galois.h
         backend/reed_solomon.h
         backend/msc_handler.h
         backend/backend.h
@@ -288,7 +287,6 @@ set(${baseLibName}_SRCS
         backend/firecode_checker.cpp
         backend/crc.cpp
         backend/charsets.cpp
-        backend/galois.cpp
         backend/reed_solomon.cpp
         backend/msc_handler.cpp
         backend/backend.cpp

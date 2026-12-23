@@ -48,7 +48,7 @@
 #include <cstring>
 #include <QLoggingCategory>
 
-// #define SHOW_ERROR_STATISTICS
+//#define SHOW_ERROR_STATISTICS
 
 // Q_LOGGING_CATEGORY(sLogMp4Processor, "Mp4Processor", QtDebugMsg)
 Q_LOGGING_CATEGORY(sLogMp4Processor, "Mp4Processor", QtInfoMsg)
@@ -67,7 +67,6 @@ Mp4Processor::Mp4Processor(DabRadio* iRI, const i16 iBitRate, RingBuffer<i16>* c
   , mBitRate(iBitRate)
   , mpFrameBuffer(iopFrameBuffer)  // input rate
   , mRsDims(iBitRate / 8)
-  , mRsDecoder(8, 0435, 0, 1, 10)
 {
   connect(this, &Mp4Processor::signal_show_frame_errors, iRI, &DabRadio::slot_show_frame_errors);
   connect(this, &Mp4Processor::signal_show_aac_errors, iRI, &DabRadio::slot_show_aac_errors);
@@ -218,16 +217,14 @@ void Mp4Processor::_process_reed_solomon_frame(const u8* const ipFrameBytes, con
 
   for (i16 j = 0; j < mRsDims; j++)
   {
-    std::array<u8, 120> rsIn;
+    std::array<u8, 120> rs;
 
     for (i16 k = 0; k < 120; k++)
     {
-      rsIn[k] = ipFrameBytes[(iBase + j + k * mRsDims) % (mRsDims * 120)];
+      rs[k] = ipFrameBytes[(iBase + j + k * mRsDims) % (mRsDims * 120)];
     }
 
-    std::array<u8, 120> rsOut;
-
-    const i16 ler = mRsDecoder.dec(rsIn.data(), rsOut.data(), 135);  // i7-6700K: ~28us
+    const i32 ler = mRsDecoder.dec(rs.data());  // i7-6700K: ~28us
 
     if (ler < 0)
     {
@@ -251,7 +248,7 @@ void Mp4Processor::_process_reed_solomon_frame(const u8* const ipFrameBytes, con
 
     for (i16 k = 0; k < 120; k++)
     {
-      mOutVec[j + k * mRsDims] = rsOut[k];
+      mOutVec[j + k * mRsDims] = rs[k];
     }
   }
 }

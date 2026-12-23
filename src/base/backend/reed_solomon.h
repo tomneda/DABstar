@@ -16,34 +16,100 @@
 #pragma once
 
 #include <cstdint>
-#include "galois.h"
-#include <vector>
+
+/* Stuff specific to the 8-bit symbol version of the general purpose RS codecs
+ *
+ * Copyright 2003, Phil Karn, KA9Q
+ * May be used under the terms of the GNU Lesser General Public License (LGPL)
+ */
+
+/* NROOTS - the number of roots in the RS code generator polynomial,
+ *          which is the same as the number of parity symbols in a block.
+            Integer variable or literal.
+ * NN - the total number of symbols in a RS block. Integer variable or literal.
+ * PAD - the number of pad symbols in a block. Integer variable or literal.
+ * ALPHA_TO - The address of an array of NN elements to convert Galois field
+ *            elements in index (log) form to polynomial form. Read only.
+ * INDEX_OF - The address of an array of NN elements to convert Galois field
+ *            elements in polynomial form to index (log) form. Read only.
+ * MODNN - a function to reduce its argument modulo NN. May be inline or a macro.
+ * FCR - An integer literal or variable specifying the first consecutive root of the
+ *       Reed-Solomon generator polynomial. Integer variable or literal.
+ * PRIM - The primitive root of the generator poly. Integer variable or literal.
+ */
+
+#define NN      255
+#define NROOTS  10
+#define FCR     0
+#define PRIM    1
+#define IPRIM   1
+#define PAD     135
+#define A0      NN
+
+/*static inline u8 MODNN(i32 x)
+{
+    while (x >= NN)
+    {
+        x -= NN;
+        x = (x >> 8) + (x & NN);
+    }
+    return x;
+}*/
+static inline u8 MODNN(u32 x)
+{
+    //remainder valid for 0 <= x < 66299
+    return (x * 0x1010102) >> 24;
+}
 
 class ReedSolomon
 {
 public:
-  explicit ReedSolomon(u16 symsize = 8, u16 gfpoly = 0435, u16 fcr = 0, u16 prim = 1, u16 nroots = 10);
+  ReedSolomon()  = default;
   ~ReedSolomon() = default;
 
-  i16 dec(const u8* data_in, u8* data_out, i16 cutlen);
-  void enc(const u8* data_in, u8* data_out, i16 cutlen);
+  i32 dec(u8* data);
 
 private:
-  Galois myGalois;
-  u16 symsize;   /* Bits per symbol */
-  u16 codeLength;  /* Symbols per block (= (1<<mm)-1) */
-  std::vector<u8> generator;  /* Generator polynomial */
-  u16 nroots;  /* Number of generator roots = number of parity symbols */
-  u8 fcr;    /* First consecutive root, index form */
-  u8 prim;    /* Primitive element, index form */
-  u8 iprim;    /* prim-th root of 1, index form */
+  const u8 ALPHA_TO[256] =
+  {
+    0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1d,0x3a,0x74,0xe8,0xcd,0x87,0x13,0x26,
+    0x4c,0x98,0x2d,0x5a,0xb4,0x75,0xea,0xc9,0x8f,0x03,0x06,0x0c,0x18,0x30,0x60,0xc0,
+    0x9d,0x27,0x4e,0x9c,0x25,0x4a,0x94,0x35,0x6a,0xd4,0xb5,0x77,0xee,0xc1,0x9f,0x23,
+    0x46,0x8c,0x05,0x0a,0x14,0x28,0x50,0xa0,0x5d,0xba,0x69,0xd2,0xb9,0x6f,0xde,0xa1,
+    0x5f,0xbe,0x61,0xc2,0x99,0x2f,0x5e,0xbc,0x65,0xca,0x89,0x0f,0x1e,0x3c,0x78,0xf0,
+    0xfd,0xe7,0xd3,0xbb,0x6b,0xd6,0xb1,0x7f,0xfe,0xe1,0xdf,0xa3,0x5b,0xb6,0x71,0xe2,
+    0xd9,0xaf,0x43,0x86,0x11,0x22,0x44,0x88,0x0d,0x1a,0x34,0x68,0xd0,0xbd,0x67,0xce,
+    0x81,0x1f,0x3e,0x7c,0xf8,0xed,0xc7,0x93,0x3b,0x76,0xec,0xc5,0x97,0x33,0x66,0xcc,
+    0x85,0x17,0x2e,0x5c,0xb8,0x6d,0xda,0xa9,0x4f,0x9e,0x21,0x42,0x84,0x15,0x2a,0x54,
+    0xa8,0x4d,0x9a,0x29,0x52,0xa4,0x55,0xaa,0x49,0x92,0x39,0x72,0xe4,0xd5,0xb7,0x73,
+    0xe6,0xd1,0xbf,0x63,0xc6,0x91,0x3f,0x7e,0xfc,0xe5,0xd7,0xb3,0x7b,0xf6,0xf1,0xff,
+    0xe3,0xdb,0xab,0x4b,0x96,0x31,0x62,0xc4,0x95,0x37,0x6e,0xdc,0xa5,0x57,0xae,0x41,
+    0x82,0x19,0x32,0x64,0xc8,0x8d,0x07,0x0e,0x1c,0x38,0x70,0xe0,0xdd,0xa7,0x53,0xa6,
+    0x51,0xa2,0x59,0xb2,0x79,0xf2,0xf9,0xef,0xc3,0x9b,0x2b,0x56,0xac,0x45,0x8a,0x09,
+    0x12,0x24,0x48,0x90,0x3d,0x7a,0xf4,0xf5,0xf7,0xf3,0xfb,0xeb,0xcb,0x8b,0x0b,0x16,
+    0x2c,0x58,0xb0,0x7d,0xfa,0xe9,0xcf,0x83,0x1b,0x36,0x6c,0xd8,0xad,0x47,0x8e,0x00,
+  };
 
-  bool computeSyndromes(u8*, u8*);
-  u8 getSyndrome(u8*, u8);
-  u16 computeLambda(u8*, u8*);
-  i16 computeErrors(u8*, u16, u8*, u8*);
-  u16 computeOmega(u8*, u8*, u16, u8*);
-  void encode_rs(const u8* data_in, u8* roots);
-  i16 decode_rs(u8* data);
+  const u8 INDEX_OF[256] =
+  {
+    255,  0,  1, 25,  2, 50, 26,198,  3,223, 51,238, 27,104,199, 75,
+      4,100,224, 14, 52,141,239,129, 28,193,105,248,200,  8, 76,113,
+      5,138,101, 47,225, 36, 15, 33, 53,147,142,218,240, 18,130, 69,
+     29,181,194,125,106, 39,249,185,201,154,  9,120, 77,228,114,166,
+      6,191,139, 98,102,221, 48,253,226,152, 37,179, 16,145, 34,136,
+     54,208,148,206,143,150,219,189,241,210, 19, 92,131, 56, 70, 64,
+     30, 66,182,163,195, 72,126,110,107, 58, 40, 84,250,133,186, 61,
+    202, 94,155,159, 10, 21,121, 43, 78,212,229,172,115,243,167, 87,
+      7,112,192,247,140,128, 99, 13,103, 74,222,237, 49,197,254, 24,
+    227,165,153,119, 38,184,180,124, 17, 68,146,217, 35, 32,137, 46,
+     55, 63,209, 91,149,188,207,205,144,135,151,178,220,252,190, 97,
+    242, 86,211,171, 20, 42, 93,158,132, 60, 57, 83, 71,109, 65,162,
+     31, 45, 67,216,183,123,164,118,196, 23, 73,236,127, 12,111,246,
+    108,161, 59, 82, 41,157, 85,170,251, 96,134,177,187,204, 62, 90,
+    203, 89, 95,176,156,169,160, 81, 11,245, 22,235,122,117, 44,215,
+     79,174,213,233,230,231,173,232,116,214,244,234,168, 80, 88,175,
+  };
+
+  i32 DECODE_RS(u8* data, const u8* ALPHA_TO, const u8* INDEX_OF);
 };
 

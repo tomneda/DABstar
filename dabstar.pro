@@ -214,7 +214,6 @@ HEADERS += \
     src/base/backend/crc.h \
     src/base/backend/firecode_checker.h \
     src/base/backend/frame_processor.h \
-    src/base/backend/galois.h \
     src/base/backend/mm_malloc.h \
     src/base/backend/msc_handler.h \
     src/base/backend/reed_solomon.h \
@@ -378,7 +377,6 @@ SOURCES += \
     src/base/backend/charsets.cpp \
     src/base/backend/crc.cpp \
     src/base/backend/firecode_checker.cpp \
-    src/base/backend/galois.cpp \
     src/base/backend/msc_handler.cpp \
     src/base/backend/reed_solomon.cpp \
     src/base/backend/audio/bit_writer.cpp \
