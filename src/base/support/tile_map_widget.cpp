@@ -572,7 +572,7 @@ bool TileMapWidget::event(QEvent* const ipEvent)
     else if (_is_at_estimate(pHelpEvent->pos()))
     {
       QToolTip::showText(pHelpEvent->globalPos(), QSL("Estimated receiver position (experimental, can be totally wrong),\n"
-                                                      "derived from the levels of the received TII transmitters.\n"
+                                                      "derived from the levels and delays of the received TII transmitters.\n"
                                                       "The blue area shows where the receiver could be: the more intense, the more probable."), this);
     }
     else

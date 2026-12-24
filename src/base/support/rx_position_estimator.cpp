@@ -15,6 +15,7 @@
 #include <cmath>
 #include <limits>
 #include <numbers>
+#include <optional>
 
 namespace RxPositionEstimator
 {
@@ -29,6 +30,7 @@ struct SLocalTx  // transmitter in a local flat frame (km)
   f64 y;
   f64 levelMinusErp_dB;  // measured level minus ERP, so that the model is: levelMinusErp_dB = C - n * 10 * log10(distance)
   f64 horizon_km;
+  std::optional<f64> delay_km;  // measured delay as distance, with a common unknown offset and ambiguous by cDelayPeriod_km
 };
 
 struct SFit
@@ -36,9 +38,49 @@ struct SFit
   f64 cost;
   f64 pathLossExp;
   f64 levelRms_dB;
+  f64 delayRms_km;
+  i32 numDelays;
 };
 
-// fits the level model for a receiver at (iX, iY), C and n are solved in closed form (weighted least squares with prior on n)
+struct SDelayFit
+{
+  f64 sumSqRes_km2;
+  i32 numDelays;
+};
+
+// Compares the measured delays with the distances to a receiver at (iX, iY). The common offset is eliminated by the mean value.
+SDelayFit fit_delays_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY)
+{
+  std::optional<f64> refRes;
+  f64 sum = 0.0;
+  f64 sumSq = 0.0;
+  i32 num = 0;
+
+  for (const SLocalTx& tx : iTxVec)
+  {
+    if (!tx.delay_km.has_value())
+    {
+      continue;
+    }
+    const f64 res = *tx.delay_km - std::hypot(iX - tx.x, iY - tx.y);
+    if (!refRes.has_value())
+    {
+      refRes = res;
+    }
+    const f64 relRes = std::remainder(res - *refRes, cDelayPeriod_km); // resolves the ambiguity of the phase
+    sum += relRes;
+    sumSq += relRes * relRes;
+    ++num;
+  }
+
+  if (num < 2) // a single delay contains no information due to the unknown offset
+  {
+    return { 0.0, 0 };
+  }
+  return { std::max<f64>(sumSq - sum * sum / (f64)num, 0.0), num };
+}
+
+// fits the level and delay model for a receiver at (iX, iY), C and n are solved in closed form (weighted least squares with prior on n)
 SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std::vector<f64>& ioLogDist)
 {
   const f64 numTx = (f64)iTxVec.size();
@@ -57,7 +99,8 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
     if (dist > tx.horizon_km)
     {
       const f64 excess = (dist - tx.horizon_km) / cHorizonSoftness_km;
-      horizonCost += excess * excess;
+      const f64 penalty = excess * excess;
+      horizonCost += cMaxHorizonPenalty * penalty / (penalty + cMaxHorizonPenalty);
     }
   }
   meanLogDist /= numTx;
@@ -86,7 +129,11 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
   }
 
   const f64 expDev = n - cPathLossExp;
-  return { sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost, n, std::sqrt(sumSqRes / numTx) };
+  const SDelayFit delayFit = fit_delays_at(iTxVec, iX, iY);
+  const f64 delayCost = delayFit.sumSqRes_km2 / (cDelaySigma_km * cDelaySigma_km);
+  const f64 delayRms_km = (delayFit.numDelays > 0 ? std::sqrt(delayFit.sumSqRes_km2 / (f64)delayFit.numDelays) : 0.0);
+
+  return { sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost + delayCost, n, std::sqrt(sumSqRes / numTx), delayRms_km, delayFit.numDelays };
 }
 }
 
@@ -159,7 +206,8 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
     const SLocalTx lt{ (tx.pos.lon - ref.lon) * kmPerDegLon,
                        (tx.pos.lat - ref.lat) * kmPerDegLat,
                        (f64)tx.strength_dB - 10.0 * std::log10(power),
-                       horizon_radius_km(effHeight_m) };
+                       horizon_radius_km(effHeight_m),
+                       (tx.phase_deg.has_value() ? std::optional<f64>((f64)*tx.phase_deg * cDelayPeriod_km / 360.0) : std::nullopt) };
     localTx.push_back(lt);
     minX = std::min(minX, lt.x);
     maxX = std::max(maxX, lt.x);
@@ -168,7 +216,7 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
     maxHorizon = std::max(maxHorizon, lt.horizon_km);
   }
 
-  // coarse search over the transmitter area extended by the largest horizon (beyond, the horizon penalty dominates)
+  // coarse search over the transmitter area extended by the largest horizon (positions farther away are not considered)
   minX -= maxHorizon;
   maxX += maxHorizon;
   minY -= maxHorizon;
@@ -224,12 +272,14 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
 
   // uncertainty: the area where the model fits nearly as well as at the best position, weighted with the relative
   // likelihood exp(-cost difference / 2); the radius is the largest distance of this area from the estimate.
-  // If the levels deviate more than cLevelSigma_dB from the model, the cost differences are scaled down accordingly
-  // (the assumed level spread is replaced by the observed one), which enlarges the area.
+  // If the levels and delays deviate more than expected (cLevelSigma_dB, cDelaySigma_km) from the model, the cost differences
+  // are scaled down accordingly (the assumed spread is replaced by the observed one), which enlarges the area.
   const f64 numTx = (f64)localTx.size();
-  const f64 dof = std::max<f64>(numTx - (f64)cNumFitParams, 1.0);
-  const f64 observedSigma_dB = bestFit.levelRms_dB * std::sqrt(numTx / dof);
-  const f64 sigmaRatio = std::max<f64>(observedSigma_dB / cLevelSigma_dB, 1.0);
+  const f64 numDelays = (f64)bestFit.numDelays;
+  const f64 levelDev = bestFit.levelRms_dB / cLevelSigma_dB;
+  const f64 delayDev = bestFit.delayRms_km / cDelaySigma_km;
+  const f64 dof = std::max<f64>(numTx - (f64)cNumFitParams + std::max<f64>(numDelays - 1.0, 0.0), 1.0); // -1: common delay offset
+  const f64 sigmaRatio = std::max<f64>(std::sqrt((numTx * levelDev * levelDev + numDelays * delayDev * delayDev) / dof), 1.0);
   const f64 costLimit = bestCost + cDeltaCostUncertainty * sigmaRatio * sigmaRatio;
   const f64 invCostScale = 1.0 / (sigmaRatio * sigmaRatio);
   f64 maxDistSq = 0.0;
@@ -262,6 +312,8 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
   result.radius_km = (f32)std::max(std::sqrt(maxDistSq), cMinRadius_km);
   result.pathLossExp = (f32)bestFit.pathLossExp;
   result.levelRms_dB = (f32)bestFit.levelRms_dB;
+  result.delayRms_km = (f32)bestFit.delayRms_km;
+  result.numDelays = bestFit.numDelays;
   result.numUsed = (i32)localTx.size();
   result.valid = true;
   return result;

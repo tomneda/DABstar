@@ -37,6 +37,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <limits>
+#include <optional>
 
 using namespace MapProjection;
 
@@ -60,13 +61,15 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpCbShowRxEstimate->setToolTip(QSL(
     "<p><b>Estimate the receiver position from the received TII transmitters (experimental)</b></p>"
     "<p><b>This is an experimental function to play with. The result can be totally wrong, so do not rely on it.</b></p>"
-    "<p>The levels of the received transmitters are compared with a simple propagation model: "
-    "the level decreases with the distance and increases with the transmitter power (ERP) from the TII database. "
-    "A grid search looks for the position where this model fits the measured levels best. "
-    "The receiver has also to be within the radio horizon of each received transmitter.</p>"
+    "<p>A grid search looks for the position which fits best to the measured levels and delays of the received transmitters:</p>"
+    "<ul>"
+    "<li><b>Level:</b> decreases with the distance and increases with the transmitter power (ERP) from the TII database.</li>"
+    "<li><b>Delay:</b> the TII phases show how much longer the signal of one transmitter travels than that of another one.</li>"
+    "</ul>"
+    "<p>Positions within the radio horizon of the received transmitters are preferred.</p>"
     "<p>The blue cross marks the estimated position. The blue area shows where the receiver could be according to the model: "
     "the more intense, the more probable. The real position can also be outside of it. The area is often stretched, "
-    "as the distance to the transmitters is harder to estimate than the direction, and it grows if the measured levels "
+    "as the distance to the transmitters is harder to estimate than the direction, and it grows if the measured values "
     "do not fit the model well.</p>"
     "<p>This is useful while playing a recorded file, where the recording location is unknown. "
     "With a known home position, the deviation from home shows the quality of the estimation.</p>"
@@ -75,12 +78,13 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "<li>The result is at best a rough region, not an exact position. Errors of several tens of kilometers and more are normal.</li>"
     "<li>Terrain, line of sight (e.g. to transmitters on mountains), directional antennas and building shadowing "
     "influence the levels much more than the model covers.</li>"
-    "<li>If all transmitters are on one side of the receiver, distance and path loss can hardly be distinguished.</li>"
+    "<li>The network operators delay single transmitters intentionally. These delays are unknown and falsify the distances.</li>"
+    "<li>If all transmitters are on one side of the receiver, the distance can hardly be determined.</li>"
     "<li>Wrong or missing entries in the TII database (position, power, height) falsify the result.</li>"
     "<li>At least 3 transmitters with database entries are needed.</li>"
     "</ul>"
-    "<p>The side bar shows the level deviation from the model (dB RMS). A large value means that the levels do not fit the model, "
-    "but also a small value is no guarantee for a correct position.</p>"));
+    "<p>The side bar shows the deviation of the levels (dB RMS) and of the delays (km RMS) from the model. Large values mean that "
+    "the measurement does not fit the model, but also small values are no guarantee for a correct position.</p>"));
   connect(mpCbShowRxEstimate, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_estimate_toggled);
 
   mShowRxArea = Settings::MapViewer::varShowRxArea.read().toBool();
@@ -211,7 +215,7 @@ void MapViewer::reset()
   _update_side_bar();
 }
 
-void MapViewer::add_transmitter(const STiiDataEntry& iTiiDataEntry, const f32 iStrength, const f32 iDistance, const f32 iAzimuth, const bool iNonEtsi)
+void MapViewer::add_transmitter(const STiiDataEntry& iTiiDataEntry, const f32 iStrength, const f32 iPhase, const f32 iDistance, const f32 iAzimuth, const bool iNonEtsi)
 {
   // check if entry was already added to the transmitter list
   const bool alreadyAdded = std::ranges::any_of(mPendingTransmitters, [&iTiiDataEntry](const STransmitter& iTr)
@@ -233,6 +237,7 @@ void MapViewer::add_transmitter(const STiiDataEntry& iTiiDataEntry, const f32 iS
   tr.mainId = iTiiDataEntry.mainId;
   tr.subId = iTiiDataEntry.subId;
   tr.strength = iStrength;
+  tr.phase = iPhase;
   tr.distance = iDistance;
   tr.azimuth = iAzimuth;
   tr.power = iTiiDataEntry.power;
@@ -433,7 +438,10 @@ void MapViewer::_update_rx_estimate()
   txInputs.reserve(mAveragedTransmitters.size());
   for (const SAveragedTx& avgTx : mAveragedTransmitters)
   {
-    txInputs.push_back({ { avgTx.tr.latitude, avgTx.tr.longitude }, avgTx.avgStrength, avgTx.tr.power, avgTx.tr.height, avgTx.tr.altitude });
+    // The phases have a common offset which can change with the receiver synchronization, so only the phases of the same
+    // update are comparable. They are already averaged in the TII detector.
+    const std::optional<f32> phase = (avgTx.missingCnt == 0 ? std::optional<f32>(avgTx.tr.phase) : std::nullopt);
+    txInputs.push_back({ { avgTx.tr.latitude, avgTx.tr.longitude }, avgTx.avgStrength, avgTx.tr.power, avgTx.tr.height, avgTx.tr.altitude, phase });
   }
 
   mRxEstimate = RxPositionEstimator::estimate(txInputs);
@@ -583,6 +591,11 @@ QString MapViewer::_get_rx_estimate_text() const
     .arg(mRxEstimate.numUsed)
     .arg(mRxEstimate.pathLossExp, 0, 'f', 1)
     .arg(mRxEstimate.levelRms_dB, 0, 'f', 1);
+
+  if (mRxEstimate.numDelays > 0)
+  {
+    text += QString("Delay deviation %1km RMS<br>").arg(mRxEstimate.delayRms_km, 0, 'f', 1);
+  }
 
   if (mHomeValid) // shows the quality of the estimation
   {

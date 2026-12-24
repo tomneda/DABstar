@@ -214,6 +214,82 @@ int main()
     ok &= check("07A real position within area", area_weight_at(e.area, rx) > 0.0f);
   }
 
+  // delays: the levels are useless (all equal), but the delays give the position. The common phase offset, the wrapping of
+  // the phases at 360 degree and small unknown transmitter delays must not matter.
+  {
+    const SGeoPos rx{ 50.1, 10.2 };
+    const std::vector<SGeoPos> txPos{ { 50.6, 10.0 }, { 49.6, 9.5 }, { 49.8, 10.9 }, { 50.4, 11.0 }, { 49.9, 9.6 } };
+    const f64 txDelay_km[] = { 0.0, 3.0, -2.0, 1.0, -3.0 };
+    const auto make_vec = [&](const f64 iPhaseOffset_deg, const bool iWithDelay)
+    {
+      std::vector<STxInput> txVec;
+      for (usize i = 0; i < txPos.size(); ++i)
+      {
+        STxInput tx{ txPos[i], -10.0f, 10.0f, 500, 0 };
+        const f64 phase = (distance_km(rx, txPos[i]) + (iWithDelay ? txDelay_km[i] : 0.0)) * 360.0 / cDelayPeriod_km + iPhaseOffset_deg;
+        tx.phase_deg = (f32)std::remainder(phase, 360.0);
+        txVec.push_back(tx);
+      }
+      return txVec;
+    };
+    const SRxEstimate e1 = estimate(make_vec(0.0, false));
+    const SRxEstimate e2 = estimate(make_vec(150.0, false)); // the phases wrap around +/-180 degree
+    ok &= near_pos("delay position", e1, rx, 6.0);
+    ok &= check("delay number", e1.numDelays == (i32)txPos.size());
+    ok &= check("delay independent of phase offset", e2.valid && distance_km(e1.pos, e2.pos) < 0.5);
+    ok &= near_pos("transmitter delays position", estimate(make_vec(0.0, true)), rx, 10.0);
+  }
+
+  // a single delay contains no information
+  {
+    const SGeoPos rx{ 50.1, 10.2 };
+    std::vector<STxInput> txVec{ make_tx(rx, { 50.6, 10.0 }, 10.0f, 3.0), make_tx(rx, { 49.6, 9.5 }, 2.0f, 3.0), make_tx(rx, { 49.8, 10.9 }, 20.0f, 3.0) };
+    const SRxEstimate e1 = estimate(txVec);
+    txVec[0].phase_deg = 100.0f;
+    const SRxEstimate e2 = estimate(txVec);
+    ok &= check("single delay ignored", e2.numDelays == 0 && distance_km(e1.pos, e2.pos) < 0.1);
+  }
+
+  // real data of channel 05C received in Munich: the delays improve the estimate clearly (Olympiaturm is delayed by about
+  // 100 us compared to the mountain transmitters)
+  {
+    const SGeoPos rx{ 48.112, 11.530 };
+    std::vector<STxInput> txVec{ { { 48.1744, 11.5538 }, -1.8f, 10.0f, 272, 511, 36.5f },
+                                 { { 47.5861, 11.1029 }, -16.5f, 5.0f, 26, 1673, 71.4f },
+                                 { { 47.7037, 12.0129 }, -23.8f, 2.0f, 41, 1828, 60.6f },
+                                 { { 47.6070, 11.3162 }, -28.7f, 5.0f, 15, 1620, 66.4f } };
+    const SRxEstimate e = estimate(txVec);
+    for (STxInput& tx : txVec)
+    {
+      tx.phase_deg.reset();
+    }
+    const SRxEstimate eLevel = estimate(txVec);
+    std::printf("05C: deviation %.1f km (levels only %.1f km), radius %.1f km, delay rms %.1f km\n",
+                distance_km(e.pos, rx), distance_km(eLevel.pos, rx), e.radius_km, e.delayRms_km);
+    ok &= near_pos("05C position", e, rx, 15.0);
+    ok &= check("05C better than levels only", distance_km(e.pos, rx) < distance_km(eLevel.pos, rx));
+    ok &= check("05C within uncertainty", distance_km(e.pos, rx) <= e.radius_km);
+  }
+
+  // long-distance reception (tropospheric propagation) with all transmitters on one side, far beyond the radio horizon and with
+  // equal levels: the position has not to be pulled into the transmitter group (simulated phases)
+  {
+    const SGeoPos rx{ 53.256, 7.927 };
+    std::vector<STxInput> txVec{ { { 53.1412, 6.7575 }, -3.0f,  4.0f,  92, 2 },
+                                 { { 52.9028, 6.4036 }, -3.0f, 10.0f, 254, 12 },
+                                 { { 53.0846, 5.7916 }, -3.0f,  3.2f, 132, 0 },
+                                 { { 52.9085, 5.0583 }, -3.0f,  4.0f, 175, -3 },
+                                 { { 52.5262, 5.4378 }, -3.0f, 10.0f, 130, 2 }, { { 52.4887, 6.1432 }, -3.0f, 3.2f, 130, 1 } };
+    for (STxInput& tx : txVec)
+    {
+      tx.phase_deg = (f32)std::remainder(distance_km(rx, tx.pos) * 360.0 / cDelayPeriod_km, 360.0);
+    }
+    const SRxEstimate e = estimate(txVec);
+    std::printf("11C long distance: deviation %.1f km, radius %.1f km\n", distance_km(e.pos, rx), e.radius_km);
+    ok &= near_pos("long distance position", e, rx, 30.0);
+    ok &= check("long distance is east of all transmitters", e.pos.lon > 7.0);
+  }
+
   // uncertainty area grid: weight about 1 at the estimate, decreasing outwards, 0 far away
   {
     const SGeoPos rx{ 50.1, 10.2 };

@@ -43,7 +43,7 @@ public:
 
   void reset();
   [[nodiscard]] bool has_home() const { return mHomeValid; }
-  void add_transmitter(const STiiDataEntry& iTiiDataEntry, f32 iStrength, f32 iDistance, f32 iAzimuth, bool iNonEtsi);
+  void add_transmitter(const STiiDataEntry& iTiiDataEntry, f32 iStrength, f32 iPhase, f32 iDistance, f32 iAzimuth, bool iNonEtsi);
 
 protected:
   void closeEvent(QCloseEvent* ipEvent) override;
@@ -70,6 +70,7 @@ private:
     u8 mainId;
     u8 subId;
     f32 strength;
+    f32 phase;      // TII phase in degree (relative signal delay)
     f32 distance;
     f32 azimuth;
     f32 power;

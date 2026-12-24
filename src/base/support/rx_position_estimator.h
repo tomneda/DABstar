@@ -14,17 +14,23 @@
 
 #include "glob_data_types.h"
 #include "map_projection.h"
+#include <optional>
 #include <vector>
 
-// Experimental: rough estimation of the receiver position from the received TII transmitters (of interest while playing a file, where
-// the recording location is unknown, and to judge the estimation quality against the known home position).
-// Neither the direction nor the distance of the transmitters is measured, so the distances are derived from the levels:
-// received level [dB] = ERP [dB] - 10 * n * log10(distance) + C, with the unknown offset C (the TII levels are only
-// relative) and the path loss exponent n. A grid search looks for the position where this model fits the measured levels
-// best (C and n are solved in closed form per grid point, n with a prior). A soft penalty keeps the position within the
-// radio horizon of each received transmitter. In contrast to a centroid, the result can be outside of the transmitter
-// group. The uncertainty radius is derived from the area where the model fits nearly as well as at the best position;
-// if the measured levels deviate more from the model than expected (terrain, antenna patterns), this area grows.
+// Experimental: rough estimation of the receiver position from the received TII transmitters (of interest while playing a
+// file, where the recording location is unknown, and to judge the estimation quality against the known home position).
+// A grid search looks for the position which fits best to two kinds of measurements:
+// - Level: received level [dB] = ERP [dB] - 10 * n * log10(distance) + C, with the unknown offset C (the TII levels are only
+//   relative) and the path loss exponent n (C and n are solved in closed form per grid point, n with a prior).
+// - Delay: the phase between the two carriers (1 kHz spacing) of a TII carrier pair is proportional to the signal delay, so
+//   phase [deg] = 360 * distance / 299.8 km + offset. The offset is common to all transmitters (receiver synchronization), so
+//   only distance differences are known. The network operators delay single transmitters intentionally by an unknown time,
+//   this limits the accuracy (much more than the phase measurement itself).
+// A soft penalty prefers positions within the radio horizon of each received transmitter. It is limited per transmitter, as
+// signals are received from far beyond the horizon with tropospheric propagation.
+// In contrast to a centroid, the result can be outside of the transmitter group. The uncertainty radius is derived from the
+// area where the model fits nearly as well as at the best position; if the measurements deviate more from the model than
+// expected (terrain, antenna patterns, transmitter delays), this area grows.
 namespace RxPositionEstimator
 {
 inline constexpr usize cMinUsedTx          = 3;      // unknowns are x, y and C (n has a prior), so at least 3 levels are needed
@@ -35,7 +41,10 @@ inline constexpr f64 cDefaultPower_kW      = 1.0;    // used if the transmitter 
 inline constexpr f64 cHorizonFactor        = 4.12;   // radio horizon in km = cHorizonFactor * (sqrt(h1/m) + sqrt(h2/m)), k = 4/3
 inline constexpr f64 cHorizonMargin        = 1.2;    // tolerance as reception is often possible a bit beyond the radio horizon
 inline constexpr f64 cHorizonSoftness_km   = 10.0;   // beyond the horizon, the penalty grows by 1 per this distance (squared)
-inline constexpr f64 cLevelSigma_dB        = 6.0;    // typical level spread due to terrain, shadowing and antenna patterns
+inline constexpr f64 cMaxHorizonPenalty    = 1.0;    // limit of the horizon penalty per transmitter
+inline constexpr f64 cLevelSigma_dB        = 10.0;   // typical level spread due to terrain, shadowing, antenna patterns and tropospheric propagation
+inline constexpr f64 cDelaySigma_km        = 20.0;   // typical spread of the unknown intentional transmitter delays (3.3 us per km)
+inline constexpr f64 cDelayPeriod_km       = 299.792458;  // distance of 360 degree phase at 1 kHz carrier spacing
 inline constexpr f64 cPathLossExp          = 3.0;    // expected path loss exponent (2 = free space)
 inline constexpr f64 cPathLossExpSigma     = 0.5;    // allowed deviation of the path loss exponent from the expected value
 inline constexpr f64 cMinPathLossExp       = 2.0;
@@ -55,6 +64,7 @@ struct STxInput
   f32 power_kW;      // ERP from the TII database (<= 0 if unknown)
   i32 height_m;      // antenna height above ground from the TII database (<= 0 if unknown)
   i32 altitude_m;    // ground altitude of the transmitter site from the TII database (<= 0 if unknown)
+  std::optional<f32> phase_deg = std::nullopt;  // TII phase, only the difference to the other transmitters is used
 };
 
 // Plausibility of the receiver position on the coarse search grid, which is linear in latitude and longitude.
@@ -77,6 +87,8 @@ struct SRxEstimate
   f32 radius_km = 0.0f;       // largest distance of the uncertainty area from the estimated position
   f32 pathLossExp = 0.0f;     // fitted path loss exponent at the estimated position
   f32 levelRms_dB = 0.0f;     // RMS deviation of the measured levels from the model (shows how well the model fits)
+  f32 delayRms_km = 0.0f;     // RMS deviation of the measured distance differences from the estimated position
+  i32 numDelays = 0;          // number of transmitters with a used delay (0 if the delays are not used)
   i32 numUsed = 0;            // number of used transmitters
   bool valid = false;
 };

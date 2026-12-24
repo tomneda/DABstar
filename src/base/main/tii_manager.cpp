@@ -253,7 +253,7 @@ void TiiManager::show_tii(const std::vector<STiiResult>& iTiiList)
 
     if (mpMapViewer != nullptr && dataValid)
     {
-      mpMapViewer->add_transmitter(*pTr, bd.strength_dB, bd.distance_km, bd.corner_deg, bd.isNonEtsiPhase);
+      mpMapViewer->add_transmitter(*pTr, bd.strength_dB, bd.phase_deg, bd.distance_km, bd.corner_deg, bd.isNonEtsiPhase);
     }
   }
 
