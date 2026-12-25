@@ -12,6 +12,7 @@
  */
 #include "rx_position_estimator.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <numbers>
@@ -39,45 +40,87 @@ struct SFit
   f64 pathLossExp;
   f64 levelRms_dB;
   f64 delayRms_km;
+  f64 delayCost;
   i32 numDelays;
 };
 
 struct SDelayFit
 {
-  f64 sumSqRes_km2;
+  f64 cost;
+  f64 rms_km;
   i32 numDelays;
 };
 
-// Compares the measured delays with the distances to a receiver at (iX, iY). The common offset is eliminated by the mean value.
+// Compares the measured delays with the distances to a receiver at (iX, iY). The common offset is unknown and has to be fitted
+// too. The cost has several local minima regarding the offset if there are outliers, so the residual of each transmitter is
+// tried as offset and the best one is refined (iteratively reweighted mean value).
 SDelayFit fit_delays_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY)
 {
-  std::optional<f64> refRes;
-  f64 sum = 0.0;
-  f64 sumSq = 0.0;
-  i32 num = 0;
+  std::array<f64, cMaxUsedTx> res;
+  usize num = 0;
 
   for (const SLocalTx& tx : iTxVec)
   {
-    if (!tx.delay_km.has_value())
+    if (tx.delay_km.has_value() && num < res.size())
     {
-      continue;
+      res[num++] = *tx.delay_km - std::hypot(iX - tx.x, iY - tx.y);
     }
-    const f64 res = *tx.delay_km - std::hypot(iX - tx.x, iY - tx.y);
-    if (!refRes.has_value())
-    {
-      refRes = res;
-    }
-    const f64 relRes = std::remainder(res - *refRes, cDelayPeriod_km); // resolves the ambiguity of the phase
-    sum += relRes;
-    sumSq += relRes * relRes;
-    ++num;
   }
 
   if (num < 2) // a single delay contains no information due to the unknown offset
   {
-    return { 0.0, 0 };
+    return { 0.0, 0.0, 0 };
   }
-  return { std::max<f64>(sumSq - sum * sum / (f64)num, 0.0), num };
+
+  constexpr f64 invScaleSq = 1.0 / (cDelaySigma_km * cDelaySigma_km * cDelayTailWeight);
+  constexpr i32 cNumRefinements = 3;
+  const auto get_dev = [](const f64 iRes, const f64 iOffset) { return std::remainder(iRes - iOffset, cDelayPeriod_km); }; // the phase is ambiguous
+
+  // the cost is the sum of log(1 + x), so the product of (1 + x) can be compared without calculating the logarithms
+  const auto get_cost_product = [&](const f64 iOffset)
+  {
+    f64 product = 1.0;
+    for (usize i = 0; i < num; ++i)
+    {
+      const f64 dev = get_dev(res[i], iOffset);
+      product *= 1.0 + dev * dev * invScaleSq;
+    }
+    return product;
+  };
+
+  f64 offset = res[0];
+  f64 bestProduct = std::numeric_limits<f64>::max();
+  for (usize i = 0; i < num; ++i)
+  {
+    const f64 product = get_cost_product(res[i]);
+    if (product < bestProduct)
+    {
+      bestProduct = product;
+      offset = res[i];
+    }
+  }
+
+  for (i32 n = 0; n < cNumRefinements; ++n)
+  {
+    f64 sumWeight = 0.0;
+    f64 sumDev = 0.0;
+    for (usize i = 0; i < num; ++i)
+    {
+      const f64 dev = get_dev(res[i], offset);
+      const f64 weight = 1.0 / (1.0 + dev * dev * invScaleSq);
+      sumWeight += weight;
+      sumDev += weight * dev;
+    }
+    offset += sumDev / sumWeight;
+  }
+
+  f64 sumSq = 0.0;
+  for (usize i = 0; i < num; ++i)
+  {
+    const f64 dev = get_dev(res[i], offset);
+    sumSq += dev * dev;
+  }
+  return { cDelayTailWeight * std::log(get_cost_product(offset)), std::sqrt(sumSq / (f64)num), (i32)num };
 }
 
 // fits the level and delay model for a receiver at (iX, iY), C and n are solved in closed form (weighted least squares with prior on n)
@@ -86,7 +129,7 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
   const f64 numTx = (f64)iTxVec.size();
   f64 meanLogDist = 0.0;
   f64 meanLevel = 0.0;
-  f64 horizonCost = 0.0;
+  f64 horizonExcess = 0.0;
 
   for (usize i = 0; i < iTxVec.size(); ++i)
   {
@@ -99,8 +142,7 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
     if (dist > tx.horizon_km)
     {
       const f64 excess = (dist - tx.horizon_km) / cHorizonSoftness_km;
-      const f64 penalty = excess * excess;
-      horizonCost += cMaxHorizonPenalty * penalty / (penalty + cMaxHorizonPenalty);
+      horizonExcess += excess * excess;
     }
   }
   meanLogDist /= numTx;
@@ -130,10 +172,10 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
 
   const f64 expDev = n - cPathLossExp;
   const SDelayFit delayFit = fit_delays_at(iTxVec, iX, iY);
-  const f64 delayCost = delayFit.sumSqRes_km2 / (cDelaySigma_km * cDelaySigma_km);
-  const f64 delayRms_km = (delayFit.numDelays > 0 ? std::sqrt(delayFit.sumSqRes_km2 / (f64)delayFit.numDelays) : 0.0);
+  const f64 horizonCost = cMaxHorizonPenalty * horizonExcess / (horizonExcess + cMaxHorizonPenalty);
+  const f64 cost = sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost + delayFit.cost;
 
-  return { sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost + delayCost, n, std::sqrt(sumSqRes / numTx), delayRms_km, delayFit.numDelays };
+  return { cost, n, std::sqrt(sumSqRes / numTx), delayFit.rms_km, delayFit.cost, delayFit.numDelays };
 }
 }
 
@@ -277,9 +319,8 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
   const f64 numTx = (f64)localTx.size();
   const f64 numDelays = (f64)bestFit.numDelays;
   const f64 levelDev = bestFit.levelRms_dB / cLevelSigma_dB;
-  const f64 delayDev = bestFit.delayRms_km / cDelaySigma_km;
   const f64 dof = std::max<f64>(numTx - (f64)cNumFitParams + std::max<f64>(numDelays - 1.0, 0.0), 1.0); // -1: common delay offset
-  const f64 sigmaRatio = std::max<f64>(std::sqrt((numTx * levelDev * levelDev + numDelays * delayDev * delayDev) / dof), 1.0);
+  const f64 sigmaRatio = std::max<f64>(std::sqrt((numTx * levelDev * levelDev + bestFit.delayCost) / dof), 1.0);
   const f64 costLimit = bestCost + cDeltaCostUncertainty * sigmaRatio * sigmaRatio;
   const f64 invCostScale = 1.0 / (sigmaRatio * sigmaRatio);
   f64 maxDistSq = 0.0;

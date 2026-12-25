@@ -271,6 +271,46 @@ int main()
     ok &= check("05C within uncertainty", distance_km(e.pos, rx) <= e.radius_km);
   }
 
+  // real data of channel 07A received in Munich, another recording as above, but with the delays: the delays fit within about 2 km
+  {
+    const SGeoPos rx{ 48.112, 11.530 };
+    const std::vector<STxInput> txVec{ { { 47.6616, 11.7941 }, -0.4f, 1.0f, 23, 1620, 36.7f }, // Tegernseer Tal/Wallberg
+                                 { { 47.7037, 12.0129 }, -2.9f, 10.0f, 41, 1828, 42.5f }, // Wendelstein
+                                 { { 47.5861, 11.1029 }, -4.0f, 5.0f, 26, 1673, 52.6f }, // Oberammergau/Laber
+                                 { { 47.8011, 11.0246 }, -9.6f, 10.0f, 66, 936, 34.0f }, // Hohenpeißenberg
+                                 { { 47.7230, 13.0088 }, -17.0f, 5.0f, 25, 1755, 115.0f }, // Untersberg [AUT]
+                                 { { 47.6070, 11.3162 }, -18.5f, 5.0f, 15, 1620, 44.3f } }; // Herzogstand/Fahrenbergkopf/BR
+    const SRxEstimate e = estimate(txVec);
+    std::printf("07A with delays: deviation %.1f km, radius %.1f km, delay rms %.1f km\n", distance_km(e.pos, rx), e.radius_km, e.delayRms_km);
+    ok &= near_pos("07A with delays position", e, rx, 12.0);
+    ok &= check("07A with delays within uncertainty", distance_km(e.pos, rx) <= e.radius_km);
+  }
+
+  // real data of a Dutch channel 11C received near Westerstede: tropospheric propagation, all transmitters on one side in
+  // 105 .. 195 km distance, and single transmitters are delayed (Lelystad by about -30 km)
+  for (const std::vector<STxInput>& txVec : {
+         std::vector<STxInput>{ { { 52.4887, 6.1432 }, -0.5f, 3.2f, 130, 1, 36.1f }, // Zwolle/NOVEC mast
+                                 { { 52.9085, 5.0583 }, -3.0f, 4.0f, 175, -3, 100.4f }, // Wieringerwerf/NOVEC mast
+                                 { { 52.9028, 6.4036 }, -5.9f, 10.0f, 254, 12, -6.2f }, // Hoogersmilde/Cellnex toren
+                                 { { 52.2369, 6.4416 }, -6.6f, 6.3f, 142, 12, 59.9f }, // Markelo/Cellnex toren
+                                 { { 53.0846, 5.7916 }, -9.1f, 3.2f, 132, 0, 23.0f }, // Jirnsum/NOVEC mast
+                                 { { 52.5262, 5.4378 }, -9.9f, 10.0f, 130, 2, 46.0f }, // Lelystad/Cellnex toren
+                                 { { 53.4492, 5.6257 }, -11.7f, 1.0f, 52, 9, 56.7f } }, // Hollum/Vuurtoren Bornrif
+         std::vector<STxInput>{ { { 52.4887, 6.1432 }, -0.2f, 3.2f, 130, 1, 36.9f }, // Zwolle/NOVEC mast
+                                 { { 52.9085, 5.0583 }, -2.2f, 4.0f, 175, -3, 100.2f }, // Wieringerwerf/NOVEC mast
+                                 { { 52.9028, 6.4036 }, -4.4f, 10.0f, 254, 12, -8.7f }, // Hoogersmilde/Cellnex toren
+                                 { { 52.2369, 6.4416 }, -4.6f, 6.3f, 142, 12, 59.7f }, // Markelo/Cellnex toren
+                                 { { 52.5262, 5.4378 }, -8.0f, 10.0f, 130, 2, 36.5f } } // Lelystad/Cellnex toren
+       })
+  {
+    const SGeoPos rx{ 53.256, 7.927 };
+    const SRxEstimate e = estimate(txVec);
+    std::printf("11C Westerstede: deviation %.1f km, radius %.1f km, delay rms %.1f km\n", distance_km(e.pos, rx), e.radius_km, e.delayRms_km);
+    ok &= near_pos("11C Westerstede position", e, rx, 60.0);
+    ok &= check("11C Westerstede is east of all transmitters", e.pos.lon > 6.8);
+    ok &= check("11C Westerstede within uncertainty", distance_km(e.pos, rx) <= e.radius_km);
+  }
+
   // long-distance reception (tropospheric propagation) with all transmitters on one side, far beyond the radio horizon and with
   // equal levels: the position has not to be pulled into the transmitter group (simulated phases)
   {
