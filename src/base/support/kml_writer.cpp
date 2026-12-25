@@ -28,7 +28,7 @@ constexpr f64 cEarthRadius_km = 6371.0;
 constexpr f64 cRadPerDeg = std::numbers::pi / 180.0;
 constexpr f64 cMinViewExtent_km = 20.0;
 constexpr f64 cViewRangeFactor = 1.5;   // camera distance relative to the extent of all elements
-constexpr f64 cViewTilt_deg = 30.0;     // slightly tilted view to show the terrain
+constexpr f64 cViewTilt_deg = 0.0;      // straight view from above
 
 const QString cTransmitterIcon = QSL("https://maps.google.com/mapfiles/kml/shapes/placemark_square.png");
 const QString cHomeIcon = QSL("https://maps.google.com/mapfiles/kml/shapes/homegardenbusiness.png");

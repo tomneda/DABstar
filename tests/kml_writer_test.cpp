@@ -28,6 +28,7 @@ struct SParsed
   QStringList overlayHrefs;
   QStringList latLonBox;  // north, south, east, west
   bool hasLookAt = false;
+  QString lookAtTilt;
 };
 
 SParsed parse(const QByteArray& iKml)
@@ -75,6 +76,10 @@ SParsed parse(const QByteArray& iKml)
       else if (name == u"LookAt")
       {
         result.hasLookAt = true;
+      }
+      else if (name == u"tilt")
+      {
+        result.lookAtTilt = xml.readElementText();
       }
     }
     else if (xml.isEndElement() && xml.name() == u"Placemark")
@@ -126,6 +131,7 @@ int main()
     ok &= check("full overlay box", parsed.latLonBox == QStringList{ QStringLiteral("48.500000"), QStringLiteral("46.750000"),
                                                                     QStringLiteral("12.625000"), QStringLiteral("10.875000") });
     ok &= check("full look at", parsed.hasLookAt);
+    ok &= check("full view from above", parsed.lookAtTilt == QStringLiteral("0"));
     ok &= check("full umlaut and ampersand", parsed.descriptions.contains(QStringLiteral("<b>Hohenpeißenberg</b> (10.00 kW)<br>Polarization V & H")));
     ok &= check("full CDATA end marker", parsed.descriptions.contains(QStringLiteral("text with ]]> inside")));
     ok &= check("full escaped snippet", parsed.snippets.contains(QStringLiteral("A <test> & \"quote\"")));
