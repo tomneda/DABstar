@@ -54,6 +54,23 @@ f32 area_weight_at(const SAreaGrid& iArea, const SGeoPos& iPos)
   return iArea.weight[(usize)latIdx * (usize)iArea.numLon + (usize)lonIdx];
 }
 
+// largest weight at the border of the grid (> 0 if the uncertainty area is cut off)
+f32 area_border_weight(const SAreaGrid& iArea)
+{
+  f32 maxWeight = 0.0f;
+  for (i32 latIdx = 0; latIdx < iArea.numLat; ++latIdx)
+  {
+    for (i32 lonIdx = 0; lonIdx < iArea.numLon; ++lonIdx)
+    {
+      if (latIdx == 0 || lonIdx == 0 || latIdx == iArea.numLat - 1 || lonIdx == iArea.numLon - 1)
+      {
+        maxWeight = std::max(maxWeight, iArea.weight[(usize)latIdx * (usize)iArea.numLon + (usize)lonIdx]);
+      }
+    }
+  }
+  return maxWeight;
+}
+
 // transmitter with a level following the model of the estimator, iOffset_dB simulates terrain effects
 STxInput make_tx(const SGeoPos& iRx, const SGeoPos& iTx, const f32 iPower_kW, const f64 iPathLossExp, const f64 iOffset_dB = 0.0,
                  const i32 iHeight_m = 500, const i32 iAltitude_m = 0)
@@ -369,6 +386,19 @@ int main()
     ok &= check("8D Madrid high SNR reduces the uncertainty", e.radius_km < 0.8f * eLowSnr.radius_km);
   }
 
+  // real data of the Belgian channel 10D: the uncertainty area is long and must not be cut off at the border of the search grid,
+  // also if the measured phases vary a bit
+  for (const f32 phaseOffset : { -12.0f, 0.0f, 12.0f })
+  {
+    const std::vector<STxInput> txVec{ { { 51.1708, 4.1361 }, -4.1f, 2.5f, 15, 62, 12.0f + phaseOffset }, // 5-8 Sint-Niklaas
+                                       { { 51.2254, 4.3822 }, -1.2f, 4.6f, 0, 20, 26.5f },                // 5-14 Antwerpen
+                                       { { 51.3440, 4.9850 }, -4.5f, 2.4f, 27, 59, -17.0f },              // 6-13 Oud-Turnhout
+                                       { { 50.8150, 5.2206 }, -4.2f, 2.0f, 55, 89, -35.2f } };            // 6-16 Sint-Truiden
+    const SRxEstimate e = estimate(txVec, 15.5f);
+    ok &= check("10D valid", e.valid && area_weight_at(e.area, e.pos) > 0.7f);
+    ok &= check("10D area not cut off", area_border_weight(e.area) == 0.0f);
+  }
+
   // long-distance reception (tropospheric propagation) with all transmitters on one side, far beyond the radio horizon and with
   // equal levels: the position has not to be pulled into the transmitter group (simulated phases)
   {
@@ -377,7 +407,8 @@ int main()
                                  { { 52.9028, 6.4036 }, -3.0f, 10.0f, 254, 12 },
                                  { { 53.0846, 5.7916 }, -3.0f,  3.2f, 132, 0 },
                                  { { 52.9085, 5.0583 }, -3.0f,  4.0f, 175, -3 },
-                                 { { 52.5262, 5.4378 }, -3.0f, 10.0f, 130, 2 }, { { 52.4887, 6.1432 }, -3.0f, 3.2f, 130, 1 } };
+                                 { { 52.5262, 5.4378 }, -3.0f, 10.0f, 130, 2 },
+                                 { { 52.4887, 6.1432 }, -3.0f, 3.2f, 130, 1 } };
     for (STxInput& tx : txVec)
     {
       tx.phase_deg = (f32)std::remainder(distance_km(rx, tx.pos) * 360.0 / cDelayPeriod_km, 360.0);
@@ -401,7 +432,7 @@ int main()
     ok &= check("area grid size", a.numLat > 10 && a.numLon > 10 && a.weight.size() == (usize)a.numLat * (usize)a.numLon);
     ok &= check("area weight at estimate", area_weight_at(a, e.pos) > 0.7f);
     ok &= check("area weight at real position", area_weight_at(a, rx) > 0.0f);
-    ok &= check("area weight far away", area_weight_at(a, { e.pos.lat + 2.0, e.pos.lon }) == 0.0f);
+    ok &= check("area weight far away", area_weight_at(a, { e.pos.lat + 5.0, e.pos.lon }) == 0.0f);
     f32 maxWeight = 0.0f;
     for (const f32 w : a.weight)
     {

@@ -30,7 +30,8 @@
 // A soft penalty prefers positions within the radio horizon of the received transmitters. Its sum is limited, as tropospheric
 // propagation is a single event which extends the range of all transmitters. But a transmitter with a high SNR is not received by
 // tropospheric propagation, so for such a transmitter the penalty is not limited. Without this, few transmitters often fit nearly
-// equally well along a line up to any distance.
+// equally well along a line up to any distance. For the same reason, a weak additional penalty grows without limit if the receiver
+// is beyond the horizon of all transmitters.
 // A transmitter far away from all others which does not fit to them is ignored (wrong TII identification or database entry), as
 // there is no other transmitter nearby which confirms it, and it would pull the position strongly to its side.
 // In contrast to a centroid, the result can be outside of the transmitter group. The uncertainty radius is derived from the
@@ -48,6 +49,7 @@ inline constexpr f64 cHorizonFactor        = 4.12;   // radio horizon in km = cH
 inline constexpr f64 cHorizonMargin        = 1.2;    // tolerance as reception is often possible a bit beyond the radio horizon
 inline constexpr f64 cHorizonSoftness_km   = 10.0;   // beyond the horizon, the penalty grows by 1 per this distance (squared)
 inline constexpr f64 cMaxHorizonPenalty    = 2.0;    // limit of the horizon penalty of all transmitters together
+inline constexpr f64 cFarSoftness_km       = 50.0;   // beyond the horizon of all transmitters, the penalty grows by 1 per this distance (squared)
 inline constexpr f64 cSnrHorizonLow_dB     = 14.0;   // above this SNR of a single transmitter its horizon gets increasingly binding ...
 inline constexpr f64 cSnrHorizonHigh_dB    = 20.0;   // ... and from this SNR on fully
 inline constexpr f64 cLevelSigma_dB        = 6.0;    // typical level spread due to terrain, shadowing and antenna patterns
@@ -60,6 +62,8 @@ inline constexpr f64 cMinPathLossExp       = 2.0;
 inline constexpr f64 cMaxPathLossExp       = 5.0;
 inline constexpr f64 cMinDist_km           = 1.0;    // avoids the singularity at the transmitter position
 inline constexpr i32 cCoarseGridSize       = 150;    // number of grid points per axis of the coarse search
+inline constexpr f64 cGridGrowFactor       = 1.5;    // the margin around the transmitters grows by this factor as long as the uncertainty area touches the border
+inline constexpr i32 cMaxGridTries         = 5;
 inline constexpr f64 cMinCoarseStep_km     = 1.0;
 inline constexpr i32 cFineGridSize         = 32;     // number of grid points per axis of the fine search around the coarse minimum
 inline constexpr f64 cDeltaCostUncertainty = 5.99;   // cost increase of the uncertainty area (95% for 2 parameters)

@@ -133,6 +133,7 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
   f64 meanLevel = 0.0;
   f64 horizonExcess = 0.0;
   f64 bindingHorizonCost = 0.0;
+  f64 minExcess_km = std::numeric_limits<f64>::max();
 
   for (usize i = 0; i < iTxVec.size(); ++i)
   {
@@ -141,6 +142,8 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
     ioLogDist[i] = 10.0 * std::log10(std::max(dist, cMinDist_km));
     meanLogDist += ioLogDist[i];
     meanLevel += tx.levelMinusErp_dB;
+
+    minExcess_km = std::min(minExcess_km, std::max<f64>(dist - tx.horizon_km, 0.0));
 
     if (dist > tx.horizon_km)
     {
@@ -177,7 +180,8 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
   const f64 expDev = n - cPathLossExp;
   const SDelayFit delayFit = fit_delays_at(iTxVec, iX, iY);
   const f64 horizonCost = cMaxHorizonPenalty * horizonExcess / (horizonExcess + cMaxHorizonPenalty);
-  const f64 cost = sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost + bindingHorizonCost + delayFit.cost;
+  const f64 farCost = (minExcess_km / cFarSoftness_km) * (minExcess_km / cFarSoftness_km);
+  const f64 cost = sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost + bindingHorizonCost + farCost + delayFit.cost;
 
   return { cost, n, std::sqrt(sumSqRes / numTx), delayFit.rms_km, delayFit.cost, delayFit.numDelays };
 }
@@ -287,10 +291,10 @@ SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec, const f32 iSn
 
   std::vector<SLocalTx> localTx;
   localTx.reserve(usedTx.size());
-  f64 minX = std::numeric_limits<f64>::max();
-  f64 maxX = std::numeric_limits<f64>::lowest();
-  f64 minY = std::numeric_limits<f64>::max();
-  f64 maxY = std::numeric_limits<f64>::lowest();
+  f64 txMinX = std::numeric_limits<f64>::max();
+  f64 txMaxX = std::numeric_limits<f64>::lowest();
+  f64 txMinY = std::numeric_limits<f64>::max();
+  f64 txMaxY = std::numeric_limits<f64>::lowest();
   f64 maxHorizon = 0.0;
 
   // The antenna height above ground underestimates the horizon of transmitters on mountains, so the height above the
@@ -326,78 +330,110 @@ SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec, const f32 iSn
                        horizonWeight,
                        (tx.phase_deg.has_value() ? std::optional<f64>((f64)*tx.phase_deg * cDelayPeriod_km / 360.0) : std::nullopt) };
     localTx.push_back(lt);
-    minX = std::min(minX, lt.x);
-    maxX = std::max(maxX, lt.x);
-    minY = std::min(minY, lt.y);
-    maxY = std::max(maxY, lt.y);
+    txMinX = std::min(txMinX, lt.x);
+    txMaxX = std::max(txMaxX, lt.x);
+    txMinY = std::min(txMinY, lt.y);
+    txMaxY = std::max(txMaxY, lt.y);
     maxHorizon = std::max(maxHorizon, lt.horizon_km);
   }
 
-  // coarse search over the transmitter area extended by the largest horizon (positions farther away are not considered)
-  minX -= maxHorizon;
-  maxX += maxHorizon;
-  minY -= maxHorizon;
-  maxY += maxHorizon;
-  const f64 coarseStep = std::max(std::max(maxX - minX, maxY - minY) / (f64)cCoarseGridSize, cMinCoarseStep_km);
-  const i32 numX = (i32)std::ceil((maxX - minX) / coarseStep) + 1;
-  const i32 numY = (i32)std::ceil((maxY - minY) / coarseStep) + 1;
-
   std::vector<f64> logDist(localTx.size());
-  std::vector<f64> coarseCost((usize)numX * (usize)numY);
-  f64 bestCost = std::numeric_limits<f64>::max();
+  std::vector<f64> coarseCost;
+  SFit bestFit{};
+  f64 minX = 0.0;
+  f64 minY = 0.0;
+  f64 coarseStep = 0.0;
+  i32 numX = 0;
+  i32 numY = 0;
+  f64 bestCost = 0.0;
   f64 bestX = 0.0;
   f64 bestY = 0.0;
+  f64 costLimit = 0.0;
+  f64 invCostScale = 1.0;
+  f64 margin = maxHorizon;
 
-  for (i32 iy = 0; iy < numY; ++iy)
+  for (i32 gridTry = 0; gridTry < cMaxGridTries; ++gridTry, margin *= cGridGrowFactor)
   {
-    for (i32 ix = 0; ix < numX; ++ix)
+    // coarse search over the transmitter area extended by a margin
+    minX = txMinX - margin;
+    minY = txMinY - margin;
+    const f64 maxX = txMaxX + margin;
+    const f64 maxY = txMaxY + margin;
+    coarseStep = std::max(std::max(maxX - minX, maxY - minY) / (f64)cCoarseGridSize, cMinCoarseStep_km);
+    numX = (i32)std::ceil((maxX - minX) / coarseStep) + 1;
+    numY = (i32)std::ceil((maxY - minY) / coarseStep) + 1;
+
+    coarseCost.resize((usize)numX * (usize)numY);
+    bestCost = std::numeric_limits<f64>::max();
+
+    for (i32 iy = 0; iy < numY; ++iy)
     {
-      const f64 x = minX + ix * coarseStep;
-      const f64 y = minY + iy * coarseStep;
-      const f64 cost = fit_at(localTx, x, y, logDist).cost;
-      coarseCost[(usize)iy * (usize)numX + (usize)ix] = cost;
-      if (cost < bestCost)
+      for (i32 ix = 0; ix < numX; ++ix)
       {
-        bestCost = cost;
-        bestX = x;
-        bestY = y;
+        const f64 x = minX + ix * coarseStep;
+        const f64 y = minY + iy * coarseStep;
+        const f64 cost = fit_at(localTx, x, y, logDist).cost;
+        coarseCost[(usize)iy * (usize)numX + (usize)ix] = cost;
+        if (cost < bestCost)
+        {
+          bestCost = cost;
+          bestX = x;
+          bestY = y;
+        }
       }
+    }
+
+    // fine search around the coarse minimum
+    const f64 fineStep = 4.0 * coarseStep / (f64)cFineGridSize;
+    const f64 fineX0 = bestX - 2.0 * coarseStep;
+    const f64 fineY0 = bestY - 2.0 * coarseStep;
+    for (i32 iy = 0; iy <= cFineGridSize; ++iy)
+    {
+      for (i32 ix = 0; ix <= cFineGridSize; ++ix)
+      {
+        const f64 x = fineX0 + ix * fineStep;
+        const f64 y = fineY0 + iy * fineStep;
+        const f64 cost = fit_at(localTx, x, y, logDist).cost;
+        if (cost < bestCost)
+        {
+          bestCost = cost;
+          bestX = x;
+          bestY = y;
+        }
+      }
+    }
+
+    bestFit = fit_at(localTx, bestX, bestY, logDist);
+
+    // uncertainty: the area where the model fits nearly as well as at the best position, weighted with the relative
+    // likelihood exp(-cost difference / 2); the radius is the largest distance of this area from the estimate.
+    // If the levels and delays deviate more than expected (cLevelSigma_dB, cDelaySigma_km) from the model, the cost differences
+    // are scaled down accordingly (the assumed spread is replaced by the observed one), which enlarges the area.
+    const f64 numTx = (f64)localTx.size();
+    const f64 numDelays = (f64)bestFit.numDelays;
+    const f64 levelDev = bestFit.levelRms_dB / cLevelSigma_dB;
+    const f64 dof = std::max<f64>(numTx - (f64)cNumFitParams + std::max<f64>(numDelays - 1.0, 0.0), 1.0); // -1: common delay offset
+    const f64 sigmaRatio = std::max<f64>(std::sqrt((numTx * levelDev * levelDev + bestFit.delayCost) / dof), 1.0);
+    costLimit = bestCost + cDeltaCostUncertainty * sigmaRatio * sigmaRatio;
+    invCostScale = 1.0 / (sigmaRatio * sigmaRatio);
+
+    // the uncertainty area must not be cut off at the border of the grid
+    bool touchesBorder = false;
+    for (i32 iy = 0; iy < numY && !touchesBorder; ++iy)
+    {
+      const usize rowIdx = (usize)iy * (usize)numX;
+      const bool isBorderRow = (iy == 0 || iy == numY - 1);
+      for (i32 ix = 0; ix < numX && !touchesBorder; ix += (isBorderRow ? 1 : numX - 1))
+      {
+        touchesBorder = (coarseCost[rowIdx + (usize)ix] <= costLimit);
+      }
+    }
+    if (!touchesBorder)
+    {
+      break;
     }
   }
 
-  // fine search around the coarse minimum
-  const f64 fineStep = 4.0 * coarseStep / (f64)cFineGridSize;
-  const f64 fineX0 = bestX - 2.0 * coarseStep;
-  const f64 fineY0 = bestY - 2.0 * coarseStep;
-  for (i32 iy = 0; iy <= cFineGridSize; ++iy)
-  {
-    for (i32 ix = 0; ix <= cFineGridSize; ++ix)
-    {
-      const f64 x = fineX0 + ix * fineStep;
-      const f64 y = fineY0 + iy * fineStep;
-      const f64 cost = fit_at(localTx, x, y, logDist).cost;
-      if (cost < bestCost)
-      {
-        bestCost = cost;
-        bestX = x;
-        bestY = y;
-      }
-    }
-  }
-
-  const SFit bestFit = fit_at(localTx, bestX, bestY, logDist);
-
-  // uncertainty: the area where the model fits nearly as well as at the best position, weighted with the relative
-  // likelihood exp(-cost difference / 2); the radius is the largest distance of this area from the estimate.
-  // If the levels and delays deviate more than expected (cLevelSigma_dB, cDelaySigma_km) from the model, the cost differences
-  // are scaled down accordingly (the assumed spread is replaced by the observed one), which enlarges the area.
-  const f64 numTx = (f64)localTx.size();
-  const f64 numDelays = (f64)bestFit.numDelays;
-  const f64 levelDev = bestFit.levelRms_dB / cLevelSigma_dB;
-  const f64 dof = std::max<f64>(numTx - (f64)cNumFitParams + std::max<f64>(numDelays - 1.0, 0.0), 1.0); // -1: common delay offset
-  const f64 sigmaRatio = std::max<f64>(std::sqrt((numTx * levelDev * levelDev + bestFit.delayCost) / dof), 1.0);
-  const f64 costLimit = bestCost + cDeltaCostUncertainty * sigmaRatio * sigmaRatio;
-  const f64 invCostScale = 1.0 / (sigmaRatio * sigmaRatio);
   f64 maxDistSq = 0.0;
 
   SAreaGrid& area = result.area;
