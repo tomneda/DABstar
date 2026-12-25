@@ -109,7 +109,7 @@ The status indicators below the service name are arranged in two lines; each col
 | Stereo    | Whether stereo mode is active                                                                                                                                                               |
 | PS        | Whether Parametric Stereo mode is active                                                                                                                                                    |
 | 48 kSps   | The sample rate to the audio signal                                                                                                                                                         |
-| DRC       | Dynamic Range Control: the broadcaster sends DRC data (DAB+: in the AAC stream, only detectable with the FDK-AAC decoder; DAB: in the F-PAD). The DRC data are not applied to the audio yet |
+| DRC       | Dynamic Range Control: the broadcaster sends DRC data (DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD). The DRC data are not applied to the audio yet |
 | TP        | Traffic Programme: the service supports road traffic announcements (FIG 0/18)                                                                                                               |
 | ANN       | Whether an announcement is currently being broadcast                                                                                                                                        |
 | SLS       | Slideshow: steady if signalled by the service, flickering while MOT slideshow data are received                                                                                             |

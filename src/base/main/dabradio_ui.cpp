@@ -390,7 +390,7 @@ void DabRadio::_initialize_status_info()
   _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            tr("<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used"), pLayoutServ, 1, 2);
   // audio output
   _add_status_label_elem(mStatusInfo.OutSampRate,   0xE88AC8, "OutSampRate",   tr("<b>Output sample rate</b><br>sample rate of the decoded audio in kSps"), pLayoutServ, 0, 3);
-  _add_status_label_elem(mStatusInfo.Drc,           0xf2c629, "DRC",           tr("<b>DRC (Dynamic Range Control)</b><br>lit: the broadcaster sends DRC data<br>(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder; DAB: in the F-PAD)<br>The DRC data are not applied to the audio yet."), pLayoutServ, 1, 3);
+  _add_status_label_elem(mStatusInfo.Drc,           0xf2c629, "DRC",           tr("<b>DRC (Dynamic Range Control)</b><br>lit: the broadcaster sends DRC data<br>(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD)<br>The DRC data are not applied to the audio yet."), pLayoutServ, 1, 3);
   // traffic
   _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            tr("<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements"), pLayoutServ, 0, 4);
   _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           tr("<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)"), pLayoutServ, 1, 4);

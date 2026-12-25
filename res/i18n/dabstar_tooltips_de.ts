@@ -388,8 +388,8 @@
             <translation>&lt;b&gt;Ausgangsabtastrate&lt;/b&gt;&lt;br&gt;Abtastrate des dekodierten Audiosignals in kSps</translation>
         </message>
         <message>
-            <source>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;lit: the broadcaster sends DRC data&lt;br&gt;(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder; DAB: in the F-PAD)&lt;br&gt;The DRC data are not applied to the audio yet.</source>
-            <translation>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;leuchtet: der Sender überträgt DRC-Daten&lt;br&gt;(DAB+: im AAC-Strom, nur mit dem FDK-AAC-Decoder erkennbar; DAB: im F-PAD)&lt;br&gt;Die DRC-Daten werden noch nicht auf den Ton angewandt.</translation>
+            <source>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;lit: the broadcaster sends DRC data&lt;br&gt;(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD)&lt;br&gt;The DRC data are not applied to the audio yet.</source>
+            <translation>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;leuchtet: der Sender überträgt DRC-Daten&lt;br&gt;(DAB+: im AAC-Strom, nur mit dem FDK-AAC-Decoder erkennbar und nur, wenn auch ein Referenzpegel oder Presentation Mode gesendet wird; DAB: im F-PAD)&lt;br&gt;Die DRC-Daten werden noch nicht auf den Ton angewandt.</translation>
         </message>
         <message>
             <source>&lt;b&gt;TP (Traffic Programme)&lt;/b&gt;&lt;br&gt;the service supports road traffic announcements</source>
