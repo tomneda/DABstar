@@ -53,6 +53,7 @@ private:
   static constexpr i32 cUpdateIntervalMs     = 2000;
   static constexpr f32 cHomeInFrameMaxDistKm = 200.0f;
   static constexpr i32 cFramePaddingPx       = 20;
+  static constexpr i32 cEstimateMarginPx     = 10;    // the map is zoomed out if the estimated position is nearer to the border, less than cFramePaddingPx
   static constexpr i32 cFrameMaxZoom         = 13;
   static constexpr f32 cStrengthAvgAlpha     = 0.3f;  // smoothing of the transmitter strengths for the position estimation
   static constexpr f32 cKmlMarkerHue          = 55.0f / 360.0f;  // yellow

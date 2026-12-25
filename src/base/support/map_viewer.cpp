@@ -283,6 +283,7 @@ void MapViewer::_slot_show_rx_estimate_toggled(const bool iChecked)
   mpCbShowRxArea->setEnabled(iChecked);
   _update_rx_estimate();
   _update_side_bar();
+  _auto_frame();
 }
 
 void MapViewer::_slot_show_rx_area_toggled(const bool iChecked)
@@ -503,7 +504,15 @@ MapViewer::SAreaImage MapViewer::_create_area_image(const RxPositionEstimator::S
 
 void MapViewer::_auto_frame()
 {
-  if (mSuppressAutoFrame || mShownTransmitters.empty() || mNrTransmittersFramed >= mShownTransmitters.size())
+  if (mSuppressAutoFrame || mShownTransmitters.empty())
+  {
+    return;
+  }
+
+  const bool newTransmitters = (mShownTransmitters.size() > mNrTransmittersFramed);
+  const bool estimateHidden = (mRxEstimate.valid && !mpMap->is_in_view(mRxEstimate.pos, cEstimateMarginPx));
+
+  if (!newTransmitters && !estimateHidden)
   {
     return;
   }
@@ -521,13 +530,17 @@ void MapViewer::_auto_frame()
   {
     positions.push_back({ std::real(mHomeLocation), std::imag(mHomeLocation) });
   }
-  else if (!mHomeValid && mRxEstimate.valid)
+
+  if (mRxEstimate.valid)
   {
     positions.push_back(mRxEstimate.pos);
   }
 
-  mNrTransmittersFramed = mShownTransmitters.size();
-  mpMap->fit_to(positions, cFramePaddingPx, cFrameMaxZoom);
+  // only zoom out if just the estimated position is not visible (some transmitters may currently not be received)
+  const i32 maxZoom = (newTransmitters ? cFrameMaxZoom : std::min(mpMap->get_zoom(), cFrameMaxZoom));
+
+  mNrTransmittersFramed = std::max(mNrTransmittersFramed, mShownTransmitters.size());
+  mpMap->fit_to(positions, cFramePaddingPx, maxZoom);
 }
 
 void MapViewer::_slot_marker_clicked(const i32 iIdx)

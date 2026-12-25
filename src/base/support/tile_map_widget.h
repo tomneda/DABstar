@@ -62,6 +62,8 @@ public:
   void set_markers(const std::vector<SMarker>& iMarkers);
   void set_view(const MapProjection::SGeoPos& iCenter, i32 iZoom);
   void fit_to(const std::vector<MapProjection::SGeoPos>& iPositions, i32 iPadding, i32 iMaxZoom);
+  [[nodiscard]] bool is_in_view(const MapProjection::SGeoPos& iPos, i32 iMargin) const;  // iMargin in pixels to the widget border
+  [[nodiscard]] i32 get_zoom() const { return mZoom; }
 
 signals:
   void signal_marker_clicked(i32 oMarkerIdx);

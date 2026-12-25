@@ -213,6 +213,11 @@ void TileMapWidget::_normalize_center()
   mCenter.y = std::clamp<f64>(mCenter.y, 0.0, size);
 }
 
+bool TileMapWidget::is_in_view(const SGeoPos& iPos, const i32 iMargin) const
+{
+  return QRectF(rect()).adjusted(iMargin, iMargin, -iMargin, -iMargin).contains(_geo_to_screen(iPos));
+}
+
 QPointF TileMapWidget::_geo_to_screen(const SGeoPos& iGeo) const
 {
   const f64 size = world_size(mZoom);
