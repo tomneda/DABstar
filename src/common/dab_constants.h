@@ -35,6 +35,8 @@
 #include "qt_compat.h"
 #include <QString>
 #include <cmath>
+#include <optional>
+#include <vector>
 #include <unistd.h>
 
 #if defined(_WIN32)
@@ -157,12 +159,18 @@ enum class EXPadDataGroupApp : u8
 };
 constexpr usize cNumXPadDataGroupApps = 2;
 
+struct SFmInfo // a DAB service which is transmitted on FM too (FIG 0/6 and FIG 0/21)
+{
+  bool isOnFm = false;
+  std::vector<i32> frequencies_kHz; // ascending, could be empty even with isOnFm == true
+};
+
 struct SAudioDataAddOns // "slower" addons
 {
   std::optional<i16> language = std::nullopt;
   std::optional<i16> programType = std::nullopt;
   std::optional<u16> announcementSupportFlags = std::nullopt; // FIG 0/18 ASu flags, b0: Alarm, b1: Road Traffic flash, ...
-  // i32 fmFrequency = -1;
+  SFmInfo fmInfo;
 };
 
 struct SChannelData

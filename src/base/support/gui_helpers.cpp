@@ -243,6 +243,22 @@ QStringList _split_label_into_words(const QString& iServiceLabel)
 
 }
 
+QString get_fm_frequencies_str(const std::vector<i32>& iFrequencies_kHz, const i32 iNumPerLine /*= 0*/)
+{
+  QString str;
+  i32 count = 0;
+  for (const i32 freq_kHz : iFrequencies_kHz)
+  {
+    if (count > 0)
+    {
+      str += (iNumPerLine > 0 && count % iNumPerLine == 0) ? QSL(" ·\n") : QSL(" · ");
+    }
+    str += QString::number(freq_kHz / 1000.0, 'f', 1);
+    ++count;
+  }
+  return str.isEmpty() ? str : str + QSL(" MHz");
+}
+
 QString get_logo_initials(const QString& iServiceLabel)
 {
   const QStringList words = _split_label_into_words(iServiceLabel);

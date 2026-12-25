@@ -196,3 +196,8 @@ target_include_directories(tooltip_translation_test PRIVATE ${PROJECT_SOURCE_DIR
 target_compile_definitions(tooltip_translation_test PRIVATE DABSTAR_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 target_link_libraries(tooltip_translation_test PRIVATE Qt6::Core)
 add_test(NAME tooltip_translation_test COMMAND tooltip_translation_test)
+
+add_executable(fm_service_linking_test fm_service_linking_test.cpp ${PROJECT_SOURCE_DIR}/src/base/decoder/fm_service_linking.cpp)
+target_include_directories(fm_service_linking_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/decoder ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(fm_service_linking_test PRIVATE Qt6::Core)
+add_test(NAME fm_service_linking_test COMMAND fm_service_linking_test)

@@ -177,7 +177,7 @@
         <bool>false</bool>
        </property>
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Feature only used by some DAB services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="text">
         <string>Also on FM:</string>
@@ -190,7 +190,7 @@
         <bool>false</bool>
        </property>
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Feature only used by some DAB services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
         <string>font-weight: bold;</string>

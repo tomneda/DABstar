@@ -143,6 +143,7 @@ set(${baseLibName}_HDRS
         decoder/fib_table.h
         decoder/fic_decoder.h
         decoder/fib_helper.h
+        decoder/fm_service_linking.h
         ofdm/tii_detector.h
         ofdm/timesyncer.h
         protection/protTables.h
@@ -278,6 +279,7 @@ set(${baseLibName}_SRCS
         decoder/fib_decoder_string_getter.cpp
         decoder/fic_decoder.cpp
         decoder/fib_helper.cpp
+        decoder/fm_service_linking.cpp
         ofdm/tii_detector.cpp
         ofdm/timesyncer.cpp
         protection/protTables.cpp

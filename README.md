@@ -115,6 +115,7 @@ The status indicators below the service name are arranged in two lines; each col
 | SLS       | Slideshow: steady if signalled by the service, flickering while MOT slideshow data are received                                                                                             |
 | DL+       | Dynamic Label Plus: steady while DL Plus tags (e.g. artist, title) are present, flickering when new DL Plus data are received                                                               |
 | JRN       | [Journaline](#journaline-window): steady while Journaline data are present, flickering when new Journaline data are received                                                                |
+| FM        | The service is transmitted on FM too (FIG 0/6 and FIG 0/21, sent only by some ensembles). The tooltip shows the FM frequencies                                                              |
 
 #### Dynamic label and Dynamic Label Plus
 

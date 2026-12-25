@@ -105,6 +105,13 @@ void FibDecoder::process_FIB(const std::array<std::byte, cFibSizeVitOut>& iFibBi
   {
     qCritical() << "FIG package length error" << processedBytes;
   }
+
+  // The FM data are repeated slowly, so they must not delay the loading of the base data. An earlier change is reported afterwards.
+  if (mIsFmInfoChanged && mFibLoadingState >= EFibLoadingState::S4_FullyPacketDataLoaded)
+  {
+    mIsFmInfoChanged = false;
+    _retrigger_timer_data_loaded_slow("Fig0s6/Fig0s21");
+  }
 }
 
 void FibDecoder::_reset()
@@ -139,6 +146,8 @@ void FibDecoder::_restart_fib_decoding(const QString& iReason)
   mpFibConfigFig0Curr->reset();
   mpFibConfigFig0Next->reset();
   mpFibConfigFig1->reset();
+  mFmServiceLinking.reset();
+  mIsFmInfoChanged = false;
   _reset();
 
   mRestartFibDecoding = true; // let the callers unwind, the remainder of the current FIB is not evaluated anymore
@@ -150,6 +159,8 @@ void FibDecoder::connect_channel()
   mpFibConfigFig0Curr->reset();
   mpFibConfigFig0Next->reset();
   mpFibConfigFig1->reset();
+  mFmServiceLinking.reset();
+  mIsFmInfoChanged = false;
   _reset();
 }
 
@@ -159,6 +170,8 @@ void FibDecoder::disconnect_channel()
   mpFibConfigFig0Curr->reset();
   mpFibConfigFig0Next->reset();
   mpFibConfigFig1->reset();
+  mFmServiceLinking.reset();
+  mIsFmInfoChanged = false;
 }
 
 void FibDecoder::set_SId_for_fast_audio_selection(const u32 iSId)
@@ -298,7 +311,7 @@ bool FibDecoder::_get_data_for_audio_service_addon(const FibConfigFig0::SFig0s2_
   {
     opADAO->announcementSupportFlags = std::nullopt;
   }
-  // opADAO->fmFrequency = itService->second.fmFrequency; // TODO:
+  opADAO->fmInfo = mFmServiceLinking.get_fm_info(SId);
 
   return true;
 }

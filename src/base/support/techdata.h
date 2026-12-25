@@ -79,6 +79,7 @@ private:
 
   void _update_codec() const;
   void _update_bitrate() const;
+  void _show_fm(const SFmInfo& iFmInfo) const;
   void _set_reception_not_available() const;
   static void _set_error_count(QLabel* ipLbl, i32 iVal, const char* iColor);
   void _update_audio_plot_mode(EAudioPlotMode iMode);
@@ -87,7 +88,6 @@ public slots:
   void slot_show_rs_corrections(i32 iRsCorrections, i32 iCrcErrors) const;
   void slot_show_rs_errors(i32 iRsErrors) const;
   void slot_show_language(i32) const;
-  void slot_show_fm(i32) const;
   void slot_show_sample_rate_and_audio_flags(i32 iSampleRate, bool iSbrUsed, bool iPsUsed);
   void slot_audio_data_available(i32, i32) const;
 };

@@ -118,6 +118,7 @@ Die Statusanzeigen unter dem Dienstnamen sind in zwei Zeilen angeordnet; jede Sp
 | SLS     | Slideshow: leuchtet dauerhaft, wenn der Dienst sie signalisiert, flackert während MOT-Slideshow-Daten empfangen werden                                                                                |
 | DL+     | Dynamic Label Plus: leuchtet dauerhaft, solange DL-Plus-Tags (z. B. Interpret, Titel) vorliegen, flackert, wenn neue DL-Plus-Daten empfangen werden                                                   |
 | JRN     | [Journaline](#journaline-fenster): leuchtet dauerhaft, solange Journaline-Daten vorliegen, flackert, wenn neue Journaline-Daten empfangen werden                                                      |
+| FM      | Der Dienst wird auch über UKW (FM) gesendet (FIG 0/6 und FIG 0/21, nur von manchen Ensembles übertragen). Der Tooltip zeigt die UKW-Frequenzen                                                        |
 
 #### Dynamic Label und Dynamic Label Plus
 

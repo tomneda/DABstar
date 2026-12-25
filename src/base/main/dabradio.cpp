@@ -972,6 +972,8 @@ void DabRadio::_update_audio_data_addon(const u32 iSId)
   constexpr u16 cASuRoadTrafficFlash = 0x0002; // ASu flag b1
   _set_status_info_status(mStatusInfo.TP, adao.announcementSupportFlags.has_value() && (adao.announcementSupportFlags.value() & cASuRoadTrafficFlash) != 0);
 
+  _set_fm_status_info(mStatusInfo, adao.fmInfo);
+
   bool slsSignalled = false;
   for (const auto& xua : mpDabProcessor->get_fib_decoder()->get_xpad_user_apps_of_audio_service(iSId))
   {

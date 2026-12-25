@@ -190,6 +190,23 @@ void DabRadio::_reset_status_info(StatusInfo& ioStatusInfo) const
   _set_status_info_status(ioStatusInfo.Journaline, false);
   _set_status_info_available(ioStatusInfo.Journaline, false);
   _set_status_info_status(ioStatusInfo.Announce, false);
+  _set_fm_status_info(ioStatusInfo, {});
+}
+
+void DabRadio::_set_fm_status_info(StatusInfo& ioStatusInfo, const SFmInfo& iFmInfo) const
+{
+  _set_status_info_status(ioStatusInfo.Fm, iFmInfo.isOnFm);
+
+  QString toolTip = tr("<b>FM</b><br>lit: the service is transmitted on FM too<br>Only some ensembles send this information.");
+  if (!iFmInfo.frequencies_kHz.empty())
+  {
+    toolTip += QSL("<br><br>") + tr("FM frequencies (not all of them may be receivable at your location):") + QSL("<br><b>") + get_fm_frequencies_str(iFmInfo.frequencies_kHz) + QSL("</b>");
+  }
+  else if (iFmInfo.isOnFm)
+  {
+    toolTip += QSL("<br><br>") + tr("The broadcaster sends no FM frequencies.");
+  }
+  ioStatusInfo.Fm.pLbl->setToolTip(toolTip);
 }
 
 void DabRadio::_initialize_traffic_lights() const
@@ -399,6 +416,8 @@ void DabRadio::_initialize_status_info()
   _add_status_label_elem(mStatusInfo.DlPlus,        0x5A9CFF, "DL+",           tr("<b>DL+ (Dynamic Label Plus)</b><br>steady: DL+ tags (e.g. artist, title) are present<br>flickering: new DL+ data are received"), pLayoutServ, 1, 5);
   // Journaline (transmitted in the PAD of the audio service or as a separate data service)
   _add_status_label_elem(mStatusInfo.Journaline,    cJournalineColor, "JRN",   tr("<b>JRN (Journaline)</b><br>text-based news and information service<br>steady: Journaline data are present<br>flickering: new Journaline data are received"), pLayoutServ, 0, 6);
+  // FM (the tooltip is set in _set_fm_status_info() as it contains the FM frequencies)
+  _add_status_label_elem(mStatusInfo.Fm,            0xf2c629, "FM",            QString(), pLayoutServ, 1, 6);
 
   // a slightly smaller font keeps the "now playing" card compact (must be set before the label heights are calculated below)
   constexpr f64 cServFontReductionPt = 1.0;

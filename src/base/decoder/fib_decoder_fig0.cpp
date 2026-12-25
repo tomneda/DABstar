@@ -42,7 +42,7 @@ void FibDecoder::_process_Fig0(const u8* const d)
   case  3: _process_fig0_loop(d, &FibDecoder::_subprocess_Fig0s3);  break;  // MCI, RepTyA,   service component in packet mode (6.3.2)
 //case  4:                      break;                                      // MCI, RepTy?,   service component with CA (6.3.3)
   case  5: _process_fig0_loop(d, &FibDecoder::_subprocess_Fig0s5);  break;  // SI,  RepTyA/B, service component language (8.1.2)
-//case  6:                      break;                                      // SI,  RepTyC,   service linking information (8.1.15)
+  case  6: _process_Fig0s6(d);  break;                                      // SI,  RepTyC,   service linking information (8.1.15)
   case  7: _process_Fig0s7(d);  break;                                      // MCI, RepTyB,   configuration information (6.4.2)
   case  8: _process_fig0_loop(d, &FibDecoder::_subprocess_Fig0s8);  break;  // MCI, RepTyB,   service component global definition (6.3.5)
   case  9: _process_Fig0s9(d);  break;                                      // SI,  RepTyB/C, country, LTO & international table (8.1.3.2)
@@ -54,7 +54,7 @@ void FibDecoder::_process_Fig0(const u8* const d)
   case 18: _process_Fig0s18(d); break;                                      // SI,  RepTyB,   announcement support (8.1.6.1)
   case 19: _process_Fig0s19(d); break;                                      // SI,  RepTyA/B, announcement switching (8.1.6.2)
 //case 20:                      break;                                      // SI,  RepTyE,   service component information (8.1.4)
-//case 21: _process_Fig0s21(d); break;                                      // SI,  RepTyE,   frequency information (8.1.8)
+  case 21: _process_Fig0s21(d); break;                                      // SI,  RepTyE,   frequency information (8.1.8)
 //case 24:                      break;                                      // SI,  RepTy?,   OE services (8.1.10)
 //case 25:                      break;                                      // SI,  RepTyB,   OE announcement support (8.1.6.3)
 //case 26:                      break;                                      // SI,  RepTyA/B, OE announcement switching (8.1.6.4)
@@ -916,91 +916,24 @@ void FibDecoder::_process_Fig0s19(const u8* const d)
   }
 }
 
-// Frequency information (FI) 8.1.8
-i16 FibDecoder::_subprocess_Fig0s21(const u8* const d, const i16 used, const SFigHeader& iFH) const
+// Service linking information 8.1.15
+void FibDecoder::_process_Fig0s6(const u8* const d)
 {
-  const i16 offset = used * 8;
-  const i16 LengthFiList = getBits_5(d, offset + 11);
-  i16 startOffset = offset + 16;
-  const i16 upperOffset = startOffset + LengthFiList * 8;
+  const SFigHeader fh = _get_fig_header(d);
 
-  while (startOffset < upperOffset)
+  if (fh.Length > 1)
   {
-    const u16 IdField = getBits(d, startOffset, 16);
-    const u8  RandM = getBits_4(d, startOffset + 16);
-    const u8  ContFlag = getBits_1(d, startOffset + 20);
-    const u8  LengthFreqList = getBits_3(d, startOffset + 21);
-    startOffset += 24; // Header
-
-    QString str;
-    QTextStream ts(&str);
-
-    ts << "SIV " << iFH.CN_Flag << " OE " << iFH.OE_Flag << " RdM " << RandM << " CF " << ContFlag << " LFL " << LengthFreqList;
-    //sl << QString("SIV %1 OE %2 R&M %3 ContFlag %4 Lenght %5 FreqList %6").arg(iFH.CN_Flag).arg(iFH.OE_Flag).arg(RandM).arg(ContFlag).arg(LengthFreqList);
-
-    // TODO: LengthFreqList in length in bytes NOT numbers of frequency elements
-
-    switch (RandM)
-    {
-    case 0b0000:
-      ts << " 'DAB-Ens' EId " << hex_str(IdField);
-      for (u8 idx = 0; idx < LengthFreqList; idx++)
-      {
-        const u16 ControlField = getBits_5(d, startOffset);
-        const u32 Freq_kHz = 16 * getLBits(d, startOffset + 5, 19);
-        ts << " [ CF " << hex_str(ControlField) << " Freq " << Freq_kHz << " kHz ]";
-        startOffset += 24;
-      }
-      break;
-
-    case 0b0110:
-      ts << " 'DRM' ServId " << hex_str(IdField);
-      for (u8 idx = 0; idx < LengthFreqList; idx++)
-      {
-        if (idx == 0)
-        {
-          const u8 IdField2 = getBits_8(d, startOffset);
-          ts << " ID2 " << hex_str(IdField2);
-          startOffset += 8;
-        }
-        const u8 multBit = getBits_1(d, startOffset);
-        const u32 Freq_kHz = (multBit == 1 ? 10 : 1) * getLBits(d, startOffset + 1, 15);
-        ts << " [ MB " << multBit << " Freq " << Freq_kHz << " kHz ]";
-        startOffset += 16;
-      }
-      break;
-
-    case 0b1000:
-      for (u8 idx = 0; idx < LengthFreqList; idx++)
-      {
-        const u16 fmFreq_key = getBits_8(d, startOffset + 24 + idx * 8);
-        const i32 fmFreq_kHz = 87500 + fmFreq_key * 100;
-        qDebug() << "  FM with RDS b" << (idx+1) << "Frequency [kHz]" << fmFreq_kHz << "PI-Code" << IdField;
-        startOffset += 8;
-      }
-      break;
-
-    case 0b1110:
-      ts << " 'AMSS' ServId " << hex_str(IdField);
-      for (u8 idx = 0; idx < LengthFreqList; idx++)
-      {
-        const u8 IdField2 = getBits_8(d, startOffset);
-        const u8 multBit = getBits_1(d, startOffset + 8);
-        const u32 Freq_kHz = (multBit == 1 ? 10 : 1) * getLBits(d, startOffset + 8 + 1, 15);
-        ts << " [ ID2 " << hex_str(IdField2) << " MB " << multBit << " Freq " << Freq_kHz << " kHz ]";
-        startOffset += 24;
-      }
-      break;
-
-    default:
-      qWarning() << "  Invalid RandM field";
-      startOffset += 24 /*Header*/ + LengthFreqList * 8;
-    }
-
-    //startOffset += 24 /*Header*/ + LengthFreqList * 8;
-    qDebug().noquote() << str;
+    mIsFmInfoChanged |= mFmServiceLinking.process_Fig0s6(std::span(d + 16, (fh.Length - 1) * 8), fh.CN_Flag, fh.OE_Flag, fh.PD_Flag);
   }
+}
 
-  assert(upperOffset % 8 == 0); // only full bytes should occur
-  return upperOffset / 8;
+// Frequency information (FI) 8.1.8 (only the FM frequencies are evaluated)
+void FibDecoder::_process_Fig0s21(const u8* const d)
+{
+  const SFigHeader fh = _get_fig_header(d);
+
+  if (fh.Length > 1)
+  {
+    mIsFmInfoChanged |= mFmServiceLinking.process_Fig0s21(std::span(d + 16, (fh.Length - 1) * 8), fh.OE_Flag);
+  }
 }

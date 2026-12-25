@@ -177,6 +177,7 @@ private:
     StatusInfoElem<bool> Drc;         // DRC data are present in the audio stream (not applied yet)
     StatusInfoElem<bool> DlPlus;      // available: DL+ tags received for the current service, value: DL+ data are received
     StatusInfoElem<bool> Journaline;  // available: Journaline data received for the current service, value: new data are received
+    StatusInfoElem<bool> Fm;          // service is transmitted on FM too (FIG 0/6 and FIG 0/21)
     StatusInfoElem<bool> Announce;
     StatusInfoElem<bool> EWS;         // ensemble related, so it is only reset on channel stop
     std::array<StatusInfoElem<bool>, Spi::cNumContentKinds> SpiData; // index Spi::EContentKind, ensemble related; available: data decoded, value: data are received
@@ -427,6 +428,7 @@ private:
   void _inform_ensemble_list(const SIdentInfoEL& iIdentInfoEL, EInfoReason iInfoReason);
 
   void _update_audio_data_addon(u32 iSId);
+  void _set_fm_status_info(StatusInfo& ioStatusInfo, const SFmInfo& iFmInfo) const;
 
   // Utility Functions
   ESoftBitType _get_soft_bit_type() const;

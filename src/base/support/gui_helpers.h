@@ -16,6 +16,7 @@
 #include <QColor>
 #include <QFont>
 #include <QRect>
+#include <vector>
 
 class QPainter;
 
@@ -26,6 +27,10 @@ QString get_active_dump_style_sheet();
 QString get_filter_chip_style_sheet(); // checkable rounded QPushButton, like the filter chips above the service list
 QString get_combo_style_sheet(const QColor& iBgBaseColor, const QColor& iFgBaseColor = Qt::white, f32 iRefLuminance = 0.55f);
 void open_folder_and_select_file(const QString& iFilePath, const QString& iFallbackDir);
+
+// Returns the FM frequencies like "89.3 · 102.1 MHz", or an empty string without frequencies.
+// With iNumPerLine > 0 a line break is inserted after this number of frequencies.
+QString get_fm_frequencies_str(const std::vector<i32>& iFrequencies_kHz, i32 iNumPerLine = 0);
 
 // Returns up to two (uppercase) initials of a service label, words are separated by any non-letter/non-digit character.
 // With two or more words the first characters of the first two words are used (e.g. "Bayern 3" -> "B3", "BR-KLASSIK" -> "BK"),

@@ -16,6 +16,7 @@
 #include "fib_config_fig0.h"
 #include "fib_config_fig1.h"
 #include "fib_helper.h"
+#include "fm_service_linking.h"
 #include "qt_compat.h"
 #include <QMutex>
 #include <set>
@@ -61,6 +62,8 @@ private:
   std::unique_ptr<FibConfigFig1> mpFibConfigFig1;
   std::unique_ptr<FibConfigFig0> mpFibConfigFig0Curr;
   std::unique_ptr<FibConfigFig0> mpFibConfigFig0Next;
+  FmServiceLinking mFmServiceLinking; // service information, so it does not depend on the current/next multiplex configuration
+  bool mIsFmInfoChanged = false;
   i32 mCifCount = 0;
   i16 mCifCount_hi = 0;
   i16 mCifCount_lo = 0;
@@ -107,6 +110,7 @@ private:
   i16 _subprocess_Fig0s2(const u8*, i16, const SFigHeader&);
   i16 _subprocess_Fig0s3(const u8*, i16, const SFigHeader&);
   i16 _subprocess_Fig0s5(const u8*, i16, const SFigHeader&);
+  void _process_Fig0s6(const u8*);
   void _process_Fig0s7(const u8*);
   i16 _subprocess_Fig0s8(const u8*, i16, const SFigHeader&);
   void _process_Fig0s9(const u8*);
@@ -117,7 +121,7 @@ private:
   void _process_Fig0s17(const u8*);
   void _process_Fig0s18(const u8*);
   void _process_Fig0s19(const u8*);
-  i16 _subprocess_Fig0s21(const u8*, i16, const SFigHeader&) const;
+  void _process_Fig0s21(const u8*);
 
   void _process_Fig1s0(const u8*);
   void _process_Fig1s1(const u8*);

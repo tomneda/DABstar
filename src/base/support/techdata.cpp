@@ -100,6 +100,7 @@ void TechData::cleanUp()
   lblSubChId->setText(es);
   lblCuRange->setText(es);
   lblProtection->setText(es);
+  _show_fm({});
   slot_show_rs_corrections(0, 0); // call via this method to consider color change
   slot_show_rs_errors(0);
 }
@@ -132,8 +133,7 @@ void TechData::show_service_data(const SAudioData* const ipAD)
 void TechData::show_service_data_addon(const SAudioDataAddOns* const ipADAO) const
 {
   slot_show_language(ipADAO->language.value_or(0));
-  slot_show_fm(-1);  // TODO: switched off
-  // slot_show_fm(ad->fmFrequency);
+  _show_fm(ipADAO->fmInfo);
 }
 
 void TechData::show()
@@ -223,21 +223,14 @@ void TechData::slot_show_language(const i32 l) const
   lblLanguage->setText(getLanguage(l));
 }
 
-void TechData::slot_show_fm(i32 freq) const
+void TechData::_show_fm(const SFmInfo& iFmInfo) const
 {
-  if (freq == -1)
-  {
-    lblFmFrequency->hide();
-    lblFmCaption->hide();
-  }
-  else
-  {
-    lblFmCaption->show();
-    lblFmFrequency->show();
-    QString f = QString::number(freq);
-    f.append(" kHz");
-    lblFmFrequency->setText(f);
-  }
+  lblFmCaption->setVisible(iFmInfo.isOnFm);
+  lblFmFrequency->setVisible(iFmInfo.isOnFm);
+
+  // fixed line breaks, as the window does not adapt its height to an automatic word wrap
+  constexpr i32 cNumFreqPerLine = 3;
+  lblFmFrequency->setText(iFmInfo.frequencies_kHz.empty() ? QSL("yes (no\nfrequencies sent)") : get_fm_frequencies_str(iFmInfo.frequencies_kHz, cNumFreqPerLine));
 }
 
 void TechData::_update_audio_plot_mode(const EAudioPlotMode iMode)

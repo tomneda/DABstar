@@ -267,6 +267,7 @@ HEADERS += \
     src/base/decoder/fib_helper.h \
     src/base/decoder/fib_table.h \
     src/base/decoder/fic_decoder.h \
+    src/base/decoder/fm_service_linking.h \
     src/base/ensemble_list/ensemble_list.h \
     src/base/ensemble_list/ensemble_list_db.h \
     src/base/ensemble_list/ensemble_list_db_handler.h \
@@ -424,6 +425,7 @@ SOURCES += \
     src/base/decoder/fib_decoder_string_getter.cpp \
     src/base/decoder/fib_helper.cpp \
     src/base/decoder/fic_decoder.cpp \
+    src/base/decoder/fm_service_linking.cpp \
     src/base/ensemble_list/ensemble_list.cpp \
     src/base/ensemble_list/ensemble_list_db.cpp \
     src/base/ensemble_list/ensemble_list_db_handler.cpp \

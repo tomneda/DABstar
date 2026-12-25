@@ -360,6 +360,18 @@
             <translation>Kanal %1</translation>
         </message>
         <message>
+            <source>&lt;b&gt;FM&lt;/b&gt;&lt;br&gt;lit: the service is transmitted on FM too&lt;br&gt;Only some ensembles send this information.</source>
+            <translation>&lt;b&gt;FM (UKW)&lt;/b&gt;&lt;br&gt;leuchtet: Der Dienst wird auch über UKW gesendet&lt;br&gt;Nur manche Ensembles übertragen diese Angabe.</translation>
+        </message>
+        <message>
+            <source>FM frequencies (not all of them may be receivable at your location):</source>
+            <translation>UKW-Frequenzen (eventuell sind nicht alle am Empfangsort zu empfangen):</translation>
+        </message>
+        <message>
+            <source>The broadcaster sends no FM frequencies.</source>
+            <translation>Der Sender überträgt keine UKW-Frequenzen.</translation>
+        </message>
+        <message>
             <source>&lt;b&gt;Protection level&lt;/b&gt;&lt;br&gt;</source>
             <translation>&lt;b&gt;Fehlerschutz (Protection Level)&lt;/b&gt;&lt;br&gt;</translation>
         </message>
@@ -1175,8 +1187,8 @@ Die blaue Fläche zeigt, wo der Empfänger sein könnte: je kräftiger, desto wa
             <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Sprache (vom Anbieter festgelegt)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
-            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Feature only used by some DAB services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Dieser DAB-Dienst ist auch über UKW (FM) zu empfangen&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Diese Angabe wird nur von manchen DAB-Diensten gesendet.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+            <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Dieser DAB-Dienst wird auch über UKW (FM) gesendet&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Zeigt die vom Sender übertragenen UKW-Frequenzen. Eventuell sind nicht alle am Empfangsort zu empfangen.&lt;/p&gt;&lt;p&gt;Nur manche Ensembles übertragen diese Angabe.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Error statistics of the DAB+ audio stream&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Not available for classic DAB (MP2) services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
