@@ -100,8 +100,8 @@ Die Karte oberhalb des Slides zeigt das Senderlogo (über SPI empfangen, sonst e
 den Dienstnamen (der Tooltip zeigt die SId), den Programmtyp sowie die gerade laufende Sendung aus dem [EPG](#epg-elektronischer-programmführer)
 mit ihrer Startzeit, den verbleibenden Minuten und einem Fortschrittsbalken (der Tooltip zeigt auch die nächste Sendung).
 
-Die Statusanzeigen unter dem Dienstnamen sind in zwei Zeilen angeordnet; jede Spalte enthält zwei zusammengehörende Anzeigen
-(Subkanal, Audiocodec, Stereo, Audioausgabe, Verkehrsfunk, PAD-Daten). Inaktive Anzeigen sind grau dargestellt:
+Die Statusanzeigen unter dem Dienstnamen sind in zwei Zeilen angeordnet; jede Spalte enthält zusammengehörende Anzeigen
+(Subkanal, Audiocodec, Stereo, Audioausgabe, Verkehrsfunk, PAD-Daten, Journaline). Inaktive Anzeigen sind grau dargestellt:
 
 | Anzeige | Bedeutung                                                                                                                                                                                             |
 |---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -117,6 +117,7 @@ Die Statusanzeigen unter dem Dienstnamen sind in zwei Zeilen angeordnet; jede Sp
 | ANN     | Ob gerade eine Durchsage (Announcement) gesendet wird                                                                                                                                                 |
 | SLS     | Slideshow: leuchtet dauerhaft, wenn der Dienst sie signalisiert, flackert während MOT-Slideshow-Daten empfangen werden                                                                                |
 | DL+     | Dynamic Label Plus: leuchtet dauerhaft, solange DL-Plus-Tags (z. B. Interpret, Titel) vorliegen, flackert, wenn neue DL-Plus-Daten empfangen werden                                                   |
+| JRN     | [Journaline](#journaline-fenster): leuchtet dauerhaft, solange Journaline-Daten vorliegen, flackert, wenn neue Journaline-Daten empfangen werden                                                      |
 
 #### Dynamic Label und Dynamic Label Plus
 

@@ -18,7 +18,6 @@
 #include <QRadialGradient>
 #include <QStyleOptionButton>
 #include <QStylePainter>
-#include <QTimer>
 #include <algorithm>
 #include <cmath>
 
@@ -112,40 +111,6 @@ void IndicatorButton::set_sub_text(const QString& iSubText)
   {
     mSubText = iSubText;
     update();
-  }
-}
-
-void IndicatorButton::set_activity_indicator_active(const bool iActive)
-{
-  if (mActivityIndicatorActive != iActive)
-  {
-    mActivityIndicatorActive = iActive;
-    update();
-  }
-}
-
-void IndicatorButton::trigger_activity_indicator(const i32 iDurationMs)
-{
-  if (mpActivityTimer == nullptr)
-  {
-    mpActivityTimer = new QTimer(this);
-    mpActivityTimer->setSingleShot(true);
-    connect(mpActivityTimer, &QTimer::timeout, this, [this]() { set_activity_indicator_active(false); });
-  }
-
-  set_activity_indicator_active(true);
-  mpActivityTimer->start(iDurationMs); // a retrigger extends the active time
-}
-
-void IndicatorButton::set_activity_indicator_color(const QColor& iColor)
-{
-  if (mActivityIndicatorColor != iColor)
-  {
-    mActivityIndicatorColor = iColor;
-    if (mActivityIndicatorActive)
-    {
-      update();
-    }
   }
 }
 
@@ -260,20 +225,11 @@ void IndicatorButton::paintEvent(QPaintEvent* event)
     QPushButton::paintEvent(event);
   }
 
-  if (mIndicatorActive || mActivityIndicatorActive)
+  if (mIndicatorActive)
   {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
-
-    if (mIndicatorActive)
-    {
-      _paint_indicator(painter, (f32)width() - mIndicatorMarginRight - mIndicatorDiameter, mIndicatorColor);
-    }
-
-    if (mActivityIndicatorActive)
-    {
-      _paint_indicator(painter, mIndicatorMarginRight, mActivityIndicatorColor); // mirrored position on the left side
-    }
+    _paint_indicator(painter, (f32)width() - mIndicatorMarginRight - mIndicatorDiameter, mIndicatorColor);
   }
 }
 

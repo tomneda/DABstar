@@ -802,7 +802,7 @@
                  </size>
                 </property>
                 <property name="toolTip">
-                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the Journaline window&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Journaline is a text-based news and information service.&lt;/p&gt;&lt;p&gt;Only enabled if Journaline data is received.&lt;/p&gt;&lt;p&gt;The yellow circle shows an open window, the orange circle flashes on receiving new Journaline data.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show or hide the Journaline window&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Journaline is a text-based news and information service.&lt;/p&gt;&lt;p&gt;Only enabled if Journaline data is received.&lt;/p&gt;&lt;p&gt;The yellow circle shows an open window. The reception of new Journaline data is shown by the flickering JRN indicator below the service name.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                 </property>
                 <property name="text">
                  <string>JRN</string>

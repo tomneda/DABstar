@@ -97,8 +97,8 @@ The card above the slide shows the station logo (received via SPI, otherwise a c
 the service name (the tooltip shows the SId), the programme type, and the currently running programme from the [EPG](#epg-electronic-programme-guide)
 with its start time, remaining minutes and a progress bar (the tooltip also shows the next programme).
 
-The status indicators below the service name are arranged in two lines; each column holds two indicators that belong together
-(sub-channel, audio codec, stereo, audio output, traffic, PAD data). Inactive indicators are shown in gray:
+The status indicators below the service name are arranged in two lines; each column holds indicators that belong together
+(sub-channel, audio codec, stereo, audio output, traffic, PAD data, Journaline). Inactive indicators are shown in gray:
 
 | Indicator | Meaning                                                                                                                                                                                     |
 |-----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -114,6 +114,7 @@ The status indicators below the service name are arranged in two lines; each col
 | ANN       | Whether an announcement is currently being broadcast                                                                                                                                        |
 | SLS       | Slideshow: steady if signalled by the service, flickering while MOT slideshow data are received                                                                                             |
 | DL+       | Dynamic Label Plus: steady while DL Plus tags (e.g. artist, title) are present, flickering when new DL Plus data are received                                                               |
+| JRN       | [Journaline](#journaline-window): steady while Journaline data are present, flickering when new Journaline data are received                                                                |
 
 #### Dynamic label and Dynamic Label Plus
 

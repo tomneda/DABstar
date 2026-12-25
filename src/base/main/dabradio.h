@@ -135,7 +135,7 @@ public:
   // the JRN button opens the latest registered Journaline viewer
   void register_journaline_viewer(QWidget* ipViewerWidget);
   void unregister_journaline_viewer(const QWidget* ipViewerWidget);
-  void set_journaline_data_received(const QWidget* ipViewerWidget) const;
+  void set_journaline_data_received(const QWidget* ipViewerWidget);
 
   enum EAudioFlags : u32
   {
@@ -150,8 +150,7 @@ private:
   static constexpr i32 cScanningTimeoutMs    = 6000; // max. waiting time for signal and FIB audio data while scanning
   static constexpr i32 cClockResetTimeoutMs  = 5000;
   static constexpr i32 cEpgViewerFreezeTimeoutMs = 10000; // max. time the EPG viewer is frozen after a channel change (if the FIB is not loaded)
-  static constexpr i32 cJournalineActivityMs = 300;  // shown time of the data receiving indicator on the JRN button
-  static constexpr i32 cSpiActivityMs        = 100;  // shown time of the SPI data receiving indicators in the status bar (like SLS)
+  static constexpr i32 cDataActivityMs       = 100;  // shown time of the SPI, DL+ and Journaline data receiving indicators (like SLS)
 
   inline static bool sIsTerminating = false;
 
@@ -177,6 +176,7 @@ private:
     StatusInfoElem<bool> PS;
     StatusInfoElem<bool> Drc;         // DRC data are present in the audio stream (not applied yet)
     StatusInfoElem<bool> DlPlus;      // available: DL+ tags received for the current service, value: DL+ data are received
+    StatusInfoElem<bool> Journaline;  // available: Journaline data received for the current service, value: new data are received
     StatusInfoElem<bool> Announce;
     StatusInfoElem<bool> EWS;         // ensemble related, so it is only reset on channel stop
     std::array<StatusInfoElem<bool>, Spi::cNumContentKinds> SpiData; // index Spi::EContentKind, ensemble related; available: data decoded, value: data are received
@@ -253,6 +253,7 @@ private:
   static constexpr u32 cEtiDumpColor = 0x9A6A3A;
   static constexpr u32 cEpgColor = 0xB89028;
   static constexpr u32 cEpgOutdatedColor = 0xC03030;
+  static constexpr u32 cJournalineColor = 0xD86A5A; // used for the JRN button and the JRN indicator
 
   // Dump timers
   uint32_t mRawDumpTimer = 0;
@@ -266,6 +267,7 @@ private:
   QTimer mEpgViewerFreezeTimer;  // the EPG viewer is frozen while it is active, see _freeze_epg_viewer()
   std::array<QTimer, Spi::cNumContentKinds> mSpiActivityTimers; // index Spi::EContentKind, switch off the SPI receiving indicators
   QTimer mDlPlusActivityTimer; // switches off the DL+ receiving indicator
+  QTimer mJournalineActivityTimer; // switches off the Journaline receiving indicator
 
   // Booleans
   bool mIsFileMode = false;
@@ -381,6 +383,7 @@ private:
   void _clean_screen(StatusInfo& ioStatusInfo);
   void _reset_status_info(StatusInfo& ioStatusInfo) const;
   void _reset_spi_status_info();
+  void _reset_journaline_status();
   void _show_ensemble_details() const;
   void _initialize_service_filter();
   void _update_service_filter_chips() const;

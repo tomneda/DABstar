@@ -187,6 +187,8 @@ void DabRadio::_reset_status_info(StatusInfo& ioStatusInfo) const
   _set_status_info_status(ioStatusInfo.Drc, false);
   _set_status_info_status(ioStatusInfo.DlPlus, false); // a still running activity timer only switches off the light, so it can keep running
   _set_status_info_available(ioStatusInfo.DlPlus, false);
+  _set_status_info_status(ioStatusInfo.Journaline, false);
+  _set_status_info_available(ioStatusInfo.Journaline, false);
   _set_status_info_status(ioStatusInfo.Announce, false);
 }
 
@@ -238,7 +240,7 @@ void DabRadio::_initialize_ui_elements()
   ui->btnMap->setStyleSheet(get_bg_style_sheet(0x45bb24));             // green    — transmitter map
   ui->btnToggleMeterMode->setStyleSheet(get_bg_style_sheet(0x5060A0)); // slate blue — meter mode toggle
   ui->btnEpg->setStyleSheet(get_bg_style_sheet(cEpgColor));            // amber    — EPG (red if only outdated programmes are available)
-  ui->btnJournaline->setStyleSheet(get_bg_style_sheet(0xD86A5A));      // coral    — Journaline
+  ui->btnJournaline->setStyleSheet(get_bg_style_sheet(cJournalineColor)); // coral    — Journaline
   ui->btnFilePlayPause->setStyleSheet(get_bg_style_sheet(0x3C9C64));   // jade     — file play/pause
   _set_dump_button_emphasized(ui->btnDumpRaw, false, cRawDumpColor);
   _set_dump_button_emphasized(ui->btnDumpEti, false, cEtiDumpColor);
@@ -371,11 +373,11 @@ void DabRadio::_initialize_status_info()
   constexpr i32 cCapMargin = 8;
   constexpr i32 cCapMarginServ = 2; // smaller margin for the service status lines in the "now playing" card
 
-  // The service related indicators are placed in a 2x6 grid of the "now playing" card (two lines to save width, left aligned columns).
+  // The service related indicators are placed in a 2x7 grid of the "now playing" card (two lines to save width, left aligned columns).
   // Each column holds indicators which belong together. Each column is as wide as its widest label and all columns have
   // the same gap in between, an additional empty column on the right takes the remaining width.
   // "kbps" and "kSps" have to be in the first line (see the compaction below).
-  constexpr i32 cNumServCols = 7; // 6 used columns + 1 empty column
+  constexpr i32 cNumServCols = 8; // 7 used columns + 1 empty column
   QGridLayout* const pLayoutServ = ui->layoutServiceStatus;
   // sub-channel
   _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    tr("<b>Input bit rate</b><br>bit rate of the audio service in kbps"), pLayoutServ, 0, 0);
@@ -395,6 +397,8 @@ void DabRadio::_initialize_status_info()
   // data (both transmitted in the PAD of the audio service)
   _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           tr("<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received"), pLayoutServ, 0, 5);
   _add_status_label_elem(mStatusInfo.DlPlus,        0x5A9CFF, "DL+",           tr("<b>DL+ (Dynamic Label Plus)</b><br>steady: DL+ tags (e.g. artist, title) are present<br>flickering: new DL+ data are received"), pLayoutServ, 1, 5);
+  // Journaline (transmitted in the PAD of the audio service or as a separate data service)
+  _add_status_label_elem(mStatusInfo.Journaline,    cJournalineColor, "JRN",   tr("<b>JRN (Journaline)</b><br>text-based news and information service<br>steady: Journaline data are present<br>flickering: new Journaline data are received"), pLayoutServ, 0, 6);
 
   // a slightly smaller font keeps the "now playing" card compact (must be set before the label heights are calculated below)
   constexpr f64 cServFontReductionPt = 1.0;
@@ -488,14 +492,18 @@ void DabRadio::_initialize_status_info()
   for (usize idx = 0; idx < Spi::cNumContentKinds; ++idx)
   {
     QTimer& timer = mSpiActivityTimers[idx];
-    timer.setInterval(cSpiActivityMs);
+    timer.setInterval(cDataActivityMs);
     timer.setSingleShot(true);
     connect(&timer, &QTimer::timeout, this, [this, idx]() { _set_status_info_status(mStatusInfo.SpiData[idx], false); });
   }
 
-  mDlPlusActivityTimer.setInterval(cSpiActivityMs);
+  mDlPlusActivityTimer.setInterval(cDataActivityMs);
   mDlPlusActivityTimer.setSingleShot(true);
   connect(&mDlPlusActivityTimer, &QTimer::timeout, this, [this]() { _set_status_info_status(mStatusInfo.DlPlus, false); });
+
+  mJournalineActivityTimer.setInterval(cDataActivityMs);
+  mJournalineActivityTimer.setSingleShot(true);
+  connect(&mJournalineActivityTimer, &QTimer::timeout, this, [this]() { _set_status_info_status(mStatusInfo.Journaline, false); });
 
   _reset_status_info(mStatusInfo);
   _set_status_info_status(mStatusInfo.EWS, false);
@@ -918,7 +926,7 @@ void DabRadio::register_journaline_viewer(QWidget* const ipViewerWidget)
   {
     mpJournalineWindowWatcher->attach(ipViewerWidget);
   }
-  ui->btnJournaline->setEnabled(false); // enabled with the first received data
+  _reset_journaline_status(); // the button is enabled with the first received data
 }
 
 void DabRadio::unregister_journaline_viewer(const QWidget* const ipViewerWidget)
@@ -929,16 +937,30 @@ void DabRadio::unregister_journaline_viewer(const QWidget* const ipViewerWidget)
   }
 
   mpJournalineWindowWatcher->attach(nullptr);
-  ui->btnJournaline->set_activity_indicator_active(false);
+  _reset_journaline_status();
+}
+
+void DabRadio::_reset_journaline_status()
+{
+  mJournalineActivityTimer.stop();
+  _set_status_info_status(mStatusInfo.Journaline, false);
+  _set_status_info_available(mStatusInfo.Journaline, false);
   ui->btnJournaline->setEnabled(false);
 }
 
-void DabRadio::set_journaline_data_received(const QWidget* const ipViewerWidget) const
+void DabRadio::set_journaline_data_received(const QWidget* const ipViewerWidget)
 {
   if (mpJournalineWindowWatcher != nullptr && mpJournalineWindowWatcher->get_target() != nullptr && mpJournalineWindowWatcher->get_target() == ipViewerWidget)
   {
     ui->btnJournaline->setEnabled(true);
-    ui->btnJournaline->trigger_activity_indicator(cJournalineActivityMs); // like the "Receiving data" marker in the viewer
+
+    // JRN indicator: steady while Journaline data are present, flickering on each new data (like the SPI indicators)
+    _set_status_info_available(mStatusInfo.Journaline, true);
+    if (!mJournalineActivityTimer.isActive())
+    {
+      _set_status_info_status(mStatusInfo.Journaline, true);
+    }
+    mJournalineActivityTimer.start();
   }
 }
 

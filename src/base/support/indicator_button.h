@@ -19,7 +19,6 @@
 #include <span>
 
 class QPainter;
-class QTimer;
 
 class IndicatorButton : public QPushButton
 {
@@ -64,14 +63,6 @@ public:
   void set_sub_text(const QString& iSubText);
   [[nodiscard]] const QString& get_sub_text() const { return mSubText; }
 
-  // A second indicator on the top left side, e.g. to signal data activity. It can be flashed for a given duration.
-  void set_activity_indicator_active(bool iActive);
-  [[nodiscard]] bool is_activity_indicator_active() const { return mActivityIndicatorActive; }
-  void trigger_activity_indicator(i32 iDurationMs);
-
-  void set_activity_indicator_color(const QColor& iColor);
-  [[nodiscard]] const QColor& get_activity_indicator_color() const { return mActivityIndicatorColor; }
-
 public slots:
   void slot_set_indicator_active(bool iActive) { set_indicator_active(iActive); }
 
@@ -90,9 +81,6 @@ private:
   bool mIconStyleText = false;
   QString mSubText;
   QString mIconTextScaleRef; // if not empty, the horizontal text scale is derived from this text (see set_common_icon_text_scale())
-  bool mActivityIndicatorActive = false;
-  QColor mActivityIndicatorColor{0xFF, 0x80, 0x00}; // Orange LED
-  QTimer* mpActivityTimer = nullptr;
 
   void _paint_icon_style_text();
   void _paint_indicator(QPainter& iPainter, f32 iPosX, const QColor& iColor) const;
