@@ -34,6 +34,7 @@
 #include "dabradio.h"
 #include "audio_display.h"
 #include "dab_tables.h"
+#include "band_handler.h"
 #include "color_selector.h"
 #include "gui_helpers.h"
 #include "setting_helper.h"
@@ -101,6 +102,7 @@ void TechData::cleanUp()
   lblCuRange->setText(es);
   lblProtection->setText(es);
   _show_fm({});
+  _show_dab({});
   slot_show_rs_corrections(0, 0); // call via this method to consider color change
   slot_show_rs_errors(0);
 }
@@ -134,6 +136,7 @@ void TechData::show_service_data_addon(const SAudioDataAddOns* const ipADAO) con
 {
   slot_show_language(ipADAO->language.value_or(0));
   _show_fm(ipADAO->fmInfo);
+  _show_dab(ipADAO->dabInfoVec);
 }
 
 void TechData::show()
@@ -231,6 +234,15 @@ void TechData::_show_fm(const SFmInfo& iFmInfo) const
   // fixed line breaks, as the window does not adapt its height to an automatic word wrap
   constexpr i32 cNumFreqPerLine = 3;
   lblFmFrequency->setText(iFmInfo.frequencies_kHz.empty() ? QSL("yes (no\nfrequencies sent)") : get_fm_frequencies_str(iFmInfo.frequencies_kHz, cNumFreqPerLine));
+}
+
+void TechData::_show_dab(const std::vector<SDabInfo>& iDabInfoVec) const
+{
+  lblDabCaption->setVisible(!iDabInfoVec.empty());
+  lblDabChannels->setVisible(!iDabInfoVec.empty());
+
+  constexpr i32 cNumChannelsPerLine = 4; // fixed line breaks, see _show_fm()
+  lblDabChannels->setText(BandHandler::get_dab_info_str(iDabInfoVec, cNumChannelsPerLine));
 }
 
 void TechData::_update_audio_plot_mode(const EAudioPlotMode iMode)

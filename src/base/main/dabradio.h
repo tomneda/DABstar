@@ -518,8 +518,7 @@ public slots:
 
   // Time and Announcements
   void slot_fib_time(const IFibDecoder::SUtcTimeSet& fibTimeInfo);
-  void slot_start_announcement(const QString& iName, i32 iSubChId);
-  void slot_stop_announcement(const QString& iName, i32 iSubChId);
+  void slot_announcement_changed();
   void slot_ews_available();
 
   // Configuration and Settings

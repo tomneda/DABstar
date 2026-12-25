@@ -38,16 +38,6 @@ struct SSubChannelDescFig0_14
   i16 FEC_scheme = 0;
 };
 
-// cluster is for announcement handling
-struct Cluster
-{
-  u16 flags = 0;
-  bool inUse = false;
-  i32 announcing = 0;
-  i32 clusterId = -1;
-  std::vector<u32> servicesSIDs;
-};
-
 class FibConfigFig0 : public FibHelper
 {
 public:
@@ -244,7 +234,7 @@ public:
   const SFig0s2_BasicService_ServiceCompDef* get_Fig0s2_BasicService_ServiceCompDef_of_SCId(i16 SCId) const;
   const SFig0s3_ServiceComponentPacketMode* get_Fig0s3_ServiceComponentPacketMode_of_SCId(i32 iSCId) const;
   const SFig0s5_ServiceComponentLanguage* get_Fig0s5_ServiceComponentLanguage_of_SubChId(u8 iSubChId) const;
-  const SFig0s5_ServiceComponentLanguage* get_Fig0s5_ServiceComponentLanguage_of_SCId(u8 iSCId) const;
+  const SFig0s5_ServiceComponentLanguage* get_Fig0s5_ServiceComponentLanguage_of_SCId(i32 iSCId) const;
   const SFig0s7_ConfigurationInformation* get_Fig0s7_ConfigurationInformation() const;
   const SFig0s8_ServiceCompGlobalDef* get_Fig0s8_ServiceCompGlobalDef_of_SId_with_SubChId(u32 iSId) const;
   const SFig0s8_ServiceCompGlobalDef* get_Fig0s8_ServiceCompGlobalDef_of_SId_with_SCId(u32 iSId) const;
@@ -268,7 +258,5 @@ public:
   void print_Fig0s18_AnnouncementSupport(SStatistic& ioS, bool iCollectStatisticsOnly) const;
 
   template<typename T> inline QString hex_str(const T iVal) const { return QSL("0x%1").arg(iVal, 0, 16); }
-
-  Cluster mClusterTable[128];
 };
 

@@ -17,6 +17,9 @@
  *    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 #include "dab_tables.h"
+#include "qt_compat.h"
+#include <QStringList>
+#include <iterator>
 
 //	ETSI TS 101 756 V2.2.1: Registered Tables
 //	for Extended Country Code, Country Id, Language Code,
@@ -655,20 +658,36 @@ const char* getCodeRate(const bool shortForm, const i16 protLevel)
     return uep_rates[h - 1];     // UEP
 }
 
-const char* get_announcement_type_str(const u16 a)
+// The flags are defined in ETSI TS 101 756, table 14 (used for ASu flags in FIG 0/18 and ASw flags in FIG 0/19)
+QString get_announcement_types_str(const u16 iFlags)
 {
-  switch (a)
+  static constexpr const char* cTypeStr[] = { "Alarm", "Road Traffic Flash", "Transport Flash", "Warning/Service", "News Flash", "Area Weather Flash",
+                                              "Event Announcement", "Special Event", "Programme Information", "Sport Report", "Financial Report" };
+  QStringList types;
+
+  for (u32 idx = 0; idx < 16; ++idx)
   {
-  case   0:
-  default:  return "Alarm";
-  case   1: return "Road Traffic Flash";
-  case   2: return "Traffic Flash";
-  case   4: return "Warning/Service";
-  case   8: return "News Flash";
-  case  16: return "Area Weather flash";
-  case  32: return "Event announcement";
-  case  64: return "Special Event";
-  case 128: return "Programme Information";
+    if ((iFlags & (1U << idx)) != 0)
+    {
+      types << (idx < std::size(cTypeStr) ? QString(cTypeStr[idx]) : QSL("Reserved (b%1)").arg(idx));
+    }
+  }
+  return types.join(", ");
+}
+
+// ETSI TS 101 756, table 16
+const char* get_user_app_type_str(const i16 iAppType)
+{
+  switch (iAppType)
+  {
+  case 0x002: return "SlideShow";
+  case 0x004: return "TPEG";
+  case 0x007: return "SPI";
+  case 0x009: return "DMB";
+  case 0x00d: return "Filecasting";
+  case 0x00e: return "FIS";
+  case 0x44a: return "Journaline";
+  default:    return nullptr;
   }
 }
 

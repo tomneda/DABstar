@@ -31,6 +31,7 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include "dab_constants.h"
 #include <QComboBox>
 #include <QObject>
 #include <QString>
@@ -67,6 +68,8 @@ public:
   i32 get_frequency_Hz(const QString& Channel) const;
   // returns the DAB channel (Band III or L-Band) nearest to the given frequency, empty if no channel is near enough
   static QString get_channel_name(i32 iFreqkHz);
+  // returns the DAB channels of the ensembles, or the EId if there is no (known) frequency; iNumPerLine = 0: no line breaks
+  static QString get_dab_info_str(const std::vector<SDabInfo>& iDabInfoVec, i32 iNumPerLine = 0);
   i32 firstChannel() const;
   i32 nextChannel(i32) const;
   // i32 prevChannel(i32);

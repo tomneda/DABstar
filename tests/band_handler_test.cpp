@@ -42,6 +42,12 @@ int main()
   ok &= check("negative frequency", BandHandler::get_channel_name(-225648).isEmpty());
   ok &= check("FM frequency", BandHandler::get_channel_name(100000).isEmpty());
 
+  // the channels are sorted by frequency and unique, the ensembles without a (known) frequency follow
+  const std::vector<SDabInfo> dabInfoVec = { { 0x11F7, {} }, { 0x1196, { 188928 } }, { 0xD073, { 100000 } }, { 0x1131, { 178352, 220352 } }, { 0x1134, { 220352 } } };
+  ok &= check("DAB info", BandHandler::get_dab_info_str(dabInfoVec) == QSL("05C · 07A · 11C · 0x11f7 · 0xd073"));
+  ok &= check("DAB info with line breaks", BandHandler::get_dab_info_str(dabInfoVec, 3) == QSL("05C · 07A · 11C ·\n0x11f7 · 0xd073"));
+  ok &= check("empty DAB info", BandHandler::get_dab_info_str({}).isEmpty());
+
   if (!ok)
   {
     return 1;

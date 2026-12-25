@@ -114,7 +114,7 @@ Die Statusanzeigen unter dem Dienstnamen sind in zwei Zeilen angeordnet; jede Sp
 | 48 kSps | Die Abtastrate des Audiosignals                                                                                                                                                                       |
 | DRC     | Dynamic Range Control: Der Sender überträgt DRC-Daten (DAB+: im AAC-Datenstrom, nur mit dem FDK-AAC-Decoder erkennbar und nur, wenn auch ein Referenzpegel oder Presentation Mode gesendet wird; DAB: im F-PAD). Die DRC-Daten werden noch nicht auf das Audiosignal angewendet |
 | TP      | Traffic Programme: Der Dienst unterstützt Verkehrsdurchsagen (FIG 0/18)                                                                                                                               |
-| ANN     | Ob gerade eine Durchsage (Announcement) gesendet wird                                                                                                                                                 |
+| ANN     | Ob gerade eine Durchsage (Announcement) gesendet wird (FIG 0/19). Ihre Art (z. B. Road Traffic Flash) wird anstelle des Programmtyps angezeigt                                                        |
 | SLS     | Slideshow: leuchtet dauerhaft, wenn der Dienst sie signalisiert, flackert während MOT-Slideshow-Daten empfangen werden                                                                                |
 | DL+     | Dynamic Label Plus: leuchtet dauerhaft, solange DL-Plus-Tags (z. B. Interpret, Titel) vorliegen, flackert, wenn neue DL-Plus-Daten empfangen werden                                                   |
 | JRN     | [Journaline](#journaline-fenster): leuchtet dauerhaft, solange Journaline-Daten vorliegen, flackert, wenn neue Journaline-Daten empfangen werden                                                      |
@@ -279,6 +279,10 @@ Zeigt Spektrum-Scope, IQ-Konstellation, Impulsantwort/Korrelation und trägerbez
 ### Fenster FIB-Inhalt
 
 ![](res/for_readme/fib-content.png)
+
+Zeigt den Inhalt des FIC (Fast Information Channel) des aktuellen Ensembles. Für die Audiodienste werden auch die unterstützten Durchsagearten,
+die Anwendungen im X-PAD, die UKW-Frequenzen und die anderen DAB-Ensembles mit demselben Dienst aufgeführt (soweit vom Sender übertragen).
+Die anderen DAB-Ensembles stehen auch als **Also on DAB** im [Fenster mit Details zum gewählten Audiodienst](#fenster-mit-details-zum-gewählten-audiodienst).
 
 ### Journaline-Fenster
 

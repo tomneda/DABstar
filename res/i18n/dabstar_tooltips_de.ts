@@ -408,8 +408,8 @@
             <translation>&lt;b&gt;TP (Traffic Programme)&lt;/b&gt;&lt;br&gt;der Dienst unterstützt Verkehrsdurchsagen</translation>
         </message>
         <message>
-            <source>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;lit: the service currently broadcasts an announcement (e.g. traffic or news)</source>
-            <translation>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;leuchtet: der Dienst sendet gerade eine Durchsage (z. B. Verkehr oder Nachrichten)</translation>
+            <source>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;lit: the service currently broadcasts an announcement (e.g. traffic or news)&lt;br&gt;The type of the announcement is shown instead of the programme type.</source>
+            <translation>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;leuchtet: der Dienst sendet gerade eine Durchsage (z. B. Verkehr oder Nachrichten)&lt;br&gt;Die Art der Durchsage wird anstelle des Programmtyps angezeigt.</translation>
         </message>
         <message>
             <source>&lt;b&gt;SLS (Slideshow)&lt;/b&gt;&lt;br&gt;steady: signalled by the service&lt;br&gt;flickering: MOT slideshow data are received</source>
@@ -1189,6 +1189,10 @@ Die blaue Fläche zeigt, wo der Empfänger sein könnte: je kräftiger, desto wa
         <message>
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
             <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Dieser DAB-Dienst wird auch über UKW (FM) gesendet&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Zeigt die vom Sender übertragenen UKW-Frequenzen. Eventuell sind nicht alle am Empfangsort zu empfangen.&lt;/p&gt;&lt;p&gt;Nur manche Ensembles übertragen diese Angabe.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        </message>
+        <message>
+            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;This service is in other DAB ensembles as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the channels of these ensembles, or the ensemble identifier (EId) if the broadcaster sends no frequency. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+            <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Dieser Dienst wird auch in anderen DAB-Ensembles gesendet&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Zeigt die Kanäle dieser Ensembles oder die Ensemble-Kennung (EId), falls der Sender keine Frequenz überträgt. Eventuell sind nicht alle am Empfangsort zu empfangen.&lt;/p&gt;&lt;p&gt;Nur manche Ensembles übertragen diese Angabe.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Error statistics of the DAB+ audio stream&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Not available for classic DAB (MP2) services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>

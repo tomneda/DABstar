@@ -111,7 +111,7 @@ The status indicators below the service name are arranged in two lines; each col
 | 48 kSps   | The sample rate to the audio signal                                                                                                                                                         |
 | DRC       | Dynamic Range Control: the broadcaster sends DRC data (DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD). The DRC data are not applied to the audio yet |
 | TP        | Traffic Programme: the service supports road traffic announcements (FIG 0/18)                                                                                                               |
-| ANN       | Whether an announcement is currently being broadcast                                                                                                                                        |
+| ANN       | Whether an announcement is currently being broadcast (FIG 0/19). Its type (e.g. Road Traffic Flash) is shown instead of the programme type                                                  |
 | SLS       | Slideshow: steady if signalled by the service, flickering while MOT slideshow data are received                                                                                             |
 | DL+       | Dynamic Label Plus: steady while DL Plus tags (e.g. artist, title) are present, flickering when new DL Plus data are received                                                               |
 | JRN       | [Journaline](#journaline-window): steady while Journaline data are present, flickering when new Journaline data are received                                                                |
@@ -276,6 +276,10 @@ Shows the spectrum scope, IQ constellation, impulse response/correlation and car
 ### FIB content window
 
 ![](res/for_readme/fib-content.png)
+
+Shows the content of the FIC (Fast Information Channel) of the current ensemble. For the audio services it also lists the supported announcement types,
+the applications in the X-PAD, the FM frequencies and the other DAB ensembles which carry the same service (as far as sent by the broadcaster).
+The other DAB ensembles are also shown as **Also on DAB** in the [Audio Service Details window](#audio-service-details-window-of-the-selected-service).
 
 ### Journaline window
 

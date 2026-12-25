@@ -610,32 +610,14 @@ void DabRadio::closeEvent(QCloseEvent* event)
   }
 }
 
-void DabRadio::slot_start_announcement(const QString& iName, i32 iSubChId)
+void DabRadio::slot_announcement_changed()
 {
-  if (!mIsChannelRunning)
+  if (!mIsChannelRunning || mpDabProcessor == nullptr || mCurPrimaryAudioService.SId == 0)
   {
     return;
   }
 
-  if (!iName.isEmpty() && iName == ui->lblServiceName->text())
-  {
-    _set_status_info_status(mStatusInfo.Announce, true);
-    qCInfo(sLogDabRadio) << "Announcement starts for service " << ui->lblServiceName->text() << "SubChannel " << iSubChId;
-  }
-}
-
-void DabRadio::slot_stop_announcement(const QString& iName, i32 iSubChId)
-{
-  if (!mIsChannelRunning)
-  {
-    return;
-  }
-
-  if (!iName.isEmpty() && iName == ui->lblServiceName->text())
-  {
-    _set_status_info_status(mStatusInfo.Announce, false);
-    qCInfo(sLogDabRadio) << "Announcement stops for service " << ui->lblServiceName->text() << "SubChannel " << iSubChId;
-  }
+  _update_audio_data_addon(mCurPrimaryAudioService.SId);
 }
 
 void DabRadio::slot_ews_available()
@@ -965,7 +947,22 @@ void DabRadio::_update_audio_data_addon(const u32 iSId)
   SAudioDataAddOns adao;
   mpDabProcessor->get_fib_decoder()->get_data_for_audio_service_addon(iSId, adao);
   mpTechDataWidget->show_service_data_addon(&adao);
-  ui->lblProgType->setText(adao.programType.has_value() ? getProgramType(adao.programType.value()) : "(no info received)");
+
+  const bool isAnnouncement = (adao.activeAnnouncementFlags != 0);
+  if (isAnnouncement != mStatusInfo.Announce.value)
+  {
+    qCInfo(sLogDabRadio).noquote() << "Announcement" << (isAnnouncement ? "starts:" : "stops") << get_announcement_types_str(adao.activeAnnouncementFlags);
+  }
+  _set_status_info_status(mStatusInfo.Announce, isAnnouncement);
+
+  if (isAnnouncement) // replaces the programme type as long as the announcement is running
+  {
+    ui->lblProgType->setText(get_announcement_types_str(adao.activeAnnouncementFlags));
+  }
+  else
+  {
+    ui->lblProgType->setText(adao.programType.has_value() ? getProgramType(adao.programType.value()) : "(no info received)");
+  }
   ui->lblProgType->setVisible(true);
   _update_now_playing();
 

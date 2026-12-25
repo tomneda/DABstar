@@ -260,6 +260,7 @@ HEADERS += \
     src/base/backend/data/mot/mot_object.h \
     src/base/backend/data/mot/mot_spi_object.h \
     src/base/configuration/configuration.h \
+    src/base/decoder/announcement_tracker.h \
     src/base/decoder/fib_config_fig0.h \
     src/base/decoder/fib_config_fig1.h \
     src/base/decoder/fib_decoder.h \
@@ -267,7 +268,7 @@ HEADERS += \
     src/base/decoder/fib_helper.h \
     src/base/decoder/fib_table.h \
     src/base/decoder/fic_decoder.h \
-    src/base/decoder/fm_service_linking.h \
+    src/base/decoder/service_following.h \
     src/base/ensemble_list/ensemble_list.h \
     src/base/ensemble_list/ensemble_list_db.h \
     src/base/ensemble_list/ensemble_list_db_handler.h \
@@ -417,6 +418,7 @@ SOURCES += \
     src/base/backend/data/mot/mot_handler.cpp \
     src/base/backend/data/mot/mot_object.cpp \
     src/base/configuration/configuration.cpp \
+    src/base/decoder/announcement_tracker.cpp \
     src/base/decoder/fib_config_fig0.cpp \
     src/base/decoder/fib_config_fig1.cpp \
     src/base/decoder/fib_decoder.cpp \
@@ -425,7 +427,7 @@ SOURCES += \
     src/base/decoder/fib_decoder_string_getter.cpp \
     src/base/decoder/fib_helper.cpp \
     src/base/decoder/fic_decoder.cpp \
-    src/base/decoder/fm_service_linking.cpp \
+    src/base/decoder/service_following.cpp \
     src/base/ensemble_list/ensemble_list.cpp \
     src/base/ensemble_list/ensemble_list_db.cpp \
     src/base/ensemble_list/ensemble_list_db_handler.cpp \

@@ -165,12 +165,20 @@ struct SFmInfo // a DAB service which is transmitted on FM too (FIG 0/6 and FIG 
   std::vector<i32> frequencies_kHz; // ascending, could be empty even with isOnFm == true
 };
 
+struct SDabInfo // another ensemble which carries the same service (FIG 0/24 and FIG 0/21)
+{
+  u16 EId = 0;
+  std::vector<i32> frequencies_kHz; // ascending, empty if the broadcaster sends no frequency for the ensemble
+};
+
 struct SAudioDataAddOns // "slower" addons
 {
   std::optional<i16> language = std::nullopt;
   std::optional<i16> programType = std::nullopt;
   std::optional<u16> announcementSupportFlags = std::nullopt; // FIG 0/18 ASu flags, b0: Alarm, b1: Road Traffic flash, ...
+  u16 activeAnnouncementFlags = 0; // types of the currently running announcement (FIG 0/19), same bits as announcementSupportFlags, 0: no announcement
   SFmInfo fmInfo;
+  std::vector<SDabInfo> dabInfoVec;
 };
 
 struct SChannelData

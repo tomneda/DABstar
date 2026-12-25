@@ -1,6 +1,7 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include <QString>
 
 const char* getASCTy (i16 ASCTy);
 const char* getDSCTy (i16 DSCTy);
@@ -15,5 +16,6 @@ const char* getUserApplicationType(i16 appType);
 const char* getFECscheme(i16 FEC_scheme);
 const char* getProtectionLevel (bool shortForm, i16 protLevel);
 const char* getCodeRate (bool shortForm, i16 protLevel);
-const char* get_announcement_type_str(u16 a);
+QString get_announcement_types_str(u16 iFlags); // all set announcement types, separated by comma
+const char* get_user_app_type_str(i16 iAppType); // user application type of FIG 0/13, nullptr if unknown
 const char* get_DSCTy_AppType(i8 iDSCTy, i16 iAppType);

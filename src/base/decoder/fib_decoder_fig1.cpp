@@ -45,6 +45,39 @@ void FibDecoder::_process_Fig1(const u8* const d)
   }
 }
 
+// The broadcaster may change a label at any time. Returns true if the label has changed.
+bool FibDecoder::_update_label(FibConfigFig1::SFig1_DataField& ioStored, const FibConfigFig1::SFig1_DataField& iReceived) const
+{
+  if (ioStored.Name == iReceived.Name && ioStored.NameShort == iReceived.NameShort)
+  {
+    return false;
+  }
+
+  qInfo() << "Label changed from" << ioStored.Name.trimmed() << "to" << iReceived.Name.trimmed();
+  ioStored = iReceived;
+  return true;
+}
+
+void FibDecoder::_update_service_label(FibConfigFig1::SFig1_DataField& ioStored, const FibConfigFig1::SFig1_DataField& iReceived, const FibConfigFig1::SSId_SCIdS& iSId_SCIdS, const char* const iCallerName)
+{
+  const QString prevName = ioStored.Name;
+
+  if (!_update_label(ioStored, iReceived))
+  {
+    return;
+  }
+
+  auto& labelMap = mpFibConfigFig1->serviceLabel_To_SId_SCIdS_Map;
+
+  // the same label could also be used by another service (component)
+  if (const auto it = labelMap.find(prevName); it != labelMap.end() && it->second.SId == iSId_SCIdS.SId && it->second.SCIdS == iSId_SCIdS.SCIdS)
+  {
+    labelMap.erase(it);
+  }
+  labelMap.try_emplace(iReceived.Name, iSId_SCIdS);
+  _retrigger_timer_data_loaded_slow(iCallerName);
+}
+
 // Name of the ensemble
 void FibDecoder::_process_Fig1s0(const u8* const d)
 {
@@ -65,7 +98,13 @@ void FibDecoder::_process_Fig1s0(const u8* const d)
   }
   else
   {
-    mpFibConfigFig1->Fig1s0_EnsembleLabelVec[0].set_current_time_2nd_call();
+    auto& stored = mpFibConfigFig1->Fig1s0_EnsembleLabelVec[0];
+    stored.set_current_time_2nd_call();
+
+    if (stored.EId == fig1s0.EId && _update_label(stored, fig1s0))
+    {
+      emit signal_name_of_ensemble(fig1s0.EId, fig1s0.Name, fig1s0.NameShort);
+    }
   }
 }
 
@@ -80,18 +119,21 @@ void FibDecoder::_process_Fig1s1(const u8* const d)
     return;
   }
 
+  const FibConfigFig1::SSId_SCIdS SId_SCIdS{fig1s1.SId, -1}; // -1 comes from FIG1/5 and unspecified
+
   if (const auto* const pFig1s1 = mpFibConfigFig1->get_Fig1s1_ProgrammeServiceLabel_of_SId(fig1s1.SId);
       pFig1s1 == nullptr)
   {
     fig1s1.set_current_time();
     mpFibConfigFig1->Fig1s1_ProgrammeServiceLabelVec.emplace_back(fig1s1);
-    FibConfigFig1::SSId_SCIdS SId_SCIdS{fig1s1.SId, -1}; // -1 comes from FIG1/5 and unspecified
     mpFibConfigFig1->serviceLabel_To_SId_SCIdS_Map.try_emplace(fig1s1.Name, SId_SCIdS);
     _retrigger_timer_data_loaded_fast("Fig1s1");
   }
   else
   {
-    const_cast<FibConfigFig1::SFig1s1_ProgrammeServiceLabel*>(pFig1s1)->set_current_time_2nd_call(); // won't give up the "const" of the get_..-method
+    auto* const pFig1s1Mutable = const_cast<FibConfigFig1::SFig1s1_ProgrammeServiceLabel*>(pFig1s1); // won't give up the "const" of the get_..-method
+    pFig1s1Mutable->set_current_time_2nd_call();
+    _update_service_label(*pFig1s1Mutable, fig1s1, SId_SCIdS, "Fig1s1");
   }
 }
 
@@ -104,23 +146,26 @@ void FibDecoder::_process_Fig1s4(const u8* const d)
   fig1s4.SId = (fig1s4.PD_Flag ? getLBits(d, 24, 32) : getLBits(d, 24, 16));
   const i16 offset = fig1s4.PD_Flag ? 56 : 40;
 
+  if (!_extract_character_set_label(fig1s4, d, offset))
+  {
+    return;
+  }
+
+  const FibConfigFig1::SSId_SCIdS SId_SCIdS{fig1s4.SId, fig1s4.SCIdS};
+
   if (const auto* const pFig1s4 = mpFibConfigFig1->get_Fig1s4_ServiceComponentLabel_of_SId_SCIdS(fig1s4.SId, fig1s4.SCIdS);
       pFig1s4 == nullptr)
   {
-    if (!_extract_character_set_label(fig1s4, d, offset))
-    {
-      return;
-    }
-
     fig1s4.set_current_time();
     mpFibConfigFig1->Fig1s4_ServiceComponentLabelVec.emplace_back(fig1s4);
-    FibConfigFig1::SSId_SCIdS SId_SCIdS{fig1s4.SId, fig1s4.SCIdS};
     mpFibConfigFig1->serviceLabel_To_SId_SCIdS_Map.try_emplace(fig1s4.Name, SId_SCIdS);
     _retrigger_timer_data_loaded_slow("Fig1s4");
   }
   else
   {
-    const_cast<FibConfigFig1::SFig1s4_ServiceComponentLabel*>(pFig1s4)->set_current_time_2nd_call(); // won't give up the "const" of the get_..-method
+    auto* const pFig1s4Mutable = const_cast<FibConfigFig1::SFig1s4_ServiceComponentLabel*>(pFig1s4); // won't give up the "const" of the get_..-method
+    pFig1s4Mutable->set_current_time_2nd_call();
+    _update_service_label(*pFig1s4Mutable, fig1s4, SId_SCIdS, "Fig1s4");
   }
 }
 
@@ -131,23 +176,26 @@ void FibDecoder::_process_Fig1s5(const u8* const d)
   constexpr i16 offset = 48;
   fig1s5.SId = getLBits(d, 16, 32);
 
+  if (!_extract_character_set_label(fig1s5, d, offset))
+  {
+    return;
+  }
+
+  const FibConfigFig1::SSId_SCIdS SId_SCIdS{fig1s5.SId, -5}; // -5 comes from FIG1/5 and unspecified
+
   if (const auto* const pFig1s5 = mpFibConfigFig1->get_Fig1s5_DataServiceLabel_of_SId(fig1s5.SId);
       pFig1s5 == nullptr)
   {
-    if (!_extract_character_set_label(fig1s5, d, offset))
-    {
-      return;
-    }
-
     fig1s5.set_current_time();
     mpFibConfigFig1->Fig1s5_DataServiceLabelVec.emplace_back(fig1s5);
-    FibConfigFig1::SSId_SCIdS SId_SCIdS{fig1s5.SId, -5}; // -5 comes from FIG1/5 and unspecified
     mpFibConfigFig1->serviceLabel_To_SId_SCIdS_Map.try_emplace(fig1s5.Name, SId_SCIdS);
     _retrigger_timer_data_loaded_slow("Fig1s5");
   }
   else
   {
-    const_cast<FibConfigFig1::SFig1s5_DataServiceLabel*>(pFig1s5)->set_current_time_2nd_call(); // won't give up the "const" of the get_..-method
+    auto* const pFig1s5Mutable = const_cast<FibConfigFig1::SFig1s5_DataServiceLabel*>(pFig1s5); // won't give up the "const" of the get_..-method
+    pFig1s5Mutable->set_current_time_2nd_call();
+    _update_service_label(*pFig1s5Mutable, fig1s5, SId_SCIdS, "Fig1s5");
   }
 }
 

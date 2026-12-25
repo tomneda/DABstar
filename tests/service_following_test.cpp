@@ -1,4 +1,4 @@
-#include "fm_service_linking.h"
+#include "service_following.h"
 
 #include <cstdio>
 #include <initializer_list>
@@ -104,13 +104,13 @@ Bits make_fm(const u16 iPiCode, const std::initializer_list<u8> iFreqList)
   return make_freq_info_list({ make_freq_info(iPiCode, cFmWithRds, iFreqList) });
 }
 
-bool has_fm(const FmServiceLinking& iFsl, const std::vector<i32>& iFrequencies_kHz, const u32 iSId = cSId)
+bool has_fm(const ServiceFollowing& iFsl, const std::vector<i32>& iFrequencies_kHz, const u32 iSId = cSId)
 {
   const SFmInfo fmInfo = iFsl.get_fm_info(iSId);
   return fmInfo.isOnFm && fmInfo.frequencies_kHz == iFrequencies_kHz;
 }
 
-bool has_no_fm(const FmServiceLinking& iFsl, const u32 iSId = cSId)
+bool has_no_fm(const ServiceFollowing& iFsl, const u32 iSId = cSId)
 {
   const SFmInfo fmInfo = iFsl.get_fm_info(iSId);
   return !fmInfo.isOnFm && fmInfo.frequencies_kHz.empty();
@@ -119,7 +119,7 @@ bool has_no_fm(const FmServiceLinking& iFsl, const u32 iSId = cSId)
 bool test_frequencies()
 {
   bool ok = true;
-  FmServiceLinking fsl;
+  ServiceFollowing fsl;
   ok &= check("no data", has_no_fm(fsl));
 
   ok &= check("new frequencies", fsl.process_Fig0s21(make_fm(cSId, { 146, 18 }).get(), 1));
@@ -164,7 +164,7 @@ bool test_links()
 {
   bool ok = true;
   const SLink link;
-  FmServiceLinking fsl;
+  ServiceFollowing fsl;
   fsl.process_Fig0s21(make_fm(cSId, { 10 }).get(), 1);
   fsl.process_Fig0s21(make_fm(0xD301, { 20 }).get(), 1);
   fsl.process_Fig0s21(make_fm(0xD302, { 30 }).get(), 1);
@@ -221,11 +221,85 @@ bool test_links()
   ok &= check("invalid links ignored", has_no_fm(fsl));
   return ok;
 }
+
+Bits make_oe_service(const u16 iSId, const std::initializer_list<u16> iEIds)
+{
+  Bits bits;
+  bits.add(iSId, 16).add(0, 4).add((u32)iEIds.size(), 4);
+  for (const u16 EId : iEIds)
+  {
+    bits.add(EId, 16);
+  }
+  return bits;
+}
+
+// each frequency takes 3 bytes: 5 bit control field and 19 bit frequency in 16 kHz steps
+Bits make_dab_freq(const u16 iEId, const std::initializer_list<i32> iFrequencies_kHz)
+{
+  Bits content;
+  content.add(iEId, 16).add(0b0000, 4).add(0, 1).add((u32)iFrequencies_kHz.size() * 3, 3);
+  for (const i32 freq_kHz : iFrequencies_kHz)
+  {
+    content.add(0b00010, 5).add((u32)freq_kHz / 16, 19);
+  }
+  return make_freq_info_list({ content });
+}
+
+bool has_dab(const ServiceFollowing& iSF, const std::vector<std::pair<u16, std::vector<i32>>>& iExpected, const u32 iSId = cSId, const u16 iOwnEId = 0x10A5)
+{
+  const std::vector<SDabInfo> dabInfoVec = iSF.get_dab_info(iSId, iOwnEId);
+  bool ok = (dabInfoVec.size() == iExpected.size());
+  for (usize i = 0; ok && i < iExpected.size(); ++i)
+  {
+    ok = (dabInfoVec[i].EId == iExpected[i].first && dabInfoVec[i].frequencies_kHz == iExpected[i].second);
+  }
+  return ok;
+}
+
+bool test_dab()
+{
+  bool ok = true;
+  ServiceFollowing sf;
+  ok &= check("no DAB data", has_dab(sf, {}));
+
+  ok &= check("new OE service", sf.process_Fig0s24(make_oe_service(cSId, { 0x11F7, 0x10A5 }).get(), 0, 0));
+  ok &= check("own ensemble is left out", has_dab(sf, { { 0x11F7, {} } }));
+  ok &= check("OE service repetition", !sf.process_Fig0s24(make_oe_service(cSId, { 0x11F7, 0x10A5 }).get(), 0, 0));
+  ok &= check("OE service continuation", sf.process_Fig0s24(make_oe_service(cSId, { 0x1131 }).get(), 0, 0));
+  ok &= check("OE service sorted", has_dab(sf, { { 0x1131, {} }, { 0x11F7, {} } }));
+
+  ok &= check("DAB frequencies", sf.process_Fig0s21(make_dab_freq(0x11F7, { 229072, 180064 }).get(), 1));
+  ok &= check("DAB frequencies sorted", has_dab(sf, { { 0x1131, {} }, { 0x11F7, { 180064, 229072 } } }));
+  ok &= check("DAB frequency repetition", !sf.process_Fig0s21(make_dab_freq(0x11F7, { 180064 }).get(), 1));
+  ok &= check("DAB frequency is no FM frequency", has_no_fm(sf, 0x11F7));
+  ok &= check("invalid DAB frequency", !sf.process_Fig0s21(make_dab_freq(0x1131, { 0 }).get(), 1));
+  ok &= check("DAB frequency CEI", sf.process_Fig0s21(make_dab_freq(0x11F7, {}).get(), 1));
+  ok &= check("DAB frequency CEI deletes", has_dab(sf, { { 0x1131, {} }, { 0x11F7, {} } }));
+
+  ok &= check("CEI of another OE key", !sf.process_Fig0s24(make_oe_service(cSId, {}).get(), 1, 0));
+  ok &= check("OE service CEI", sf.process_Fig0s24(make_oe_service(cSId, {}).get(), 0, 0));
+  ok &= check("OE service CEI deletes", has_dab(sf, {}));
+
+  const Bits two = make_oe_service(cSId, { 0x1131 }).append(make_oe_service(0xD3A2, { 0x1134 }));
+  ok &= check("OE data service", !sf.process_Fig0s24(two.get(), 0, 1));
+  ok &= check("truncated OE service", sf.process_Fig0s24(two.get(8), 0, 0));
+  ok &= check("only complete OE service", has_dab(sf, { { 0x1131, {} } }) && has_dab(sf, {}, 0xD3A2));
+  ok &= check("two OE services", sf.process_Fig0s24(two.get(), 0, 0) && has_dab(sf, { { 0x1134, {} } }, 0xD3A2));
+  ok &= check("empty OE field", !sf.process_Fig0s24({}, 0, 0));
+  ok &= check("32 bit SId has no OE service", has_dab(sf, {}, 0xE0D0D3A1));
+
+  sf.process_Fig0s21(make_dab_freq(0x1131, { 211648 }).get(), 1);
+  sf.reset();
+  sf.process_Fig0s24(make_oe_service(cSId, { 0x1131 }).get(), 0, 0);
+  ok &= check("DAB reset", has_dab(sf, { { 0x1131, {} } }));
+  return ok;
+}
 }
 
 int main()
 {
   bool ok = test_frequencies();
   ok &= test_links();
+  ok &= test_dab();
   return ok ? 0 : 1;
 }

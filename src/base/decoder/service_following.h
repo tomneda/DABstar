@@ -19,22 +19,25 @@
 #include <set>
 #include <span>
 
-// Collects which DAB services are transmitted on FM too, and on which frequencies:
+// Collects which DAB services are transmitted on FM or in other DAB ensembles too, and on which frequencies:
 // - FIG 0/6  (ETSI EN 300 401, 8.1.15) links the SId of a DAB service to the RDS PI-codes of the FM service.
-// - FIG 0/21 (ETSI EN 300 401, 8.1.8)  provides the FM frequencies of a RDS PI-code.
+// - FIG 0/21 (ETSI EN 300 401, 8.1.8)  provides the FM frequencies of a RDS PI-code and the frequencies of other DAB ensembles.
+// - FIG 0/24 (ETSI EN 300 401, 8.1.10) tells which ensembles carry a DAB service.
 // Without an explicit link in FIG 0/6, the same value of SId and PI-code links both services implicitly (ETSI TS 103 176, 5.2).
 // The class is not thread safe.
-class FmServiceLinking
+class ServiceFollowing
 {
 public:
   // iFieldBits: content behind the type 0 header, one bit per element
-  // Both methods return true if the collected data have changed.
+  // These methods return true if the collected data have changed.
   bool process_Fig0s6(const std::span<const u8>& iFieldBits, u8 iCN_Flag, u8 iOE_Flag, u8 iPD_Flag);
   bool process_Fig0s21(const std::span<const u8>& iFieldBits, u8 iOE_Flag);
+  bool process_Fig0s24(const std::span<const u8>& iFieldBits, u8 iOE_Flag, u8 iPD_Flag);
 
   void reset();
 
   SFmInfo get_fm_info(u32 iSId) const;
+  std::vector<SDabInfo> get_dab_info(u32 iSId, u16 iOwnEId) const; // without the ensemble iOwnEId, sorted by EId
 
 private:
   // the "database key" of FIG 0/6 (P/D is always 0 here, only programme services are of interest)
@@ -56,15 +59,26 @@ private:
     bool operator==(const SLinkageSet&) const = default;
   };
 
-  // the "database key" of FIG 0/21 (R&M is always "FM with RDS" here)
-  struct SFmFrequencyKey
+  // the "database key" of FIG 0/21 (R&M is given by the map)
+  struct SFrequencyKey
   {
     u8 OE_Flag;
     u16 Rfa; // former region identifier
-    u16 PiCode;
-    auto operator<=>(const SFmFrequencyKey&) const = default;
+    u16 Id;  // PI-code (FM) or EId (DAB)
+    auto operator<=>(const SFrequencyKey&) const = default;
   };
 
   std::map<SLinkageSetKey, SLinkageSet> mLinkageSets;
-  std::map<SFmFrequencyKey, std::set<i32>> mFmFrequencies_kHz;
+  // the "database key" of FIG 0/24 (P/D is always 0 here, only programme services are of interest)
+  struct SOeServiceKey
+  {
+    u8 OE_Flag;
+    u16 SId;
+    auto operator<=>(const SOeServiceKey&) const = default;
+  };
+
+  using TFrequencyMap = std::map<SFrequencyKey, std::set<i32>>;
+  TFrequencyMap mFmFrequencies_kHz;
+  TFrequencyMap mDabFrequencies_kHz;
+  std::map<SOeServiceKey, std::set<u16>> mOeServiceEIds;
 };

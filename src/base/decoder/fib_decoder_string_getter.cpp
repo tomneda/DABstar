@@ -1,5 +1,7 @@
 #include "fib_decoder.h"
 #include "dab_tables.h"
+#include "band_handler.h"
+#include "gui_helpers.h"
 #include <QTextStream>
 #include <QDebug>
 
@@ -8,7 +10,8 @@ template<typename T> inline QString dec_hex_str(const T iVal) { return QSL("%1/0
 
 QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
 {
-  oNumCols = 12; // maximum necessary columns to print following content
+  QMutexLocker lock(&mMutex);
+  oNumCols = 16; // maximum necessary columns to print following content
   
   /*
    * Meaning of the first letter (for colorization):
@@ -20,15 +23,15 @@ QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
    */
   QStringList out;
 
-  out << QSL("H;EnsembleLabel;ShortEnsLabel;EId");
+  out << QSL("H;EnsembleLabel;ShortEnsLabel;EId;ECC;LTO [h];AlarmAnnounce;NumServices;ConfigCount");
   for (const auto& fig1s0 : mpFibConfigFig1->Fig1s0_EnsembleLabelVec) // should only have one element
   {
-    out << QSL("D;") + fig1s0.Name + ";" + fig1s0.NameShort + ";" + hex_str(fig1s0.EId);
+    out << QSL("D;") + fig1s0.Name + ";" + fig1s0.NameShort + ";" + hex_str(fig1s0.EId) + ";" + _get_ensemble_addon_str();
   }
 
   out << QSL("E"); // empty line
   out << QSL("C;Audio services:");
-  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;BitRate [kbps];DabType;Language;ProgramType");
+  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;BitRate [kbps];DabType;Language;ProgramType;Announcements;X-PAD Apps;FM;Other DAB Ensembles");
 
   for (const auto& fig0s2 : mpFibConfigFig0Curr->Fig0s2_BasicService_ServiceCompDefVec)
   {
@@ -65,13 +68,41 @@ QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
   return out;
 }
 
+QString FibDecoder::_get_ensemble_addon_str() const
+{
+  QString str;
+  QTextStream ts(&str);
+
+  if (const auto* const pFig0s9 = mpFibConfigFig0Curr->get_Fig0s9_CountryLtoInterTab(); pFig0s9 != nullptr)
+  {
+    ts << hex_str(pFig0s9->Ensemble_ECC) << ";" << (pFig0s9->LTO_minutes >= 0 ? "+" : "") << pFig0s9->LTO_minutes / 60.0 << ";";
+  }
+  else
+  {
+    ts << "-;-;";
+  }
+
+  ts << (mFig0s0.AlarmFlag == 1 ? "yes" : "no") << ";";
+
+  if (const auto* const pFig0s7 = mpFibConfigFig0Curr->get_Fig0s7_ConfigurationInformation(); pFig0s7 != nullptr)
+  {
+    ts << (i32)pFig0s7->NumServices << ";" << (i32)pFig0s7->Count;
+  }
+  else // is sent only by a few ensembles
+  {
+    ts << "-;-";
+  }
+
+  return str;
+}
+
 QString FibDecoder::_get_audio_data_str(const FibConfigFig0::SFig0s2_BasicService_ServiceCompDef& iFig0s2) const
 {
   SAudioData ad;
   SAudioDataAddOns adao;
   if (!_get_data_for_audio_service(iFig0s2, &ad) || !_get_data_for_audio_service_addon(iFig0s2, &adao))
   {
-    return QSL("-;-;-;-;-;-;-;-;-;-;-;-");
+    return QSL("-;-;-;-;-;-;-;-;-;-;-;-;-;-;-;-");
   }
 
   QString str;
@@ -88,8 +119,19 @@ QString FibDecoder::_get_audio_data_str(const FibConfigFig0::SFig0s2_BasicServic
   ts << ad.bitRate << ";";
   ts << dec_hex_str(ad.ASCTy) << (ad.ASCTy == 0x3F ? " (DAB+);" : " (DAB);");
   ts << (adao.language.has_value() ?getLanguage(adao.language.value()) : "-") << ";";
-  ts << (adao.programType.has_value() ? QString::number(adao.programType.value()) + " (" + getProgramType(adao.programType.value()) + ")" : "-");
-  // ts << "-"; // TODO: FM frequencies
+  ts << (adao.programType.has_value() ? QString::number(adao.programType.value()) + " (" + getProgramType(adao.programType.value()) + ")" : "-") << ";";
+  ts << (adao.announcementSupportFlags.value_or(0) != 0 ? get_announcement_types_str(adao.announcementSupportFlags.value()) : "-") << ";";
+
+  QStringList xpadApps;
+  for (const auto& xua : _get_xpad_user_apps_of_audio_service(ad.SId))
+  {
+    const char* const pName = get_user_app_type_str(xua.UserAppType);
+    xpadApps << (pName != nullptr ? QString(pName) : hex_str(xua.UserAppType));
+  }
+  ts << (xpadApps.isEmpty() ? "-" : xpadApps.join(", ")) << ";";
+
+  ts << (!adao.fmInfo.isOnFm ? "-" : adao.fmInfo.frequencies_kHz.empty() ? "yes" : get_fm_frequencies_str(adao.fmInfo.frequencies_kHz)) << ";";
+  ts << (adao.dabInfoVec.empty() ? "-" : BandHandler::get_dab_info_str(adao.dabInfoVec));
 
   return str;
 }

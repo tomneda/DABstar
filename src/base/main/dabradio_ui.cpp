@@ -410,7 +410,7 @@ void DabRadio::_initialize_status_info()
   _add_status_label_elem(mStatusInfo.Drc,           0xf2c629, "DRC",           tr("<b>DRC (Dynamic Range Control)</b><br>lit: the broadcaster sends DRC data<br>(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD)<br>The DRC data are not applied to the audio yet."), pLayoutServ, 1, 3);
   // traffic
   _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            tr("<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements"), pLayoutServ, 0, 4);
-  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           tr("<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)"), pLayoutServ, 1, 4);
+  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           tr("<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)<br>The type of the announcement is shown instead of the programme type."), pLayoutServ, 1, 4);
   // data (both transmitted in the PAD of the audio service)
   _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           tr("<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received"), pLayoutServ, 0, 5);
   _add_status_label_elem(mStatusInfo.DlPlus,        0x5A9CFF, "DL+",           tr("<b>DL+ (Dynamic Label Plus)</b><br>steady: DL+ tags (e.g. artist, title) are present<br>flickering: new DL+ data are received"), pLayoutServ, 1, 5);

@@ -43,8 +43,7 @@ FibDecoder::FibDecoder(DabRadio* mr)
   connect(this, &IFibDecoder::signal_name_of_ensemble, mpRadioInterface, &DabRadio::slot_name_of_ensemble);
   connect(this, &IFibDecoder::signal_fib_time_info, mpRadioInterface, &DabRadio::slot_fib_time);
   connect(this, &IFibDecoder::signal_change_in_configuration, mpRadioInterface, &DabRadio::slot_change_in_configuration);
-  connect(this, &IFibDecoder::signal_start_announcement, mpRadioInterface, &DabRadio::slot_start_announcement);
-  connect(this, &IFibDecoder::signal_stop_announcement, mpRadioInterface, &DabRadio::slot_stop_announcement);
+  connect(this, &IFibDecoder::signal_announcement_changed, mpRadioInterface, &DabRadio::slot_announcement_changed);
   connect(this, &IFibDecoder::signal_ews_available, mpRadioInterface, &DabRadio::slot_ews_available);
 
   mpTimerDataConsistencyCheck = new QTimer(this);
@@ -106,11 +105,17 @@ void FibDecoder::process_FIB(const std::array<std::byte, cFibSizeVitOut>& iFibBi
     qCritical() << "FIG package length error" << processedBytes;
   }
 
-  // The FM data are repeated slowly, so they must not delay the loading of the base data. An earlier change is reported afterwards.
-  if (mIsFmInfoChanged && mFibLoadingState >= EFibLoadingState::S4_FullyPacketDataLoaded)
+  // The service following data are repeated slowly, so they must not delay the loading of the base data. An earlier change is reported afterwards.
+  if (mIsServiceFollowingChanged && mFibLoadingState >= EFibLoadingState::S4_FullyPacketDataLoaded)
   {
-    mIsFmInfoChanged = false;
-    _retrigger_timer_data_loaded_slow("Fig0s6/Fig0s21");
+    mIsServiceFollowingChanged = false;
+    _retrigger_timer_data_loaded_slow("Fig0s6/Fig0s21/Fig0s24");
+  }
+
+  if (const i64 timeMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+      mAnnouncementTracker.update(timeMs))
+  {
+    emit signal_announcement_changed();
   }
 }
 
@@ -124,6 +129,7 @@ void FibDecoder::_reset()
   mLastTimePoint = {};
   mFirstFigTimePoint = {};
 
+  mFig0s0 = {};
   mCifCount = 0;
   mCifCount_hi = 0;
   mCifCount_lo = 0;
@@ -146,8 +152,9 @@ void FibDecoder::_restart_fib_decoding(const QString& iReason)
   mpFibConfigFig0Curr->reset();
   mpFibConfigFig0Next->reset();
   mpFibConfigFig1->reset();
-  mFmServiceLinking.reset();
-  mIsFmInfoChanged = false;
+  mServiceFollowing.reset();
+  mAnnouncementTracker.reset();
+  mIsServiceFollowingChanged = false;
   _reset();
 
   mRestartFibDecoding = true; // let the callers unwind, the remainder of the current FIB is not evaluated anymore
@@ -159,8 +166,9 @@ void FibDecoder::connect_channel()
   mpFibConfigFig0Curr->reset();
   mpFibConfigFig0Next->reset();
   mpFibConfigFig1->reset();
-  mFmServiceLinking.reset();
-  mIsFmInfoChanged = false;
+  mServiceFollowing.reset();
+  mAnnouncementTracker.reset();
+  mIsServiceFollowingChanged = false;
   _reset();
 }
 
@@ -170,8 +178,9 @@ void FibDecoder::disconnect_channel()
   mpFibConfigFig0Curr->reset();
   mpFibConfigFig0Next->reset();
   mpFibConfigFig1->reset();
-  mFmServiceLinking.reset();
-  mIsFmInfoChanged = false;
+  mServiceFollowing.reset();
+  mAnnouncementTracker.reset();
+  mIsServiceFollowingChanged = false;
 }
 
 void FibDecoder::set_SId_for_fast_audio_selection(const u32 iSId)
@@ -311,7 +320,9 @@ bool FibDecoder::_get_data_for_audio_service_addon(const FibConfigFig0::SFig0s2_
   {
     opADAO->announcementSupportFlags = std::nullopt;
   }
-  opADAO->fmInfo = mFmServiceLinking.get_fm_info(SId);
+  opADAO->activeAnnouncementFlags = mAnnouncementTracker.get_active_flags(SId);
+  opADAO->fmInfo = mServiceFollowing.get_fm_info(SId);
+  opADAO->dabInfoVec = mServiceFollowing.get_dab_info(SId, mFig0s0.EId);
 
   return true;
 }
@@ -319,7 +330,11 @@ bool FibDecoder::_get_data_for_audio_service_addon(const FibConfigFig0::SFig0s2_
 std::vector<SXPadUserApp> FibDecoder::get_xpad_user_apps_of_audio_service(const u32 iSId) const
 {
   QMutexLocker lock(&mMutex);
+  return _get_xpad_user_apps_of_audio_service(iSId);
+}
 
+std::vector<SXPadUserApp> FibDecoder::_get_xpad_user_apps_of_audio_service(const u32 iSId) const
+{
   std::vector<SXPadUserApp> xpadUserAppVec;
 
   const auto* const pFig0s2 = mpFibConfigFig0Curr->get_Fig0s2_BasicService_ServiceCompDef_of_SId_TMId(iSId, ETMId::StreamModeAudio);
@@ -627,17 +642,15 @@ std::vector<SServiceId> FibDecoder::get_service_list() const
   return services;
 }
 
-const QString& FibDecoder::get_service_label_from_SId_SCIdS(const u32 iSId, const i32 iSCIdS) const
+QString FibDecoder::get_service_label_from_SId_SCIdS(const u32 iSId, const i32 iSCIdS) const
 {
   QMutexLocker lock(&mMutex);
-  static const QString emptyString;
-
   const auto* const pFig1s4 = mpFibConfigFig1->get_Fig1s4_ServiceComponentLabel_of_SId_SCIdS(iSId, iSCIdS);
 
   if (pFig1s4 == nullptr)
   {
     qWarning() << "SId" << iSId << "and SCIdS" << iSCIdS << "in FIG 1/4 not found";
-    return emptyString;
+    return {};
   }
 
   return pFig1s4->Name;
@@ -743,57 +756,6 @@ void FibDecoder::get_sub_channel_info(SChannelData* d, const i32 iSubChId) const
   d->size = scd.SubChannelSize;
   d->bitrate = scd.BitRate;
   d->uepFlag = scd.ShortForm;
-}
-
-void FibDecoder::_set_cluster(FibConfigFig0* localBase, i32 clusterId, u32 iSId, u16 asuFlags)
-{
-  if (mFibLoadingState < EFibLoadingState::S4_FullyPacketDataLoaded)
-  {
-    return;
-  }
-
-  Cluster* myCluster = _get_cluster(localBase, clusterId);
-
-  if (myCluster == nullptr)
-  {
-    return;
-  }
-
-  if (myCluster->flags != asuFlags)
-  {
-    myCluster->flags = asuFlags;
-  }
-
-  for (auto SId : myCluster->servicesSIDs)
-  {
-    if (SId == iSId)
-    {
-      return;
-    }
-  }
-  myCluster->servicesSIDs.push_back(iSId);
-}
-
-Cluster* FibDecoder::_get_cluster(FibConfigFig0* localBase, i16 clusterId) const
-{
-  for (i32 i = 0; i < 64; i++)
-  {
-    if ((localBase->mClusterTable[i].inUse) && (localBase->mClusterTable[i].clusterId == clusterId))
-    {
-      return &(localBase->mClusterTable[i]);
-    }
-  }
-
-  for (i32 i = 0; i < 64; i++)
-  {
-    if (!localBase->mClusterTable[i].inUse)
-    {
-      localBase->mClusterTable[i].inUse = true;
-      localBase->mClusterTable[i].clusterId = clusterId;
-      return &(localBase->mClusterTable[i]);
-    }
-  }
-  return &(localBase->mClusterTable[0]);  // cannot happen
 }
 
 bool FibDecoder::_extract_character_set_label(FibConfigFig1::SFig1_DataField& oFig1DF, const u8* const d, const i16 iLabelOffs) const

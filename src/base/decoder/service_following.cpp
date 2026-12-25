@@ -10,11 +10,11 @@
  * You should have received a copy of the GNU General Public License along with DABstar. If not, write to the Free Software
  * Foundation, Inc. 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "fm_service_linking.h"
+#include "service_following.h"
 #include "bit_extractors.h"
 
 // Service linking information 8.1.15
-bool FmServiceLinking::process_Fig0s6(const std::span<const u8>& iFieldBits, const u8 iCN_Flag, const u8 iOE_Flag, const u8 iPD_Flag)
+bool ServiceFollowing::process_Fig0s6(const std::span<const u8>& iFieldBits, const u8 iCN_Flag, const u8 iOE_Flag, const u8 iPD_Flag)
 {
   if (iPD_Flag != 0)
   {
@@ -102,12 +102,14 @@ bool FmServiceLinking::process_Fig0s6(const std::span<const u8>& iFieldBits, con
   return isChanged;
 }
 
-// Frequency information (FI) 8.1.8
-bool FmServiceLinking::process_Fig0s21(const std::span<const u8>& iFieldBits, const u8 iOE_Flag)
+// Frequency information (FI) 8.1.8 (only FM and DAB are evaluated)
+bool ServiceFollowing::process_Fig0s21(const std::span<const u8>& iFieldBits, const u8 iOE_Flag)
 {
   constexpr i32 cFiListHeaderBits = 16;
   constexpr i32 cFiHeaderBits = 24;
+  constexpr u8 cRandM_DabEnsemble = 0b0000;
   constexpr u8 cRandM_FmWithRds = 0b1000;
+  constexpr i32 cDabFreqBytes = 3;
   constexpr u8 cMaxFmFreqCode = 204; // 107.9 MHz
 
   const u8* const d = iFieldBits.data();
@@ -140,22 +142,39 @@ bool FmServiceLinking::process_Fig0s21(const std::span<const u8>& iFieldBits, co
         break;
       }
 
-      if (RandM == cRandM_FmWithRds)
+      const bool isFm = (RandM == cRandM_FmWithRds);
+
+      if (isFm || RandM == cRandM_DabEnsemble)
       {
-        const SFmFrequencyKey key{ iOE_Flag, rfa, id };
+        TFrequencyMap& frequencyMap = (isFm ? mFmFrequencies_kHz : mDabFrequencies_kHz);
+        const SFrequencyKey key{ iOE_Flag, rfa, id };
 
         if (freqListBytes == 0) // change event indication: the frequencies will change, so collect them anew
         {
-          isChanged |= mFmFrequencies_kHz.erase(key) > 0;
+          isChanged |= frequencyMap.erase(key) > 0;
         }
-
-        for (i32 idx = 0; idx < freqListBytes; ++idx)
+        else if (isFm)
         {
-          const u8 freqCode = getBits_8(d, offset + idx * 8);
-
-          if (freqCode >= 1 && freqCode <= cMaxFmFreqCode)
+          for (i32 idx = 0; idx < freqListBytes; ++idx)
           {
-            isChanged |= mFmFrequencies_kHz[key].insert(87500 + freqCode * 100).second;
+            const u8 freqCode = getBits_8(d, offset + idx * 8);
+
+            if (freqCode >= 1 && freqCode <= cMaxFmFreqCode)
+            {
+              isChanged |= frequencyMap[key].insert(87500 + freqCode * 100).second;
+            }
+          }
+        }
+        else
+        {
+          for (i32 idx = 0; idx + cDabFreqBytes <= freqListBytes; idx += cDabFreqBytes)
+          {
+            const i32 freqCode = (i32)getLBits(d, offset + idx * 8 + 5, 19); // skip the control field
+
+            if (freqCode > 0)
+            {
+              isChanged |= frequencyMap[key].insert(freqCode * 16).second;
+            }
           }
         }
       }
@@ -169,13 +188,57 @@ bool FmServiceLinking::process_Fig0s21(const std::span<const u8>& iFieldBits, co
   return isChanged;
 }
 
-void FmServiceLinking::reset()
+// OE services 8.1.10
+bool ServiceFollowing::process_Fig0s24(const std::span<const u8>& iFieldBits, const u8 iOE_Flag, const u8 iPD_Flag)
+{
+  if (iPD_Flag != 0)
+  {
+    return false; // only programme services are of interest
+  }
+
+  constexpr i32 cHeaderBits = 24;
+  constexpr i32 cEIdBits = 16;
+
+  const u8* const d = iFieldBits.data();
+  const i32 endOffset = (i32)iFieldBits.size();
+  i32 offset = 0;
+  bool isChanged = false;
+
+  while (offset + cHeaderBits <= endOffset)
+  {
+    const SOeServiceKey key{ iOE_Flag, (u16)getBits(d, offset, 16) };
+    const i32 numEIds = getBits_4(d, offset + 20);
+    offset += cHeaderBits;
+
+    if (offset + numEIds * cEIdBits > endOffset)
+    {
+      break; // the list exceeds the FIG, so do not trust it
+    }
+
+    if (numEIds == 0) // change event indication: the list will change, so collect it anew
+    {
+      isChanged |= mOeServiceEIds.erase(key) > 0;
+    }
+
+    for (i32 idx = 0; idx < numEIds; ++idx)
+    {
+      isChanged |= mOeServiceEIds[key].insert(getBits(d, offset, 16)).second;
+      offset += cEIdBits;
+    }
+  }
+
+  return isChanged;
+}
+
+void ServiceFollowing::reset()
 {
   mLinkageSets.clear();
   mFmFrequencies_kHz.clear();
+  mDabFrequencies_kHz.clear();
+  mOeServiceEIds.clear();
 }
 
-SFmInfo FmServiceLinking::get_fm_info(const u32 iSId) const
+SFmInfo ServiceFollowing::get_fm_info(const u32 iSId) const
 {
   if (iSId == 0 || iSId > 0xFFFF)
   {
@@ -203,7 +266,7 @@ SFmInfo FmServiceLinking::get_fm_info(const u32 iSId) const
 
   for (const auto& [key, frequencies] : mFmFrequencies_kHz)
   {
-    if (piCodes.contains(key.PiCode))
+    if (piCodes.contains(key.Id))
     {
       frequencies_kHz.insert(frequencies.begin(), frequencies.end());
     }
@@ -213,4 +276,37 @@ SFmInfo FmServiceLinking::get_fm_info(const u32 iSId) const
   fmInfo.frequencies_kHz.assign(frequencies_kHz.begin(), frequencies_kHz.end());
   fmInfo.isOnFm = (isExplicitLink && !piCodes.empty()) || !frequencies_kHz.empty(); // the implicit link alone does not tell that there is a FM service
   return fmInfo;
+}
+
+std::vector<SDabInfo> ServiceFollowing::get_dab_info(const u32 iSId, const u16 iOwnEId) const
+{
+  std::set<u16> EIds;
+
+  for (const auto& [key, keyEIds] : mOeServiceEIds)
+  {
+    if (key.SId == iSId)
+    {
+      EIds.insert(keyEIds.begin(), keyEIds.end());
+    }
+  }
+  EIds.erase(iOwnEId);
+
+  std::vector<SDabInfo> dabInfoVec;
+
+  for (const u16 EId : EIds)
+  {
+    std::set<i32> frequencies_kHz;
+
+    for (const auto& [key, frequencies] : mDabFrequencies_kHz)
+    {
+      if (key.Id == EId)
+      {
+        frequencies_kHz.insert(frequencies.begin(), frequencies.end());
+      }
+    }
+
+    dabInfoVec.push_back({ EId, { frequencies_kHz.begin(), frequencies_kHz.end() } });
+  }
+
+  return dabInfoVec;
 }

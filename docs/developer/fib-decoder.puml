@@ -88,8 +88,8 @@ group Parse FIB payload
 
       alt Ext 19 (Announcements support)
         FD -> FD: FIG0Extension19(d)
-        FD -> FD: handleAnnouncement(SId, flags, subChId)
-        FD -> UI: signal_start_announcement(...)/signal_stop_announcement(...)
+        FD -> FD: update AnnouncementTracker(clusterId, ASw flags)
+        FD -> UI: signal_announcement_changed()
       end
 
       alt Ext 20 (Service component global defs)

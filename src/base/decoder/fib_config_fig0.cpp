@@ -134,7 +134,7 @@ const FibConfigFig0::SFig0s5_ServiceComponentLanguage* FibConfigFig0::get_Fig0s5
   return nullptr;
 }
 
-const FibConfigFig0::SFig0s5_ServiceComponentLanguage* FibConfigFig0::get_Fig0s5_ServiceComponentLanguage_of_SCId(u8 iSCId) const
+const FibConfigFig0::SFig0s5_ServiceComponentLanguage* FibConfigFig0::get_Fig0s5_ServiceComponentLanguage_of_SCId(const i32 iSCId) const
 {
   for (auto& fig0s5 : Fig0s5_ServiceComponentLanguageVec)
   {

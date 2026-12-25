@@ -80,6 +80,7 @@ private:
   void _update_codec() const;
   void _update_bitrate() const;
   void _show_fm(const SFmInfo& iFmInfo) const;
+  void _show_dab(const std::vector<SDabInfo>& iDabInfoVec) const;
   void _set_reception_not_available() const;
   static void _set_error_count(QLabel* ipLbl, i32 iVal, const char* iColor);
   void _update_audio_plot_mode(EAudioPlotMode iMode);

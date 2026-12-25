@@ -92,7 +92,7 @@ public:
   virtual std::vector<SPacketData> get_spi_packet_services() const = 0; // all packet services of the ensemble carrying SPI (EPG) via MOT
   virtual std::vector<SServiceId> get_service_list() const = 0;
 
-  virtual const QString& get_service_label_from_SId_SCIdS(u32 iSId, i32 iSCIdS) const = 0;
+  virtual QString get_service_label_from_SId_SCIdS(u32 iSId, i32 iSCIdS) const = 0;
   virtual void get_SId_SCIdS_from_service_label(const QString& iServiceLabel, u32& oSId, i32& oSCIdS) const = 0;
   virtual u8 get_ecc() const = 0;
   // virtual u16 get_country_name() const = 0;
@@ -114,8 +114,7 @@ protected:
 signals:
   void signal_name_of_ensemble(i32, const QString&, const QString&);
   void signal_change_in_configuration();
-  void signal_start_announcement(const QString&, i32);
-  void signal_stop_announcement(const QString&, i32);
+  void signal_announcement_changed(); // the state is given by get_data_for_audio_service_addon()
   void signal_ews_available();
   void signal_fib_time_info(const SUtcTimeSet& fibTimeInfo);
   void signal_fib_loaded_state(EFibLoadingState);

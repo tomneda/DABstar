@@ -16,7 +16,8 @@
 #include "fib_config_fig0.h"
 #include "fib_config_fig1.h"
 #include "fib_helper.h"
-#include "fm_service_linking.h"
+#include "service_following.h"
+#include "announcement_tracker.h"
 #include "qt_compat.h"
 #include <QMutex>
 #include <set>
@@ -45,7 +46,7 @@ public:
   std::vector<SPacketData> get_spi_packet_services() const override;
   std::vector<SServiceId> get_service_list() const override;
 
-  const QString& get_service_label_from_SId_SCIdS(u32, i32) const override;
+  QString get_service_label_from_SId_SCIdS(u32, i32) const override;
   void get_SId_SCIdS_from_service_label(const QString& iServiceLabel, u32& oSId, i32& oSCIdS) const override;
   u8 get_ecc() const override;
   i32 get_EId() const override;
@@ -62,8 +63,10 @@ private:
   std::unique_ptr<FibConfigFig1> mpFibConfigFig1;
   std::unique_ptr<FibConfigFig0> mpFibConfigFig0Curr;
   std::unique_ptr<FibConfigFig0> mpFibConfigFig0Next;
-  FmServiceLinking mFmServiceLinking; // service information, so it does not depend on the current/next multiplex configuration
-  bool mIsFmInfoChanged = false;
+  ServiceFollowing mServiceFollowing; // service information, so it does not depend on the current/next multiplex configuration
+  bool mIsServiceFollowingChanged = false;
+  AnnouncementTracker mAnnouncementTracker; // service information like above
+  SFig0s0_EnsembleInformation mFig0s0{};    // last received ensemble information
   i32 mCifCount = 0;
   i16 mCifCount_hi = 0;
   i16 mCifCount_lo = 0;
@@ -122,6 +125,7 @@ private:
   void _process_Fig0s18(const u8*);
   void _process_Fig0s19(const u8*);
   void _process_Fig0s21(const u8*);
+  void _process_Fig0s24(const u8*);
 
   void _process_Fig1s0(const u8*);
   void _process_Fig1s1(const u8*);
@@ -129,14 +133,16 @@ private:
   void _process_Fig1s5(const u8*);
   // void _process_Fig1s6(const u8 *) const;
 
-  void _set_cluster(FibConfigFig0*, i32, u32 iSId, u16);
-  Cluster* _get_cluster(FibConfigFig0*, i16) const;
+  bool _update_label(FibConfigFig1::SFig1_DataField& ioStored, const FibConfigFig1::SFig1_DataField& iReceived) const;
+  void _update_service_label(FibConfigFig1::SFig1_DataField& ioStored, const FibConfigFig1::SFig1_DataField& iReceived, const FibConfigFig1::SSId_SCIdS& iSId_SCIdS, const char* iCallerName);
 
   bool _get_data_for_audio_service(const FibConfigFig0::SFig0s2_BasicService_ServiceCompDef& iFig0s2, SAudioData* opAD) const;
   bool _get_data_for_audio_service_addon(const FibConfigFig0::SFig0s2_BasicService_ServiceCompDef& iFig0s2, SAudioDataAddOns* opADAO) const;
   bool _get_data_for_packet_service(const FibConfigFig0::SFig0s2_BasicService_ServiceCompDef& iFig0s2, i16 iCompIdx, SPacketData* opPD) const;
   std::vector<SPacketData> _get_spi_packet_services() const;
+  std::vector<SXPadUserApp> _get_xpad_user_apps_of_audio_service(u32 iSId) const;
 
+  QString _get_ensemble_addon_str() const;
   QString _get_audio_data_str(const FibConfigFig0::SFig0s2_BasicService_ServiceCompDef& iFig0s2) const;
   QString _get_packet_data_str(const FibConfigFig0::SFig0s2_BasicService_ServiceCompDef& iFig0s2) const;
 

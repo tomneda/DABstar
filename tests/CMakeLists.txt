@@ -197,7 +197,12 @@ target_compile_definitions(tooltip_translation_test PRIVATE DABSTAR_SOURCE_DIR="
 target_link_libraries(tooltip_translation_test PRIVATE Qt6::Core)
 add_test(NAME tooltip_translation_test COMMAND tooltip_translation_test)
 
-add_executable(fm_service_linking_test fm_service_linking_test.cpp ${PROJECT_SOURCE_DIR}/src/base/decoder/fm_service_linking.cpp)
-target_include_directories(fm_service_linking_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/decoder ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
-target_link_libraries(fm_service_linking_test PRIVATE Qt6::Core)
-add_test(NAME fm_service_linking_test COMMAND fm_service_linking_test)
+add_executable(service_following_test service_following_test.cpp ${PROJECT_SOURCE_DIR}/src/base/decoder/service_following.cpp)
+target_include_directories(service_following_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/decoder ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(service_following_test PRIVATE Qt6::Core)
+add_test(NAME service_following_test COMMAND service_following_test)
+
+add_executable(announcement_tracker_test announcement_tracker_test.cpp ${PROJECT_SOURCE_DIR}/src/base/decoder/announcement_tracker.cpp)
+target_include_directories(announcement_tracker_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/decoder ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(announcement_tracker_test PRIVATE Qt6::Core)
+add_test(NAME announcement_tracker_test COMMAND announcement_tracker_test)

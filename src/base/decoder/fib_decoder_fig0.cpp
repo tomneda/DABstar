@@ -55,7 +55,7 @@ void FibDecoder::_process_Fig0(const u8* const d)
   case 19: _process_Fig0s19(d); break;                                      // SI,  RepTyA/B, announcement switching (8.1.6.2)
 //case 20:                      break;                                      // SI,  RepTyE,   service component information (8.1.4)
   case 21: _process_Fig0s21(d); break;                                      // SI,  RepTyE,   frequency information (8.1.8)
-//case 24:                      break;                                      // SI,  RepTy?,   OE services (8.1.10)
+  case 24: _process_Fig0s24(d); break;                                      // SI,  RepTy?,   OE services (8.1.10)
 //case 25:                      break;                                      // SI,  RepTyB,   OE announcement support (8.1.6.3)
 //case 26:                      break;                                      // SI,  RepTyA/B, OE announcement switching (8.1.6.4)
   default:
@@ -96,6 +96,9 @@ void FibDecoder::_process_Fig0s0(const u8* const d)
   fig0s0.CIFCountHi = getBits_5(d, 16 + 19);
   fig0s0.CIFCountLo = getBits_8(d, 16 + 24);
   fig0s0.OccurrenceChange = getBits_8(d, 16 + 32);
+
+  mFig0s0 = fig0s0;
+  mAnnouncementTracker.set_alarm_supported(fig0s0.AlarmFlag == 1);
 
   mCifCount_hi = fig0s0.CIFCountHi;
   mCifCount_lo = fig0s0.CIFCountLo;
@@ -313,7 +316,7 @@ i16 FibDecoder::_subprocess_Fig0s3(const u8* const d, const i16 used, const SFig
 
     if (fig0s3.CAOrg_Flag == 1)
     {
-      fig0s3.CAOrg = getBits(d, bitOffset + 40, 16);
+      fig0s3.CAOrg = getBits(d, bitOffset, 16);
       bitOffset += 16;
     }
     fig0s3.set_current_time();
@@ -454,12 +457,6 @@ void FibDecoder::_process_Fig0s9(const u8* const d)
 {
   constexpr i16 offset = 16;
 
-  if (!mpFibConfigFig0Curr->Fig0s9_CountryLtoInterTabVec.empty()) // TODO: considering some change triggers?
-  {
-    mpFibConfigFig0Curr->Fig0s9_CountryLtoInterTabVec[0].set_current_time_2nd_call();
-    return;
-  }
-
   FibConfigFig0::SFig0s9_CountryLtoInterTab fig0s9;
   fig0s9.Ext_Flag = getBits_1(d, offset);
   fig0s9.Ensemble_LTO = getBits_5(d, offset + 3); // ignore signbit here
@@ -469,13 +466,34 @@ void FibDecoder::_process_Fig0s9(const u8* const d)
   fig0s9.Ensemble_ECC = getBits_8(d, offset + 8);
   fig0s9.InterTableId = getBits_8(d, offset + 16);
 
+  auto& fig0s9Vec = mpFibConfigFig0Curr->Fig0s9_CountryLtoInterTabVec;
+
+  if (!fig0s9Vec.empty())
+  {
+    auto& stored = fig0s9Vec[0];
+
+    // the LTO changes with the begin and end of the daylight saving time
+    if (stored.Ensemble_LTO != fig0s9.Ensemble_LTO || stored.Ensemble_ECC != fig0s9.Ensemble_ECC || stored.InterTableId != fig0s9.InterTableId)
+    {
+      qInfo() << "FIG 0/9 changed: LTO [min]" << stored.LTO_minutes << "->" << fig0s9.LTO_minutes;
+      fig0s9.set_current_time();
+      stored = fig0s9;
+      _retrigger_timer_data_loaded_slow("Fig0s9");
+    }
+    else
+    {
+      stored.set_current_time_2nd_call();
+    }
+    return;
+  }
+
   if (fig0s9.Ext_Flag == 1)
   {
     qWarning() << "Fig0s9 Ext-fields are not evaluated";
   }
 
   fig0s9.set_current_time();
-  mpFibConfigFig0Curr->Fig0s9_CountryLtoInterTabVec.emplace_back(fig0s9);
+  fig0s9Vec.emplace_back(fig0s9);
   _retrigger_timer_data_loaded_slow("Fig0s9");
 }
 
@@ -769,13 +787,13 @@ void FibDecoder::_process_Fig0s17(const u8* const d)
   {
     FibConfigFig0::SFig0s17_ProgrammeType fig0s17;
     fig0s17.SId = getBits(d, offset, 16);
+    fig0s17.SD_Flag = getBits_1(d, offset + 16);
+    fig0s17.IntCode = getBits_5(d, offset + 16 + 11);
 
     // TODO: needs special handling for SD_Flag == 1?
     if (const auto* const pFig0s17 = mpFibConfigFig0Curr->get_Fig0s17_ProgrammeType_of_SId(fig0s17.SId);
         pFig0s17 == nullptr)
     {
-      fig0s17.SD_Flag = getBits_1(d, offset + 16);
-      fig0s17.IntCode = getBits_5(d, offset + 16 + 11);
       fig0s17.set_current_time();
       mpFibConfigFig0Curr->Fig0s17_ProgrammeTypeVec.emplace_back(fig0s17);
       // qDebug() << "Fig0s17: SId" << fig0s17.SId << "IntCode" << fig0s17.IntCode;
@@ -783,7 +801,15 @@ void FibDecoder::_process_Fig0s17(const u8* const d)
     }
     else
     {
-      const_cast<FibConfigFig0::SFig0s17_ProgrammeType*>(pFig0s17)->set_current_time_2nd_call();
+      auto* const pFig0s17Mutable = const_cast<FibConfigFig0::SFig0s17_ProgrammeType*>(pFig0s17);
+      pFig0s17Mutable->set_current_time_2nd_call();
+
+      if (pFig0s17->IntCode != fig0s17.IntCode || pFig0s17->SD_Flag != fig0s17.SD_Flag) // a dynamic programme type follows the current programme
+      {
+        pFig0s17Mutable->IntCode = fig0s17.IntCode;
+        pFig0s17Mutable->SD_Flag = fig0s17.SD_Flag;
+        _retrigger_timer_data_loaded_slow("Fig0s17");
+      }
     }
 
     offset += 32;
@@ -797,7 +823,6 @@ void FibDecoder::_process_Fig0s18(const u8* const d)
   constexpr i16 used = 2;  // in Bytes
   i16 bitOffset = used * 8;
 
-  FibConfigFig0* const localBase = _get_config_ptr(fh.CN_Flag);
   const i16 endOffset = (fh.Length + 1) * 8; // one byte in "used" is already included in the length
 
   while (bitOffset + 40 <= endOffset) // SId, ASu flags and number of clusters need 5 bytes
@@ -823,22 +848,29 @@ void FibDecoder::_process_Fig0s18(const u8* const d)
     else
     {
       auto* const pFig0s18Mutable = const_cast<FibConfigFig0::SFig0s18_AnnouncementSupport*>(pFig0s18);
-      pFig0s18Mutable->ASuFlags = asuFlags; // the announcement support may change
       pFig0s18Mutable->set_current_time_2nd_call();
+
+      if (pFig0s18->ASuFlags != asuFlags) // the announcement support may change
+      {
+        pFig0s18Mutable->ASuFlags = asuFlags;
+        _retrigger_timer_data_loaded_slow("Fig0s18");
+      }
     }
 
+    if (bitOffset + nrClusters * 8 > endOffset)
+    {
+      break; // the list exceeds the FIG, so do not trust it
+    }
+
+    std::set<u8> clusterIds;
     for (i32 i = 0; i < nrClusters; i++)
     {
-      if (getBits(d, bitOffset + 8 * i, 8) == 0)
+      if (const u8 clusterId = getBits_8(d, bitOffset + 8 * i); clusterId != 0)
       {
-        continue;
-      }
-
-      // if (it != ensemble->servicesMap.end() && it->second.hasName)
-      {
-        _set_cluster(localBase, getBits(d, bitOffset + 8 * i, 8), SId, asuFlags);
+        clusterIds.insert(clusterId);
       }
     }
+    mAnnouncementTracker.set_support(SId, asuFlags, clusterIds);
     bitOffset += nrClusters * 8;
   }
 }
@@ -847,72 +879,18 @@ void FibDecoder::_process_Fig0s18(const u8* const d)
 void FibDecoder::_process_Fig0s19(const u8* const d)
 {
   const SFigHeader fh = _get_fig_header(d);
-  i16 used = 2;      // in Bytes
-  i16 bitOffset = used * 8;
+  const i16 endOffset = (fh.Length + 1) * 8;
+  i16 bitOffset = 2 * 8;
+  const i64 timeMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 
-  FibConfigFig0* const localBase = _get_config_ptr(fh.CN_Flag);
-
-  while (bitOffset <= fh.Length * 8) // one byte in "used" is already included in the length
+  while (bitOffset + 32 <= endOffset) // cluster Id, ASw flags, new flag, region flag and SubChId need 4 bytes
   {
-    const u8 clusterId = getBits(d, bitOffset, 8);
-    bitOffset += 8;
-    const u16 AswFlags = getBits(d, bitOffset, 16);
-    bitOffset += 16;
-    const u8 newFlag = getBits(d, bitOffset, 1);
-    (void)newFlag;
-    bitOffset += 1;
-    const u8 regionFlag = getBits(d, bitOffset, 1);
-    bitOffset += 1;
-    const u8 subChId = getBits(d, bitOffset, 6);
-    bitOffset += 6;
-    if (regionFlag == 1)
-    {
-      bitOffset += 2;  // skip Rfa
-      const u8 regionId = getBits(d, bitOffset, 6);
-      bitOffset += 6;
-      (void)regionId;
-    }
+    const u8 clusterId = getBits_8(d, bitOffset);
+    const u16 aswFlags = getBits(d, bitOffset + 8, 16);
+    const u8 regionFlag = getBits_1(d, bitOffset + 25); // only used in older versions of the standard
+    bitOffset += (regionFlag == 1 ? 40 : 32);
 
-    if (mFibLoadingState < EFibLoadingState::S4_FullyPacketDataLoaded)
-    {
-      return;
-    }
-
-    Cluster* myCluster = _get_cluster(localBase, clusterId);
-
-    if (myCluster == nullptr)
-    {  // should not happen
-      return;
-    }
-
-    if ((myCluster->flags & AswFlags) != 0)
-    {
-      myCluster->announcing++;
-
-      if (myCluster->announcing == 5)
-      {
-        for (u16 i = 0; i < (u16)myCluster->servicesSIDs.size(); i++)
-        {
-          const u32 SId = myCluster->servicesSIDs[i];
-          const QString name = mpFibConfigFig1->get_service_label_of_SId_from_all_Fig1(SId);
-          emit signal_start_announcement(name, subChId);
-        }
-      }
-    }
-    else
-    {  // end of announcement
-      if (myCluster->announcing > 0)
-      {
-        myCluster->announcing = 0;
-
-        for (u16 i = 0; i < myCluster->servicesSIDs.size(); i++)
-        {
-          const u32 SId = myCluster->servicesSIDs[i];
-          const QString name = mpFibConfigFig1->get_service_label_of_SId_from_all_Fig1(SId);
-          emit signal_stop_announcement(name, subChId);
-        }
-      }
-    }
+    mAnnouncementTracker.set_switching(clusterId, aswFlags, timeMs);
   }
 }
 
@@ -923,17 +901,28 @@ void FibDecoder::_process_Fig0s6(const u8* const d)
 
   if (fh.Length > 1)
   {
-    mIsFmInfoChanged |= mFmServiceLinking.process_Fig0s6(std::span(d + 16, (fh.Length - 1) * 8), fh.CN_Flag, fh.OE_Flag, fh.PD_Flag);
+    mIsServiceFollowingChanged |= mServiceFollowing.process_Fig0s6(std::span(d + 16, (fh.Length - 1) * 8), fh.CN_Flag, fh.OE_Flag, fh.PD_Flag);
   }
 }
 
-// Frequency information (FI) 8.1.8 (only the FM frequencies are evaluated)
+// Frequency information (FI) 8.1.8 (only the FM and DAB frequencies are evaluated)
 void FibDecoder::_process_Fig0s21(const u8* const d)
 {
   const SFigHeader fh = _get_fig_header(d);
 
   if (fh.Length > 1)
   {
-    mIsFmInfoChanged |= mFmServiceLinking.process_Fig0s21(std::span(d + 16, (fh.Length - 1) * 8), fh.OE_Flag);
+    mIsServiceFollowingChanged |= mServiceFollowing.process_Fig0s21(std::span(d + 16, (fh.Length - 1) * 8), fh.OE_Flag);
+  }
+}
+
+// OE services 8.1.10
+void FibDecoder::_process_Fig0s24(const u8* const d)
+{
+  const SFigHeader fh = _get_fig_header(d);
+
+  if (fh.Length > 1)
+  {
+    mIsServiceFollowingChanged |= mServiceFollowing.process_Fig0s24(std::span(d + 16, (fh.Length - 1) * 8), fh.OE_Flag, fh.PD_Flag);
   }
 }

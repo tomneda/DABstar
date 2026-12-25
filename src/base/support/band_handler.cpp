@@ -37,6 +37,7 @@
 #include <QDomDocument>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 
 static BandHandler::SDabFrequencies frequencies_1[] =
 {
@@ -418,6 +419,48 @@ QString BandHandler::get_channel_name(const i32 iFreqkHz)
   }
 
   return channel;
+}
+
+QString BandHandler::get_dab_info_str(const std::vector<SDabInfo>& iDabInfoVec, const i32 iNumPerLine /*= 0*/)
+{
+  std::map<i32, QString> channels; // key is the frequency, so the channels are sorted and unique
+  QStringList entries;
+
+  for (const SDabInfo& dabInfo : iDabInfoVec)
+  {
+    bool isChannelKnown = false;
+
+    for (const i32 freq_kHz : dabInfo.frequencies_kHz)
+    {
+      if (const QString channel = get_channel_name(freq_kHz); !channel.isEmpty())
+      {
+        channels[freq_kHz] = channel;
+        isChannelKnown = true;
+      }
+    }
+
+    if (!isChannelKnown)
+    {
+      entries << QSL("0x%1").arg(dabInfo.EId, 4, 16, QChar('0'));
+    }
+  }
+
+  i32 idx = 0;
+  for (const auto& [freq_kHz, channel] : channels)
+  {
+    entries.insert(idx++, channel);
+  }
+
+  QString str;
+  for (i32 i = 0; i < (i32)entries.size(); ++i)
+  {
+    if (i > 0)
+    {
+      str += (iNumPerLine > 0 && i % iNumPerLine == 0) ? QSL(" ·\n") : QSL(" · ");
+    }
+    str += entries[i];
+  }
+  return str;
 }
 
 i32 BandHandler::firstChannel() const
