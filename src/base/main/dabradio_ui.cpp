@@ -399,9 +399,8 @@ void DabRadio::_initialize_status_info()
 
   // a slightly smaller font keeps the "now playing" card compact (must be set before the label heights are calculated below)
   constexpr f64 cServFontReductionPt = 1.0;
-  for (i32 idx = 0; idx < pLayoutServ->count(); ++idx)
+  const auto reduce_status_font = [](QWidget* const pWidget)
   {
-    QWidget* const pWidget = pLayoutServ->itemAt(idx)->widget();
     QFont font = pWidget->font();
     if (font.pointSizeF() > 0)
     {
@@ -413,6 +412,11 @@ void DabRadio::_initialize_status_info()
       font.setPixelSize(font.pixelSize() - reductionPx);
     }
     pWidget->setFont(font);
+  };
+  for (i32 idx = 0; idx < pLayoutServ->count(); ++idx)
+  {
+    QWidget* const pWidget = pLayoutServ->itemAt(idx)->widget();
+    reduce_status_font(pWidget);
   }
 
   // The value labels change their text with the service, so they get the width of their widest (usual) text.
@@ -474,6 +478,7 @@ void DabRadio::_initialize_status_info()
   for (i32 idx = 0; idx < pLayoutEns->count(); ++idx)
   {
     QWidget* const pWidget = pLayoutEns->itemAt(idx)->widget();
+    reduce_status_font(pWidget);
     pWidget->setFixedHeight(pWidget->fontMetrics().capHeight() + cCapMargin);
   }
   // The empty rows 0 and 3 take the remaining height, so the indicator rows 1 and 2 stay together in the vertical center.
