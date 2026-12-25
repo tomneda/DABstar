@@ -157,6 +157,11 @@ qmake6 ../dabstar.pro
 make -j4
 ```
 
+**TLS unter Windows:** Manche Kachelserver (z.B. die Sentinel-2-Ebene der TII-Karte) akzeptieren nur TLS 1.3, das vom
+Schannel-Backend unter Windows 10 (Qts Standard unter Windows) nicht unterstützt wird. DABstar bevorzugt Qts OpenSSL-Backend,
+wenn es verfügbar ist. Dazu `tls/qopensslbackend.dll` (aus Qts `plugins/tls`) zusammen mit `libssl-3-x64.dll` und
+`libcrypto-3-x64.dll` neben `dabstar.exe` ausliefern. Das verwendete TLS-Backend wird beim Start protokolliert.
+
 ## DABstar unter macOS bauen
 
 > **Hinweis:** Der macOS-Build ist bisher ungetestet, da kein Mac zur Verfügung stand. Rückmeldungen sind willkommen.

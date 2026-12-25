@@ -22,6 +22,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPainter>
+#include <QSslSocket>
 #include <QToolButton>
 #include <QToolTip>
 #include <QUrl>
@@ -445,6 +446,12 @@ void TileMapWidget::_slot_tile_received(QNetworkReply* const ipReply)
   if (!ok)
   {
     qWarning() << "Map tile request failed:" << ipReply->url().toString() << ipReply->errorString();
+    if (ipReply->error() == QNetworkReply::SslHandshakeFailedError && !mSslHintShown)
+    {
+      mSslHintShown = true;
+      qWarning() << "The tile server may require TLS 1.3, which is not supported by the TLS backend" << QSslSocket::activeBackend()
+                 << "(e.g. Schannel on Windows 10). Provide the OpenSSL 3 libraries and the Qt OpenSSL TLS plugin to use it.";
+    }
     mFailedTiles.insert(key, QDateTime::currentMSecsSinceEpoch());
   }
 

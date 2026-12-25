@@ -108,8 +108,8 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "<li><b>OpenTopoMap:</b> topographic map with contour lines and hill shading. "
     "Shows transmitters on mountains and shadowed valleys, which influence the received levels a lot.</li>"
     "<li><b>Sentinel-2 (satellite):</b> cloudless satellite image. The resolution is only 10m per pixel, "
-    "so it gets blurred when zooming in closely.</li>"
-    "</ul>"
+    "so it gets blurred when zooming in closely. "
+    "The server requires TLS 1.3, so on Windows 10 the OpenSSL libraries must be available.</li>"    "</ul>"
     "<p>The map tiles are loaded from the internet and cached on disk.</p>"));
   connect(mpCmbMapLayer, &QComboBox::currentIndexChanged, this, &MapViewer::_slot_map_layer_selected);
   mpCmbMapLayer->setCurrentIndex(std::clamp(Settings::MapViewer::varMapLayer.read().toInt(), 0, mpCmbMapLayer->count() - 1));

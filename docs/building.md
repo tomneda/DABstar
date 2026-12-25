@@ -154,6 +154,11 @@ qmake6 ../dabstar.pro
 make -j4
 ```
 
+**TLS on Windows:** Some map tile servers (e.g. the Sentinel-2 layer of the TII map) accept only TLS 1.3, which the Windows 10
+Schannel backend (Qt's default on Windows) does not support. DABstar prefers Qt's OpenSSL backend if it is available, so ship
+`tls/qopensslbackend.dll` (from Qt's `plugins/tls`) together with `libssl-3-x64.dll` and `libcrypto-3-x64.dll` next to `dabstar.exe`.
+The used TLS backend is logged at startup.
+
 ## Building on macOS
 
 > **Note:** The macOS build is untested so far, as no Mac was available. Feedback is welcome.

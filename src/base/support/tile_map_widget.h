@@ -90,6 +90,7 @@ private:
   QSet<u64> mTilesInFlight;
   QHash<u64, i64> mFailedTiles;           // tile key -> time of failure (ms since epoch)
   std::vector<u64> mWantedTiles;          // missing tiles of the current view, rebuilt on each paint
+  bool mSslHintShown = false;             // the hint about a missing TLS 1.3 support is logged only once
 
   MapProjection::SWorldPos mCenter{};     // world pixel position of the widget center at mZoom
   i32 mZoom = 8;

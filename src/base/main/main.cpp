@@ -45,6 +45,7 @@
 #include <QPalette>
 #include <QProcess>
 #include <QSettings>
+#include <QSslSocket>
 #include <QString>
 #include <QStyle>
 #include <QStyleFactory>
@@ -250,6 +251,14 @@ i32 main(i32 argc, char** argv)
   }
 
   log_style_info(isStyleOverriddenByUser); // after setting the message pattern and before setting the stylesheet (it wraps the style)
+
+  // Some map tile servers (e.g. Sentinel-2 of EOX) accept only TLS 1.3, which the Schannel backend (Qt default on Windows)
+  // does not support on Windows 10. So prefer OpenSSL if its backend plugin and libraries are available.
+  if (QSslSocket::availableBackends().contains(QSL("openssl")))
+  {
+    QSslSocket::setActiveBackend(QSL("openssl"));
+  }
+  qInfo() << "TLS backend:" << QSslSocket::activeBackend() << "available:" << QSslSocket::availableBackends();
 
   // read stylesheet from resource file
   if (QFile file(":res/globstyle.qss");
