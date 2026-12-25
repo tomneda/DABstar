@@ -32,6 +32,7 @@ struct SLocalTx  // transmitter in a local flat frame (km)
   f64 y;
   f64 levelMinusErp_dB;  // measured level minus ERP, so that the model is: levelMinusErp_dB = C - n * 10 * log10(distance)
   f64 horizon_km;
+  f64 horizonWeight;        // 0: horizon only preferred, 1: horizon binding (transmitter with high SNR)
   std::optional<f64> delay_km;  // measured delay as distance, with a common unknown offset and ambiguous by cDelayPeriod_km
 };
 
@@ -131,6 +132,7 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
   f64 meanLogDist = 0.0;
   f64 meanLevel = 0.0;
   f64 horizonExcess = 0.0;
+  f64 bindingHorizonCost = 0.0;
 
   for (usize i = 0; i < iTxVec.size(); ++i)
   {
@@ -144,6 +146,7 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
     {
       const f64 excess = (dist - tx.horizon_km) / cHorizonSoftness_km;
       horizonExcess += excess * excess;
+      bindingHorizonCost += tx.horizonWeight * excess * excess;
     }
   }
   meanLogDist /= numTx;
@@ -174,7 +177,7 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
   const f64 expDev = n - cPathLossExp;
   const SDelayFit delayFit = fit_delays_at(iTxVec, iX, iY);
   const f64 horizonCost = cMaxHorizonPenalty * horizonExcess / (horizonExcess + cMaxHorizonPenalty);
-  const f64 cost = sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost + delayFit.cost;
+  const f64 cost = sumSqRes * invVarLevel + expDev * expDev * invVarExp + horizonCost + bindingHorizonCost + delayFit.cost;
 
   return { cost, n, std::sqrt(sumSqRes / numTx), delayFit.rms_km, delayFit.cost, delayFit.numDelays };
 }
@@ -204,7 +207,7 @@ std::optional<usize> find_isolated_tx(const std::vector<STxInput>& iTxVec)
   return isolatedIdx;
 }
 
-SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec);
+SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec, f32 iSnr_dB);
 }
 
 f64 horizon_radius_km(const i32 iTxHeight_m)
@@ -224,9 +227,9 @@ f64 distance_km(const MapProjection::SGeoPos& iPos1, const MapProjection::SGeoPo
   return 2.0 * cEarthRadius_km * std::asin(std::min<f64>(std::sqrt(a), 1.0));
 }
 
-SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
+SRxEstimate estimate(const std::vector<STxInput>& iTxVec, const f32 iSnr_dB)
 {
-  const SRxEstimate resultAll = estimate_with_all(iTxVec);
+  const SRxEstimate resultAll = estimate_with_all(iTxVec, iSnr_dB);
 
   if (iTxVec.size() <= cMinTxAfterIgnore)
   {
@@ -241,7 +244,7 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
 
   std::vector<STxInput> remainingTx = iTxVec;
   remainingTx.erase(remainingTx.begin() + (std::ptrdiff_t)*isolatedIdx);
-  SRxEstimate resultRemaining = estimate_with_all(remainingTx);
+  SRxEstimate resultRemaining = estimate_with_all(remainingTx, iSnr_dB);
 
   if ((f64)(resultAll.cost - resultRemaining.cost) < cMinIgnoreGain)
   {
@@ -253,7 +256,7 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
 
 namespace
 {
-SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec)
+SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec, const f32 iSnr_dB)
 {
   SRxEstimate result;
 
@@ -295,17 +298,32 @@ SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec)
   i32 refAltitude_m = std::numeric_limits<i32>::max();
   for (const STxInput& tx : usedTx)
   {
-    refAltitude_m = std::min(refAltitude_m, std::max(tx.altitude_m, 0));
+    if (tx.height_m > 0 || tx.altitude_m > 0) // else the altitude is missing in the database
+    {
+      refAltitude_m = std::min(refAltitude_m, std::max(tx.altitude_m, 0));
+    }
+  }
+
+  // The SNR is distributed to the transmitters according to their levels
+  f64 sumPower = 0.0;
+  for (const STxInput& tx : usedTx)
+  {
+    sumPower += std::pow(10.0, (f64)tx.strength_dB / 10.0);
   }
 
   for (const STxInput& tx : usedTx)
   {
-    const i32 effHeight_m = std::max(tx.height_m, std::max(tx.altitude_m, 0) + tx.height_m - refAltitude_m);
+    const bool siteKnown = (tx.height_m > 0 || tx.altitude_m > 0);
+    const i32 height_m = (tx.height_m > 0 ? tx.height_m : (i32)cDefaultTxHeight_m);
+    const i32 effHeight_m = (siteKnown ? std::max(height_m, std::max(tx.altitude_m, 0) + height_m - refAltitude_m) : height_m);
+    const f64 txSnr_dB = (f64)iSnr_dB + (f64)tx.strength_dB - 10.0 * std::log10(sumPower);
+    const f64 horizonWeight = std::clamp<f64>((txSnr_dB - cSnrHorizonLow_dB) / (cSnrHorizonHigh_dB - cSnrHorizonLow_dB), 0.0, 1.0);
     const f64 power = (tx.power_kW > 0.0f ? (f64)tx.power_kW : cDefaultPower_kW);
     const SLocalTx lt{ (tx.pos.lon - ref.lon) * kmPerDegLon,
                        (tx.pos.lat - ref.lat) * kmPerDegLat,
                        (f64)tx.strength_dB - 10.0 * std::log10(power),
                        horizon_radius_km(effHeight_m),
+                       horizonWeight,
                        (tx.phase_deg.has_value() ? std::optional<f64>((f64)*tx.phase_deg * cDelayPeriod_km / 360.0) : std::nullopt) };
     localTx.push_back(lt);
     minX = std::min(minX, lt.x);

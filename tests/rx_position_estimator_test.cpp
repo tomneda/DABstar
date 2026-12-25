@@ -258,7 +258,7 @@ int main()
                                  { { 47.5861, 11.1029 }, -16.5f, 5.0f, 26, 1673, 71.4f },
                                  { { 47.7037, 12.0129 }, -23.8f, 2.0f, 41, 1828, 60.6f },
                                  { { 47.6070, 11.3162 }, -28.7f, 5.0f, 15, 1620, 66.4f } };
-    const SRxEstimate e = estimate(txVec);
+    const SRxEstimate e = estimate(txVec, 36.0f);
     for (STxInput& tx : txVec)
     {
       tx.phase_deg.reset();
@@ -280,7 +280,7 @@ int main()
                                  { { 47.8011, 11.0246 }, -9.6f, 10.0f, 66, 936, 34.0f }, // Hohenpeißenberg
                                  { { 47.7230, 13.0088 }, -17.0f, 5.0f, 25, 1755, 115.0f }, // Untersberg [AUT]
                                  { { 47.6070, 11.3162 }, -18.5f, 5.0f, 15, 1620, 44.3f } }; // Herzogstand/Fahrenbergkopf/BR
-    const SRxEstimate e = estimate(txVec);
+    const SRxEstimate e = estimate(txVec, 24.0f);
     std::printf("07A with delays: deviation %.1f km, radius %.1f km, delay rms %.1f km\n", distance_km(e.pos, rx), e.radius_km, e.delayRms_km);
     ok &= near_pos("07A with delays position", e, rx, 12.0);
     ok &= check("07A with delays within uncertainty", distance_km(e.pos, rx) <= e.radius_km);
@@ -304,7 +304,7 @@ int main()
        })
   {
     const SGeoPos rx{ 53.256, 7.927 };
-    const SRxEstimate e = estimate(txVec);
+    const SRxEstimate e = estimate(txVec, 12.0f);
     std::printf("11C Westerstede: deviation %.1f km, radius %.1f km, delay rms %.1f km\n", distance_km(e.pos, rx), e.radius_km, e.delayRms_km);
     ok &= near_pos("11C Westerstede position", e, rx, 60.0);
     ok &= check("11C Westerstede is east of all transmitters", e.pos.lon > 6.8);
@@ -332,7 +332,7 @@ int main()
        })
   {
     const SGeoPos rx{ 48.112, 11.530 };
-    const SRxEstimate e = estimate(txVec);
+    const SRxEstimate e = estimate(txVec, 22.0f);
     std::printf("11D Munich: deviation %.1f km, radius %.1f km\n", distance_km(e.pos, rx), e.radius_km);
     ok &= near_pos("11D position", e, rx, 30.0);
     ok &= check("11D Oberfrauenwald ignored", e.ignoredIdx.has_value() && txVec[*e.ignoredIdx].pos.lon > 13.0);
@@ -352,6 +352,21 @@ int main()
     const SRxEstimate e = estimate(txVec);
     ok &= check("fitting isolated transmitter used", !e.ignoredIdx.has_value() && e.numUsed == (i32)txVec.size());
     ok &= near_pos("fitting isolated transmitter position", e, rx, 5.0);
+  }
+
+  // real data of channel 8D received in Madrid: with 3 transmitters the delays fit nearly equally well along a line far to the east,
+  // but due to the high SNR the receiver has to be near the transmitters (power and height are missing in the database)
+  {
+    const SGeoPos madrid{ 40.42, -3.70 };
+    const std::vector<STxInput> txVec{ { { 40.4695, -3.6405 }, -1.2f, 0.0f, 0, 0, 36.9f },     // 28-3 Hortaleza
+                                       { { 40.7139, -4.1394 }, -3.7f, 0.0f, 0, 0, 75.0f },     // 28-1 Alto de los Leones
+                                       { { 40.3686, -3.7478 }, -12.1f, 0.0f, 0, 660, 43.0f } }; // 28-2 Carabanchel
+    const SRxEstimate eLowSnr = estimate(txVec, 8.0f);
+    const SRxEstimate e = estimate(txVec, 23.0f);
+    std::printf("8D Madrid: distance to the city center %.1f km (low SNR %.1f km), estimate %.4f / %.4f, radius %.1f km\n",
+                distance_km(e.pos, madrid), distance_km(eLowSnr.pos, madrid), e.pos.lat, e.pos.lon, e.radius_km);
+    ok &= near_pos("8D Madrid position", e, madrid, 50.0);
+    ok &= check("8D Madrid high SNR reduces the uncertainty", e.radius_km < 0.8f * eLowSnr.radius_km);
   }
 
   // long-distance reception (tropospheric propagation) with all transmitters on one side, far beyond the radio horizon and with

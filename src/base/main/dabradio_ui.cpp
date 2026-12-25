@@ -1578,6 +1578,10 @@ void DabRadio::slot_set_stereo(const bool iStereo)
 
 void DabRadio::slot_show_tii(const std::vector<STiiResult>& iTiiList)
 {
+  if (mpMapViewer != nullptr)
+  {
+    mpMapViewer->set_snr(mChannelDesc.snrLast);
+  }
   mpTiiManager->show_tii(iTiiList);
 }
 

@@ -66,7 +66,8 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "<li><b>Level:</b> decreases with the distance and increases with the transmitter power (ERP) from the TII database.</li>"
     "<li><b>Delay:</b> the TII phases show how much longer the signal of one transmitter travels than that of another one.</li>"
     "</ul>"
-    "<p>Positions within the radio horizon of the received transmitters are preferred.</p>"
+    "<p>Positions within the radio horizon of the received transmitters are preferred. "
+    "Transmitters with a high SNR have to be within it.</p>"
     "<p>The blue cross marks the estimated position. The blue area shows where the receiver could be according to the model: "
     "the more intense, the more probable. The real position can also be outside of it. The area is often stretched, "
     "as the distance to the transmitters is harder to estimate than the direction, and it grows if the measured values "
@@ -207,6 +208,7 @@ void MapViewer::reset()
   mPendingTransmitters.clear();
   mShownTransmitters.clear();
   mAveragedTransmitters.clear();
+  mSnr_dB = 0.0f;
   mRxEstimate = {};
   mAreaImage = {};
   mpMap->clear_estimate();
@@ -446,7 +448,7 @@ void MapViewer::_update_rx_estimate()
     txInputs.push_back({ { avgTx.tr.latitude, avgTx.tr.longitude }, avgTx.avgStrength, avgTx.tr.power, avgTx.tr.height, avgTx.tr.altitude, phase });
   }
 
-  mRxEstimate = RxPositionEstimator::estimate(txInputs);
+  mRxEstimate = RxPositionEstimator::estimate(txInputs, mSnr_dB);
   mIgnoredTxName = (mRxEstimate.ignoredIdx.has_value() ? mAveragedTransmitters[*mRxEstimate.ignoredIdx].tr.transmitterName : QString());
 
   if (mRxEstimate.valid)

@@ -43,6 +43,7 @@ public:
 
   void reset();
   [[nodiscard]] bool has_home() const { return mHomeValid; }
+  void set_snr(const f32 iSnr_dB) { mSnr_dB = iSnr_dB; }
   void add_transmitter(const STiiDataEntry& iTiiDataEntry, f32 iStrength, f32 iPhase, f32 iDistance, f32 iAzimuth, bool iNonEtsi);
 
 protected:
@@ -101,6 +102,7 @@ private:
   std::vector<STransmitter> mShownTransmitters;
   std::vector<SAveragedTx> mAveragedTransmitters;   // collected since last reset, used for the position estimation
   RxPositionEstimator::SRxEstimate mRxEstimate;
+  f32 mSnr_dB = 0.0f;       // SNR of the received signal (0 if unknown)
   QString mIgnoredTxName;   // transmitter ignored by the position estimation (empty if none)
 
   struct SAreaImage  // uncertainty area as image, linear in latitude and longitude, top row = north

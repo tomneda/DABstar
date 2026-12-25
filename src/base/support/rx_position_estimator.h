@@ -28,7 +28,9 @@
 //   delay single ones intentionally by an unknown time (up to about 100 us = 30 km). So the delays are fitted robustly
 //   (Student-t like cost), that single outliers do not falsify the result.
 // A soft penalty prefers positions within the radio horizon of the received transmitters. Its sum is limited, as tropospheric
-// propagation is a single event which extends the range of all transmitters.
+// propagation is a single event which extends the range of all transmitters. But a transmitter with a high SNR is not received by
+// tropospheric propagation, so for such a transmitter the penalty is not limited. Without this, few transmitters often fit nearly
+// equally well along a line up to any distance.
 // A transmitter far away from all others which does not fit to them is ignored (wrong TII identification or database entry), as
 // there is no other transmitter nearby which confirms it, and it would pull the position strongly to its side.
 // In contrast to a centroid, the result can be outside of the transmitter group. The uncertainty radius is derived from the
@@ -39,12 +41,15 @@ namespace RxPositionEstimator
 inline constexpr usize cMinUsedTx          = 3;      // unknowns are x, y and C (n has a prior), so at least 3 levels are needed
 inline constexpr usize cMaxUsedTx          = 16;     // the strongest transmitters are used
 inline constexpr f64 cRxHeight_m           = 10.0;   // assumed receiver antenna height
-inline constexpr f64 cMinTxHeight_m        = 10.0;   // used if the transmitter height is missing or very low
+inline constexpr f64 cMinTxHeight_m        = 10.0;   // used if the transmitter height is very low
+inline constexpr f64 cDefaultTxHeight_m    = 50.0;   // used if height and altitude are missing (both 0) or only the height is missing
 inline constexpr f64 cDefaultPower_kW      = 1.0;    // used if the transmitter power is missing
 inline constexpr f64 cHorizonFactor        = 4.12;   // radio horizon in km = cHorizonFactor * (sqrt(h1/m) + sqrt(h2/m)), k = 4/3
 inline constexpr f64 cHorizonMargin        = 1.2;    // tolerance as reception is often possible a bit beyond the radio horizon
 inline constexpr f64 cHorizonSoftness_km   = 10.0;   // beyond the horizon, the penalty grows by 1 per this distance (squared)
 inline constexpr f64 cMaxHorizonPenalty    = 2.0;    // limit of the horizon penalty of all transmitters together
+inline constexpr f64 cSnrHorizonLow_dB     = 14.0;   // above this SNR of a single transmitter its horizon gets increasingly binding ...
+inline constexpr f64 cSnrHorizonHigh_dB    = 20.0;   // ... and from this SNR on fully
 inline constexpr f64 cLevelSigma_dB        = 6.0;    // typical level spread due to terrain, shadowing and antenna patterns
 inline constexpr f64 cDelaySigma_km        = 8.0;    // typical deviation of the delays, without the intentionally delayed transmitters
 inline constexpr f64 cDelayTailWeight      = 3.0;    // lower values tolerate outliers (intentionally delayed transmitters) better
@@ -104,5 +109,5 @@ struct SRxEstimate
 
 [[nodiscard]] f64 horizon_radius_km(i32 iTxHeight_m);  // iTxHeight_m above the surrounding terrain
 [[nodiscard]] f64 distance_km(const MapProjection::SGeoPos& iPos1, const MapProjection::SGeoPos& iPos2);  // great circle distance
-[[nodiscard]] SRxEstimate estimate(const std::vector<STxInput>& iTxVec);
+[[nodiscard]] SRxEstimate estimate(const std::vector<STxInput>& iTxVec, f32 iSnr_dB = 0.0f);  // iSnr_dB of the whole signal, 0 if unknown
 }
