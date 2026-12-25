@@ -204,7 +204,7 @@ bool CustomItemDelegate::helpEvent(QHelpEvent* event, QAbstractItemView* view, c
 {
   if (event->type() == QEvent::ToolTip && index.column() == ServiceDB::CI_Fav)
   {
-    QToolTip::showText(event->globalPos(), QSL("Click to toggle the favorite state of this service"), view, option.rect);
+    QToolTip::showText(event->globalPos(), tr("Click to toggle the favorite state of this service"), view, option.rect);
     return true;
   }
 

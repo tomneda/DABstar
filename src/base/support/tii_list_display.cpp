@@ -56,19 +56,19 @@ TiiListDisplay::TiiListDisplay()
                                            << "Distance" << "Dir" << "Power" << "Altitude" << "Height");
 
   mpCbKeepPersistent = new QCheckBox("Keep persistent", mpWidget.get());
-  mpCbKeepPersistent->setToolTip("Keep transmitters from previous scans visible (grayed out) when not detected in current scan");
+  mpCbKeepPersistent->setToolTip(tr("Keep transmitters from previous scans visible (grayed out) when not detected in current scan"));
 
   mpCbIgnoreNoDb = new QCheckBox("Ignore without DB entry", mpWidget.get());
-  mpCbIgnoreNoDb->setToolTip("Ignore detected transmitters that have no matching database entry");
+  mpCbIgnoreNoDb->setToolTip(tr("Ignore detected transmitters that have no matching database entry"));
 
   mpBtnSaveList = new QPushButton("Save to CSV or KML", mpWidget.get());
   mpBtnSaveList->setStyleSheet(get_bg_style_sheet(0x509B50, Qt::white, cRefLuminance));
-  mpBtnSaveList->setToolTip("Save the displayed transmitter list to a CSV or KML file");
+  mpBtnSaveList->setToolTip(tr("Save the displayed transmitter list to a CSV or KML file"));
   mpBtnSaveList->setEnabled(false);
 
   mpBtnOpenFolder = new QPushButton("Open save folder", mpWidget.get());
   mpBtnOpenFolder->setStyleSheet(get_bg_style_sheet(0xDCB42D, Qt::white, cRefLuminance));
-  mpBtnOpenFolder->setToolTip("Open storage folder in file manager and select the last saved file");
+  mpBtnOpenFolder->setToolTip(tr("Open storage folder in file manager and select the last saved file"));
 
   auto* pBottomLayout = new QHBoxLayout();
   pBottomLayout->addWidget(mpCbKeepPersistent);

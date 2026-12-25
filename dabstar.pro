@@ -185,6 +185,7 @@ HEADERS += \
     src/common/glob_data_types.h \
     src/common/glob_defs.h \
     src/common/library_locator.h \
+    src/common/tooltip_translation.h \
     src/common/openfiledialog.h \
     src/common/path_elider.h \
     src/common/qt_compat.h \
@@ -356,6 +357,7 @@ SOURCES += \
     src/common/marquee_label.cpp \
     src/common/fir_filters.cpp \
     src/common/library_locator.cpp \
+    src/common/tooltip_translation.cpp \
     src/common/openfiledialog.cpp \
     src/common/path_elider.cpp \
     src/common/setting_helper.cpp \

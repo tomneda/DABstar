@@ -802,6 +802,39 @@
             </property>
            </widget>
           </item>
+          <item>
+           <layout class="QHBoxLayout" name="hl_tooltip_language">
+            <item>
+             <widget class="QLabel" name="lblToolTipLanguage">
+              <property name="text">
+               <string>Tooltip language:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="cmbToolTipLanguage">
+              <property name="toolTip">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Language of the tooltips&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only the tooltips are translated, all other texts stay in English. With &lt;b&gt;System&lt;/b&gt; the language of the operating system is used, or English if there is no translation for it.&lt;/p&gt;&lt;p&gt;This setting takes effect the next time the program starts.&lt;/p&gt;&lt;p&gt;&lt;i&gt;Default: System&lt;/i&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <item>
+               <property name="text">
+                <string notr="true">System</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">English</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">Deutsch</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+           </layout>
+          </item>
          </layout>
         </widget>
        </item>

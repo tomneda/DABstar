@@ -103,9 +103,9 @@ void SignalBars::_update_tool_tip()
 {
   if (!mHasValue)
   {
-    setToolTip(QSL("<b>Reception quality</b><br>no signal"));
+    setToolTip(tr("<b>Reception quality</b><br>no signal"));
     return;
   }
 
-  setToolTip(QSL("<b>Reception quality</b><br>SNR: %1 dB").arg(mShownSnr_dB));
+  setToolTip(tr("<b>Reception quality</b><br>SNR: %1 dB").arg(mShownSnr_dB));
 }

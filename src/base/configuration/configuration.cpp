@@ -12,6 +12,7 @@
  */
 
 #include "configuration.h"
+#include "tooltip_translation.h"
 #include "setting_helper.h"
 #include "ui_configuration.h"
 #include "dabradio.h"
@@ -93,6 +94,7 @@ Configuration::Configuration(DabRadio* ipRI) :
   Settings::Config::cbUseNativeIqFormat.register_widget_and_update_ui_from_setting(cbUseNativeIqFormat, 2);
   Settings::Config::cbUseUtcTime.register_widget_and_update_ui_from_setting(cbUseUtcTime, 0);
   Settings::Config::cbAlwaysOnTop.register_widget_and_update_ui_from_setting(cbAlwaysOnTop, 0);
+  Settings::Config::cmbToolTipLanguage.register_widget_and_update_ui_from_setting(cmbToolTipLanguage, TooltipTranslation::cLanguageSystem);
   Settings::Config::cbSaveSlides.register_widget_and_update_ui_from_setting(cbSaveSlides, 0);
   Settings::Config::cbSaveSlidesFlatLink.register_widget_and_update_ui_from_setting(cbSaveSlidesFlatLink, 0);
   Settings::Config::cbSaveMotObjects.register_widget_and_update_ui_from_setting(cbSaveMotObjects, 0);

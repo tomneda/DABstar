@@ -266,6 +266,9 @@ find_package(Qt6Sql REQUIRED)
 find_package(Qt6Multimedia REQUIRED)
 find_package(Qt6Charts REQUIRED)
 
+# only needed to compile the translations of the tooltips
+find_package(Qt6LinguistTools QUIET)
+
 if (UNIX AND NOT APPLE)
   find_library(PTHREADS pthread)
   if (NOT PTHREADS)
@@ -286,6 +289,19 @@ add_executable(${objectName}
         resources.qrc
         src/base/main/main.cpp
 )
+
+# The compiled tooltip translations are embedded, so no additional files have to be deployed.
+# "-nounfinished" shows the English text instead of an outdated translation.
+if (Qt6LinguistTools_FOUND)
+  qt6_add_translation(tooltipQmFiles res/i18n/dabstar_tooltips_de.ts OPTIONS -nounfinished)
+  qt6_add_resources(${objectName} "tooltip_translations"
+          PREFIX "/i18n"
+          BASE ${CMAKE_CURRENT_BINARY_DIR}
+          FILES ${tooltipQmFiles}
+  )
+else ()
+  message(WARNING "Qt6LinguistTools not found, the tooltips will only be available in English (Ubuntu: install qt6-tools-dev and qt6-l10n-tools)")
+endif ()
 
 if (APPLE)
   # build an app bundle "DABstar.app" on macOS (the .dmg file is created with scripts/macos/create_dmg.sh)

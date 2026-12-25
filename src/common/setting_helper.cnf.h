@@ -72,6 +72,7 @@ CATEGORY_BEGIN_NEW_NAME(Config, "Configuration")  // provide the name "Configura
   DEFINE_WIDGET(Config, cbUseNativeIqFormat)
   DEFINE_WIDGET(Config, cbUseUtcTime)
   DEFINE_WIDGET(Config, cbAlwaysOnTop)
+  DEFINE_WIDGET(Config, cmbToolTipLanguage)
   DEFINE_WIDGET(Config, cbSaveSlides)
   DEFINE_WIDGET(Config, cbSaveSlidesFlatLink)
   DEFINE_WIDGET(Config, cbSaveMotObjects)

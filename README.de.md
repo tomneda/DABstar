@@ -20,6 +20,7 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
     * [Fenster Ensemble-Liste (Gerätemodus)](#fenster-ensemble-liste-gerätemodus)
     * [Fenster Ensemble-Liste (Dateimodus)](#fenster-ensemble-liste-dateimodus)
     * [Konfigurationsfenster](#konfigurationsfenster)
+        * [Sprache der Tooltips](#sprache-der-tooltips)
         * [Set to Defaults](#set-to-defaults)
     * [Fenster Scope, Spektrum, Korrelation, Statistik](#fenster-scope-spektrum-korrelation-statistik)
     * [Fenster FIB-Inhalt](#fenster-fib-inhalt)
@@ -236,11 +237,20 @@ Die Einstellungen sind gruppiert in:
 |-------------------|----------------------------------------------------------------------------------------------------------------------------------|
 | Audio             | Tonausgabe, Verzögerung der Spitzenpegelanzeige, Testton, Verschleierung von Audioaussetzern, die [automatische Lautstärkeanpassung](#automatische-lautstärkeanpassung) und die [Audio-Effekte](#audio-effekte) mit ihren Parametern und Presets |
 | Updates           | Automatische Suche nach Updates und manuelle Suche                                                                               |
-| General           | Immer im Vordergrund, Schließen ohne Nachfrage, UTC-Zeit, Homepage aus dem Dynamic Label, native Dateidialoge                    |
+| General           | Immer im Vordergrund, Schließen ohne Nachfrage, UTC-Zeit, Homepage aus dem Dynamic Label, native Dateidialoge, [Sprache der Tooltips](#sprache-der-tooltips) |
 | File Saving       | Basispfad und die Optionen zum [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg), natives IQ-Format für RAW-Dumps |
 | Signal Processing | [Demodulation](#kohärente-demodulation) sowie Optionen zur DC-/IQ-Korrektur                                                      |
 | TII Settings      | TII-Iteration, TII-Kollisionen bei einer Sub-ID, TII-Schwellwert und Laden der TII-Tabelle                                       |
 | Home Location     | Breiten- und Längengrad des Empfängers (benötigt für TII-Entfernungen und die Karte)                                             |
+
+#### Sprache der Tooltips
+
+Die Tooltips gibt es auf Englisch und Deutsch. Alle anderen Texte der Oberfläche sind immer englisch, da längere Wörter das Layout stören könnten.
+**Tooltip language** in der Gruppe *General* bietet *System* (Standard, verwendet die Sprache des Betriebssystems), *English* und *Deutsch*.
+Eine Änderung wirkt erst beim nächsten Programmstart.
+
+Für Entwickler: Die Übersetzungen liegen in `res/i18n/`. Im C++-Code wird `tr()` nur für Tooltips verwendet. Nach dem Ändern eines Tooltips
+`scripts/update_tooltip_translations.py <Pfad zum lupdate von Qt 6>` ausführen und die aufgelisteten offenen Texte übersetzen, sonst erscheinen sie auf Englisch.
 
 #### Set to Defaults
 

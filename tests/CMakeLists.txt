@@ -190,3 +190,9 @@ add_executable(library_locator_test library_locator_test.cpp ${PROJECT_SOURCE_DI
 target_include_directories(library_locator_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(library_locator_test PRIVATE Qt6::Core)
 add_test(NAME library_locator_test COMMAND library_locator_test)
+
+add_executable(tooltip_translation_test tooltip_translation_test.cpp ${PROJECT_SOURCE_DIR}/src/common/tooltip_translation.cpp)
+target_include_directories(tooltip_translation_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
+target_compile_definitions(tooltip_translation_test PRIVATE DABSTAR_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(tooltip_translation_test PRIVATE Qt6::Core)
+add_test(NAME tooltip_translation_test COMMAND tooltip_translation_test)

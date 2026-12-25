@@ -28,8 +28,11 @@ sudo apt-get update
 sudo apt-get install -y \
     git cmake build-essential g++ \
     libsndfile1-dev libfftw3-dev zlib1g-dev libusb-1.0-0-dev \
-    qt6-base-dev qt6-multimedia-dev qt6-charts-dev
+    qt6-base-dev qt6-multimedia-dev qt6-charts-dev \
+    qt6-tools-dev qt6-l10n-tools
 ```
+
+`qt6-tools-dev` and `qt6-l10n-tools` are optional. Without them DABstar is built with English tooltips only (CMake shows a warning).
 
 ## Installing VOLK
 

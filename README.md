@@ -17,6 +17,7 @@
     * [Ensemble List window (device mode)](#ensemble-list-window-device-mode)
     * [Ensemble List window (file mode)](#ensemble-list-window-file-mode)
     * [Configuration window](#configuration-window)
+        * [Tooltip language](#tooltip-language)
         * [Set to Defaults](#set-to-defaults)
     * [Scope Spectrum Correlation Statistic window](#scope-spectrum-correlation-statistic-window)
     * [FIB content window](#fib-content-window)
@@ -233,11 +234,20 @@ The settings are grouped into:
 |-------------------|----------------------------------------------------------------------------------------------------------------------------------|
 | Audio             | Sound output, peak level delay, test tone, audio dropout concealing, the [automatic volume leveling](#automatic-volume-leveling) and the [audio effects](#audio-effects) with their parameters and presets |
 | Updates           | Automatic check for updates and manual check                                                                                     |
-| General           | Always on top, close without asking, UTC time, homepage from dynamic label, native file dialogs                                  |
+| General           | Always on top, close without asking, UTC time, homepage from dynamic label, native file dialogs, [tooltip language](#tooltip-language) |
 | File Saving       | Base path and the options for [saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg), native IQ format for RAW dumps |
 | Signal Processing | [Demodulation](#coherent-demodulation) and DC/IQ correction options                                                              |
 | TII Settings      | TII iteration, TII collisions for a sub ID, TII threshold and loading the TII table                                              |
 | Home Location     | Latitude and longitude of the receiver (needed for TII distances and the map)                                                    |
+
+#### Tooltip language
+
+The tooltips are available in English and German. All other texts of the user interface are always in English, as longer words could break the layout.
+**Tooltip language** in the group *General* offers *System* (default, uses the language of the operating system), *English* and *Deutsch*.
+A change takes effect the next time the program starts.
+
+For developers: the translations are in `res/i18n/`. In the C++ code `tr()` is only used for tooltips. After changing a tooltip, run
+`scripts/update_tooltip_translations.py <path to the lupdate of Qt 6>` and translate the listed open texts, otherwise they are shown in English.
 
 #### Set to Defaults
 

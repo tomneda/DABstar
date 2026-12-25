@@ -34,7 +34,7 @@ public:
   {
     EIqPlotType PlotType;
     const char* Name;
-    const char* ToolTip;
+    QString ToolTip;
   };
 
   void display_iq(const std::vector<cf32>& iIQ, f32 iScale);

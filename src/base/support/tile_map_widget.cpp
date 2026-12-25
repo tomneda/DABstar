@@ -100,8 +100,8 @@ TileMapWidget::TileMapWidget(QWidget* const ipParent)
     });
     return pBtn;
   };
-  mpBtnZoomIn  = create_zoom_button("+", "Zoom in", +1);
-  mpBtnZoomOut = create_zoom_button("−", "Zoom out", -1);
+  mpBtnZoomIn  = create_zoom_button("+", tr("Zoom in"), +1);
+  mpBtnZoomOut = create_zoom_button("−", tr("Zoom out"), -1);
   mpBtnZoomIn->move(8, 8);
   mpBtnZoomOut->move(8, 8 + 28 + 2);
 
@@ -583,9 +583,9 @@ bool TileMapWidget::event(QEvent* const ipEvent)
     }
     else if (_is_at_estimate(pHelpEvent->pos()))
     {
-      QToolTip::showText(pHelpEvent->globalPos(), QSL("Estimated receiver position (experimental, can be totally wrong),\n"
-                                                      "derived from the levels and delays of the received TII transmitters.\n"
-                                                      "The blue area shows where the receiver could be: the more intense, the more probable."), this);
+      QToolTip::showText(pHelpEvent->globalPos(), tr("Estimated receiver position (experimental, can be totally wrong),\n"
+                                                     "derived from the levels and delays of the received TII transmitters.\n"
+                                                     "The blue area shows where the receiver could be: the more intense, the more probable."), this);
     }
     else
     {

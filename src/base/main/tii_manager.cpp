@@ -103,7 +103,7 @@ bool TiiManager::init_tii_file()
 
   if (!ok)
   {
-    const QString toolTip = "File '" + tiiFileName + "' could not be loaded. So this feature is switched off.";
+    const QString toolTip = tr("File '%1' could not be loaded. So this feature is switched off.").arg(tiiFileName);
     emit signal_tii_file_status(false, toolTip);
   }
   else
@@ -153,7 +153,7 @@ void TiiManager::load_table()
   else
   {
     QMessageBox::information(mpParentWidget, QSL("Fail"), QSL("Loading database failed\n"));
-    emit signal_tii_file_status(false, "Failed to load TII database.");
+    emit signal_tii_file_status(false, tr("Failed to load TII database."));
   }
 }
 
@@ -286,8 +286,8 @@ void TiiManager::_show_tii_in_header(const STiiResult& iTii, const STiiDataEntry
 
   const QString name = (iDataValid ? iTr.transmitterName : tiiStr);
   const QString detailStr = details.join(QSL(" · "));
-  const QString title = (iIndex == 0 ? QSL("Strongest received transmitter") : QSL("Received transmitter %1 of %2").arg(iIndex + 1).arg(iNumTransmitters));
-  const QString toolTip = QSL("<b>%1</b><br>%2<br>%3").arg(title, iDataValid ? name : QSL("(no database entry)"), detailStr);
+  const QString title = (iIndex == 0 ? tr("Strongest received transmitter") : tr("Received transmitter %1 of %2").arg(iIndex + 1).arg(iNumTransmitters));
+  const QString toolTip = QSL("<b>%1</b><br>%2<br>%3").arg(title, iDataValid ? name : tr("(no database entry)"), detailStr);
   mpLblTii->set_full_text(name);
   mpLblTii->setToolTip(toolTip);
   mpLblTiiDetails->setText(detailStr);

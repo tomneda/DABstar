@@ -365,7 +365,7 @@ EOF
 # ==============================================================================
 # 5b. Replace Windows Qt tool .exe files with Linux shell-script wrappers.
 #
-# Qt's CMake integration hardcodes the path to moc/uic/rcc as <qtdir>/bin/moc.exe.
+# Qt's CMake integration hardcodes the path to moc/uic/rcc/lrelease as <qtdir>/bin/moc.exe.
 # CMake's Qt6CoreTools_DIR hint does not reliably override this for AUTOMOC.
 # The fix: replace the PE binaries with #!/bin/bash wrappers that call the
 # Linux equivalents – Linux's kernel executes the shebang line transparently.
@@ -377,7 +377,7 @@ patch_qt_win_tools() {
 
     info "Patching Windows Qt tool binaries with symlinks to Linux ELF tools..."
 
-    for tool in moc uic rcc qdoc; do
+    for tool in moc uic rcc lrelease qdoc; do
         local win_exe="${win_bin}/${tool}.exe"
         # -e: exists (follows symlinks); -L: is a symlink (possibly dangling)
         [[ -e "${win_exe}" || -L "${win_exe}" ]] || continue
@@ -391,7 +391,7 @@ patch_qt_win_tools() {
             fi
         done
         if [[ -z "${host_exe}" ]]; then
-            # moc, uic and rcc are needed by the build, CMake would fail later with a misleading message
+            # moc, uic, rcc and lrelease are needed by the build, CMake would fail later with a misleading message
             [[ "${tool}" == "qdoc" ]] || error "Host tool not found: ${qt_host_root}/{libexec,bin}/${tool}"
             warn "  Host tool not found: ${tool} – skipping"
             continue

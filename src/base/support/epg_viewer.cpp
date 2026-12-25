@@ -105,14 +105,14 @@ EpgViewer::EpgViewer(const EpgManager* const ipEpgManager)
   mpBtnEpgOnly->setChecked(Settings::EpgViewer::varEpgOnly.read().toBool());
   mpBtnEpgOnly->setStyleSheet(get_filter_chip_style_sheet());
   mpBtnEpgOnly->setFocusPolicy(Qt::NoFocus);
-  mpBtnEpgOnly->setToolTip("Show only the services with programme information");
+  mpBtnEpgOnly->setToolTip(tr("Show only the services with programme information"));
 
   mpBtnTarget = new QPushButton(this);
   mpBtnTarget->setIcon(QIcon(":/res/icons/target.svg"));
   mpBtnTarget->setIconSize(QSize(14, 14));
   mpBtnTarget->setStyleSheet(get_filter_chip_style_sheet());
   mpBtnTarget->setFocusPolicy(Qt::NoFocus);
-  mpBtnTarget->setToolTip("Select the currently played service and scroll the service list to show it in the center");
+  mpBtnTarget->setToolTip(tr("Select the currently played service and scroll the service list to show it in the center"));
 
   mpServiceList = new QListWidget(this);
   mpServiceList->setIconSize(QSize(cLogoSize, cLogoSize));
@@ -551,9 +551,9 @@ void EpgViewer::_update_service_list()
       pItem->setData(cRoleSId, SId);
       pItem->setData(cRoleEnsembleIdx, (qulonglong)idx);
       const QString sidHex = QString::number(SId, 16).toUpper();
-      pItem->setToolTip(QString("<html><head/><body><p><span style=\"font-weight:700;\">SId 0x%1</span></p>"
-                                "<p>Double-click to select this service.<br>Grey: no programme information received yet.<br>"
-                                "Dark grey italic: the ensemble carries no EPG service.</p></body></html>").arg(sidHex));
+      pItem->setToolTip(tr("<html><head/><body><p><span style=\"font-weight:700;\">SId 0x%1</span></p>"
+                           "<p>Double-click to select this service.<br>Grey: no programme information received yet.<br>"
+                           "Dark grey italic: the ensemble carries no EPG service.</p></body></html>").arg(sidHex));
 
       if (!epgManager.has_programmes(SId, _get_shown_data(idx)))
       {

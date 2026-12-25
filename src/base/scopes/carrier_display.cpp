@@ -298,7 +298,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
   switch (iPlotType)
   {
   case ECarrierPlotType::SB_WEIGHT:
-    cp.ToolTip = "Shows the soft-bit weight in percentage for each OFDM carrier.<p>This is used for the viterbi decoder data input.</p>";
+    cp.ToolTip = tr("Shows the soft-bit weight in percentage for each OFDM carrier.<p>This is used for the viterbi decoder data input.</p>");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "Soft-bit weight (%)";
     cp.YTopValue = 100.0;
@@ -306,7 +306,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::EVM_PER:
-    cp.ToolTip = "Shows the EVM (Error Vector Magnitude) in percentage of each OFDM carrier.";
+    cp.ToolTip = tr("Shows the EVM (Error Vector Magnitude) in percentage of each OFDM carrier.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "EVM (%)";
     cp.YTopValue = 100.0;
@@ -314,7 +314,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::EVM_DB:
-    cp.ToolTip = "Shows the EVM (Error Vector Magnitude) in dB of each OFDM carrier.";
+    cp.ToolTip = tr("Shows the EVM (Error Vector Magnitude) in dB of each OFDM carrier.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "EVM (dB)";
     cp.YTopValue = 0.0;
@@ -323,7 +323,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::STD_DEV:
-    cp.ToolTip = "Shows the standard deviation of the absolute phase (mapped to first quadrant) in degrees of each OFDM carrier.";
+    cp.ToolTip = tr("Shows the standard deviation of the absolute phase (mapped to first quadrant) in degrees of each OFDM carrier.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "Phase std. dev. (°)";
     cp.YTopValue = 45.0;
@@ -331,7 +331,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::PHASE_ERROR:
-    cp.ToolTip = "Shows the phase correction (clock error and integrated phase error) in degree of each OFDM carrier.";
+    cp.ToolTip = tr("Shows the phase correction (clock error and integrated phase error) in degree of each OFDM carrier.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "Phase correction (°)";
     cp.YTopValue = 60.0;
@@ -339,7 +339,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::PRS_PHASE:
-    cp.ToolTip = "Shows the phase in degree of the decoded PRS symbols.";
+    cp.ToolTip = tr("Shows the phase in degree of the decoded PRS symbols.");
     cp.Style = SCustPlot::EStyle::DOTS;
     cp.Name = "PRS phase (°)";
     cp.YTopValue = 180.0;
@@ -350,7 +350,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::PRS_PHASE_UNWRAP:
-    cp.ToolTip = "Shows the unwrapped phase in degree of the decoded PRS symbols.";
+    cp.ToolTip = tr("Shows the unwrapped phase in degree of the decoded PRS symbols.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "PRS phase, unwrapped (°)";
     cp.YTopValue = 180.0*100;
@@ -363,7 +363,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::FOUR_QUAD_PHASE:
-    cp.ToolTip = "Shows the 4 phase segments in degree for each OFDM carrier.";
+    cp.ToolTip = tr("Shows the 4 phase segments in degree for each OFDM carrier.");
     cp.Style = SCustPlot::EStyle::DOTS;
     cp.Name = "4-quadrant phase (°)";
     cp.YTopValue = 180.0;
@@ -374,7 +374,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::REL_POWER:
-    cp.ToolTip = "Shows the relative signal power to the overall medium signal power in dB of each OFDM carrier.";
+    cp.ToolTip = tr("Shows the relative signal power to the overall medium signal power in dB of each OFDM carrier.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "Relative power (dB)";
     cp.YTopValue = 12.0;
@@ -384,7 +384,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::SNR:
-    cp.ToolTip = "Shows the Signal-Noise-Ratio (SNR) in dB of each OFDM carrier.";
+    cp.ToolTip = tr("Shows the Signal-Noise-Ratio (SNR) in dB of each OFDM carrier.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "SNR (dB)";
     cp.YTopValue = 60.0;
@@ -392,7 +392,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::NULL_TII_LIN:
-    cp.ToolTip = "Shows the averaged null symbol level with TII carriers in percentage of the maximum peak.";
+    cp.ToolTip = tr("Shows the averaged null symbol level with TII carriers in percentage of the maximum peak.");
     cp.Style = SCustPlot::EStyle::STICKS;
     cp.Name = "Null symbol, TII (%)";
     cp.YTopValue = 100.0;
@@ -402,7 +402,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::NULL_TII_LOG:
-    cp.ToolTip = "Shows the averaged null symbol level with TII carriers in dB above noise level.";
+    cp.ToolTip = tr("Shows the averaged null symbol level with TII carriers in dB above noise level.");
     cp.Style = SCustPlot::EStyle::STICKS;
     cp.Name = "Null symbol, TII (dB)";
     cp.YTopValue = 50.0;
@@ -413,7 +413,7 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::NULL_NO_TII:
-    cp.ToolTip = "Shows the averaged null symbol level without TII carriers in percentage of the maximum peak.";
+    cp.ToolTip = tr("Shows the averaged null symbol level without TII carriers in percentage of the maximum peak.");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "Null symbol, no TII (%)";
     cp.YTopValue = 100.0;
@@ -421,8 +421,8 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
 
   case ECarrierPlotType::NULL_OVR_POW:
-    cp.ToolTip = "Shows the averaged null symbol (without TII) power relation to the averaged overall carrier power in dB."
-                 "<p>This reveals disturbing (non-DAB) signals which can degrade decoding quality.</p>";
+    cp.ToolTip = tr("Shows the averaged null symbol (without TII) power relation to the averaged overall carrier power in dB."
+                    "<p>This reveals disturbing (non-DAB) signals which can degrade decoding quality.</p>");
     cp.Style = SCustPlot::EStyle::LINES;
     cp.Name = "Null/signal power (dB)";
     cp.YTopValue = 6.0;
@@ -431,12 +431,12 @@ CarrierDisp::SCustPlot CarrierDisp::_get_plot_type_data(const ECarrierPlotType i
     break;
   }
 
-  cp.ToolTip += "<p>The carrier at index 0 is not really existing. The value is interpolated between the two neighbor carriers.</p>"
-                "<p><b>Zooming</b><br>"
-                "Press <b>&lt;CTRL&gt;</b> key for <b>vertical</b> zooming, panning and reset zoom.<br>"
-                "Press <b>&lt;SHIFT&gt;</b> key for <b>horizontal</b> zooming, panning and reset zoom.<br>"
-                "Use mouse wheel for zooming.<br>"
-                "Press left mouse button for panning.<br>Press right mouse button to reset zoom.</p>";
+  cp.ToolTip += tr("<p>The carrier at index 0 is not really existing. The value is interpolated between the two neighbor carriers.</p>"
+                   "<p><b>Zooming</b><br>"
+                   "Press <b>&lt;CTRL&gt;</b> key for <b>vertical</b> zooming, panning and reset zoom.<br>"
+                   "Press <b>&lt;SHIFT&gt;</b> key for <b>horizontal</b> zooming, panning and reset zoom.<br>"
+                   "Use mouse wheel for zooming.<br>"
+                   "Press left mouse button for panning.<br>Press right mouse button to reset zoom.</p>");
 
   return cp;
 }

@@ -36,6 +36,7 @@
 #include "app_paths.h"
 #include "git_hash.h"
 #include "qt_compat.h"
+#include "tooltip_translation.h"
 #include <QApplication>
 #include <QDir>
 #include <QFile>
@@ -49,7 +50,6 @@
 #include <QString>
 #include <QStyle>
 #include <QStyleFactory>
-#include <QTranslator>
 #include <fftw3.h>
 #ifdef _WIN32
   #include <windows.h>
@@ -259,6 +259,8 @@ i32 main(i32 argc, char** argv)
     QSslSocket::setActiveBackend(QSL("openssl"));
   }
   qInfo() << "TLS backend:" << QSslSocket::activeBackend() << "available:" << QSslSocket::availableBackends();
+
+  TooltipTranslation::install(Settings::Config::cmbToolTipLanguage.read().toString()); // before any widget is created
 
   // read stylesheet from resource file
   if (QFile file(":res/globstyle.qss");

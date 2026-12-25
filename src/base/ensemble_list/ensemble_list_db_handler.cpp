@@ -152,7 +152,7 @@ bool CustomItemDelegate2::helpEvent(QHelpEvent* event, QAbstractItemView* view, 
 {
   if (event->type() == QEvent::ToolTip && index.column() == EnsembleListDB::CI_Fav)
   {
-    QToolTip::showText(event->globalPos(), QStringLiteral("Click to toggle the favorite state of this entry"), view, option.rect);
+    QToolTip::showText(event->globalPos(), tr("Click to toggle the favorite state of this entry"), view, option.rect);
     return true;
   }
 
@@ -277,7 +277,7 @@ QString EnsembleListDbHandler::_get_channel_text(const QString& iFreqkHzText)
 QString EnsembleListDbHandler::_get_frequency_tool_tip(const QString& iFreqkHzText)
 {
   const i32 freqkHz = iFreqkHzText.toInt();
-  return (freqkHz > 0 ? QSL("Frequency: %1 MHz").arg((f64)freqkHz / 1000.0, 0, 'f', 3) : QString());
+  return (freqkHz > 0 ? tr("Frequency: %1 MHz").arg((f64)freqkHz / 1000.0, 0, 'f', 3) : QString());
 }
 
 QIcon EnsembleListDbHandler::_get_flag_icon(const QString& iItuText) const

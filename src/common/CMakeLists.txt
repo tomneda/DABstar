@@ -11,6 +11,7 @@ set(${commonLibName}_SRCS
         marquee_label.cpp
         path_elider.cpp
         library_locator.cpp
+        tooltip_translation.cpp
         device_notifier_if.h
         eti_source_if.h
 )

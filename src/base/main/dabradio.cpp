@@ -678,7 +678,7 @@ void DabRadio::_display_service_label(const QString& iServiceLabel, const u32 iS
 void DabRadio::_display_ensemble_name(const QString& iEnsName, const std::optional<u32> iEId) const
 {
   ui->lblEnsName->set_full_text(iEnsName);
-  QString toolTip = QSL("<b>Name of the received ensemble</b>");
+  QString toolTip = tr("<b>Name of the received ensemble</b>");
   if (iEId.has_value())
   {
     toolTip += QSL("<br>EId: 0x%1").arg(*iEId, 4, 16, QChar('0'));
@@ -1922,7 +1922,7 @@ void DabRadio::_update_now_playing() const
   {
     if (p.startTime.isValid() && p.startTime > now)
     {
-      toolTip += QSL("<br><br>Next: %1  %2").arg(p.startTime.toOffsetFromUtc(ltoSec).toString("HH:mm"), p.names.best().toHtmlEscaped());
+      toolTip += "<br><br>" + tr("Next: %1  %2").arg(p.startTime.toOffsetFromUtc(ltoSec).toString("HH:mm"), p.names.best().toHtmlEscaped());
       break;
     }
   }

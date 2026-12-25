@@ -129,31 +129,31 @@ QString AudioDisplay::_get_plot_mode_tool_tip(const EAudioPlotMode iMode)
   {
   case EAudioPlotMode::FFT_SPECTRUM_UNFILLED:
   case EAudioPlotMode::FFT_SPECTRUM_FILLED:
-    tip = "Shows the spectrum of the decoded audio in dBFS over the frequency in kHz.";
+    tip = tr("Shows the spectrum of the decoded audio in dBFS over the frequency in kHz.");
     break;
 
   case EAudioPlotMode::LOG_BANDS:
-    tip = "Shows the decoded audio level in dBFS summed up over 8 logarithmically spaced frequency bands."
-          "<p>The x-axis labels mark the upper frequency boundary of each band.</p>";
+    tip = tr("Shows the decoded audio level in dBFS summed up over 8 logarithmically spaced frequency bands."
+             "<p>The x-axis labels mark the upper frequency boundary of each band.</p>");
     break;
 
   case EAudioPlotMode::OFF:
-    return "The audio spectrum display is switched off.";
+    return tr("The audio spectrum display is switched off.");
   }
 
-  tip += "<p>Both stereo channels are mixed to mono and transformed with a 512 point FFT. "
-         "The coherent gain of the Blackman window is compensated, so a full-scale (0 dBFS) sine wave peaks at 0 dB. "
-         "The trace is averaged over the last 3 FFTs.</p>"
-         "<p><b>Zooming</b><br>"
-         "Press <b>&lt;CTRL&gt;</b> key for <b>vertical</b> zooming, panning and reset zoom.<br>";
+  tip += tr("<p>Both stereo channels are mixed to mono and transformed with a 512 point FFT. "
+            "The coherent gain of the Blackman window is compensated, so a full-scale (0 dBFS) sine wave peaks at 0 dB. "
+            "The trace is averaged over the last 3 FFTs.</p>"
+            "<p><b>Zooming</b><br>"
+            "Press <b>&lt;CTRL&gt;</b> key for <b>vertical</b> zooming, panning and reset zoom.<br>");
 
   if (iMode != EAudioPlotMode::LOG_BANDS) // the band axis is fixed, so horizontal zoom is disabled there
   {
-    tip += "Press <b>&lt;SHIFT&gt;</b> key for <b>horizontal</b> zooming, panning and reset zoom.<br>";
+    tip += tr("Press <b>&lt;SHIFT&gt;</b> key for <b>horizontal</b> zooming, panning and reset zoom.<br>");
   }
 
-  tip += "Use mouse wheel for zooming.<br>"
-         "Press left mouse button for panning.<br>Press right mouse button to reset zoom.</p>";
+  tip += tr("Use mouse wheel for zooming.<br>"
+            "Press left mouse button for panning.<br>Press right mouse button to reset zoom.</p>");
 
   return tip;
 }

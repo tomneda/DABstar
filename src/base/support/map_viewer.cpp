@@ -58,7 +58,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mShowRxEstimate = Settings::MapViewer::varShowRxEstimate.read().toBool();
   mpCbShowRxEstimate = new QCheckBox(QSL("Estimate receiver position (experimental)"), this);
   mpCbShowRxEstimate->setChecked(mShowRxEstimate);
-  mpCbShowRxEstimate->setToolTip(QSL(
+  mpCbShowRxEstimate->setToolTip(tr(
     "<p><b>Estimate the receiver position from the received TII transmitters (experimental)</b></p>"
     "<p><b>This is an experimental function to play with. The result can be totally wrong, so do not rely on it.</b></p>"
     "<p>A grid search looks for the position which fits best to the measured levels and delays of the received transmitters:</p>"
@@ -94,7 +94,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpCbShowRxArea = new QCheckBox(QSL("Show uncertainty area"), this);
   mpCbShowRxArea->setChecked(mShowRxArea);
   mpCbShowRxArea->setEnabled(mShowRxEstimate);
-  mpCbShowRxArea->setToolTip(QSL(
+  mpCbShowRxArea->setToolTip(tr(
     "<p><b>Show the uncertainty area of the estimated receiver position (experimental)</b></p>"
     "<p>The blue area around the estimated position shows where the receiver could be according to the model: "
     "the more intense, the more probable. The real position can also be outside of it.</p>"
@@ -104,7 +104,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
 
   mpCmbMapLayer = new QComboBox(this);
   mpCmbMapLayer->addItems(TileMapWidget::layer_names());
-  mpCmbMapLayer->setToolTip(QSL(
+  mpCmbMapLayer->setToolTip(tr(
     "<p><b>Map background</b></p>"
     "<ul>"
     "<li><b>OpenStreetMap:</b> street map.</li>"
@@ -118,7 +118,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpCmbMapLayer->setCurrentIndex(std::clamp(Settings::MapViewer::varMapLayer.read().toInt(), 0, mpCmbMapLayer->count() - 1));
 
   mpBtnGoogleEarth = new QPushButton(QSL("Google Earth"), this);
-  mpBtnGoogleEarth->setToolTip(QSL(
+  mpBtnGoogleEarth->setToolTip(tr(
     "<p><b>Show in Google Earth</b></p>"
     "<p>Exports the shown transmitters, the home position and the estimated receiver position with its uncertainty area "
     "into a KML file and opens it in Google Earth Pro. There the transmitters are shown with their antenna height "
