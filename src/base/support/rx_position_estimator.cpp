@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <numbers>
 #include <optional>
@@ -177,6 +178,33 @@ SFit fit_at(const std::vector<SLocalTx>& iTxVec, const f64 iX, const f64 iY, std
 
   return { cost, n, std::sqrt(sumSqRes / numTx), delayFit.rms_km, delayFit.cost, delayFit.numDelays };
 }
+
+// index of the transmitter which is the farthest away from its nearest neighbor, if this distance is large enough
+std::optional<usize> find_isolated_tx(const std::vector<STxInput>& iTxVec)
+{
+  std::optional<usize> isolatedIdx;
+  f64 maxDist = cIsolatedDist_km;
+
+  for (usize i = 0; i < iTxVec.size(); ++i)
+  {
+    f64 nearestDist = std::numeric_limits<f64>::max();
+    for (usize j = 0; j < iTxVec.size(); ++j)
+    {
+      if (j != i)
+      {
+        nearestDist = std::min(nearestDist, distance_km(iTxVec[i].pos, iTxVec[j].pos));
+      }
+    }
+    if (nearestDist > maxDist)
+    {
+      maxDist = nearestDist;
+      isolatedIdx = i;
+    }
+  }
+  return isolatedIdx;
+}
+
+SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec);
 }
 
 f64 horizon_radius_km(const i32 iTxHeight_m)
@@ -197,6 +225,35 @@ f64 distance_km(const MapProjection::SGeoPos& iPos1, const MapProjection::SGeoPo
 }
 
 SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
+{
+  const SRxEstimate resultAll = estimate_with_all(iTxVec);
+
+  if (iTxVec.size() <= cMinTxAfterIgnore)
+  {
+    return resultAll;
+  }
+
+  const std::optional<usize> isolatedIdx = find_isolated_tx(iTxVec);
+  if (!isolatedIdx.has_value())
+  {
+    return resultAll;
+  }
+
+  std::vector<STxInput> remainingTx = iTxVec;
+  remainingTx.erase(remainingTx.begin() + (std::ptrdiff_t)*isolatedIdx);
+  SRxEstimate resultRemaining = estimate_with_all(remainingTx);
+
+  if ((f64)(resultAll.cost - resultRemaining.cost) < cMinIgnoreGain)
+  {
+    return resultAll;
+  }
+  resultRemaining.ignoredIdx = isolatedIdx;
+  return resultRemaining;
+}
+
+namespace
+{
+SRxEstimate estimate_with_all(const std::vector<STxInput>& iTxVec)
 {
   SRxEstimate result;
 
@@ -356,7 +413,9 @@ SRxEstimate estimate(const std::vector<STxInput>& iTxVec)
   result.delayRms_km = (f32)bestFit.delayRms_km;
   result.numDelays = bestFit.numDelays;
   result.numUsed = (i32)localTx.size();
+  result.cost = (f32)bestFit.cost;
   result.valid = true;
   return result;
+}
 }
 }

@@ -29,6 +29,8 @@
 //   (Student-t like cost), that single outliers do not falsify the result.
 // A soft penalty prefers positions within the radio horizon of the received transmitters. Its sum is limited, as tropospheric
 // propagation is a single event which extends the range of all transmitters.
+// A transmitter far away from all others which does not fit to them is ignored (wrong TII identification or database entry), as
+// there is no other transmitter nearby which confirms it, and it would pull the position strongly to its side.
 // In contrast to a centroid, the result can be outside of the transmitter group. The uncertainty radius is derived from the
 // area where the model fits nearly as well as at the best position; if the measurements deviate more from the model than
 // expected (terrain, antenna patterns, transmitter delays), this area grows.
@@ -57,6 +59,9 @@ inline constexpr f64 cMinCoarseStep_km     = 1.0;
 inline constexpr i32 cFineGridSize         = 32;     // number of grid points per axis of the fine search around the coarse minimum
 inline constexpr f64 cDeltaCostUncertainty = 5.99;   // cost increase of the uncertainty area (95% for 2 parameters)
 inline constexpr f64 cMinRadius_km         = 2.0;    // minimum shown uncertainty radius
+inline constexpr f64 cIsolatedDist_km       = 100.0;  // a transmitter is isolated if all others are farther away than this
+inline constexpr f64 cMinIgnoreGain        = 4.0;    // an isolated transmitter is ignored if the cost decreases at least by this value
+inline constexpr usize cMinTxAfterIgnore   = 4;      // with less remaining transmitters it can not be decided which one is wrong
 inline constexpr usize cNumFitParams       = 3;      // x, y and C (n is mainly given by its prior)
 
 struct STxInput
@@ -92,6 +97,8 @@ struct SRxEstimate
   f32 delayRms_km = 0.0f;     // RMS deviation of the measured distance differences from the estimated position (including outliers)
   i32 numDelays = 0;          // number of transmitters with a used delay (0 if the delays are not used)
   i32 numUsed = 0;            // number of used transmitters
+  f32 cost = 0.0f;            // cost at the estimated position (the lower, the better the measurements fit together)
+  std::optional<usize> ignoredIdx;  // index of the input transmitter which was ignored as it does not fit to the others
   bool valid = false;
 };
 

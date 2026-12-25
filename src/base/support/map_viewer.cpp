@@ -82,6 +82,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "Single delayed transmitters are tolerated, but several ones falsify the result.</li>"
     "<li>If all transmitters are on one side of the receiver, the distance can hardly be determined.</li>"
     "<li>Wrong or missing entries in the TII database (position, power, height) falsify the result.</li>"
+    "<li>A single transmitter far away from all others is ignored if it does not fit to them. This is shown in the side bar.</li>"
     "<li>At least 3 transmitters with database entries are needed.</li>"
     "</ul>"
     "<p>The side bar shows the deviation of the levels (dB RMS) and of the delays (km RMS) from the model. Large values mean that "
@@ -446,6 +447,7 @@ void MapViewer::_update_rx_estimate()
   }
 
   mRxEstimate = RxPositionEstimator::estimate(txInputs);
+  mIgnoredTxName = (mRxEstimate.ignoredIdx.has_value() ? mAveragedTransmitters[*mRxEstimate.ignoredIdx].tr.transmitterName : QString());
 
   if (mRxEstimate.valid)
   {
@@ -596,6 +598,11 @@ QString MapViewer::_get_rx_estimate_text() const
   if (mRxEstimate.numDelays > 0)
   {
     text += QString("Delay deviation %1km RMS<br>").arg(mRxEstimate.delayRms_km, 0, 'f', 1);
+  }
+
+  if (!mIgnoredTxName.isEmpty())
+  {
+    text += "Ignored as not fitting: " + mIgnoredTxName.toHtmlEscaped() + "<br>";
   }
 
   if (mHomeValid) // shows the quality of the estimation

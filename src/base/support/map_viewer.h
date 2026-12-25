@@ -101,6 +101,7 @@ private:
   std::vector<STransmitter> mShownTransmitters;
   std::vector<SAveragedTx> mAveragedTransmitters;   // collected since last reset, used for the position estimation
   RxPositionEstimator::SRxEstimate mRxEstimate;
+  QString mIgnoredTxName;   // transmitter ignored by the position estimation (empty if none)
 
   struct SAreaImage  // uncertainty area as image, linear in latitude and longitude, top row = north
   {

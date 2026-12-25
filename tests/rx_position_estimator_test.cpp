@@ -311,6 +311,49 @@ int main()
     ok &= check("11C Westerstede within uncertainty", distance_km(e.pos, rx) <= e.radius_km);
   }
 
+  // real data of channel 11D received in Munich: the delay of 4-1 (Oberfrauenwald, 170 km away) does not fit to its position by
+  // about 130 km. It is isolated from the other transmitters and has to be ignored.
+  for (const std::vector<STxInput>& txVec : {
+         std::vector<STxInput>{
+           { { 48.1744, 11.5538 }, -1.2f, 10.0f, 272, 511, 17.7f }, // 2-8 München/Olympiaturm
+           { { 48.2507, 11.7509 }, -19.4f, 10.0f, 168, 482, 40.7f }, // 2-7 München/Ismaning
+           { { 47.8011, 11.0246 }, -20.2f, 10.0f, 66, 936, 77.6f }, // 1-3 Hohenpeißenberg
+           { { 48.6846, 13.6585 }, -22.1f, 6.3f, 22, 945, 55.4f }, // 4-1 Oberfrauenwald
+           { { 47.6616, 11.7941 }, -23.8f, 1.0f, 23, 1620, 41.9f } // 1-19 Tegernseer Tal/Wallberg }
+         },
+         std::vector<STxInput>{
+           { { 48.1744, 11.5538 }, -1.5f, 10.0f, 272, 511, 35.8f }, // 2-8 München/Olympiaturm
+           { { 48.2507, 11.7509 }, -16.0f, 10.0f, 168, 482, 65.1f }, // 2-7 München/Ismaning
+           { { 47.8011, 11.0246 }, -19.4f, 10.0f, 66, 936, 90.6f }, // 1-3 Hohenpeißenberg
+           { { 47.5861, 11.1029 }, -20.7f, 5.0f, 26, 1673, 92.0f }, // 1-17 Oberammergau/Laber
+           { { 48.6846, 13.6585 }, -22.0f, 6.3f, 22, 945, 69.0f }, // 4-1 Oberfrauenwald
+           { { 47.6616, 11.7941 }, -23.0f, 1.0f, 23, 1620, 61.8f } // 1-19 Tegernseer Tal/Wallberg }
+         }
+       })
+  {
+    const SGeoPos rx{ 48.112, 11.530 };
+    const SRxEstimate e = estimate(txVec);
+    std::printf("11D Munich: deviation %.1f km, radius %.1f km\n", distance_km(e.pos, rx), e.radius_km);
+    ok &= near_pos("11D position", e, rx, 30.0);
+    ok &= check("11D Oberfrauenwald ignored", e.ignoredIdx.has_value() && txVec[*e.ignoredIdx].pos.lon > 13.0);
+    ok &= check("11D number of used transmitters", e.numUsed == (i32)txVec.size() - 1);
+  }
+
+  // an isolated transmitter which fits to the others must not be ignored
+  {
+    const SGeoPos rx{ 50.1, 10.2 };
+    const std::vector<SGeoPos> txPos{ { 50.4, 10.0 }, { 49.9, 9.8 }, { 49.8, 10.5 }, { 50.3, 10.7 }, { 51.5, 10.3 } };
+    std::vector<STxInput> txVec;
+    for (const SGeoPos& pos : txPos)
+    {
+      txVec.push_back(make_tx(rx, pos, 10.0f, 3.0));
+      txVec.back().phase_deg = (f32)std::remainder(distance_km(rx, pos) * 360.0 / cDelayPeriod_km, 360.0);
+    }
+    const SRxEstimate e = estimate(txVec);
+    ok &= check("fitting isolated transmitter used", !e.ignoredIdx.has_value() && e.numUsed == (i32)txVec.size());
+    ok &= near_pos("fitting isolated transmitter position", e, rx, 5.0);
+  }
+
   // long-distance reception (tropospheric propagation) with all transmitters on one side, far beyond the radio horizon and with
   // equal levels: the position has not to be pulled into the transmitter group (simulated phases)
   {
