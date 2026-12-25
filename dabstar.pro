@@ -25,6 +25,18 @@ QMAKE_CXXFLAGS += -isystem $$[QT_INSTALL_HEADERS]
 RC_ICONS	=  res/logo/dabstar.ico
 RESOURCES	+= resources.qrc
 
+# The compiled tooltip translations are embedded, so no additional files have to be deployed.
+# "-nounfinished" shows the English text instead of an outdated translation.
+LRELEASE_EXE = $$[QT_HOST_BINS]/lrelease
+win32: LRELEASE_EXE = $${LRELEASE_EXE}.exe
+exists($$LRELEASE_EXE) {
+    CONFIG		+= lrelease embed_translations
+    TRANSLATIONS	+= res/i18n/dabstar_tooltips_de.ts
+    QMAKE_LRELEASE_FLAGS	+= -nounfinished
+} else {
+    warning("lrelease not found, the tooltips will only be available in English")
+}
+
 DEFINES		+= APP_NAME=\\\"$$TARGET\\\"
 DEFINES		+= PRJ_NAME=\\\"DABstar\\\"
 DEFINES		+= PRJ_VERS=\\\"7.2.0\\\"
