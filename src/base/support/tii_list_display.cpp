@@ -402,12 +402,12 @@ void TiiListDisplay::_slot_save_list()
   }
   else
   {
-    fprintf(fp, "Channel; Latitude; Longitude; Transmitter; Altitude; Height; Date and time; MainId; SubId; Strength; Distance; Azimuth; Power\n");
+    fprintf(fp, "Channel; Latitude; Longitude; Transmitter; Altitude; Height; Date and time; MainId; SubId; Strength; Distance; Azimuth; Power; Phase\n");
     for (const auto& e : exportEntries)
     {
       const QString channel = e.tr.channel.isEmpty() ? mCurChannel : e.tr.channel;
       fprintf(fp,
-              "%s; %f; %f; %s; %d; %d; %s; %d; %d; %.1f; %.1f; %.1f; %.3f\n",
+              "%s; %f; %f; %s; %d; %d; %s; %d; %d; %.1f; %.1f; %.1f; %.3f; %.1f\n",
               channel.toUtf8().data(),
               e.tr.latitude,
               e.tr.longitude,
@@ -420,7 +420,8 @@ void TiiListDisplay::_slot_save_list()
               e.dd.strength_dB,
               e.dd.distance_km,
               e.dd.corner_deg,
-              e.tr.power);
+              e.tr.power,
+              e.dd.phase_deg);
     }
   }
 
