@@ -61,6 +61,7 @@ public:
   bool is_visible() const;
   [[nodiscard]] QWidget* get_widget() const { return mpWidget.get(); }
   void add_line(const QString&);
+  void set_current_service(u32 iSId) const;
 
 private:
   const QString mChannel;
@@ -75,10 +76,10 @@ private:
 
   i16 _add_row() const;
   QByteArray _get_csv_data() const;
-  u32 _hex_to_u32(const std::string& iHexString) const;
+  u32 _get_service_id(i32 iRowIdx) const;
 
 private slots:
-  void _slot_select_service(i32, i32);
+  void _slot_service_double_clicked(i32 iRowIdx, i32 iColIdx);
   void _slot_save_table();
   void _slot_open_folder();
 

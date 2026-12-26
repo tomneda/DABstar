@@ -34,6 +34,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMessageBox>
+#include <QScrollBar>
 #include <QTimer>
 #include <QVBoxLayout>
 #include "content_table.h"
@@ -42,6 +43,13 @@
 #include "setting_helper.h"
 
 static constexpr f32 cRefLuminance = 0.40f; // same button colors as in the TII list window
+
+static constexpr i32 cServiceIdColumn = 2;
+
+static bool is_data_row(const char iRowType)
+{
+  return iRowType == 'D' || iRowType == 'S';
+}
 
 bool SegmentedTableWidgetItem::operator<(const QTableWidgetItem& iOther) const
 {
@@ -63,7 +71,7 @@ bool SegmentedTableWidgetItem::operator<(const QTableWidgetItem& iOther) const
   const char currRowType = currList.last().toChar().toLatin1();
   const char otherRowType = otherList.last().toChar().toLatin1();
 
-  if (currRowType == 'D' && otherRowType == 'D' && currSegmentId == otherSegmentId) // look only to data rows from same segment
+  if (is_data_row(currRowType) && is_data_row(otherRowType) && currSegmentId == otherSegmentId) // look only to data rows from same segment
   {
     // try to interpret data first as a (positive) number
     bool currOk = false;
@@ -120,7 +128,7 @@ FibContentTable::FibContentTable(DabRadio* ipDabRadio, QSettings* /*s*/, const Q
   constexpr i32 cDefaultHeightOffs = 300;
   Settings::FibContentViewer::posAndSize.read_widget_geometry(mpWidget.get(), false, false, cMinDefaultWidth, cDefaultHeightOffs);
 
-  connect(mpTableWidget, &QTableWidget::cellClicked, this, &FibContentTable::_slot_select_service);
+  connect(mpTableWidget, &QTableWidget::cellDoubleClicked, this, &FibContentTable::_slot_service_double_clicked);
   connect(mpBtnSaveTable, &QPushButton::clicked, this, &FibContentTable::_slot_save_table);
   connect(mpBtnOpenFolder, &QPushButton::clicked, this, &FibContentTable::_slot_open_folder);
 }
@@ -167,7 +175,8 @@ void FibContentTable::add_line(const QString& s)
   case 'E': fg = Qt::black;  mSegmentId++; break; // Empty line
   case 'C': fg = Qt::yellow; mSegmentId++; break; // Caption
   case 'H': fg = 0xFF8800;   mSegmentId++; break; // Header
-  case 'D': fg = Qt::cyan;                 break; // Data, keep segment number
+  case 'D':                                       // Data, keep segment number
+  case 'S': fg = Qt::cyan;                 break; // Data of a selectable (audio) service, keep segment number
   case 'I': fg = Qt::gray;   mSegmentId++; break; // Comment
   default:
     qWarning() << "Unknown line type" << h.at(0).at(0);
@@ -190,6 +199,37 @@ void FibContentTable::add_line(const QString& s)
       item->setFont(font);
       item->setForeground(fg);
       item->setText(h.at(i));
+    }
+  }
+
+  if (lineType == 'S' && _get_service_id(row) != 0) // the service Id is missing with inconsistent data
+  {
+    for (i32 i = 0; i < mNumColumns; i++)
+    {
+      mpTableWidget->item(row, i)->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+    }
+  }
+}
+
+// Marks the row of the currently played service
+void FibContentTable::set_current_service(const u32 iSId) const
+{
+  mpTableWidget->clearSelection();
+
+  if (iSId == 0)
+  {
+    return;
+  }
+
+  for (i32 row = 0; row < mpTableWidget->rowCount(); row++)
+  {
+    // the SId of an audio service is also listed at its secondary data services, but these rows are not selectable
+    if ((mpTableWidget->item(row, 0)->flags() & Qt::ItemIsSelectable) && _get_service_id(row) == iSId)
+    {
+      const i32 horPos = mpTableWidget->horizontalScrollBar()->value();
+      mpTableWidget->setCurrentCell(row, 0); // selects the whole row and scrolls to it
+      mpTableWidget->horizontalScrollBar()->setValue(horPos); // keep the columns the user is looking at
+      return;
     }
   }
 }
@@ -218,42 +258,20 @@ i16 FibContentTable::_add_row() const
   {
     QTableWidgetItem* item = new SegmentedTableWidgetItem; // there is no memory leakage here
     item->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    item->setFlags(Qt::NoItemFlags); // no reaction to clicks, only the service rows are enabled in add_line()
     mpTableWidget->setItem(row, i, item);
   }
   return row;
 }
 
-uint32_t FibContentTable::_hex_to_u32(const std::string& iHexString) const
+u32 FibContentTable::_get_service_id(const i32 iRowIdx) const
 {
-  try
-  {
-    return static_cast<uint32_t>(std::stoul(iHexString, nullptr, 16));
-  }
-  catch (const std::invalid_argument& e)
-  {
-    qCritical() << "Invalid argument:" << e.what();
-    return 0;
-  }
-  catch (const std::out_of_range& e)
-  {
-    qCritical() << "Out of range:" << e.what();
-    return 0;
-  }
+  return mpTableWidget->item(iRowIdx, cServiceIdColumn)->text().toUInt(nullptr, 16); // returns 0 if the text is no hex number
 }
 
-void FibContentTable::_slot_select_service(const i32 iRowIdx, const i32 /*iColIdx*/)
+void FibContentTable::_slot_service_double_clicked(const i32 iRowIdx, const i32 /*iColIdx*/)
 {
-  QTableWidgetItem* theItem = mpTableWidget->item(iRowIdx, 2);
-
-  if (iRowIdx < 2) // skip possible misinterpretation of the EId
-  {
-    return;
-  }
-
-  const QString serviceIdStr = theItem->text();
-  const u32 serviceId = _hex_to_u32(serviceIdStr.toStdString());
-
-  emit signal_go_service_id(serviceId);
+  emit signal_go_service_id(_get_service_id(iRowIdx)); // only the (enabled) service rows trigger this
 }
 
 void FibContentTable::_slot_save_table()

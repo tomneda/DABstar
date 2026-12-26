@@ -19,6 +19,7 @@ QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
    * H: Header
    * E: Empty Line
    * D: Data
+   * S: Data of an audio service (same color as D, can be selected in the FIB window)
    * I: Information
    */
   QStringList out;
@@ -37,7 +38,7 @@ QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
   {
     if (fig0s2.ServiceComp_C.TMId == ETMId::StreamModeAudio) // skip non-audio elements
     {
-      out << QSL("D;") + _get_audio_data_str(fig0s2);
+      out << QSL("S;") + _get_audio_data_str(fig0s2);
     }
   }
 

@@ -1859,6 +1859,7 @@ void DabRadio::_slot_handle_content_button()
     mpFibContentTable->add_line(sl);
   }
   mpFibContentTable->show();
+  mpFibContentTable->set_current_service(mCurPrimaryAudioService.SId);
   if (mpFibWindowWatcher != nullptr)
   {
     mpFibWindowWatcher->attach(mpFibContentTable->get_widget());

@@ -281,7 +281,8 @@ Shows the content of the FIC (Fast Information Channel) of the current ensemble.
 the applications in the X-PAD, the FM frequencies and the other DAB ensembles which carry the same service (as far as sent by the broadcaster).
 The other DAB ensembles are also shown as **Also on DAB** in the [Audio Service Details window](#audio-service-details-window-of-the-selected-service).
 
-Click a service to select (play) it. The content can be saved to a CSV file with **Save to CSV**, **Open save folder** opens the storage folder and selects the last saved file.
+The row of the currently played service is marked. Double-click an audio service to select (play) it, the other rows do not react to clicks.
+The content can be saved to a CSV file with **Save to CSV**, **Open save folder** opens the storage folder and selects the last saved file.
 
 ### Journaline window
 

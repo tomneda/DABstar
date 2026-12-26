@@ -755,6 +755,11 @@ bool DabRadio::_start_primary_and_secondary_service(const u32 iSId, const bool i
       mpEpgViewer->set_current_service(iSId);
     }
 
+    if (mpFibContentTable != nullptr)
+    {
+      mpFibContentTable->set_current_service(iSId);
+    }
+
     // Now try to find and create the secondary service(s)
     if (!iStartPrimaryAudioOnly) // only if FIB data complete loaded
     {
