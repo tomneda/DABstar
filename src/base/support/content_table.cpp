@@ -28,11 +28,20 @@
  *    along with Qt-DAB; if not, write to the Free Software
  *    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
+#include <QApplication>
 #include <QDataStream>
+#include <QDir>
+#include <QHBoxLayout>
 #include <QHeaderView>
+#include <QMessageBox>
+#include <QTimer>
+#include <QVBoxLayout>
 #include "content_table.h"
+#include "gui_helpers.h"
 #include "openfiledialog.h"
 #include "setting_helper.h"
+
+static constexpr f32 cRefLuminance = 0.40f; // same button colors as in the TII list window
 
 bool SegmentedTableWidgetItem::operator<(const QTableWidgetItem& iOther) const
 {
@@ -79,46 +88,64 @@ FibContentTable::FibContentTable(DabRadio* ipDabRadio, QSettings* /*s*/, const Q
   , mNumColumns(iNumCols)
   , mpDabRadio(ipDabRadio)
 {
-  mpScrollArea.reset(new QScrollArea(nullptr));
-  mpScrollArea->setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
-  // the (still empty) scroll area has only a small size hint, so give the table enough room on the first start
-  constexpr i32 cMinDefaultWidth = 760;
-  constexpr i32 cDefaultHeightOffs = 300;
-  Settings::FibContentViewer::posAndSize.read_widget_geometry(mpScrollArea.get(), false, false, cMinDefaultWidth, cDefaultHeightOffs);
-  mpScrollArea->setWindowTitle(PRJ_NAME " - FIB content of current ensemble");
-  mpScrollArea->setWidgetResizable(true);
+  mpWidget.reset(new QWidget(nullptr));
+  mpWidget->setWindowFlag(Qt::Tool, true); // does not generate a task bar icon
+  mpWidget->setWindowTitle(PRJ_NAME " - FIB content of current ensemble");
 
-  mpTableWidget.reset(new QTableWidget(0, iNumCols));
+  mpTableWidget = new QTableWidget(0, iNumCols, mpWidget.get());
   mpTableWidget->setSelectionBehavior(QAbstractItemView::SelectRows);
   mpTableWidget->setSelectionMode(QAbstractItemView::SingleSelection);
+  mpTableWidget->setEditTriggers(QAbstractItemView::NoEditTriggers);
   mpTableWidget->verticalHeader()->hide(); // no row numbers
-  mpScrollArea->setWidget(mpTableWidget.get());
 
-  connect(mpTableWidget.get(), &QTableWidget::cellClicked, this, &FibContentTable::_slot_select_service);
-  connect(mpTableWidget.get(), &QTableWidget::cellDoubleClicked, this, &FibContentTable::_slot_dump);
+  mpBtnSaveTable = new QPushButton("Save to CSV", mpWidget.get());
+  mpBtnSaveTable->setStyleSheet(get_bg_style_sheet(0x509B50, Qt::white, cRefLuminance));
+  mpBtnSaveTable->setToolTip(tr("Save the displayed FIB content to a CSV file"));
+
+  mpBtnOpenFolder = new QPushButton("Open save folder", mpWidget.get());
+  mpBtnOpenFolder->setStyleSheet(get_bg_style_sheet(0xDCB42D, Qt::white, cRefLuminance));
+  mpBtnOpenFolder->setToolTip(tr("Open storage folder in file manager and select the last saved file"));
+
+  auto* const pBottomLayout = new QHBoxLayout();
+  pBottomLayout->addStretch();
+  pBottomLayout->addWidget(mpBtnSaveTable);
+  pBottomLayout->addWidget(mpBtnOpenFolder);
+
+  auto* const pMainLayout = new QVBoxLayout(mpWidget.get());
+  pMainLayout->addWidget(mpTableWidget);
+  pMainLayout->addLayout(pBottomLayout);
+
+  // the (still empty) table has only a small size hint, so give it enough room on the first start
+  constexpr i32 cMinDefaultWidth = 760;
+  constexpr i32 cDefaultHeightOffs = 300;
+  Settings::FibContentViewer::posAndSize.read_widget_geometry(mpWidget.get(), false, false, cMinDefaultWidth, cDefaultHeightOffs);
+
+  connect(mpTableWidget, &QTableWidget::cellClicked, this, &FibContentTable::_slot_select_service);
+  connect(mpBtnSaveTable, &QPushButton::clicked, this, &FibContentTable::_slot_save_table);
+  connect(mpBtnOpenFolder, &QPushButton::clicked, this, &FibContentTable::_slot_open_folder);
 }
 
 FibContentTable::~FibContentTable()
 {
-  Settings::FibContentViewer::posAndSize.write_widget_geometry(mpScrollArea.get());;
+  Settings::FibContentViewer::posAndSize.write_widget_geometry(mpWidget.get());
 }
 
 void FibContentTable::show() const
 {
   mpTableWidget->resizeColumnsToContents();
-  mpScrollArea->show();
+  mpWidget->show();
   mpTableWidget->setSortingEnabled(true);
   mpTableWidget->sortByColumn(0, Qt::AscendingOrder);
 }
 
 void FibContentTable::hide() const
 {
-  mpScrollArea->hide();
+  mpWidget->hide();
 }
 
 bool FibContentTable::is_visible() const
 {
-  return !mpScrollArea->isHidden();
+  return !mpWidget->isHidden();
 }
 
 void FibContentTable::add_line(const QString& s)
@@ -167,21 +194,19 @@ void FibContentTable::add_line(const QString& s)
   }
 }
 
-void FibContentTable::dump(FILE* dumpFilePointer) const
+QByteArray FibContentTable::_get_csv_data() const
 {
-  if (dumpFilePointer == nullptr)
-  {
-    return;
-  }
+  QByteArray csvData;
+
   for (i32 i = 0; i < mpTableWidget->rowCount(); i++)
   {
     for (i32 j = 0; j < mpTableWidget->columnCount(); j++)
     {
-      QString t = mpTableWidget->item(i, j)->text();
-      fprintf(dumpFilePointer, "%s;", t.toUtf8().data());
+      csvData += mpTableWidget->item(i, j)->text().toUtf8() + ';';
     }
-    fprintf(dumpFilePointer, "\n");
+    csvData += '\n';
   }
+  return csvData;
 }
 
 i16 FibContentTable::_add_row() const
@@ -231,24 +256,42 @@ void FibContentTable::_slot_select_service(const i32 iRowIdx, const i32 /*iColId
   emit signal_go_service_id(serviceId);
 }
 
-void FibContentTable::_slot_dump(i32 /*row*/, i32 /*column*/)
+void FibContentTable::_slot_save_table()
 {
-  OpenFileDialog filenameFinder(&Settings::Storage::instance());
-  FILE* dumpFile = filenameFinder.open_content_dump_file_ptr(mChannel);
-
-  if (dumpFile == nullptr)
+  // DABstar continues while the file dialog is open, so this window could be deleted meanwhile (e.g. at a file or channel change).
+  // Therefore, collect the content before and open the dialog outside the mouse event of the button, without any access to this object.
+  QTimer::singleShot(0, qApp, [channel = mChannel, csvData = _get_csv_data()]()
   {
-    return;
-  }
+    const OpenFileDialog filenameFinder(&Settings::Storage::instance());
+    const QString fileName = filenameFinder.get_content_dump_file_name(channel);
 
-  for (i32 i = 0; i < mpTableWidget->rowCount(); i++)
-  {
-    for (i32 j = 0; j < mpTableWidget->columnCount(); j++)
+    if (fileName.isEmpty())
     {
-      QString t = mpTableWidget->item(i, j)->text();
-      fprintf(dumpFile, "%s;", t.toUtf8().data());
+      return;
     }
-    fprintf(dumpFile, "\n");
-  }
-  fclose(dumpFile);
+
+    FILE* const pDumpFile = OpenFileDialog::open_file(fileName, "w");
+
+    if (pDumpFile == nullptr)
+    {
+      QMessageBox::critical(nullptr, "Error", "Could not open file for writing:\n" + fileName);
+      return;
+    }
+
+    const bool isWritten = (fwrite(csvData.constData(), 1, csvData.size(), pDumpFile) == (usize)csvData.size());
+
+    if (fclose(pDumpFile) != 0 || !isWritten)
+    {
+      QMessageBox::critical(nullptr, "Error", "Could not write the file completely:\n" + fileName);
+      return;
+    }
+
+    sLastSavedFilePath = fileName;
+  });
+}
+
+void FibContentTable::_slot_open_folder()
+{
+  const QString storedDir = Settings::Storage::instance().value(sSettingContentStorageDir, QDir::homePath()).toString();
+  open_folder_and_select_file(sLastSavedFilePath, storedDir);
 }

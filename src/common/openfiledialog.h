@@ -45,7 +45,7 @@ public:
   static FILE* open_file(const QString& iFileName, const QString& iFileMode); // independent from Windows / Linux
   static SNDFILE* open_snd_file(const QString& iFileName, i32 iMode, SF_INFO* opSfInfo); // independent from Windows / Linux
 
-  FILE* open_content_dump_file_ptr(const QString& iChannelName);
+  QString get_content_dump_file_name(const QString& iChannelName) const;
   FILE* open_frame_dump_file_ptr(const QString& iServiceName, bool iIsAAC);
   FILE* open_log_file_ptr();
   FILE* open_raw_dump_xmlfile_ptr();

@@ -284,6 +284,8 @@ Zeigt den Inhalt des FIC (Fast Information Channel) des aktuellen Ensembles. Fü
 die Anwendungen im X-PAD, die UKW-Frequenzen und die anderen DAB-Ensembles mit demselben Dienst aufgeführt (soweit vom Sender übertragen).
 Die anderen DAB-Ensembles stehen auch als **Also on DAB** im [Fenster mit Details zum gewählten Audiodienst](#fenster-mit-details-zum-gewählten-audiodienst).
 
+Ein Klick auf einen Dienst wählt ihn aus (und spielt ihn ab). Mit **Save to CSV** lässt sich der Inhalt als CSV-Datei speichern, **Open save folder** öffnet den Speicherordner und markiert die zuletzt gespeicherte Datei.
+
 ### Journaline-Fenster
 
 ![](res/for_readme/journaline.png)

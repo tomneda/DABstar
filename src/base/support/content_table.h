@@ -31,8 +31,10 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include <QByteArray>
 #include <QObject>
-#include <QScrollArea>
+#include <QPushButton>
+#include <QWidget>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QObject>
@@ -57,24 +59,28 @@ public:
   void show() const;
   void hide() const;
   bool is_visible() const;
-  [[nodiscard]] QWidget* get_widget() const { return mpScrollArea.get(); }
+  [[nodiscard]] QWidget* get_widget() const { return mpWidget.get(); }
   void add_line(const QString&);
-  void dump(FILE*) const;
 
 private:
   const QString mChannel;
   const i32 mNumColumns;
   DabRadio* const mpDabRadio;
-  QScopedPointer<QScrollArea> mpScrollArea;
-  QScopedPointer<QTableWidget> mpTableWidget;
+  QScopedPointer<QWidget> mpWidget;
+  QTableWidget* mpTableWidget = nullptr;
+  QPushButton* mpBtnSaveTable = nullptr;
+  QPushButton* mpBtnOpenFolder = nullptr;
+  inline static QString sLastSavedFilePath; // static, as this object is created anew with each file or channel change
   i32 mSegmentId = 0;
 
   i16 _add_row() const;
+  QByteArray _get_csv_data() const;
   u32 _hex_to_u32(const std::string& iHexString) const;
 
 private slots:
   void _slot_select_service(i32, i32);
-  void _slot_dump(i32, i32);
+  void _slot_save_table();
+  void _slot_open_folder();
 
 signals:
   void signal_go_service_id(u32);

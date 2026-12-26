@@ -495,6 +495,17 @@
         </message>
     </context>
     <context>
+        <name>FibContentTable</name>
+        <message>
+            <source>Save the displayed FIB content to a CSV file</source>
+            <translation>Den angezeigten FIB-Inhalt in einer CSV-Datei speichern</translation>
+        </message>
+        <message>
+            <source>Open storage folder in file manager and select the last saved file</source>
+            <translation>Speicherordner im Dateimanager öffnen und die zuletzt gespeicherte Datei auswählen</translation>
+        </message>
+    </context>
+    <context>
         <name>IQDisplay</name>
         <message>
             <source>Shows the phase-corrected PI/4-DPSK decoded signal normed to each OFDM-carrier level.&lt;p&gt;With the coherent demodulation (channel estimate ready) the coherent constellation is shown, normed to the channel power of each OFDM-carrier.&lt;/p&gt;</source>

@@ -64,23 +64,9 @@ SNDFILE* OpenFileDialog::open_snd_file(const QString& iFileName, i32 iMode, SF_I
   return pSf;
 }
 
-FILE* OpenFileDialog::open_content_dump_file_ptr(const QString& iChannelName)
+QString OpenFileDialog::get_content_dump_file_name(const QString& iChannelName) const
 {
-  const QString fileName = _open_file_dialog(PRJ_NAME "-" + iChannelName, sSettingContentStorageDir, "CSV", ".csv");
-
-  if (fileName.isEmpty())
-  {
-    return nullptr;
-  }
-
-  FILE* fileP = open_file(fileName, "w");
-
-  if (fileP == nullptr)
-  {
-    qDebug() << "Could not open file " << fileName;
-  }
-
-  return fileP;
+  return _open_file_dialog(PRJ_NAME "-" + iChannelName, sSettingContentStorageDir, "CSV", ".csv");
 }
 
 FILE* OpenFileDialog::open_frame_dump_file_ptr(const QString& iServiceName, const bool iIsAAC)
