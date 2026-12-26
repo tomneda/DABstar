@@ -254,7 +254,7 @@ private:
   static constexpr u32 cEtiDumpColor = 0x9A6A3A;
   static constexpr u32 cEpgColor = 0xB89028;
   static constexpr u32 cEpgOutdatedColor = 0xC03030;
-  static constexpr u32 cJournalineColor = 0xD86A5A; // used for the JRN button and the JRN indicator
+  static constexpr u32 cJournalineColor = 0xFF7D6A; // used for the JRN button and the JRN indicator
 
   // Dump timers
   uint32_t mRawDumpTimer = 0;
