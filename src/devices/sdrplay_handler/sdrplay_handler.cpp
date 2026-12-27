@@ -29,6 +29,7 @@
  */
 
 #include <QLabel>
+#include <QSignalBlocker>
 #include "sdrplay_handler.h"
 #include "sdrplay_commands.h"
 #include "xml_filewriter.h"
@@ -303,6 +304,9 @@ void SdrPlayHandler::set_agcControl(i32 dummy)
   {
     GRdBRequest r2(GRdBSelector->value());
     messageHandler(&r2);
+
+    // The values set by the AGC are not stored (see slot_tuner_gain()), so store the value taken over as manual gain here.
+    Settings::Storage::instance().setValue(Settings::SdrPlayV3::sbIfGainRed.get_key(), GRdBSelector->value());
   }
 }
 
@@ -939,7 +943,10 @@ void SdrPlayHandler::slot_tuner_gain(sdrplay_api_GainCbParamT params)
   tunerGain->setText(QString::number(params.currGain, 'f', 0) + " dB");
   lnaGRdBDisplay->display((i32)params.lnaGRdB);
   if (agcControl->isChecked())
+  {
+    const QSignalBlocker blocker(GRdBSelector); // only show the AGC value, neither store it nor send it back to the device
     GRdBSelector->setValue(params.gRdB);
+  }
 }
 
 bool SdrPlayHandler::hasDump()
