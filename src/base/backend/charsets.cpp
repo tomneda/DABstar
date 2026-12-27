@@ -34,6 +34,7 @@
 
 #include "glob_data_types.h"
 #include "charsets.h"
+#include <QStringDecoder>
 
 /**
  * This table maps "EBU Latin" charset to corresponding
@@ -86,7 +87,12 @@ QString to_QString_using_charset(const char* const ipBuffer, const ECharacterSet
 
   switch (iCharset)
   {
-  case ECharacterSet::UnicodeUcs2: return QString::fromUtf16(reinterpret_cast<const char16_t*>(ipBuffer), length);
+  case ECharacterSet::UnicodeUcs2:
+  {
+    QStringDecoder decoder(QStringConverter::Utf16BE); // DAB transmits the most significant byte first
+    const QString s = decoder.decode(QByteArrayView(ipBuffer, length));
+    return s.left(s.indexOf(QChar(u'\0'))); // cut off filling zeros, -1 (not found) returns the entire string
+  }
   case ECharacterSet::UnicodeUtf8: return QString::fromUtf8(ipBuffer, length);
   case ECharacterSet::EbuLatin:
   default:

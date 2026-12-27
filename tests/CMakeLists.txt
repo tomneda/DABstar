@@ -206,3 +206,8 @@ add_executable(announcement_tracker_test announcement_tracker_test.cpp ${PROJECT
 target_include_directories(announcement_tracker_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/decoder ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(announcement_tracker_test PRIVATE Qt6::Core)
 add_test(NAME announcement_tracker_test COMMAND announcement_tracker_test)
+
+add_executable(charsets_test charsets_test.cpp ${PROJECT_SOURCE_DIR}/src/base/backend/charsets.cpp)
+target_include_directories(charsets_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(charsets_test PRIVATE Qt6::Core)
+add_test(NAME charsets_test COMMAND charsets_test)

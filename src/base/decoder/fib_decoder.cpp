@@ -777,7 +777,8 @@ bool FibDecoder::_extract_character_set_label(FibConfigFig1::SFig1_DataField& oF
   }
 
   oFig1DF.CharFlagField = getBits(d, iLabelOffs + 16 * 8, 16);
-  oFig1DF.Name = to_QString_using_charset(label, (ECharacterSet)oFig1DF.Charset);
+  const ECharacterSet charset = (ECharacterSet)oFig1DF.Charset;
+  oFig1DF.Name = to_QString_using_charset(label, charset, charset == ECharacterSet::UnicodeUcs2 ? 16 : -1); // UCS-2 contains null bytes within the text
   oFig1DF.Name.resize(16, ' '); // fill up to 16 spaces
 
   // retrieve short name

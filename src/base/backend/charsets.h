@@ -32,6 +32,7 @@
  */
 #pragma once
 
+#include "glob_data_types.h"
 #include <QString>
 #include <QByteArray>
 
@@ -55,10 +56,11 @@ inline bool is_charset_valid(ECharacterSet iCharset)
 }
 
 /**
- * Converts the null-terminated character string to QString, using a given character set.
+ * Converts the character string to QString, using a given character set.
  *
- * @param buffer    null-terminated buffer to convert
- * @param charset   character set used in buffer
+ * @param ipBuffer  buffer to convert, must be null-terminated if no size is given
+ * @param iCharset  character set used in buffer
+ * @param size      size of the buffer in bytes, it is mandatory for UnicodeUcs2 as this contains null bytes within the text
  * @return converted QString
  */
 QString to_QString_using_charset(const QByteArray& iByteArray, ECharacterSet iCharset);
