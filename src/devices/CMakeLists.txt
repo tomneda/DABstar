@@ -45,6 +45,7 @@ if (SDRPLAY)
 
   list(APPEND devices_ui forms/sdrplay_widget.ui)
   list(APPEND devicesExtraIncludes sdrplay_handler)
+  list(APPEND devicesExtraIncludes "${CMAKE_SOURCE_DIR}/../dabstar-libs/include/sdrplay")
   add_device_header_dir(sdrplay_api.h)
 endif ()
 
