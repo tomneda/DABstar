@@ -18,12 +18,14 @@
 #include "kml_writer.h"
 #include "qt_compat.h"
 #include <QCheckBox>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
@@ -138,16 +140,34 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "<p>The export shows the state at the time of the click, it is not updated afterwards.</p>"));
   connect(mpBtnGoogleEarth, &QPushButton::clicked, this, &MapViewer::_slot_open_google_earth);
 
+  mpBtnGoogleEarthWeb = new QPushButton(QSL("Earth Web"), this);
+  mpBtnGoogleEarthWeb->setToolTip(tr(
+    "<p><b>Show in the web version of Google Earth</b></p>"
+    "<p>Exports the shown transmitters, the home position and the estimated receiver position into a KML file in the "
+    "download folder and opens the website earth.google.com in the browser (can be switched off in the shown message). No installation and no login are needed.</p>"
+    "<p>The website cannot load the file by itself. It has to be opened there with "
+    "<i>File &gt; Open local KML file</i>. The file path is copied to the clipboard for this. "
+    "Do not use <i>Import</i>, as this needs a Google account.</p>"
+    "<p>The website can be slow in Firefox. A Chromium-based browser (e.g. Brave, Chrome or Edge) works better.</p>"
+    "<p>The uncertainty area is not shown in the web version.</p>"
+    "<p>The export shows the state at the time of the click, it is not updated afterwards.</p>"));
+  connect(mpBtnGoogleEarthWeb, &QPushButton::clicked, this, &MapViewer::_slot_open_google_earth_web);
+
   auto* const pMapRow = new QHBoxLayout();
-  pMapRow->setContentsMargins(0, 0, 4, 0); // the side panel has no right margin, so the button would end at the window border
+  pMapRow->setContentsMargins(0, 0, 4, 0); // the side panel has no right margin, so the elements would end at the window border
   pMapRow->addWidget(new QLabel(QSL("Map"), this));
   pMapRow->addWidget(mpCmbMapLayer, 1);
-  pMapRow->addWidget(mpBtnGoogleEarth);
+
+  auto* const pEarthRow = new QHBoxLayout();
+  pEarthRow->setContentsMargins(0, 0, 4, 0);
+  pEarthRow->addWidget(mpBtnGoogleEarth, 1);
+  pEarthRow->addWidget(mpBtnGoogleEarthWeb, 1);
 
   auto* const pSidePanel = new QWidget(this);
   auto* const pSideLayout = new QVBoxLayout(pSidePanel);
   pSideLayout->setContentsMargins(4, 4, 0, 0);
   pSideLayout->addLayout(pMapRow);
+  pSideLayout->addLayout(pEarthRow);
   pSideLayout->addWidget(mpCbShowRxEstimate);
   pSideLayout->addWidget(mpCbShowRxArea);
   pSideLayout->addWidget(mpSideBar);
@@ -345,6 +365,17 @@ QByteArray MapViewer::_create_kml(const QString& iAreaImageHref) const
   return KmlWriter::create(data);
 }
 
+bool MapViewer::_write_kml_file(const QString& iFilePath, const QString& iAreaImageHref)
+{
+  QFile file(iFilePath);
+  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(_create_kml(iAreaImageHref)) < 0)
+  {
+    QMessageBox::warning(this, QSL("Google Earth"), QSL("The KML file could not be written:\n%1").arg(iFilePath));
+    return false;
+  }
+  return true;
+}
+
 void MapViewer::_slot_open_google_earth()
 {
   const QDir tempDir(QDir::tempPath());
@@ -354,13 +385,10 @@ void MapViewer::_slot_open_google_earth()
   const QString areaImageName = QSL("dabstar_tii_map_area.png");
   const bool hasAreaImage = mRxEstimate.valid && mShowRxArea && !mAreaImage.image.isNull() && mAreaImage.image.save(tempDir.filePath(areaImageName), "PNG");
 
-  QFile file(filePath);
-  if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(_create_kml(hasAreaImage ? areaImageName : QString())) < 0)
+  if (!_write_kml_file(filePath, hasAreaImage ? areaImageName : QString()))
   {
-    QMessageBox::warning(this, QSL("Google Earth"), QSL("The KML file could not be written:\n%1").arg(filePath));
     return;
   }
-  file.close();
 
   // prefer Google Earth Pro if it is installed, otherwise take the application registered for KML files
   QString program;
@@ -401,6 +429,59 @@ void MapViewer::_slot_open_google_earth()
     QMessageBox::information(this, QSL("Google Earth"),
                              QSL("Google Earth Pro was not found and no application is registered for KML files.\n"
                                  "Please install Google Earth Pro, or open the file manually:\n%1").arg(filePath));
+  }
+}
+
+void MapViewer::_slot_open_google_earth_web()
+{
+  // the download folder is easy to find in the file dialog of the browser
+  QDir dir(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
+  if (dir.path() == QSL(".") || !dir.exists())
+  {
+    dir.setPath(QDir::tempPath());
+  }
+  const QString filePath = dir.absoluteFilePath(QSL("dabstar_tii_map.kml"));
+
+  // without the uncertainty area, as the website cannot access a separate image file
+  if (!_write_kml_file(filePath, {}))
+  {
+    return;
+  }
+
+  // there is no way to hand over a local file to the website, so the user has to open it there
+  const QString nativePath = QDir::toNativeSeparators(filePath);
+  const QString url = QSL("https://earth.google.com/web/");
+
+  QMessageBox msgBox(QMessageBox::Information, QSL("Google Earth Web"),
+                     QSL("Please open the exported file on this website:\n%1\n\n"
+                         "1. Select \"File > Open local KML file\" in the menu\n"
+                         "2. Choose this file (the path is copied to the clipboard):\n\n%2\n\n"
+                         "Do not use \"Import\", as this needs a Google account.\n"
+                         "If the website is slow (e.g. in Firefox), try a Chromium-based browser (e.g. Brave, Chrome or Edge).\n").arg(url, nativePath),
+                     QMessageBox::Ok | QMessageBox::Cancel, this);
+  msgBox.setDefaultButton(QMessageBox::Ok);
+  msgBox.setTextInteractionFlags(Qt::TextSelectableByMouse); // to copy the address into another browser
+
+  auto* const pCbOpenBrowser = new QCheckBox(QSL("Open the website in the default browser"), &msgBox);
+  pCbOpenBrowser->setChecked(Settings::MapViewer::varOpenEarthWebBrowser.read().toBool());
+  pCbOpenBrowser->setToolTip(tr(
+    "<p>If switched on, the website is opened in the default browser after a click on OK.</p>"
+    "<p>Switch this off if the website is already open or if another browser should be used. "
+    "Then only the file is exported and its path is copied to the clipboard.</p>"));
+  msgBox.setCheckBox(pCbOpenBrowser);
+
+  if (msgBox.exec() != QMessageBox::Ok)
+  {
+    return;
+  }
+
+  const bool openBrowser = pCbOpenBrowser->isChecked();
+  Settings::MapViewer::varOpenEarthWebBrowser.write(openBrowser);
+  QGuiApplication::clipboard()->setText(nativePath);
+
+  if (openBrowser && !QDesktopServices::openUrl(QUrl(url)))
+  {
+    QMessageBox::warning(this, QSL("Google Earth Web"), QSL("The browser could not be opened. Please open this address manually:\n%1").arg(url));
   }
 }
 

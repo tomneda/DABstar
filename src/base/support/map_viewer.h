@@ -96,6 +96,7 @@ private:
   QCheckBox* mpCbShowRxArea = nullptr;
   QComboBox* mpCmbMapLayer = nullptr;
   QPushButton* mpBtnGoogleEarth = nullptr;
+  QPushButton* mpBtnGoogleEarthWeb = nullptr;
   QSplitter* mpSplitter = nullptr;
   QTimer mUpdateTimer;
 
@@ -123,6 +124,7 @@ private:
   QString _get_transmitter_text(const STransmitter& iTr) const;
   QString _get_rx_estimate_text() const;
   QByteArray _create_kml(const QString& iAreaImageHref) const;
+  bool _write_kml_file(const QString& iFilePath, const QString& iAreaImageHref);  // shows a message on failure
   static QColor _get_marker_color(f32 iStrength);
   static QColor _get_kml_marker_color(f32 iStrength);
   static SAreaImage _create_area_image(const RxPositionEstimator::SAreaGrid& iArea);
@@ -139,6 +141,7 @@ private slots:
   void _slot_show_rx_area_toggled(bool iChecked);
   void _slot_map_layer_selected(i32 iIdx);
   void _slot_open_google_earth();
+  void _slot_open_google_earth_web();
 
 signals:
   void signal_terminating();
