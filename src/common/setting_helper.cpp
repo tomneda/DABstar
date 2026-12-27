@@ -78,41 +78,48 @@ Widget::~Widget()
 
 void Widget::register_widget_and_update_ui_from_setting(QWidget* const ipWidget, const QVariant& iDefaultValue)
 {
+  if (mpDeferTimer != nullptr && mpDeferTimer->isActive())
+  {
+    // a value of a former widget is still not written, do this before the setting is read for the new widget
+    mpDeferTimer->stop();
+    _write_pending_value();
+  }
+
   mpWidget = ipWidget;
   mDefaultValue = iDefaultValue;
   _update_ui_state_from_setting();
 
-  if (const auto* const pD = dynamic_cast<QCheckBox*>(mpWidget); pD != nullptr)
+  if (const auto* const pD = dynamic_cast<QCheckBox*>(mpWidget.data()); pD != nullptr)
   {
     connect(pD, &QCheckBox::stateChangedSubst, [this](i32 /*iState*/){ _update_ui_state_to_setting(); });
     return;
   }
 
-  if (const auto* const pD = dynamic_cast<QComboBox*>(mpWidget); pD != nullptr)
+  if (const auto* const pD = dynamic_cast<QComboBox*>(mpWidget.data()); pD != nullptr)
   {
     connect(pD, &QComboBox::currentIndexChanged, [this](i32){ _update_ui_state_to_setting_deferred(); });
     return;
   }
 
-  if (const auto* const pD = dynamic_cast<QSpinBox*>(mpWidget); pD != nullptr)
+  if (const auto* const pD = dynamic_cast<QSpinBox*>(mpWidget.data()); pD != nullptr)
   {
     connect(pD, &QSpinBox::valueChanged, [this](i32 /*iValue*/){ _update_ui_state_to_setting_deferred(); });
     return;
   }
 
-  if (const auto* const pD = dynamic_cast<QDoubleSpinBox*>(mpWidget); pD != nullptr)
+  if (const auto* const pD = dynamic_cast<QDoubleSpinBox*>(mpWidget.data()); pD != nullptr)
   {
     connect(pD, &QDoubleSpinBox::valueChanged, [this](f64 /*iValue*/){ _update_ui_state_to_setting_deferred(); });
     return;
   }
 
-  if (const auto* const pD = dynamic_cast<QSlider*>(mpWidget); pD != nullptr)
+  if (const auto* const pD = dynamic_cast<QSlider*>(mpWidget.data()); pD != nullptr)
   {
     connect(pD, &QSlider::valueChanged, [this](i32 /*iValue*/){ _update_ui_state_to_setting_deferred(); });
     return;
   }
 
-  if (const auto* const pD = dynamic_cast<QLineEdit*>(mpWidget); pD != nullptr)
+  if (const auto* const pD = dynamic_cast<QLineEdit*>(mpWidget.data()); pD != nullptr)
   {
     connect(pD, &QLineEdit::textChanged, [this](const QString& /*iValue*/){ _update_ui_state_to_setting_deferred(); });
     return;
@@ -128,7 +135,7 @@ QVariant Widget::read() const
 
 i32 Widget::get_combobox_index() const
 {
-  auto* const pD = dynamic_cast<QComboBox*>(mpWidget);
+  auto* const pD = dynamic_cast<QComboBox*>(mpWidget.data());
   assert(pD != nullptr); // only for comboboxes
   const QString var = read().toString();
   return pD->findText(var);
@@ -138,7 +145,7 @@ void Widget::_update_ui_state_from_setting()
 {
   assert(mpWidget != nullptr); // only one-time registration necessary
 
-  if (auto* const pD = dynamic_cast<QCheckBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QCheckBox*>(mpWidget.data()); pD != nullptr)
   {
     const i32 var = Storage::instance().value(mKey, mDefaultValue).toInt();
     if (var != Qt::Unchecked && var != Qt::Checked)
@@ -149,7 +156,7 @@ void Widget::_update_ui_state_from_setting()
     return;
   }
 
-  if (auto* const pD = dynamic_cast<QComboBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QComboBox*>(mpWidget.data()); pD != nullptr)
   {
     const QString var = Storage::instance().value(mKey, mDefaultValue).toString();
     const i32 k = pD->findText(var);
@@ -160,28 +167,28 @@ void Widget::_update_ui_state_from_setting()
     return;
   }
 
-  if (auto* const pD = dynamic_cast<QSpinBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QSpinBox*>(mpWidget.data()); pD != nullptr)
   {
     const i32 var = Storage::instance().value(mKey, mDefaultValue).toInt();
     pD->setValue(var);
     return;
   }
 
-  if (auto* const pD = dynamic_cast<QDoubleSpinBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QDoubleSpinBox*>(mpWidget.data()); pD != nullptr)
   {
     const f64 var = Storage::instance().value(mKey, mDefaultValue).toDouble();
     pD->setValue(var);
     return;
   }
 
-  if (auto* const pD = dynamic_cast<QSlider*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QSlider*>(mpWidget.data()); pD != nullptr)
   {
     const i32 var = Storage::instance().value(mKey, mDefaultValue).toInt();
     pD->setValue(var);
     return;
   }
 
-  if (auto* const pD = dynamic_cast<QLineEdit*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QLineEdit*>(mpWidget.data()); pD != nullptr)
   {
     const QString var = Storage::instance().value(mKey, mDefaultValue).toString();
     pD->setText(var);
@@ -191,47 +198,53 @@ void Widget::_update_ui_state_from_setting()
   qFatal("Pointer to mpWidget not handled (2)");
 }
 
-void Widget::_update_ui_state_to_setting() const
+QVariant Widget::_get_ui_state() const
 {
   assert(mpWidget != nullptr); // only one-time registration necessary
 
-  if (auto* const pD = dynamic_cast<QCheckBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QCheckBox*>(mpWidget.data()); pD != nullptr)
   {
-    Storage::instance().setValue(mKey, pD->checkState());
-    return;
+    return pD->checkState();
   }
 
-  if (auto* const pD = dynamic_cast<QComboBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QComboBox*>(mpWidget.data()); pD != nullptr)
   {
-    Storage::instance().setValue(mKey, pD->currentText());
-    return;
+    return pD->currentText();
   }
 
-  if (auto* const pD = dynamic_cast<QSpinBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QSpinBox*>(mpWidget.data()); pD != nullptr)
   {
-    Storage::instance().setValue(mKey, pD->value());
-    return;
+    return pD->value();
   }
 
-  if (auto* const pD = dynamic_cast<QDoubleSpinBox*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QDoubleSpinBox*>(mpWidget.data()); pD != nullptr)
   {
-    Storage::instance().setValue(mKey, pD->value());
-    return;
+    return pD->value();
   }
 
-  if (auto* const pD = dynamic_cast<QSlider*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QSlider*>(mpWidget.data()); pD != nullptr)
   {
-    Storage::instance().setValue(mKey, pD->value());
-    return;
+    return pD->value();
   }
 
-  if (auto* const pD = dynamic_cast<QLineEdit*>(mpWidget); pD != nullptr)
+  if (auto* const pD = dynamic_cast<QLineEdit*>(mpWidget.data()); pD != nullptr)
   {
-    Storage::instance().setValue(mKey, pD->text());
-    return;
+    return pD->text();
   }
 
   qFatal("Pointer to pWidget not handled (3)");
+  return {};
+}
+
+void Widget::_update_ui_state_to_setting() const
+{
+  Storage::instance().setValue(mKey, _get_ui_state());
+}
+
+void Widget::_write_pending_value()
+{
+  // The widget could have been deleted since the timer was started, then take the value remembered at the last change.
+  Storage::instance().setValue(mKey, mpWidget != nullptr ? _get_ui_state() : mPendingValue);
 }
 
 /**
@@ -240,7 +253,7 @@ void Widget::_update_ui_state_to_setting() const
  * This method internally manages a timer to delay the UI update operation by a fixed interval.
  * If the timer is not already created, it initializes the timer and sets it up to operate in
  * single-shot mode with an interval of 500 milliseconds. The method ensures that each call
- * starts the timer, scheduling the `_update_ui_state_to_setting` method to execute after the
+ * starts the timer, scheduling the `_write_pending_value` method to execute after the
  * timeout. This prevents frequent immediate updates and consolidates them into a single
  * update after the specified delay.
  */
@@ -251,8 +264,9 @@ void Widget::_update_ui_state_to_setting_deferred()
     mpDeferTimer = new QTimer(this);
     mpDeferTimer->setSingleShot(true);
     mpDeferTimer->setInterval(500);
-    connect(mpDeferTimer, &QTimer::timeout, [this](){ _update_ui_state_to_setting(); });
+    connect(mpDeferTimer, &QTimer::timeout, [this](){ _write_pending_value(); });
   }
+  mPendingValue = _get_ui_state();
   mpDeferTimer->start();
 }
 

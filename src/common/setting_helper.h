@@ -16,7 +16,9 @@
 #pragma once
 
 #include "glob_data_types.h"
+#include <QPointer>
 #include <QSettings>
+#include <QWidget>
 #include <vector>
 
 class QTimer;
@@ -72,12 +74,15 @@ public:
 
 private:
   void _update_ui_state_from_setting();
+  [[nodiscard]] QVariant _get_ui_state() const;
   void _update_ui_state_to_setting() const;
   void _update_ui_state_to_setting_deferred();
+  void _write_pending_value();
 
   QString mKey;
-  QWidget* mpWidget = nullptr;
+  QPointer<QWidget> mpWidget; // gets null if the widget is deleted (e.g. after a device change), this instance lives longer
   QTimer* mpDeferTimer = nullptr; // we use a simple pointer here as one instance should not take too much memory
+  QVariant mPendingValue; // value to be written by the defer timer if the widget was deleted meanwhile
   QVariant mDefaultValue;
 };
 
