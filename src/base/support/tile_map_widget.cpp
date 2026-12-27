@@ -21,8 +21,8 @@
 #include <QNetworkDiskCache>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QOperatingSystemVersion>
 #include <QPainter>
-#include <QSslSocket>
 #include <QToolButton>
 #include <QToolTip>
 #include <QUrl>
@@ -43,22 +43,31 @@ struct STileLayer
   const char* urlTemplate;  // with the placeholders {z}, {x} and {y}
   const char* attribution;
   i32 maxZoom;              // tiles of higher zoom levels are not available, the tiles of this level are shown enlarged
+  bool needsTls13;          // the tile server accepts only TLS 1.3
 };
 
 // order according to TileMapWidget::ELayer
 constexpr STileLayer cTileLayers[] =
 {
-  { "OpenStreetMap", "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap contributors", 18 },
+  { "OpenStreetMap", "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap contributors", 18, false },
   { "OpenTopoMap", "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-    "Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)", 17 },
+    "Map data: © OpenStreetMap contributors, SRTM | Map style: © OpenTopoMap (CC-BY-SA)", 17, false },
   { "Sentinel-2 (satellite)", "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg",
-    "Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020)", 15 },
+    "Sentinel-2 cloudless – s2maps.eu by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020)", 15, true },
 };
 
 const STileLayer& tile_layer(const TileMapWidget::ELayer iLayer)
 {
   return cTileLayers[std::min<usize>((usize)iLayer, std::size(cTileLayers) - 1)];
 }
+
+bool is_tls13_supported()
+{
+  // the TLS implementation of Windows supports TLS 1.3 only since Windows 11
+  return QOperatingSystemVersion::currentType() != QOperatingSystemVersion::Windows ||
+         QOperatingSystemVersion::current() >= QOperatingSystemVersion::Windows11;
+}
+
 constexpr char cTileKeyProperty[] = "tileKey";
 constexpr i64 cDiskCacheSize = 200 * 1024 * 1024;
 constexpr f64 cEstimateCrossSizePx = 9.0;
@@ -116,6 +125,11 @@ QStringList TileMapWidget::layer_names()
     names.append(QString::fromUtf8(layer.name));
   }
   return names;
+}
+
+bool TileMapWidget::is_layer_available(const ELayer iLayer)
+{
+  return !tile_layer(iLayer).needsTls13 || is_tls13_supported();
 }
 
 void TileMapWidget::set_layer(const ELayer iLayer)
@@ -451,12 +465,6 @@ void TileMapWidget::_slot_tile_received(QNetworkReply* const ipReply)
   if (!ok)
   {
     qWarning() << "Map tile request failed:" << ipReply->url().toString() << ipReply->errorString();
-    if (ipReply->error() == QNetworkReply::SslHandshakeFailedError && !mSslHintShown)
-    {
-      mSslHintShown = true;
-      qWarning() << "The tile server may require TLS 1.3, which is not supported by the TLS backend" << QSslSocket::activeBackend()
-                 << "(e.g. Schannel on Windows 10). Provide the OpenSSL 3 libraries and the Qt OpenSSL TLS plugin to use it.";
-    }
     mFailedTiles.insert(key, QDateTime::currentMSecsSinceEpoch());
   }
 

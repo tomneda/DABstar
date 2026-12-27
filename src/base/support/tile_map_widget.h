@@ -52,6 +52,7 @@ public:
   ~TileMapWidget() override = default;
 
   [[nodiscard]] static QStringList layer_names();
+  [[nodiscard]] static bool is_layer_available(ELayer iLayer);  // false if the system does not support the TLS version of the tile server
   void set_layer(ELayer iLayer);
   void set_home(const MapProjection::SGeoPos& iHome);
   void clear_home();
@@ -92,7 +93,6 @@ private:
   QSet<u64> mTilesInFlight;
   QHash<u64, i64> mFailedTiles;           // tile key -> time of failure (ms since epoch)
   std::vector<u64> mWantedTiles;          // missing tiles of the current view, rebuilt on each paint
-  bool mSslHintShown = false;             // the hint about a missing TLS 1.3 support is logged only once
 
   MapProjection::SWorldPos mCenter{};     // world pixel position of the widget center at mZoom
   i32 mZoom = 8;

@@ -30,6 +30,7 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QStandardItemModel>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QSplitter>
@@ -104,6 +105,13 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
 
   mpCmbMapLayer = new QComboBox(this);
   mpCmbMapLayer->addItems(TileMapWidget::layer_names());
+  if (const auto* const pLayerModel = qobject_cast<QStandardItemModel*>(mpCmbMapLayer->model()))
+  {
+    for (i32 i = 0; i < pLayerModel->rowCount(); ++i)
+    {
+      pLayerModel->item(i)->setEnabled(TileMapWidget::is_layer_available((TileMapWidget::ELayer)i));
+    }
+  }
   mpCmbMapLayer->setToolTip(tr(
     "<p><b>Map background</b></p>"
     "<ul>"
@@ -112,10 +120,12 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "Shows transmitters on mountains and shadowed valleys, which influence the received levels a lot.</li>"
     "<li><b>Sentinel-2 (satellite):</b> cloudless satellite image. The resolution is only 10m per pixel, "
     "so it gets blurred when zooming in closely. "
-    "The server requires TLS 1.3, so on Windows 10 the OpenSSL libraries must be available.</li>"    "</ul>"
+    "Not available on Windows 10 and older, as the server requires TLS 1.3.</li>"
+    "</ul>"
     "<p>The map tiles are loaded from the internet and cached on disk.</p>"));
   connect(mpCmbMapLayer, &QComboBox::currentIndexChanged, this, &MapViewer::_slot_map_layer_selected);
-  mpCmbMapLayer->setCurrentIndex(std::clamp(Settings::MapViewer::varMapLayer.read().toInt(), 0, mpCmbMapLayer->count() - 1));
+  const i32 layerIdx = std::clamp(Settings::MapViewer::varMapLayer.read().toInt(), 0, mpCmbMapLayer->count() - 1);
+  mpCmbMapLayer->setCurrentIndex(TileMapWidget::is_layer_available((TileMapWidget::ELayer)layerIdx) ? layerIdx : 0);
 
   mpBtnGoogleEarth = new QPushButton(QSL("Google Earth"), this);
   mpBtnGoogleEarth->setToolTip(tr(
