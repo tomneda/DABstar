@@ -18,6 +18,9 @@
 #ifdef Q_OS_MACOS
   #include <QCoreApplication>
 #endif
+#ifdef Q_OS_WIN
+  #include <QSettings>
+#endif
 
 QString locate_library_in_dirs(const QString& iLibName, const QStringList& iDirs, const QStringList& iSuffixes)
 {
@@ -75,4 +78,51 @@ QString locate_library(const QString& iLibName)
 #endif
 
   return iLibName;
+}
+
+QString locate_sdrplay_library()
+{
+  const QString libName = QSL("sdrplay_api");
+
+#ifdef Q_OS_WIN
+#if defined(Q_PROCESSOR_ARM_64)
+  const QString archDir = QSL("/arm64");
+#elif defined(Q_PROCESSOR_X86_64)
+  const QString archDir = QSL("/x64");
+#else
+  const QString archDir = QSL("/x86");
+#endif
+
+  const QStringList registryKeys{
+    QSL("HKEY_LOCAL_MACHINE\\SOFTWARE\\SDRplay\\Service\\API"),
+    QSL("HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\SDRplay\\Service\\API"),
+  };
+  QStringList dirs;
+
+  for (const QString& registryKey : registryKeys)
+  {
+    const QString installDir = QSettings(registryKey, QSettings::NativeFormat).value(QSL("Install_Dir")).toString();
+
+    if (!installDir.isEmpty())
+    {
+      dirs << QDir::fromNativeSeparators(installDir) + archDir;
+    }
+  }
+
+  const QString programFilesDir = qEnvironmentVariable("ProgramFiles");
+
+  if (!programFilesDir.isEmpty())
+  {
+    dirs << QDir::fromNativeSeparators(programFilesDir) + QSL("/SDRplay/API") + archDir;
+  }
+
+  const QString path = locate_library_in_dirs(libName, dirs, { QSL(".dll") });
+
+  if (path != libName)
+  {
+    return path;
+  }
+#endif
+
+  return locate_library(libName);
 }

@@ -486,13 +486,13 @@ void SdrPlayHandler::run()
   connect(this, &SdrPlayHandler::signal_overload_detected, this, &SdrPlayHandler::slot_overload_detected);
   connect(this, &SdrPlayHandler::signal_tuner_gain, this, &SdrPlayHandler::slot_tuner_gain);
 
-  const char* libraryString = "sdrplay_api";
-  phandle = new QLibrary(locate_library(libraryString));
+  const QString libraryPath = locate_sdrplay_library();
+  phandle = new QLibrary(libraryPath);
   phandle->load();
 
   if (!phandle->isLoaded())
   {
-    fprintf(stderr,"failed to open %s\n", libraryString);
+    qCritical() << "Failed to open" << libraryPath << "-" << phandle->errorString();
     failFlag.store(true);
     errorCode = 1;
     return;
@@ -505,7 +505,7 @@ void SdrPlayHandler::run()
     return;
   }
 
-  qDebug() << "SDRPLAY functions loaded";
+  qInfo() << "SDRPlay API library loaded from" << phandle->fileName();
 
   //    try to open the API
   err = sdrplay_api_Open();

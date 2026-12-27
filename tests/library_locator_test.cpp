@@ -69,6 +69,16 @@ int main()
   ok &= check("not found", locate_library_in_dirs(QSL("libiio"), dirs, suffixes) == QSL("libiio"));
   ok &= check("no folders", locate_library_in_dirs(QSL("librtlsdr"), {}, suffixes) == QSL("librtlsdr"));
 
+  // Windows installation folder of the SDRplay API: no "lib" prefix, missing folders are skipped
+  ok &= check("windows dll", QDir(dir1).mkpath(QSL("SDRplay/API/x64")) &&
+                             create_file(dir1 + QSL("/SDRplay/API/x64/sdrplay_api.dll")) &&
+                             locate_library_in_dirs(QSL("sdrplay_api"), { dir1 + QSL("/missing/x64"), dir1 + QSL("/SDRplay/API/x64") }, { QSL(".dll") }) ==
+                             dir1 + QSL("/SDRplay/API/x64/sdrplay_api.dll"));
+
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_WIN)
+  ok &= check("sdrplay passthrough", locate_sdrplay_library() == QSL("sdrplay_api"));
+#endif
+
 #ifndef Q_OS_MACOS
   // on other platforms than macOS the name is passed through unchanged
   ok &= check("passthrough", locate_library(QSL("librtlsdr")) == QSL("librtlsdr"));

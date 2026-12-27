@@ -27,3 +27,9 @@
 // /Library/Frameworks are searched in this order.
 // On other platforms iLibName is returned unchanged (QLibrary searches the system library paths itself).
 [[nodiscard]] QString locate_library(const QString& iLibName);
+
+// Same as locate_library() for the SDRplay API library.
+// On Windows, the SDRplay API installer does not add its folder to the DLL search path, so the installation folder is read
+// from the registry (as described in the SDRplay API specification), then the default installation folder is tried.
+// The installed library is preferred over one beside the executable, as it has to match the installed API service.
+[[nodiscard]] QString locate_sdrplay_library();

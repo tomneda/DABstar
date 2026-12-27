@@ -514,8 +514,8 @@ deploy() {
     warn "  RTL-SDR:  librtlsdr.dll  (from https://github.com/old-dab/rtlsdr/releases)"
     warn "  HackRF:   hackrf.dll     (from https://github.com/greatscottgadgets/hackrf/releases)"
     warn "  AirSpy:   airspy.dll     (from https://github.com/airspy/airspyone_host/releases)"
-    warn "  SDRplay:  sdrplay_api.dll (from https://www.sdrplay.com/api)"
     warn "Place the DLLs alongside dabstar.exe in: ${DEPLOY_DIR}/"
+    warn "SDRplay needs no DLL here, the sdrplay_api.dll of the installed SDRplay API is used."
     echo ""
 
     info "Deployment directory ready: ${DEPLOY_DIR}"
