@@ -46,7 +46,7 @@ public:
     QColor color;
   };
 
-  enum class ELayer : u8 { OpenStreetMap = 0, OpenTopoMap, Sentinel2 }; // index of the layer table and the combo box
+  enum class ELayer : u8 { OpenStreetMap = 0, OpenTopoMap, Sentinel2 }; // index of the layer table and item data of the combo box
 
   explicit TileMapWidget(QWidget* ipParent = nullptr);
   ~TileMapWidget() override = default;

@@ -32,7 +32,6 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QScrollBar>
-#include <QStandardItemModel>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QSplitter>
@@ -59,7 +58,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   mpSideBar->setMinimumWidth(150);
 
   mShowRxEstimate = Settings::MapViewer::varShowRxEstimate.read().toBool();
-  mpCbShowRxEstimate = new QCheckBox(QSL("Estimate receiver position (experimental)"), this);
+  mpCbShowRxEstimate = new QCheckBox(QSL("Estimate receiver position (exp.) "), this);
   mpCbShowRxEstimate->setChecked(mShowRxEstimate);
   mpCbShowRxEstimate->setToolTip(tr(
     "<p><b>Estimate the receiver position from the received TII transmitters (experimental)</b></p>"
@@ -106,12 +105,12 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   connect(mpCbShowRxArea, &QCheckBox::toggled, this, &MapViewer::_slot_show_rx_area_toggled);
 
   mpCmbMapLayer = new QComboBox(this);
-  mpCmbMapLayer->addItems(TileMapWidget::layer_names());
-  if (const auto* const pLayerModel = qobject_cast<QStandardItemModel*>(mpCmbMapLayer->model()))
+  const QStringList layerNames = TileMapWidget::layer_names();
+  for (i32 i = 0; i < (i32)layerNames.size(); ++i)
   {
-    for (i32 i = 0; i < pLayerModel->rowCount(); ++i)
+    if (TileMapWidget::is_layer_available((TileMapWidget::ELayer)i))
     {
-      pLayerModel->item(i)->setEnabled(TileMapWidget::is_layer_available((TileMapWidget::ELayer)i));
+      mpCmbMapLayer->addItem(layerNames[i], i); // the layer is stored as item data, as not available layers are omitted
     }
   }
   mpCmbMapLayer->setToolTip(tr(
@@ -126,8 +125,8 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "</ul>"
     "<p>The map tiles are loaded from the internet and cached on disk.</p>"));
   connect(mpCmbMapLayer, &QComboBox::currentIndexChanged, this, &MapViewer::_slot_map_layer_selected);
-  const i32 layerIdx = std::clamp(Settings::MapViewer::varMapLayer.read().toInt(), 0, mpCmbMapLayer->count() - 1);
-  mpCmbMapLayer->setCurrentIndex(TileMapWidget::is_layer_available((TileMapWidget::ELayer)layerIdx) ? layerIdx : 0);
+  const i32 layerIdx = mpCmbMapLayer->findData(Settings::MapViewer::varMapLayer.read().toInt());
+  mpCmbMapLayer->setCurrentIndex(std::max(layerIdx, 0)); // use the first layer if the stored one is not available
 
   mpBtnGoogleEarth = new QPushButton(QSL("Google Earth"), this);
   mpBtnGoogleEarth->setToolTip(tr(
@@ -140,7 +139,7 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
     "<p>The export shows the state at the time of the click, it is not updated afterwards.</p>"));
   connect(mpBtnGoogleEarth, &QPushButton::clicked, this, &MapViewer::_slot_open_google_earth);
 
-  mpBtnGoogleEarthWeb = new QPushButton(QSL("Earth Web"), this);
+  mpBtnGoogleEarthWeb = new QPushButton(QSL("Google Earth Web"), this);
   mpBtnGoogleEarthWeb->setToolTip(tr(
     "<p><b>Show in the web version of Google Earth</b></p>"
     "<p>Exports the shown transmitters, the home position and the estimated receiver position into a KML file in the "
@@ -156,12 +155,14 @@ MapViewer::MapViewer(DabRadio* const ipDabRadio, const cf32& iHomeLocation)
   auto* const pMapRow = new QHBoxLayout();
   pMapRow->setContentsMargins(0, 0, 4, 0); // the side panel has no right margin, so the elements would end at the window border
   pMapRow->addWidget(new QLabel(QSL("Map"), this));
-  pMapRow->addWidget(mpCmbMapLayer, 1);
+  pMapRow->addWidget(mpCmbMapLayer);
+  pMapRow->addStretch(1);
 
   auto* const pEarthRow = new QHBoxLayout();
   pEarthRow->setContentsMargins(0, 0, 4, 0);
-  pEarthRow->addWidget(mpBtnGoogleEarth, 1);
-  pEarthRow->addWidget(mpBtnGoogleEarthWeb, 1);
+  pEarthRow->addWidget(mpBtnGoogleEarth);
+  pEarthRow->addWidget(mpBtnGoogleEarthWeb);
+  pEarthRow->addStretch(1);
 
   auto* const pSidePanel = new QWidget(this);
   auto* const pSideLayout = new QVBoxLayout(pSidePanel);
@@ -329,8 +330,9 @@ void MapViewer::_slot_map_layer_selected(const i32 iIdx)
   {
     return;
   }
-  mpMap->set_layer((TileMapWidget::ELayer)iIdx);
-  Settings::MapViewer::varMapLayer.write(iIdx);
+  const i32 layer = mpCmbMapLayer->itemData(iIdx).toInt();
+  mpMap->set_layer((TileMapWidget::ELayer)layer);
+  Settings::MapViewer::varMapLayer.write(layer);
 }
 
 QByteArray MapViewer::_create_kml(const QString& iAreaImageHref) const
