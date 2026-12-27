@@ -149,6 +149,7 @@ private:
   bool _extract_character_set_label(FibConfigFig1::SFig1_DataField& oFig1DF, const u8* d, i16 iLabelOffs) const;
   void _retrigger_timer_data_loaded_fast(const char* iCallerName);
   void _retrigger_timer_data_loaded_slow(const char* iCallerName);
+  void _report_changed_data(const char* iCallerName);
   void _process_fast_audio_selection();
   bool _check_audio_data_completeness() const; // FIG 0/1, FIG 0/2 and FIG 1/1 are loaded
   bool _check_packet_data_completeness() const;

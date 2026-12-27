@@ -109,7 +109,7 @@ void FibDecoder::process_FIB(const std::array<std::byte, cFibSizeVitOut>& iFibBi
   if (mIsServiceFollowingChanged && mFibLoadingState >= EFibLoadingState::S4_FullyPacketDataLoaded)
   {
     mIsServiceFollowingChanged = false;
-    _retrigger_timer_data_loaded_slow("Fig0s6/Fig0s21/Fig0s24");
+    _report_changed_data("Fig0s6/Fig0s21/Fig0s24");
   }
 
   if (const i64 timeMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -820,6 +820,20 @@ void FibDecoder::_retrigger_timer_data_loaded_fast(const char* const iCallerName
 void FibDecoder::_retrigger_timer_data_loaded_slow(const char* const iCallerName)
 {
   _retrigger_timer_data_loaded_fast(iCallerName);
+}
+
+// For already known data whose content has changed. This is a normal process while receiving, so it neither delays the loading of the FIB data
+// nor is it considered in the measured loading time. While loading, the new content is read anyway with the next loading state.
+void FibDecoder::_report_changed_data(const char* const iCallerName)
+{
+  if (mFibLoadingState < EFibLoadingState::S4_FullyPacketDataLoaded)
+  {
+    return;
+  }
+
+  qDebug() << "FIB data changed for" << iCallerName;
+  mFibLoadingState = EFibLoadingState::S5_DeferredDataLoaded;
+  emit signal_fib_loaded_state(EFibLoadingState::S5_DeferredDataLoaded);
 }
 
 void FibDecoder::_process_fast_audio_selection()

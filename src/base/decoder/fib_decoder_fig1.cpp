@@ -75,7 +75,7 @@ void FibDecoder::_update_service_label(FibConfigFig1::SFig1_DataField& ioStored,
     labelMap.erase(it);
   }
   labelMap.try_emplace(iReceived.Name, iSId_SCIdS);
-  _retrigger_timer_data_loaded_slow(iCallerName);
+  _report_changed_data(iCallerName);
 }
 
 // Name of the ensemble

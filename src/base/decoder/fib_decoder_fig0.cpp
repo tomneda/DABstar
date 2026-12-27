@@ -478,7 +478,7 @@ void FibDecoder::_process_Fig0s9(const u8* const d)
       qInfo() << "FIG 0/9 changed: LTO [min]" << stored.LTO_minutes << "->" << fig0s9.LTO_minutes;
       fig0s9.set_current_time();
       stored = fig0s9;
-      _retrigger_timer_data_loaded_slow("Fig0s9");
+      _report_changed_data("Fig0s9");
     }
     else
     {
@@ -780,15 +780,27 @@ void FibDecoder::_process_Fig0s15(const u8* const d)
 
 void FibDecoder::_process_Fig0s17(const u8* const d)
 {
-  const i16 length = getBits_5(d, 3);
+  const SFigHeader fh = _get_fig_header(d);
+  const i16 endOffset = (fh.Length + 1) * 8;
   i16 offset = 16;
 
-  while (offset < length * 8)
+  while (offset + 32 <= endOffset) // SId, flags and international code need at least 4 bytes
   {
+    // Up to EN 300 401 V1.4.1 an entry can also contain a language and a complementary code (e.g. used by the BBC), later these flags are always 0
+    const bool hasLanguage = getBits_1(d, offset + 18) == 1;
+    const bool hasCompCode = getBits_1(d, offset + 19) == 1;
+    const i16 intCodeOffset = offset + 24 + (hasLanguage ? 8 : 0);
+    const i16 nextOffset = intCodeOffset + 8 + (hasCompCode ? 8 : 0);
+
+    if (nextOffset > endOffset)
+    {
+      break; // the entry exceeds the FIG, so do not trust it
+    }
+
     FibConfigFig0::SFig0s17_ProgrammeType fig0s17;
     fig0s17.SId = getBits(d, offset, 16);
     fig0s17.SD_Flag = getBits_1(d, offset + 16);
-    fig0s17.IntCode = getBits_5(d, offset + 16 + 11);
+    fig0s17.IntCode = getBits_5(d, intCodeOffset + 3);
 
     // TODO: needs special handling for SD_Flag == 1?
     if (const auto* const pFig0s17 = mpFibConfigFig0Curr->get_Fig0s17_ProgrammeType_of_SId(fig0s17.SId);
@@ -806,13 +818,20 @@ void FibDecoder::_process_Fig0s17(const u8* const d)
 
       if (pFig0s17->IntCode != fig0s17.IntCode || pFig0s17->SD_Flag != fig0s17.SD_Flag) // a dynamic programme type follows the current programme
       {
+        qDebug().noquote() << "FIG 0/17 changed for SId" << hex_str(fig0s17.SId) << "IntCode" << pFig0s17->IntCode << "->" << fig0s17.IntCode
+                           << "SD_Flag" << pFig0s17->SD_Flag << "->" << fig0s17.SD_Flag;
+        const bool isIntCodeChanged = (pFig0s17->IntCode != fig0s17.IntCode);
         pFig0s17Mutable->IntCode = fig0s17.IntCode;
         pFig0s17Mutable->SD_Flag = fig0s17.SD_Flag;
-        _retrigger_timer_data_loaded_slow("Fig0s17");
+
+        if (isIntCodeChanged) // the SD flag is not shown
+        {
+          _report_changed_data("Fig0s17");
+        }
       }
     }
 
-    offset += 32;
+    offset = nextOffset;
   }
 }
 
@@ -853,7 +872,7 @@ void FibDecoder::_process_Fig0s18(const u8* const d)
       if (pFig0s18->ASuFlags != asuFlags) // the announcement support may change
       {
         pFig0s18Mutable->ASuFlags = asuFlags;
-        _retrigger_timer_data_loaded_slow("Fig0s18");
+        _report_changed_data("Fig0s18");
       }
     }
 
