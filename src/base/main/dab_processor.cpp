@@ -48,6 +48,9 @@
 // which read their samples there (rtl_tcp) deliver nothing at all during the settle time.
 static constexpr i32 cSettleSampleCnt = INPUT_RATE / 4; // 250 ms
 
+// Number of consecutive frames (about 1 s) without a recognized sync symbol and without any valid FIB until a new time sync is forced.
+static constexpr i32 cMaxFalseSyncFrames = 10;
+
 DabProcessor::DabProcessor(DabRadio* const mr, IDeviceHandler* const inputDevice, ProcessParams* const p)
   : mpRadioInterface(mr)
   , mpEtiSource(inputDevice->get_eti_source())
@@ -135,6 +138,7 @@ void DabProcessor::run()  // run QThread
   mFicHandler.reset_fic_decode_success_ratio(); // mCorrectionNeeded will be true next call to getFicDecodeRatioPercent()
   mFreqOffsSyncSymb = 0.0f;
   mTimeSyncAttemptCount = 0;
+  mFalseSyncFrameCount = 0;
   mTimeSyncerStateLast = TimeSyncer::EState::IDLE;
 
   EState state = EState::WAIT_FOR_TIME_SYNC_MARKER;
@@ -184,6 +188,12 @@ void DabProcessor::run()  // run QThread
         _state_process_rest_of_frame(sampleCount);
         state = EState::EVAL_SYNC_SYMBOL;
         syncThreshold = 2 * mcThreshold; // threshold is less sensitive while startup
+
+        if (_is_false_sync_detected())
+        {
+          _skip_half_frame();
+          state = EState::WAIT_FOR_TIME_SYNC_MARKER;
+        }
         break;
       }
       } // switch
@@ -387,6 +397,10 @@ void DabProcessor::_state_process_rest_of_frame(i32& ioSampleCount)
     }
   }
 
+  // a sync symbol is not recognized although a correlation peak was found and there are no valid FIBs -> maybe a false time sync
+  const bool isSyncDoubtful = (correction == PhaseReference::IDX_NOT_FOUND && mFicHandler.get_fic_decode_ratio_percent() == 0);
+  mFalseSyncFrameCount = (isSyncDoubtful ? mFalseSyncFrameCount + 1 : 0);
+
   mPhaseOffsetCyclPrefRad = _process_ofdm_symbols_1_to_L(ioSampleCount);
 
   // The first sample to be found for the next frame should be T_g samples ahead. Before going for the next frame, we just check the fineCorrector
@@ -415,6 +429,30 @@ void DabProcessor::_state_process_rest_of_frame(i32& ioSampleCount)
     f32 peakLevel, rmsLevel;
     mSampleReader.get_linear_peak_level_and_clear(peakLevel, rmsLevel);
     emit signal_linear_peak_and_rms_level(peakLevel, rmsLevel);
+  }
+}
+
+// After a loss of samples (about 1 ms) or a level jump, the evaluated window can start within the sync symbol. The remaining part of
+// the sync symbol still gives a sufficient correlation peak, so that this wrong position would be kept endlessly without any valid FIB.
+bool DabProcessor::_is_false_sync_detected()
+{
+  if (mFalseSyncFrameCount < cMaxFalseSyncFrames)
+  {
+    return false;
+  }
+
+  qInfo() << "No sync symbol and no valid FIB for" << mFalseSyncFrameCount << "frames, force a new time sync";
+  mFalseSyncFrameCount = 0;
+  return true;
+}
+
+// The sync symbol can have short level drops which the TimeSyncer would confuse with the null symbol. As the sample position is within
+// or near the sync symbol at a false time sync, continue in the middle of the frame, so that the next level drop is the real null symbol.
+void DabProcessor::_skip_half_frame()
+{
+  for (i32 i = 0; i < cL / 2; ++i)
+  {
+    mSampleReader.get_samples(mOfdmBuffer, 0, cTs, 0, false);
   }
 }
 

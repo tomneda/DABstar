@@ -133,6 +133,7 @@ private:
   f32 mFreqOffsBBHz = 0.0f;
   i32 mFreqOffsRFHz = 0;
   i32 mTimeSyncAttemptCount = 0;
+  i32 mFalseSyncFrameCount = 0; // number of consecutive frames without a recognized sync symbol and without any valid FIB
   i32 mClockOffsetTotalSamples = 0;
   i32 mClockOffsetFrameCount = 0;
   bool mRfFreqShiftUsed = false;
@@ -161,6 +162,8 @@ private:
   void _state_process_rest_of_frame(i32& ioSampleCount);
   f32 _process_ofdm_symbols_1_to_L(i32& ioSampleCount);
   void _process_null_symbol(i32& ioSampleCount);
+  bool _is_false_sync_detected();
+  void _skip_half_frame();
   void _set_rf_freq_offs_Hz(f32 iFreqHz);
   void _set_bb_freq_offs_Hz(f32 iFreqHz);
 
