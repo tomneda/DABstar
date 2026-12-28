@@ -75,7 +75,7 @@
       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio coding of the selected service&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
      <property name="styleSheet">
-      <string>font-weight: bold; color: palette(highlight);</string>
+      <string>QLabel { font-weight: bold; color: palette(highlight); }</string>
      </property>
      <property name="text">
       <string>Audio</string>
@@ -109,7 +109,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio coding&lt;/span&gt;&lt;/p&gt;&lt;p&gt;DAB uses MPEG-1 Layer II (MP2). DAB+ uses AAC: AAC-LC, HE-AAC (with Spectral Band Replication, SBR) or HE-AAC v2 (SBR with Parametric Stereo, PS).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -135,7 +135,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bitrate of the audio subchannel and decoded audio sample rate&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -161,7 +161,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Language (defined by provider)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -173,11 +173,8 @@
      </item>
      <item row="3" column="0">
       <widget class="QLabel" name="lblFmCaption">
-       <property name="visible">
-        <bool>false</bool>
-       </property>
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;FM frequencies of this service&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information, &quot;-&quot; is shown without it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="text">
         <string>Also on FM:</string>
@@ -186,14 +183,11 @@
      </item>
      <item row="3" column="1">
       <widget class="QLabel" name="lblFmFrequency">
-       <property name="visible">
-        <bool>false</bool>
-       </property>
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This DAB service is on FM as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;FM frequencies of this service&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the FM frequencies sent by the broadcaster. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information, &quot;-&quot; is shown without it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -205,11 +199,8 @@
      </item>
      <item row="4" column="0">
       <widget class="QLabel" name="lblDabCaption">
-       <property name="visible">
-        <bool>false</bool>
-       </property>
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This service is in other DAB ensembles as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the channels of these ensembles, or the ensemble identifier (EId) if the broadcaster sends no frequency. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Other DAB ensembles with this service&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the channels of these ensembles, or the ensemble identifier (EId) if the broadcaster sends no frequency. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information, &quot;-&quot; is shown without it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="text">
         <string>Also on DAB:</string>
@@ -218,14 +209,11 @@
      </item>
      <item row="4" column="1">
       <widget class="QLabel" name="lblDabChannels">
-       <property name="visible">
-        <bool>false</bool>
-       </property>
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;This service is in other DAB ensembles as well&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the channels of these ensembles, or the ensemble identifier (EId) if the broadcaster sends no frequency. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Other DAB ensembles with this service&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Shows the channels of these ensembles, or the ensemble identifier (EId) if the broadcaster sends no frequency. Not all of them may be receivable at your location.&lt;/p&gt;&lt;p&gt;Only some ensembles send this information, &quot;-&quot; is shown without it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -243,7 +231,7 @@
       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Error statistics of the DAB+ audio stream&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Not available for classic DAB (MP2) services.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
      <property name="styleSheet">
-      <string>font-weight: bold; color: palette(highlight);</string>
+      <string>QLabel { font-weight: bold; color: palette(highlight); }</string>
      </property>
      <property name="text">
       <string>Reception</string>
@@ -277,7 +265,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bytes corrected by the Reed-Solomon decoder&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Counted over 100 successfully decoded RS codewords. Corrected errors are harmless.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>0</string>
@@ -303,7 +291,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Reed-Solomon codewords that could not be corrected&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Counted over about 25 superframes (approx. 3 s). The affected audio frames are usually lost.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>0</string>
@@ -329,7 +317,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Audio frames with CRC error after Reed-Solomon decoding&lt;/span&gt;&lt;/p&gt;&lt;p&gt;These frames are dropped (or concealed), which may be audible. Counted over 100 successfully decoded RS codewords.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>0</string>
@@ -347,7 +335,7 @@
       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Position of the service within the DAB ensemble&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
      <property name="styleSheet">
-      <string>font-weight: bold; color: palette(highlight);</string>
+      <string>QLabel { font-weight: bold; color: palette(highlight); }</string>
      </property>
      <property name="text">
       <string>Multiplex</string>
@@ -375,7 +363,7 @@
      <item row="0" column="1">
       <widget class="QLabel" name="lblServiceId">
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -395,7 +383,7 @@
      <item row="1" column="1">
       <widget class="QLabel" name="lblSubChId">
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -421,7 +409,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Start address and size of the subchannel in capacity units (CU)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>
@@ -447,7 +435,7 @@
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Protection profile (EEP/UEP), level and code rate (CR)&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="styleSheet">
-        <string>font-weight: bold;</string>
+        <string>QLabel { font-weight: bold; }</string>
        </property>
        <property name="text">
         <string>-</string>

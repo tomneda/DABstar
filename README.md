@@ -278,8 +278,8 @@ Shows the spectrum scope, IQ constellation, impulse response/correlation and car
 ![](res/for_readme/fib-content.png)
 
 Shows the content of the FIC (Fast Information Channel) of the current ensemble. For the audio services it also lists the supported announcement types,
-the applications in the X-PAD, the FM frequencies and the other DAB ensembles which carry the same service (as far as sent by the broadcaster).
-The other DAB ensembles are also shown as **Also on DAB** in the [Audio Service Details window](#audio-service-details-window-of-the-selected-service).
+the applications in the X-PAD, the FM frequencies (**Also on FM**) and the other DAB ensembles which carry the same service (**Also on DAB**), as far as sent by the broadcaster.
+**Also on FM** and **Also on DAB** are also shown in the [Audio Service Details window](#audio-service-details-window-of-the-selected-service).
 
 The row of the currently played service is marked. Double-click an audio service to select (play) it, the other rows do not react to clicks.
 The content can be saved to a CSV file with **Save to CSV**, **Open save folder** opens the storage folder and selects the last saved file.

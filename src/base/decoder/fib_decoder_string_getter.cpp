@@ -32,7 +32,7 @@ QStringList FibDecoder::get_fib_content_str_list(i32& oNumCols) const
 
   out << QSL("E"); // empty line
   out << QSL("C;Audio services:");
-  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;BitRate [kbps];DabType;Language;ProgramType;Announcements;X-PAD Apps;FM;Other DAB Ensembles");
+  out << QSL("H;ServiceLabel;ShortServLabel;ServiceId;SubChannel;StartAddr [CU];Length [CU];Protection;CodeRate;BitRate [kbps];DabType;Language;ProgramType;Announcements;X-PAD Apps;Also on FM;Also on DAB");
 
   for (const auto& fig0s2 : mpFibConfigFig0Curr->Fig0s2_BasicService_ServiceCompDefVec)
   {

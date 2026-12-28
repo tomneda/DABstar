@@ -208,7 +208,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;The nominal absolute receiving frequency&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -231,7 +231,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Frequency correction in RF synthesizer&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Frequency correction which is done (tried) with the RF synthesizer in the SDR device.&lt;/p&gt;&lt;p&gt;Select &amp;quot;Use DC avoidance algorithm&amp;quot; to see an effect here.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -254,7 +254,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Frequency correction in baseband&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Frequency correction which is done in the baseband.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -277,7 +277,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Standard deviation of residual frequency error in Hz&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Standard deviation of the residual frequency error in Hz after frequency correction.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -300,7 +300,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Clock Offset&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The offset in Hz from the nominal sample rate of 2'048'000 Hz.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -323,7 +323,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Averaged Signal-to-Noise Ratio (SNR)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Averaged Signal-to-Noise Ratio (SNR) in the OFDM symbol.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -346,7 +346,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Averaged modulation quality in dB&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This is related to the &amp;quot;Log Likelihood Ratio&amp;quot;, independent of the used Soft-Bit detection.&lt;/p&gt;&lt;p&gt;The graph on the right shows this value also.&lt;/p&gt;&lt;p&gt;Control your device gain that way to maximize this value.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -369,7 +369,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Bit Error Rate (BER)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Bit Error Rate of the FIC before the Viterbi decoder.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -402,7 +402,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Test data 1&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This is for test data only, helps while developing.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>
@@ -425,7 +425,7 @@
               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Test data 2&lt;/span&gt;&lt;/p&gt;&lt;p&gt;This is for test data only, helps while developing.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
              </property>
              <property name="styleSheet">
-              <string notr="true">font-weight: bold;</string>
+              <string notr="true">QLabel { font-weight: bold; }</string>
              </property>
              <property name="text">
               <string>---</string>

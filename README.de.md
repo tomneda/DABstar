@@ -281,8 +281,8 @@ Zeigt Spektrum-Scope, IQ-Konstellation, Impulsantwort/Korrelation und trägerbez
 ![](res/for_readme/fib-content.png)
 
 Zeigt den Inhalt des FIC (Fast Information Channel) des aktuellen Ensembles. Für die Audiodienste werden auch die unterstützten Durchsagearten,
-die Anwendungen im X-PAD, die UKW-Frequenzen und die anderen DAB-Ensembles mit demselben Dienst aufgeführt (soweit vom Sender übertragen).
-Die anderen DAB-Ensembles stehen auch als **Also on DAB** im [Fenster mit Details zum gewählten Audiodienst](#fenster-mit-details-zum-gewählten-audiodienst).
+die Anwendungen im X-PAD, die UKW-Frequenzen (**Also on FM**) und die anderen DAB-Ensembles mit demselben Dienst (**Also on DAB**) aufgeführt, soweit vom Sender übertragen.
+**Also on FM** und **Also on DAB** stehen auch im [Fenster mit Details zum gewählten Audiodienst](#fenster-mit-details-zum-gewählten-audiodienst).
 
 Die Zeile des gerade gespielten Dienstes ist markiert. Ein Doppelklick auf einen Audiodienst wählt ihn aus (und spielt ihn ab), die anderen Zeilen reagieren nicht auf Klicks.
 Mit **Save to CSV** lässt sich der Inhalt als CSV-Datei speichern, **Open save folder** öffnet den Speicherordner und markiert die zuletzt gespeicherte Datei.

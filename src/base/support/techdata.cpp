@@ -157,7 +157,7 @@ bool TechData::isHidden() const
 void TechData::_set_error_count(QLabel* const ipLbl, const i32 iVal, const char* const iColor)
 {
   // highlight non-zero values with the given color
-  ipLbl->setStyleSheet(iVal > 0 ? QString("font-weight: bold; color: %1;").arg(iColor) : QString("font-weight: bold;"));
+  ipLbl->setStyleSheet(iVal > 0 ? QString("QLabel { font-weight: bold; color: %1; }").arg(iColor) : QString("QLabel { font-weight: bold; }"));
   ipLbl->setText(QString::number(iVal));
 }
 
@@ -165,7 +165,7 @@ void TechData::_set_reception_not_available() const
 {
   for (QLabel* const pLbl : { lblRsCorrections, lblRsUncorrectable, lblLostFrames })
   {
-    pLbl->setStyleSheet("font-weight: bold;");
+    pLbl->setStyleSheet("QLabel { font-weight: bold; }");
     pLbl->setText("n/a");
   }
 }
@@ -228,21 +228,21 @@ void TechData::slot_show_language(const i32 l) const
 
 void TechData::_show_fm(const SFmInfo& iFmInfo) const
 {
-  lblFmCaption->setVisible(iFmInfo.isOnFm);
-  lblFmFrequency->setVisible(iFmInfo.isOnFm);
+  if (!iFmInfo.isOnFm)
+  {
+    lblFmFrequency->setText("-");
+    return;
+  }
 
   // fixed line breaks, as the window does not adapt its height to an automatic word wrap
   constexpr i32 cNumFreqPerLine = 3;
-  lblFmFrequency->setText(iFmInfo.frequencies_kHz.empty() ? QSL("yes (no\nfrequencies sent)") : get_fm_frequencies_str(iFmInfo.frequencies_kHz, cNumFreqPerLine));
+  lblFmFrequency->setText(iFmInfo.frequencies_kHz.empty() ? QSL("yes (no frequencies)") : get_fm_frequencies_str(iFmInfo.frequencies_kHz, cNumFreqPerLine));
 }
 
 void TechData::_show_dab(const std::vector<SDabInfo>& iDabInfoVec) const
 {
-  lblDabCaption->setVisible(!iDabInfoVec.empty());
-  lblDabChannels->setVisible(!iDabInfoVec.empty());
-
   constexpr i32 cNumChannelsPerLine = 4; // fixed line breaks, see _show_fm()
-  lblDabChannels->setText(BandHandler::get_dab_info_str(iDabInfoVec, cNumChannelsPerLine));
+  lblDabChannels->setText(iDabInfoVec.empty() ? QSL("-") : BandHandler::get_dab_info_str(iDabInfoVec, cNumChannelsPerLine));
 }
 
 void TechData::_update_audio_plot_mode(const EAudioPlotMode iMode)
