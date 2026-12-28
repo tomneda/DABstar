@@ -360,84 +360,88 @@
             <translation>Kanal %1</translation>
         </message>
         <message>
-            <source>&lt;b&gt;FM&lt;/b&gt;&lt;br&gt;lit: the service is transmitted on FM too&lt;br&gt;Only some ensembles send this information.</source>
-            <translation>&lt;b&gt;FM (UKW)&lt;/b&gt;&lt;br&gt;leuchtet: Der Dienst wird auch über UKW gesendet&lt;br&gt;Nur manche Ensembles übertragen diese Angabe.</translation>
+            <source>&lt;b&gt;ALT (Alternatives)&lt;/b&gt;&lt;br&gt;lit: the service is transmitted on FM or in other DAB ensembles too.&lt;br&gt;Only some ensembles send this information.</source>
+            <translation>&lt;b&gt;ALT (Alternativen)&lt;/b&gt;&lt;br&gt;leuchtet: der Dienst wird auch über UKW oder in anderen DAB-Ensembles gesendet.&lt;br&gt;Nur manche Ensembles übertragen diese Angabe.</translation>
         </message>
         <message>
             <source>FM frequencies (not all of them may be receivable at your location):</source>
             <translation>UKW-Frequenzen (eventuell sind nicht alle am Empfangsort zu empfangen):</translation>
         </message>
         <message>
-            <source>The broadcaster sends no FM frequencies.</source>
-            <translation>Der Sender überträgt keine UKW-Frequenzen.</translation>
+            <source>The service is transmitted on FM too, but the broadcaster sends no FM frequencies.</source>
+            <translation>Der Dienst wird auch über UKW gesendet, der Sender überträgt aber keine UKW-Frequenzen.</translation>
+        </message>
+        <message>
+            <source>Other DAB ensembles (channel, or EId if no frequency is sent; not all of them may be receivable at your location):</source>
+            <translation>Andere DAB-Ensembles (Kanal oder EId, falls keine Frequenz übertragen wird; eventuell sind nicht alle am Empfangsort zu empfangen):</translation>
         </message>
         <message>
             <source>&lt;b&gt;Protection level&lt;/b&gt;&lt;br&gt;</source>
             <translation>&lt;b&gt;Fehlerschutz (Protection Level)&lt;/b&gt;&lt;br&gt;</translation>
         </message>
         <message>
-            <source>&lt;b&gt;Input bit rate&lt;/b&gt;&lt;br&gt;bit rate of the audio service in kbps</source>
-            <translation>&lt;b&gt;Eingangsbitrate&lt;/b&gt;&lt;br&gt;Bitrate des Audiodienstes in kbps</translation>
+            <source>&lt;b&gt;Input bit rate&lt;/b&gt;&lt;br&gt;bit rate of the audio service in kbps.</source>
+            <translation>&lt;b&gt;Eingangsbitrate&lt;/b&gt;&lt;br&gt;Bitrate des Audiodienstes in kbps.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;Audio standard&lt;/b&gt;&lt;br&gt;used audio decoder standard (MP2 for DAB, AAC variants for DAB+)</source>
-            <translation>&lt;b&gt;Audiostandard&lt;/b&gt;&lt;br&gt;verwendeter Audio-Decoder (MP2 bei DAB, AAC-Varianten bei DAB+)</translation>
+            <source>&lt;b&gt;Audio standard&lt;/b&gt;&lt;br&gt;used audio decoder standard (MP2 for DAB, AAC variants for DAB+).</source>
+            <translation>&lt;b&gt;Audiostandard&lt;/b&gt;&lt;br&gt;verwendeter Audio-Decoder (MP2 bei DAB, AAC-Varianten bei DAB+).</translation>
         </message>
         <message>
-            <source>&lt;b&gt;SBR (Spectral Band Replication)&lt;/b&gt;&lt;br&gt;lit: the HE-AAC bandwidth extension is used</source>
-            <translation>&lt;b&gt;SBR (Spectral Band Replication)&lt;/b&gt;&lt;br&gt;leuchtet: die Bandbreitenerweiterung von HE-AAC wird verwendet</translation>
+            <source>&lt;b&gt;SBR (Spectral Band Replication)&lt;/b&gt;&lt;br&gt;lit: the HE-AAC bandwidth extension is used.</source>
+            <translation>&lt;b&gt;SBR (Spectral Band Replication)&lt;/b&gt;&lt;br&gt;leuchtet: die Bandbreitenerweiterung von HE-AAC wird verwendet.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;Stereo&lt;/b&gt;&lt;br&gt;lit: the audio is transmitted in stereo</source>
-            <translation>&lt;b&gt;Stereo&lt;/b&gt;&lt;br&gt;leuchtet: der Ton wird in Stereo übertragen</translation>
+            <source>&lt;b&gt;Stereo&lt;/b&gt;&lt;br&gt;lit: the audio is transmitted in stereo.</source>
+            <translation>&lt;b&gt;Stereo&lt;/b&gt;&lt;br&gt;leuchtet: der Ton wird in Stereo übertragen.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;PS (Parametric Stereo)&lt;/b&gt;&lt;br&gt;lit: the HE-AAC v2 stereo extension is used</source>
-            <translation>&lt;b&gt;PS (Parametric Stereo)&lt;/b&gt;&lt;br&gt;leuchtet: die Stereo-Erweiterung von HE-AAC v2 wird verwendet</translation>
+            <source>&lt;b&gt;PS (Parametric Stereo)&lt;/b&gt;&lt;br&gt;lit: the HE-AAC v2 stereo extension is used.</source>
+            <translation>&lt;b&gt;PS (Parametric Stereo)&lt;/b&gt;&lt;br&gt;leuchtet: die Stereo-Erweiterung von HE-AAC v2 wird verwendet.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;Output sample rate&lt;/b&gt;&lt;br&gt;sample rate of the decoded audio in kSps</source>
-            <translation>&lt;b&gt;Ausgangsabtastrate&lt;/b&gt;&lt;br&gt;Abtastrate des dekodierten Audiosignals in kSps</translation>
+            <source>&lt;b&gt;Output sample rate&lt;/b&gt;&lt;br&gt;sample rate of the decoded audio in kSps.</source>
+            <translation>&lt;b&gt;Ausgangsabtastrate&lt;/b&gt;&lt;br&gt;Abtastrate des dekodierten Audiosignals in kSps.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;lit: the broadcaster sends DRC data&lt;br&gt;(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD)&lt;br&gt;The DRC data are not applied to the audio yet.</source>
-            <translation>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;leuchtet: der Sender überträgt DRC-Daten&lt;br&gt;(DAB+: im AAC-Strom, nur mit dem FDK-AAC-Decoder erkennbar und nur, wenn auch ein Referenzpegel oder Presentation Mode gesendet wird; DAB: im F-PAD)&lt;br&gt;Die DRC-Daten werden noch nicht auf den Ton angewandt.</translation>
+            <source>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;lit: the broadcaster sends DRC data&lt;br&gt;(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD).&lt;br&gt;The DRC data are not applied to the audio yet.</source>
+            <translation>&lt;b&gt;DRC (Dynamic Range Control)&lt;/b&gt;&lt;br&gt;leuchtet: der Sender überträgt DRC-Daten&lt;br&gt;(DAB+: im AAC-Strom, nur mit dem FDK-AAC-Decoder erkennbar und nur, wenn auch ein Referenzpegel oder Presentation Mode gesendet wird; DAB: im F-PAD).&lt;br&gt;Die DRC-Daten werden noch nicht auf den Ton angewandt.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;TP (Traffic Programme)&lt;/b&gt;&lt;br&gt;the service supports road traffic announcements</source>
-            <translation>&lt;b&gt;TP (Traffic Programme)&lt;/b&gt;&lt;br&gt;der Dienst unterstützt Verkehrsdurchsagen</translation>
+            <source>&lt;b&gt;TP (Traffic Programme)&lt;/b&gt;&lt;br&gt;the service supports road traffic announcements.</source>
+            <translation>&lt;b&gt;TP (Traffic Programme)&lt;/b&gt;&lt;br&gt;der Dienst unterstützt Verkehrsdurchsagen.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;lit: the service currently broadcasts an announcement (e.g. traffic or news)&lt;br&gt;The type of the announcement is shown instead of the programme type.</source>
-            <translation>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;leuchtet: der Dienst sendet gerade eine Durchsage (z. B. Verkehr oder Nachrichten)&lt;br&gt;Die Art der Durchsage wird anstelle des Programmtyps angezeigt.</translation>
+            <source>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;lit: the service currently broadcasts an announcement (e.g. traffic or news).&lt;br&gt;The type of the announcement is shown instead of the programme type.</source>
+            <translation>&lt;b&gt;ANN (Announcement)&lt;/b&gt;&lt;br&gt;leuchtet: der Dienst sendet gerade eine Durchsage (z. B. Verkehr oder Nachrichten).&lt;br&gt;Die Art der Durchsage wird anstelle des Programmtyps angezeigt.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;SLS (Slideshow)&lt;/b&gt;&lt;br&gt;steady: signalled by the service&lt;br&gt;flickering: MOT slideshow data are received</source>
-            <translation>&lt;b&gt;SLS (Slideshow)&lt;/b&gt;&lt;br&gt;dauerhaft: vom Dienst signalisiert&lt;br&gt;flackernd: MOT-Slideshow-Daten werden empfangen</translation>
+            <source>&lt;b&gt;SLS (Slideshow)&lt;/b&gt;&lt;br&gt;steady: signalled by the service.&lt;br&gt;flickering: MOT slideshow data are received.</source>
+            <translation>&lt;b&gt;SLS (Slideshow)&lt;/b&gt;&lt;br&gt;dauerhaft: vom Dienst signalisiert.&lt;br&gt;flackernd: MOT-Slideshow-Daten werden empfangen.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;DL+ (Dynamic Label Plus)&lt;/b&gt;&lt;br&gt;steady: DL+ tags (e.g. artist, title) are present&lt;br&gt;flickering: new DL+ data are received</source>
-            <translation>&lt;b&gt;DL+ (Dynamic Label Plus)&lt;/b&gt;&lt;br&gt;dauerhaft: DL+-Angaben (z. B. Interpret, Titel) sind vorhanden&lt;br&gt;flackernd: neue DL+-Daten werden empfangen</translation>
+            <source>&lt;b&gt;DL+ (Dynamic Label Plus)&lt;/b&gt;&lt;br&gt;steady: DL+ tags (e.g. artist, title) are present.&lt;br&gt;flickering: new DL+ data are received.</source>
+            <translation>&lt;b&gt;DL+ (Dynamic Label Plus)&lt;/b&gt;&lt;br&gt;dauerhaft: DL+-Angaben (z. B. Interpret, Titel) sind vorhanden.&lt;br&gt;flackernd: neue DL+-Daten werden empfangen.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;JRN (Journaline)&lt;/b&gt;&lt;br&gt;text-based news and information service&lt;br&gt;steady: Journaline data are present&lt;br&gt;flickering: new Journaline data are received</source>
-            <translation>&lt;b&gt;JRN (Journaline)&lt;/b&gt;&lt;br&gt;textbasierter Nachrichten- und Informationsdienst&lt;br&gt;dauerhaft: Journaline-Daten sind vorhanden&lt;br&gt;flackernd: neue Journaline-Daten werden empfangen</translation>
+            <source>&lt;b&gt;JRN (Journaline)&lt;/b&gt;&lt;br&gt;text-based news and information service.&lt;br&gt;steady: Journaline data are present.&lt;br&gt;flickering: new Journaline data are received.</source>
+            <translation>&lt;b&gt;JRN (Journaline)&lt;/b&gt;&lt;br&gt;textbasierter Nachrichten- und Informationsdienst.&lt;br&gt;dauerhaft: Journaline-Daten sind vorhanden.&lt;br&gt;flackernd: neue Journaline-Daten werden empfangen.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;EWS (Emergency Warning System)&lt;/b&gt;&lt;br&gt;(ASA in Germany)&lt;br&gt;is available in this ensemble</source>
-            <translation>&lt;b&gt;EWS (Emergency Warning System)&lt;/b&gt;&lt;br&gt;(in Deutschland ASA)&lt;br&gt;ist in diesem Ensemble verfügbar</translation>
+            <source>&lt;b&gt;EWS (Emergency Warning System)&lt;/b&gt;&lt;br&gt;(ASA in Germany)&lt;br&gt;is available in this ensemble.</source>
+            <translation>&lt;b&gt;EWS (Emergency Warning System)&lt;/b&gt;&lt;br&gt;(in Deutschland ASA)&lt;br&gt;ist in diesem Ensemble verfügbar.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;EPG (Electronic Programme Guide)&lt;/b&gt;&lt;br&gt;programme information of the ensemble (SPI)&lt;br&gt;steady: programme information received&lt;br&gt;flickering: programme information is received</source>
-            <translation>&lt;b&gt;EPG (elektronischer Programmführer)&lt;/b&gt;&lt;br&gt;Programminformationen des Ensembles (SPI)&lt;br&gt;dauerhaft: Programminformationen wurden empfangen&lt;br&gt;flackernd: Programminformationen werden empfangen</translation>
+            <source>&lt;b&gt;EPG (Electronic Programme Guide)&lt;/b&gt;&lt;br&gt;programme information of the ensemble (SPI).&lt;br&gt;steady: programme information received.&lt;br&gt;flickering: programme information is received.</source>
+            <translation>&lt;b&gt;EPG (elektronischer Programmführer)&lt;/b&gt;&lt;br&gt;Programminformationen des Ensembles (SPI).&lt;br&gt;dauerhaft: Programminformationen wurden empfangen.&lt;br&gt;flackernd: Programminformationen werden empfangen.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;SI (Service Information)&lt;/b&gt;&lt;br&gt;service information of the ensemble (SPI)&lt;br&gt;steady: service information received&lt;br&gt;flickering: service information is received</source>
-            <translation>&lt;b&gt;SI (Service Information)&lt;/b&gt;&lt;br&gt;Dienstinformationen des Ensembles (SPI)&lt;br&gt;dauerhaft: Dienstinformationen wurden empfangen&lt;br&gt;flackernd: Dienstinformationen werden empfangen</translation>
+            <source>&lt;b&gt;SI (Service Information)&lt;/b&gt;&lt;br&gt;service information of the ensemble (SPI).&lt;br&gt;steady: service information received.&lt;br&gt;flickering: service information is received.</source>
+            <translation>&lt;b&gt;SI (Service Information)&lt;/b&gt;&lt;br&gt;Dienstinformationen des Ensembles (SPI).&lt;br&gt;dauerhaft: Dienstinformationen wurden empfangen.&lt;br&gt;flackernd: Dienstinformationen werden empfangen.</translation>
         </message>
         <message>
-            <source>&lt;b&gt;LOGO&lt;/b&gt;&lt;br&gt;station logos of the ensemble (SPI)&lt;br&gt;steady: logos received&lt;br&gt;flickering: logos are received</source>
-            <translation>&lt;b&gt;LOGO&lt;/b&gt;&lt;br&gt;Senderlogos des Ensembles (SPI)&lt;br&gt;dauerhaft: Logos wurden empfangen&lt;br&gt;flackernd: Logos werden empfangen</translation>
+            <source>&lt;b&gt;LOGO&lt;/b&gt;&lt;br&gt;station logos of the ensemble (SPI).&lt;br&gt;steady: logos received.&lt;br&gt;flickering: logos are received.</source>
+            <translation>&lt;b&gt;LOGO&lt;/b&gt;&lt;br&gt;Senderlogos des Ensembles (SPI).&lt;br&gt;dauerhaft: Logos wurden empfangen.&lt;br&gt;flackernd: Logos werden empfangen.</translation>
         </message>
         <message>
             <source>&lt;b&gt;About DABstar&lt;/b&gt;&lt;br&gt;Click to show version and copyright information</source>

@@ -190,23 +190,28 @@ void DabRadio::_reset_status_info(StatusInfo& ioStatusInfo) const
   _set_status_info_status(ioStatusInfo.Journaline, false);
   _set_status_info_available(ioStatusInfo.Journaline, false);
   _set_status_info_status(ioStatusInfo.Announce, false);
-  _set_fm_status_info(ioStatusInfo, {});
+  _set_alt_status_info(ioStatusInfo, {}, {});
 }
 
-void DabRadio::_set_fm_status_info(StatusInfo& ioStatusInfo, const SFmInfo& iFmInfo) const
+void DabRadio::_set_alt_status_info(StatusInfo& ioStatusInfo, const SFmInfo& iFmInfo, const std::vector<SDabInfo>& iDabInfoVec) const
 {
-  _set_status_info_status(ioStatusInfo.Fm, iFmInfo.isOnFm);
+  _set_status_info_status(ioStatusInfo.Alt, iFmInfo.isOnFm || !iDabInfoVec.empty());
 
-  QString toolTip = tr("<b>FM</b><br>lit: the service is transmitted on FM too<br>Only some ensembles send this information.");
+  QString toolTip = tr("<b>ALT (Alternatives)</b><br>lit: the service is transmitted on FM or in other DAB ensembles too.<br>Only some ensembles send this information.");
   if (!iFmInfo.frequencies_kHz.empty())
   {
     toolTip += QSL("<br><br>") + tr("FM frequencies (not all of them may be receivable at your location):") + QSL("<br><b>") + get_fm_frequencies_str(iFmInfo.frequencies_kHz) + QSL("</b>");
   }
   else if (iFmInfo.isOnFm)
   {
-    toolTip += QSL("<br><br>") + tr("The broadcaster sends no FM frequencies.");
+    toolTip += QSL("<br><br>") + tr("The service is transmitted on FM too, but the broadcaster sends no FM frequencies.");
   }
-  ioStatusInfo.Fm.pLbl->setToolTip(toolTip);
+
+  if (!iDabInfoVec.empty())
+  {
+    toolTip += QSL("<br><br>") + tr("Other DAB ensembles (channel, or EId if no frequency is sent; not all of them may be receivable at your location):") + QSL("<br><b>") + BandHandler::get_dab_info_str(iDabInfoVec) + QSL("</b>");
+  }
+  ioStatusInfo.Alt.pLbl->setToolTip(toolTip);
 }
 
 void DabRadio::_initialize_traffic_lights() const
@@ -397,27 +402,27 @@ void DabRadio::_initialize_status_info()
   constexpr i32 cNumServCols = 8; // 7 used columns + 1 empty column
   QGridLayout* const pLayoutServ = ui->layoutServiceStatus;
   // sub-channel
-  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    tr("<b>Input bit rate</b><br>bit rate of the audio service in kbps"), pLayoutServ, 0, 0);
+  _add_status_label_elem(mStatusInfo.InpBitRate,    0x40c6db, "InpBitRate",    tr("<b>Input bit rate</b><br>bit rate of the audio service in kbps."), pLayoutServ, 0, 0);
   _add_status_label_elem(mStatusInfo.ProtLevel,     0x6AB45B, "ProtLevel",     protLevToolTip, pLayoutServ, 1, 0);
   // audio codec
-  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", tr("<b>Audio standard</b><br>used audio decoder standard (MP2 for DAB, AAC variants for DAB+)"), pLayoutServ, 0, 1);
-  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           tr("<b>SBR (Spectral Band Replication)</b><br>lit: the HE-AAC bandwidth extension is used"), pLayoutServ, 1, 1);
+  _add_status_label_elem(mStatusInfo.AudioStandard, 0xE07A58, "AudioStandard", tr("<b>Audio standard</b><br>used audio decoder standard (MP2 for DAB, AAC variants for DAB+)."), pLayoutServ, 0, 1);
+  _add_status_label_elem(mStatusInfo.SBR,           0xf2c629, "SBR",           tr("<b>SBR (Spectral Band Replication)</b><br>lit: the HE-AAC bandwidth extension is used."), pLayoutServ, 1, 1);
   // stereo
-  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        tr("<b>Stereo</b><br>lit: the audio is transmitted in stereo"), pLayoutServ, 0, 2);
-  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            tr("<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used"), pLayoutServ, 1, 2);
+  _add_status_label_elem(mStatusInfo.Stereo,        0xf2c629, "Stereo",        tr("<b>Stereo</b><br>lit: the audio is transmitted in stereo."), pLayoutServ, 0, 2);
+  _add_status_label_elem(mStatusInfo.PS,            0xf2c629, "PS",            tr("<b>PS (Parametric Stereo)</b><br>lit: the HE-AAC v2 stereo extension is used."), pLayoutServ, 1, 2);
   // audio output
-  _add_status_label_elem(mStatusInfo.OutSampRate,   0xE88AC8, "OutSampRate",   tr("<b>Output sample rate</b><br>sample rate of the decoded audio in kSps"), pLayoutServ, 0, 3);
-  _add_status_label_elem(mStatusInfo.Drc,           0xf2c629, "DRC",           tr("<b>DRC (Dynamic Range Control)</b><br>lit: the broadcaster sends DRC data<br>(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD)<br>The DRC data are not applied to the audio yet."), pLayoutServ, 1, 3);
+  _add_status_label_elem(mStatusInfo.OutSampRate,   0xE88AC8, "OutSampRate",   tr("<b>Output sample rate</b><br>sample rate of the decoded audio in kSps."), pLayoutServ, 0, 3);
+  _add_status_label_elem(mStatusInfo.Drc,           0xf2c629, "DRC",           tr("<b>DRC (Dynamic Range Control)</b><br>lit: the broadcaster sends DRC data<br>(DAB+: in the AAC stream, only detectable with the FDK-AAC decoder and if a reference level or presentation mode is sent too; DAB: in the F-PAD).<br>The DRC data are not applied to the audio yet."), pLayoutServ, 1, 3);
   // traffic
-  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            tr("<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements"), pLayoutServ, 0, 4);
-  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           tr("<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news)<br>The type of the announcement is shown instead of the programme type."), pLayoutServ, 1, 4);
+  _add_status_label_elem(mStatusInfo.TP,            0xf2c629, "TP",            tr("<b>TP (Traffic Programme)</b><br>the service supports road traffic announcements."), pLayoutServ, 0, 4);
+  _add_status_label_elem(mStatusInfo.Announce,      0xf2c629, "ANN",           tr("<b>ANN (Announcement)</b><br>lit: the service currently broadcasts an announcement (e.g. traffic or news).<br>The type of the announcement is shown instead of the programme type."), pLayoutServ, 1, 4);
   // data (both transmitted in the PAD of the audio service)
-  _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           tr("<b>SLS (Slideshow)</b><br>steady: signalled by the service<br>flickering: MOT slideshow data are received"), pLayoutServ, 0, 5);
-  _add_status_label_elem(mStatusInfo.DlPlus,        0x5A9CFF, "DL+",           tr("<b>DL+ (Dynamic Label Plus)</b><br>steady: DL+ tags (e.g. artist, title) are present<br>flickering: new DL+ data are received"), pLayoutServ, 1, 5);
+  _add_status_label_elem(mStatusInfo.SLS,           0x5A9CFF, "SLS",           tr("<b>SLS (Slideshow)</b><br>steady: signalled by the service.<br>flickering: MOT slideshow data are received."), pLayoutServ, 0, 5);
+  _add_status_label_elem(mStatusInfo.DlPlus,        0x5A9CFF, "DL+",           tr("<b>DL+ (Dynamic Label Plus)</b><br>steady: DL+ tags (e.g. artist, title) are present.<br>flickering: new DL+ data are received."), pLayoutServ, 1, 5);
   // Journaline (transmitted in the PAD of the audio service or as a separate data service)
-  _add_status_label_elem(mStatusInfo.Journaline,    cJournalineColor, "JRN",   tr("<b>JRN (Journaline)</b><br>text-based news and information service<br>steady: Journaline data are present<br>flickering: new Journaline data are received"), pLayoutServ, 0, 6);
-  // FM (the tooltip is set in _set_fm_status_info() as it contains the FM frequencies)
-  _add_status_label_elem(mStatusInfo.Fm,            0xf2c629, "FM",            QString(), pLayoutServ, 1, 6);
+  _add_status_label_elem(mStatusInfo.Journaline,    cJournalineColor, "JRN",   tr("<b>JRN (Journaline)</b><br>text-based news and information service.<br>steady: Journaline data are present.<br>flickering: new Journaline data are received."), pLayoutServ, 0, 6);
+  // alternatives on FM and DAB (the tooltip is set in _set_alt_status_info() as it contains the FM frequencies and DAB channels)
+  _add_status_label_elem(mStatusInfo.Alt,           0xf2c629, "ALT",           QString(), pLayoutServ, 1, 6);
 
   // a slightly smaller font keeps the "now playing" card compact (must be set before the label heights are calculated below)
   constexpr f64 cServFontReductionPt = 1.0;
@@ -489,13 +494,13 @@ void DabRadio::_initialize_status_info()
 
   // the ensemble related indicators are placed in the ensemble header (in two rows to save width), they do not belong to the audio service
   QGridLayout* const pLayoutEns = ui->layoutEnsembleStatus;
-  pLayoutEns->addWidget(_create_status_label_elem(mStatusInfo.EWS, 0xFF5040, "EWS", tr("<b>EWS (Emergency Warning System)</b><br>(ASA in Germany)<br>is available in this ensemble")), 1, 0);
+  pLayoutEns->addWidget(_create_status_label_elem(mStatusInfo.EWS, 0xFF5040, "EWS", tr("<b>EWS (Emergency Warning System)</b><br>(ASA in Germany)<br>is available in this ensemble.")), 1, 0);
 
   // SPI (EPG) data of the ensemble, the color of the EPG button
   auto& spiData = mStatusInfo.SpiData;
-  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  tr("<b>EPG (Electronic Programme Guide)</b><br>programme information of the ensemble (SPI)<br>steady: programme information received<br>flickering: programme information is received")), 1, 1);
-  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   tr("<b>SI (Service Information)</b><br>service information of the ensemble (SPI)<br>steady: service information received<br>flickering: service information is received")), 2, 0);
-  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", tr("<b>LOGO</b><br>station logos of the ensemble (SPI)<br>steady: logos received<br>flickering: logos are received")), 2, 1);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ProgrammeInformation], 0xB89028, "EPG",  tr("<b>EPG (Electronic Programme Guide)</b><br>programme information of the ensemble (SPI).<br>steady: programme information received.<br>flickering: programme information is received.")), 1, 1);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::ServiceInformation],   0xB89028, "SI",   tr("<b>SI (Service Information)</b><br>service information of the ensemble (SPI).<br>steady: service information received.<br>flickering: service information is received.")), 2, 0);
+  pLayoutEns->addWidget(_create_status_label_elem(spiData[(usize)Spi::EContentKind::Logo],                 0xB89028, "LOGO", tr("<b>LOGO</b><br>station logos of the ensemble (SPI).<br>steady: logos received.<br>flickering: logos are received.")), 2, 1);
 
   for (i32 idx = 0; idx < pLayoutEns->count(); ++idx)
   {
