@@ -309,8 +309,18 @@ Zeigt die erkannten Senderkennungen (Transmitter Identification Information, TII
 
 ![](res/for_readme/map.png)
 
-Die Karte wird direkt in einem eigenen DABstar-Fenster dargestellt (die Kartenkacheln werden von OpenStreetMap geladen und lokal zwischengespeichert).
+Die Karte wird direkt in einem eigenen DABstar-Fenster dargestellt (die Kartenkacheln werden aus dem Internet geladen und lokal zwischengespeichert).
 Ziehen Sie mit der Maus, um die Karte zu verschieben, zoomen Sie mit dem Mausrad oder per Doppelklick, und klicken Sie auf einen Sender, um seine Details anzuzeigen.
+
+Die Leiste rechts listet die empfangenen Sender auf und bietet diese Bedienelemente:
+
+| Element                           | Funktion                                                                                                                                                                                                                                                                                      |
+|-----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Map                               | Kartenhintergrund: **OpenStreetMap** (Straßenkarte), **OpenTopoMap** (topografische Karte mit Höhenlinien und Schummerung) oder **Sentinel-2 (satellite)** (wolkenloses Satellitenbild mit 10 m pro Pixel, unter Windows 10 und älter nicht verfügbar, da der Server TLS 1.3 verlangt)        |
+| Google Earth                      | Exportiert die angezeigten Sender, die Heimatposition und die geschätzte Empfängerposition in eine KML-Datei und öffnet sie in Google Earth Pro (falls nicht installiert, in dem für KML-Dateien registrierten Programm)                                                                      |
+| Google Earth Web                  | Exportiert dieselben Daten (ohne den Unsicherheitsbereich) in eine KML-Datei im Download-Ordner und öffnet die Webseite von Google Earth. Die Datei muss dort mit *File > Open local KML file* geöffnet werden, eine Anmeldung ist nicht nötig                                                |
+| Estimate receiver position (exp.) | Schätzt die Empfängerposition aus den Pegeln und Laufzeiten von mindestens 3 empfangenen Sendern und markiert sie mit einem blauen Kreuz, z.B. für Aufnahmen mit unbekanntem Standort. **Dies ist experimentell:** Das Ergebnis ist bestenfalls eine grobe Region und kann völlig falsch sein |
+| Show uncertainty area             | Zeigt eine blaue Fläche, in der sich der Empfänger laut Modell befinden könnte: je kräftiger, desto wahrscheinlicher                                                                                                                                                                          |
 
 ### Dialog zur Programmaktualisierung
 
@@ -650,7 +660,7 @@ Daten, die erneut geholt werden können, liegen im Cache-Verzeichnis `~/.cache/d
 
 - `station_logos/`: empfangene Senderlogos
 - `epg_cache/`: empfangene EPG-Daten pro Ensemble und pro abgespielter Datei (siehe [EPG](#epg-elektronischer-programmführer))
-- `map_tiles/`: von OpenStreetMap geladene Kartenkacheln
+- `map_tiles/`: geladene Kartenkacheln aller Kartenhintergründe
 - `fftwf_wisdom.txt`: FFTW-Wisdom-Datei. Sie speichert die Ergebnisse der FFT-Planung (FFTW_MEASURE), sodass das (langsame) Ausmessen nur einmal erfolgt.
   Daher dauert der allererste Start von DABstar (oder der erste Start nach einem FFTW-Update) etwas länger.
   Frühere Versionen legten diese Datei in `~/.config/dabstar` ab, dort wird sie automatisch gelöscht.
@@ -682,6 +692,11 @@ Die Rechte von old-dab und weiteren Mitwirkenden werden dankbar anerkannt.
 
 Kartendaten © [OpenStreetMap](https://www.openstreetmap.org/copyright)-Mitwirkende, verfügbar unter der Open Database License (ODbL).
 Die Kartenkacheln werden von der OpenStreetMap Foundation bereitgestellt und gemäß deren [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/) verwendet.
+
+Die weiteren Kartenhintergründe der [Kartenansicht](#kartenansicht-der-empfangenen-sender):
+
+- [OpenTopoMap](https://opentopomap.org): Kartendaten © OpenStreetMap-Mitwirkende, SRTM; Kartenstil © OpenTopoMap (CC-BY-SA)
+- [Sentinel-2 cloudless](https://s2maps.eu) von EOX IT Services GmbH (enthält modifizierte Copernicus-Sentinel-Daten 2020)
 
 ### Landesflaggen
 

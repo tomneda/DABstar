@@ -306,8 +306,18 @@ Displays detected Transmitter Identification Information (TII), including main/s
 
 ![](res/for_readme/map.png)
 
-The map is rendered directly in its own DABstar window (map tiles are loaded from OpenStreetMap and cached locally).
+The map is rendered directly in its own DABstar window (map tiles are loaded from the internet and cached locally).
 Drag to pan, use the mouse wheel or double-click to zoom, and click a transmitter to show its details.
+
+The panel on the right lists the received transmitters and offers these controls:
+
+| Element                           | Function                                                                                                                                                                                                                                                                   |
+|-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Map                               | Map background: **OpenStreetMap** (street map), **OpenTopoMap** (topographic map with contour lines and hill shading) or **Sentinel-2 (satellite)** (cloudless satellite image with 10 m per pixel, not available on Windows 10 and older, as the server requires TLS 1.3) |
+| Google Earth                      | Exports the shown transmitters, the home position and the estimated receiver position to a KML file and opens it in Google Earth Pro (if not installed, in the application registered for KML files)                                                                       |
+| Google Earth Web                  | Exports the same data (without the uncertainty area) to a KML file in the download folder and opens the Google Earth website. The file has to be opened there with *File > Open local KML file*, no login is needed                                                        |
+| Estimate receiver position (exp.) | Estimates the receiver position from the levels and delays of at least 3 received transmitters and marks it with a blue cross, e.g. for recordings with an unknown location. **This is experimental:** the result is at best a rough region and can be totally wrong       |
+| Show uncertainty area             | Shows a blue area where the receiver could be according to the model: the more intense, the more probable                                                                                                                                                                  |
 
 ### Application update dialog
 
@@ -647,7 +657,7 @@ Data which can be fetched again are stored in the cache directory `~/.cache/dabs
 
 - `station_logos/`: received station logos
 - `epg_cache/`: received EPG data per ensemble and per played file (see [EPG](#epg-electronic-programme-guide))
-- `map_tiles/`: map tiles loaded from OpenStreetMap
+- `map_tiles/`: loaded map tiles of all map backgrounds
 - `fftwf_wisdom.txt`: FFTW wisdom file. It stores the results of the FFT planning (FFTW_MEASURE), so the (slow) measuring is done only once.
   Therefore, the very first start of DABstar (or the first start after an FFTW update) takes a bit longer.
   Former versions stored this file in `~/.config/dabstar`, it is deleted there automatically.
@@ -679,6 +689,11 @@ Rights of old-dab and other contributors gratefully acknowledged.
 
 Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL).
 Map tiles are provided by the OpenStreetMap Foundation and used according to their [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+
+The other map backgrounds of the [map view](#map-view-of-received-transmitters):
+
+- [OpenTopoMap](https://opentopomap.org): map data © OpenStreetMap contributors, SRTM; map style © OpenTopoMap (CC-BY-SA)
+- [Sentinel-2 cloudless](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020)
 
 ### Country flags
 

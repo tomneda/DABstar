@@ -552,7 +552,7 @@
         </message>
         <message>
             <source>&lt;p&gt;If switched on, the website is opened in the default browser after a click on OK.&lt;/p&gt;&lt;p&gt;Switch this off if the website is already open or if another browser should be used. Then only the file is exported and its path is copied to the clipboard.&lt;/p&gt;</source>
-            <translation>&lt;p&gt;Ist dies eingeschaltet, wird die Webseite nach einem Klick auf OK im Standardbrowser geöffnet.&lt;/p&gt;&lt;p&gt;Schalte dies aus, wenn die Webseite schon geöffnet ist oder ein anderer Browser verwendet werden soll. Dann wird nur die Datei exportiert und ihr Pfad in die Zwischenablage kopiert.&lt;/p&gt;</translation>
+            <translation>&lt;p&gt;Ist dies eingeschaltet, wird die Webseite nach einem Klick auf OK im Standardbrowser geöffnet.&lt;/p&gt;&lt;p&gt;Dies ausschalten, wenn die Webseite schon geöffnet ist oder ein anderer Browser verwendet werden soll. Dann wird nur die Datei exportiert und ihr Pfad in die Zwischenablage kopiert.&lt;/p&gt;</translation>
         </message>
     </context>
     <context>
