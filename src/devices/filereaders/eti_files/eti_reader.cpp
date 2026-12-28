@@ -57,6 +57,7 @@ EtiReader::~EtiReader()
 void EtiReader::start_reader()
 {
   mSetNewFilePos = -1;
+  mRunning.store(true); // set this before the thread runs, else run() could overwrite an early stop request
   QThread::start();
 }
 
@@ -125,8 +126,6 @@ void EtiReader::run()
 
   fseek(mpFile, 0, SEEK_SET);
   mFilled = 0;
-
-  mRunning.store(true);
 
   qCInfo(sLogEtiReader) << "Start playing ETI file";
 

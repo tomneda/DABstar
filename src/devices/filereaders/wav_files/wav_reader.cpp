@@ -101,6 +101,7 @@ WavReader::~WavReader()
 void WavReader::start_reader()
 {
   mSetNewFilePos = -1;
+  mRunning.store(true); // set this before the thread runs, else run() could overwrite an early stop request
   QThread::start();
 }
 
@@ -131,8 +132,6 @@ void WavReader::run()
   connect(this, &WavReader::signal_file_looped, mpParent, &WavFileHandler::signal_file_looped);
 
   sf_seek(mpFile, 0, SEEK_SET);
-
-  mRunning.store(true);
 
   i32 cnt = 0;
   i64 nextStop_us = getMyTime();
@@ -213,9 +212,11 @@ void WavReader::run()
       mpRingBuffer->put_data_into_ring_buffer(mCmplxBuffer.data(), cBufferSize);
     }
 
-    if (nextStop_us - getMyTime() > 0)
+    // read the time only once, else the difference could get negative meanwhile, which results in a sleep of about 71 minutes
+    if (const i64 waitTime_us = nextStop_us - getMyTime();
+        waitTime_us > 0)
     {
-      usleep(nextStop_us - getMyTime());
+      usleep(waitTime_us);
     }
   }
 

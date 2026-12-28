@@ -50,12 +50,12 @@ static i32 shift(i32 a)
   return r;
 }
 
-static inline u64 currentTime()
+static inline i64 currentTime()
 {
   struct timeval tv;
 
   gettimeofday(&tv, nullptr);
-  return (u64)(tv.tv_sec * 1000000 + (u64)tv.tv_usec);
+  return (i64)tv.tv_sec * 1000000 + (i64)tv.tv_usec;
 }
 
 XmlReader::XmlReader(XmlFileReader* mr, FILE* f, XmlDescriptor* fd, u32 filePointer, RingBuffer<cf32>* b)
@@ -100,6 +100,7 @@ XmlReader::XmlReader(XmlFileReader* mr, FILE* f, XmlDescriptor* fd, u32 filePoin
   // fprintf(stderr, "reader task wordt gestart\n");
   mSetNewFilePos = -1;
 
+  running.store(true); // set this before the thread runs, else run() could overwrite an early stop request
   start();
 }
 
@@ -144,10 +145,9 @@ void XmlReader::run()
 {
   i64 samplesRead;
   i64 samplesReadToUpdate;
-  u64 nextStop;
+  i64 nextStop;
   i32 startPoint = filePointer;
 
-  running.store(true);
   fseek(file, filePointer, SEEK_SET);
   nextStop = currentTime();
   qDebug() << "samples to read" << parent->samplesToRead;
@@ -199,10 +199,12 @@ void XmlReader::run()
       }
 
       // the readSamples function returns 1 msec of data, we assume taking this data does not take time
-      nextStop = nextStop + (u64)1000;
-      if (nextStop > currentTime())
+      nextStop += 1000;
+      // read the time only once, else the difference could get negative meanwhile, which results in a sleep of about 71 minutes
+      if (const i64 waitTime_us = nextStop - currentTime();
+          waitTime_us > 0)
       {
-        usleep(nextStop - currentTime());
+        usleep(waitTime_us);
       }
     }
     emit signal_set_progress(0, parent->samplesToRead);

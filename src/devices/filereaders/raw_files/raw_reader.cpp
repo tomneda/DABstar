@@ -77,6 +77,7 @@ RawReader::~RawReader()
 void RawReader::start_reader()
 {
   mSetNewFilePos = -1;
+  mRunning.store(true); // set this before the thread runs, else run() could overwrite an early stop request
   QThread::start();
 }
 
@@ -107,8 +108,6 @@ void RawReader::run()
   connect(this, &RawReader::signal_file_looped, mParent, &RawFileHandler::signal_file_looped);
 
   fseek(mpFile, 0, SEEK_SET);
-
-  mRunning.store(true);
 
   qCInfo(sLogRawReader) << "Start playing RAW file";
 
@@ -161,9 +160,11 @@ void RawReader::run()
 
     mpRingBuffer->put_data_into_ring_buffer(mCmplxBuffer.data(), n / 2);
 
-    if (nextStop_us - get_cur_time_in_us() > 0)
+    // read the time only once, else the difference could get negative meanwhile, which results in a sleep of about 71 minutes
+    if (const i64 waitTime_us = nextStop_us - get_cur_time_in_us();
+        waitTime_us > 0)
     {
-      usleep(nextStop_us - get_cur_time_in_us());
+      usleep(waitTime_us);
     }
   }
 

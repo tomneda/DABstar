@@ -98,6 +98,7 @@ void DabProcessor::start()
   {
     mMscHandler.reset_channel();
   }
+  mSampleReader.set_running(true); // set this before the thread runs, else run() could overwrite an early stop request
   QThread::start();
 }
 
@@ -118,8 +119,6 @@ void DabProcessor::run()  // run QThread
   f32 syncThreshold = 0;
   i32 sampleCount = 0;
   mRfFreqShiftUsed = false;
-
-  mSampleReader.set_running(true);  // useful after a restart
 
   if (mpEtiSource != nullptr)
   {
