@@ -248,9 +248,6 @@ The tooltips are available in English and German. All other texts of the user in
 **Tooltip language** in the group *General* offers *System* (default, uses the language of the operating system), *English* and *Deutsch*.
 A change takes effect the next time the program starts.
 
-For developers: the translations are in `res/i18n/`. In the C++ code `tr()` is only used for tooltips. After changing a tooltip, run
-`scripts/update_tooltip_translations.py <path to the lupdate of Qt 6>` and translate the listed open texts, otherwise they are shown in English.
-
 #### Set to Defaults
 
 **Set to Defaults…** opens a dialog where you select what should be reset. With **Reset and restart** DABstar does the selected actions and restarts.
@@ -318,6 +315,10 @@ The panel on the right lists the received transmitters and offers these controls
 | Google Earth Web                  | Exports the same data (without the uncertainty area) to a KML file in the download folder and opens the Google Earth website. The file has to be opened there with *File > Open local KML file*, no login is needed                                                        |
 | Estimate receiver position (exp.) | Estimates the receiver position from the levels and delays of at least 3 received transmitters and marks it with a blue cross, e.g. for recordings with an unknown location. **This is experimental:** the result is at best a rough region and can be totally wrong       |
 | Show uncertainty area             | Shows a blue area where the receiver could be according to the model: the more intense, the more probable                                                                                                                                                                  |
+
+The same view with the topographic map (OpenTopoMap):
+
+![](res/for_readme/map_topo.png)
 
 ### Application update dialog
 
