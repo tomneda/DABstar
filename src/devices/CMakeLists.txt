@@ -213,6 +213,7 @@ set(${devicesLibName}_HDRS
         ${${devicesLibName}_HDRS}
         device_selector.h
         dongleselect.h
+        filereaders/filereader/file_pacer.h
         filereaders/xml_filereader/xml_filereader.h
         filereaders/xml_filereader/xml_reader.h
         filereaders/xml_filereader/xml_descriptor.h
@@ -228,6 +229,7 @@ set(${devicesLibName}_SRCS
         ${${devicesLibName}_SRCS}
         device_selector.cpp
         dongleselect.cpp
+        filereaders/filereader/file_pacer.cpp
         filereaders/xml_filereader/xml_filereader.cpp
         filereaders/xml_filereader/xml_reader.cpp
         filereaders/xml_filereader/xml_descriptor.cpp

@@ -354,6 +354,7 @@ HEADERS += \
     src/devices/device_exceptions.h \
     src/devices/device_selector.h \
     src/devices/dongleselect.h \
+    src/devices/filereaders/filereader/file_pacer.h \
     src/devices/filereaders/filereader/filereader_widget.h \
     src/devices/filereaders/eti_files/eti_reader.h \
     src/devices/filereaders/eti_files/etifiles.h \
@@ -505,6 +506,7 @@ SOURCES += \
 SOURCES += \
     src/devices/device_selector.cpp \
     src/devices/dongleselect.cpp \
+    src/devices/filereaders/filereader/file_pacer.cpp \
     src/devices/filereaders/eti_files/eti_reader.cpp \
     src/devices/filereaders/eti_files/etifiles.cpp \
     src/devices/filereaders/raw_files/raw_reader.cpp \

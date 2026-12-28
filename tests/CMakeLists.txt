@@ -211,3 +211,9 @@ add_executable(charsets_test charsets_test.cpp ${PROJECT_SOURCE_DIR}/src/base/ba
 target_include_directories(charsets_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(charsets_test PRIVATE Qt6::Core)
 add_test(NAME charsets_test COMMAND charsets_test)
+
+find_package(Threads REQUIRED)
+add_executable(file_pacer_test file_pacer_test.cpp ${PROJECT_SOURCE_DIR}/src/devices/filereaders/filereader/file_pacer.cpp)
+target_include_directories(file_pacer_test PRIVATE ${PROJECT_SOURCE_DIR}/src/devices/filereaders/filereader ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(file_pacer_test PRIVATE Threads::Threads)
+add_test(NAME file_pacer_test COMMAND file_pacer_test)

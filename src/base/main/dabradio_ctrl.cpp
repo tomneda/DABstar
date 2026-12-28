@@ -207,6 +207,8 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
   ui->signalBars->reset();
   ui->signalBars->setVisible(!mIsEtiMode); // an ETI file provides no SNR
   mDipSyncState = EDipSyncState::NotSetYet;
+  mFileServicesStarted = false;
+  _update_file_fast_mode();
   mpInputDevice->resetBuffer();
   mpInputDevice->restartReader(tunedFrequencyHz);
 
@@ -365,6 +367,8 @@ void DabRadio::_start_playing(const QString& iFIdOrCh, const u32 iSId, const boo
         {
           mpServiceListHandler->set_selector(iFIdOrCh, iSId);
           _inform_ensemble_list(mChannelDesc.get_ident_info(), EInfoReason::NewSId); // only the SId has changed, store it in the Ensemble List
+          mFileServicesStarted = true;
+          _update_file_fast_mode();
         }
       }
     }

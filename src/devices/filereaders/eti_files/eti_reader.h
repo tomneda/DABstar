@@ -14,6 +14,7 @@
 #pragma once
 
 #include "glob_defs.h"
+#include "file_pacer.h"
 #include "ringbuffer.h"
 #include "eti_source_if.h"
 #include <QThread>
@@ -35,9 +36,11 @@ public:
   void start_reader();
   void stop_reader();
   void jump_to_relative_position_per_mill(i32 iPerMill);
-  void set_paused(bool iPaused) { mPaused.store(iPaused); }
+  FilePacer& get_pacer() { return mPacer; }
 
 private:
+  static constexpr i64 cFrameDuration_us = 24000;
+
   void run() override;
   bool _read_next_frame(i64& oFrameStartPos);
 
@@ -46,7 +49,7 @@ private:
   EtiFileHandler* const mpParent;
   std::atomic<bool> mRunning = false;
   std::atomic<i64> mSetNewFilePos = -1;
-  std::atomic<bool> mPaused = false;
+  FilePacer mPacer{mRunning, 10 * cFrameDuration_us /*max. lag to catch up*/};
   i64 mFileLength = 0;
 
   TEtiFrame mFrame{};

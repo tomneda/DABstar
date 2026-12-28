@@ -1158,6 +1158,9 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
         // mChannelDesc.set_sId_next(0); // used, so make it invalid
       }
 
+      mFileServicesStarted = true;
+      _update_file_fast_mode();
+
       // _inform_ensemble_list(mChannelDesc.identInfoEL, mChannelDesc.get_fId_or_ch(), EInfoReason::NewFib); // triggers ensemble list update
     }
     else // while scanning
@@ -1187,6 +1190,7 @@ void DabRadio::_start_scanning(SChannelDescriptor& ioChannelDesc)
 
   mIsScanning.store(true);
   mpAudioManager->set_scanning(true);
+  _update_file_fast_mode();
 
   mScanResult = {};
   _show_dl_message(_get_scan_message(false));
@@ -1222,6 +1226,7 @@ void DabRadio::_stop_scanning(SChannelDescriptor& ioChannelDesc)
     // ioChannelDesc.set_device_channel(""); // trigger restart of channel after next service list click (TODO: ??)
     mIsScanning.store(false);
     mpAudioManager->set_scanning(false);
+    _update_file_fast_mode();
     _enable_ui_elements_for_safety(true);
     mpServiceListHandler->reload_from_db(); // the favorites are kept in an own table and are shown again after the scan
   }

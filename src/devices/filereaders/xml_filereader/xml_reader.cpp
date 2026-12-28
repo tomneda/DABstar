@@ -32,7 +32,6 @@
 #include "xml_descriptor.h"
 #include "xml_filereader.h"
 #include <cstdio>
-#include <sys/time.h>
 
 // this is a wrapper to avoid "ignoring return value of ... declared with attribute ‘warn_unused_result’"
 static size_t fread_chk(void* iPtr, size_t iSize, size_t iN, FILE* iStream)
@@ -48,14 +47,6 @@ static i32 shift(i32 a)
     r <<= 1;
   }
   return r;
-}
-
-static inline i64 currentTime()
-{
-  struct timeval tv;
-
-  gettimeofday(&tv, nullptr);
-  return (i64)tv.tv_sec * 1000000 + (i64)tv.tv_usec;
 }
 
 XmlReader::XmlReader(XmlFileReader* mr, FILE* f, XmlDescriptor* fd, u32 filePointer, RingBuffer<cf32>* b)
@@ -145,11 +136,10 @@ void XmlReader::run()
 {
   i64 samplesRead;
   i64 samplesReadToUpdate;
-  i64 nextStop;
   i32 startPoint = filePointer;
 
   fseek(file, filePointer, SEEK_SET);
-  nextStop = currentTime();
+  mPacer.restart_time();
   qDebug() << "samples to read" << parent->samplesToRead;
   do
   {
@@ -170,14 +160,19 @@ void XmlReader::run()
 
       if (samplesRead >= samplesReadToUpdate)
       {
+        mPacer.announce_progress();
         emit signal_set_progress(samplesRead, parent->samplesToRead);
         samplesReadToUpdate = samplesRead + fd->sampleRate / 6; // for updating 6 times per second (similar to WAV and RAW files)
       }
 
-      if (mPaused.load())
+      if (mPacer.wait_if_paused())
       {
-        usleep(10000);
-        nextStop = currentTime(); // do not catch up the paused time
+        continue;
+      }
+
+      if (sampleBuffer->get_ring_buffer_write_available() < cMaxOutputBlockSize)
+      {
+        usleep(1000); // use minimum 1000us as Windows will ignore smaller values
         continue;
       }
 
@@ -199,18 +194,13 @@ void XmlReader::run()
       }
 
       // the readSamples function returns 1 msec of data, we assume taking this data does not take time
-      nextStop += 1000;
-      // read the time only once, else the difference could get negative meanwhile, which results in a sleep of about 71 minutes
-      if (const i64 waitTime_us = nextStop - currentTime();
-          waitTime_us > 0)
-      {
-        usleep(waitTime_us);
-      }
+      mPacer.wait_for_duration(1000);
     }
+    mPacer.announce_progress();
     emit signal_set_progress(0, parent->samplesToRead);
     if (running.load())
     {
-      emit signal_file_looped();
+      mPacer.handle_file_end([this]() { return sampleBuffer->get_ring_buffer_read_available(); }, [this]() { emit signal_file_looped(); });
     }
     filePointer = startPoint;
     fseek(file, filePointer, SEEK_SET);
@@ -223,7 +213,7 @@ i32 XmlReader::readSamples(FILE* theFile, void(XmlReader::*r)(FILE* theFile, con
   (*this.*r)(theFile, std::span(convBuffer).subspan(1)); // convBuffer[0] holds the last sample of the previous block
   if (fd->sampleRate != INPUT_RATE)
   {
-    std::array<cf32, 2048+10> ResampBuffer; // add some exaggerated samples
+    std::array<cf32, cMaxOutputBlockSize> ResampBuffer; // add some exaggerated samples
 #ifdef HAVE_LIQUID
     u32 usedResultSamples = 0;
     resamp_crcf_execute_block(mLiquidResampler, &convBuffer[1], convBufferSize, ResampBuffer.data(), &usedResultSamples);

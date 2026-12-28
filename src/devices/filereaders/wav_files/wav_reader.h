@@ -33,6 +33,7 @@
 #include	<QThread>
 #include	<sndfile.h>
 #include	"dab_constants.h"
+#include	"file_pacer.h"
 #include	"ringbuffer.h"
 #include	<atomic>
 #ifdef HAVE_LIQUID
@@ -52,7 +53,7 @@ public:
   void start_reader();
   void stop_reader();
   void jump_to_relative_position_per_mill(i32 iPerMill);
-  void set_paused(bool iPaused) { mPaused.store(iPaused); }
+  FilePacer& get_pacer() { return mPacer; }
 
 private:
   static constexpr i32 cBufferSize = 32768;
@@ -63,7 +64,7 @@ private:
   const i32 mSampleRate;
   std::atomic<bool> mRunning = false;
   std::atomic<i64> mSetNewFilePos = -1;
-  std::atomic<bool> mPaused = false;
+  FilePacer mPacer{mRunning};
   i64 mFileLength = 0;
   i64 mPeriod_us = 0;
   std::vector<cf32> mCmplxBuffer;

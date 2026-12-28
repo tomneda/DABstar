@@ -66,6 +66,9 @@ public:
   virtual f32 get_file_duration_s() const { return 0.0f; }
   virtual void jump_to_file_pos_per_mill(i32 /*iPerMill*/) {}
   virtual void set_file_paused(bool /*iPaused*/) {}
+  virtual void set_file_fast_mode(bool /*iFastMode*/) {} // play as fast as possible instead of in real time
+  virtual void acknowledge_file_progress() {}            // to be called after each handled signal_file_progress
+  virtual void acknowledge_file_looped() {}              // to be called after each handled signal_file_looped
 
   // only used by devices which deliver ETI frames instead of IQ samples
   virtual IEtiSource* get_eti_source() { return nullptr; }

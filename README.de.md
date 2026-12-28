@@ -48,6 +48,7 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
     * [Sortierung](#sortierung)
     * [Ziel-Schaltfläche](#ziel-schaltfläche)
     * [Aktion am Dateiende (Stop / Loop / ANS)](#aktion-am-dateiende-stop--loop--ans)
+    * [Schnelle Dateiwiedergabe](#schnelle-dateiwiedergabe)
     * [Hinweise zum Suchlauf](#hinweise-zum-suchlauf)
 * [EPG (Elektronischer Programmführer)](#epg-elektronischer-programmführer)
 * [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg)
@@ -203,6 +204,7 @@ unterhalb der unteren Zeile des Hauptfensters eine Dateiplayer-Leiste (im Gerät
 |-------------------------|---------------------------------------------------------------------------------------------------------------|
 | Dateiname               | Der Pfad der abgespielten Datei (bei zu großer Länge in der Mitte gekürzt, der Tooltip zeigt den vollständigen Pfad) |
 | Play/Pause-Schaltfläche | Hält die Wiedergabe der Datei an oder setzt sie fort                                                          |
+| Schnell-Schaltfläche    | Spielt die Datei so schnell wie möglich und ohne Ton ab (siehe [Schnelle Dateiwiedergabe](#schnelle-dateiwiedergabe)) |
 | Zeit                    | Verstrichene Zeit / Gesamtdauer der Datei                                                                     |
 | Positionsschieber       | Zeigt die aktuelle Position innerhalb der Datei. Ziehen Sie den Griff (oder klicken Sie auf die Schiene), um an eine andere Position zu springen |
 | Aktion am Dateiende     | Was beim Erreichen des Dateiendes passiert: **Stop**, **Loop** oder **ANS** (siehe [Aktion am Dateiende](#aktion-am-dateiende-stop--loop--ans)) |
@@ -529,6 +531,18 @@ Dies ist nur im Dateimodus aktiv. Mit dem Auswahlfeld in der Dateiplayer-Leiste 
 
 Mit ANS können Sie jeden Dienst nacheinander in einem durchgehenden Strom anhören.
 Zusätzlich lassen sich so alle Slideshow-Bilder der Dienste in den Dateien erfassen.
+Zusammen mit der [schnellen Dateiwiedergabe](#schnelle-dateiwiedergabe) geht das in wesentlich kürzerer Zeit.
+
+### Schnelle Dateiwiedergabe
+
+Klicken Sie in der Dateiplayer-Leiste auf die Schnell-Schaltfläche (Doppelpfeil), um eine aufgezeichnete Datei so schnell abzuspielen, wie der Rechner sie dekodieren kann.
+Damit lassen sich Daten wie Slides, EPG oder Journaline sammeln, ohne die gesamte Aufnahmezeit abzuwarten. Das funktioniert mit allen unterstützten Dateitypen.
+ETI-Dateien werden wesentlich schneller abgespielt als IQ-Sample-Dateien, da keine OFDM- und Viterbi-Dekodierung nötig ist.
+
+- Während der schnellen Wiedergabe gibt es keine Tonausgabe, und der Ton (WAV, AAC, MP2) kann nicht aufgenommen werden. Klicken Sie erneut auf die Schaltfläche, um mit Ton in Echtzeit fortzufahren.
+- Nach der Auswahl einer Datei wird sie in Echtzeit abgespielt, bis die Dienste gefunden sind. Dann beginnt die schnelle Wiedergabe.
+- Der Zustand der Schaltfläche bleibt beim Wechsel der Datei erhalten, wird aber nicht für den nächsten Programmstart gespeichert.
+- Beim Durchsuchen (Scan) von Dateien hat sie keine Wirkung.
 
 
 ### Hinweise zum Suchlauf

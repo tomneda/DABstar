@@ -72,7 +72,8 @@ bool EtiFileHandler::restartReader(const i32 /*freq*/)
   }
   mRingBuffer.flush_ring_buffer();
   mpEtiReader = std::make_unique<EtiReader>(this, mpFile, &mRingBuffer);
-  mpEtiReader->set_paused(mPaused);
+  mpEtiReader->get_pacer().set_paused(mPaused);
+  mpEtiReader->get_pacer().set_fast_mode(mFastMode);
   mpEtiReader->start_reader();
   mIsRunning.store(true);
   return true;
@@ -138,6 +139,31 @@ void EtiFileHandler::set_file_paused(const bool iPaused)
   mPaused = iPaused;
   if (mpEtiReader != nullptr)
   {
-    mpEtiReader->set_paused(iPaused);
+    mpEtiReader->get_pacer().set_paused(iPaused);
+  }
+}
+
+void EtiFileHandler::set_file_fast_mode(const bool iFastMode)
+{
+  mFastMode = iFastMode;
+  if (mpEtiReader != nullptr)
+  {
+    mpEtiReader->get_pacer().set_fast_mode(iFastMode);
+  }
+}
+
+void EtiFileHandler::acknowledge_file_progress()
+{
+  if (mpEtiReader != nullptr)
+  {
+    mpEtiReader->get_pacer().acknowledge_progress();
+  }
+}
+
+void EtiFileHandler::acknowledge_file_looped()
+{
+  if (mpEtiReader != nullptr)
+  {
+    mpEtiReader->get_pacer().acknowledge_loop();
   }
 }

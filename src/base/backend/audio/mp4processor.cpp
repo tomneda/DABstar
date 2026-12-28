@@ -340,7 +340,10 @@ void Mp4Processor::_process_super_frame()
 
   // When concealment is switched off in the configuration, lost frames are left as gaps (the
   // audio buffer is not filled at all) - the former behaviour before packet-loss concealment.
-  const bool concealDropouts = Settings::Config::cbAudioConcealment.read().toBool();
+  // No audio is needed at all with fast file playback, but the PAD data have to be evaluated.
+  const AudioPipeline* const pAudioPipeline = (mpRadioInterface != nullptr ? mpRadioInterface->get_audio_pipeline() : nullptr);
+  const bool discardAudio = pAudioPipeline != nullptr && pAudioPipeline->is_audio_discarded();
+  const bool concealDropouts = !discardAudio && Settings::Config::cbAudioConcealment.read().toBool();
 
   for (i16 auIdx = 0; auIdx < numAUs; ++auIdx)
   {
@@ -358,14 +361,16 @@ void Mp4Processor::_process_super_frame()
     else if (const std::span<const u8> auWithCrc = std::span(mOutVec).subspan(mAuStartArr[auIdx], aacFrameLen + 2);
              check_crc_bytes(auWithCrc))
     {
-      //    first prepare dumping
-      std::vector<u8> aacStreamBuffer;
-      const i32 segmentSize = _build_aac_stream(&streamParameters, auWithCrc.first(aacFrameLen), aacStreamBuffer);
-
       mSum_good_crcs++;
 
-      mpFrameBuffer->put_data_into_ring_buffer(aacStreamBuffer.data(), segmentSize); // This is used by the "ACC dump button" in the Audio Service Details widget
-      emit signal_new_aac_frame();
+      //    first prepare dumping
+      std::vector<u8> aacStreamBuffer;
+      if (!discardAudio)
+      {
+        const i32 segmentSize = _build_aac_stream(&streamParameters, auWithCrc.first(aacFrameLen), aacStreamBuffer);
+        mpFrameBuffer->put_data_into_ring_buffer(aacStreamBuffer.data(), segmentSize); // This is used by the "ACC dump button" in the Audio Service Details widget
+        emit signal_new_aac_frame();
+      }
 
       // first handle the pad data if any
       if (((mOutVec[mAuStartArr[auIdx + 0]] >> 5) & 07) == 4)
@@ -376,6 +381,11 @@ void Mp4Processor::_process_super_frame()
         const u8 L0 = buffer[count - 1];
         const u8 L1 = buffer[count - 2];
         mPadhandler.process_PAD(buffer, count - 3, L1, L0);
+      }
+
+      if (discardAudio)
+      {
+        continue;
       }
 
       //    then handle the audio
@@ -407,7 +417,12 @@ void Mp4Processor::_process_super_frame()
       if (concealDropouts) mpAacDecoder->conceal_lost_frame(numConcealSamples);
     }
 
-    if (++mAacFrames > 25)
+    if (discardAudio) // without AAC decoding there is also no AAC error state to show
+    {
+      mAacErrors = 0;
+      mAacFrames = 0;
+    }
+    else if (++mAacFrames > 25)
     {
       emit signal_show_aac_errors(mAacErrors);
       mAacErrors = 0;

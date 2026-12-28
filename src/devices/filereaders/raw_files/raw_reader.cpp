@@ -32,7 +32,6 @@
 #include "raw_reader.h"
 #include "rawfiles.h"
 #include <QLoggingCategory>
-#include <sys/time.h>
 #include <cinttypes>
 
 #ifdef _WIN32
@@ -41,13 +40,6 @@
 #endif
 
 Q_LOGGING_CATEGORY(sLogRawReader, "RawReader", QtInfoMsg)
-
-static inline i64 get_cur_time_in_us()
-{
-  timeval tv;
-  gettimeofday(&tv, nullptr);
-  return ((i64)tv.tv_sec * 1000000 + (i64)tv.tv_usec);
-}
 
 RawReader::RawReader(RawFileHandler* ipRFH, FILE* ipFile, RingBuffer<cf32>* ipRingBuffer)
   : mpFile(ipFile)
@@ -112,7 +104,7 @@ void RawReader::run()
   qCInfo(sLogRawReader) << "Start playing RAW file";
 
   i32 cnt = 0;
-  i64 nextStop_us = get_cur_time_in_us();
+  mPacer.restart_time();
 
   while (mRunning.load())
   {
@@ -131,27 +123,25 @@ void RawReader::run()
     if (++cnt >= 10)
     {
       const i64 filePos = ftell(mpFile);
+      mPacer.announce_progress();
       emit signal_set_progress((i32)(1000 * filePos / mFileLength), (f32)filePos / (2 * 2048000.0f));
       cnt = 0;
     }
 
-    if (mPaused.load())
+    if (mPacer.wait_if_paused())
     {
-      usleep(10000);
-      nextStop_us = get_cur_time_in_us(); // do not catch up the paused time
       continue;
     }
 
     const i32 n = (i32)fread(mByteBuffer.data(), sizeof(u8), cBufferSize, mpFile);
 
-    if (n < cBufferSize)
+    const bool isFileEnd = n < cBufferSize;
+
+    if (isFileEnd)
     {
       // qCInfo(sLogRawReader) << "Restart file";
       fseek(mpFile, 0, SEEK_SET);
-      emit signal_file_looped();
     }
-
-    nextStop_us += (n * 1000) / (2 * 2048); // add runtime in us for n numbers of entries
 
     for (i32 i = 0; i < n / 2; i++)
     {
@@ -160,11 +150,11 @@ void RawReader::run()
 
     mpRingBuffer->put_data_into_ring_buffer(mCmplxBuffer.data(), n / 2);
 
-    // read the time only once, else the difference could get negative meanwhile, which results in a sleep of about 71 minutes
-    if (const i64 waitTime_us = nextStop_us - get_cur_time_in_us();
-        waitTime_us > 0)
+    mPacer.wait_for_duration((n * 1000) / (2 * 2048)); // runtime in us for n numbers of entries
+
+    if (isFileEnd) // the last data must be already in the ring buffer here
     {
-      usleep(waitTime_us);
+      mPacer.handle_file_end([this]() { return mpRingBuffer->get_ring_buffer_read_available(); }, [this]() { emit signal_file_looped(); });
     }
   }
 

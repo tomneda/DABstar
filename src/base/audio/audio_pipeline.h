@@ -22,6 +22,7 @@
 #include <QAudioDevice>
 #include <QString>
 #include <vector>
+#include <atomic>
 
 class IAudioOutput;
 
@@ -39,6 +40,10 @@ public:
   ~AudioPipeline() override;
 
   const IAudioOutput* get_audio_output() const { return mpAudioOutput; }
+
+  // While the audio is discarded (fast file playback), the decoders need not to deliver any audio data. Can be called from any thread.
+  void set_discard_audio(const bool iDiscard) { mDiscardAudio.store(iDiscard); }
+  [[nodiscard]] bool is_audio_discarded() const { return mDiscardAudio.load(); }
 
   // Buffer underflow/overflow handling
   static constexpr i32 cInsertSamplesToPatchSampleRelation = 100 * 2 /*stereo*/;
@@ -102,6 +107,7 @@ private:
   SAudioFifo* mpCurAudioFifo = nullptr;
   FILE* mpAudioFrameDumper = nullptr;
 
+  std::atomic<bool> mDiscardAudio = false;
   bool mIsChannelRunning = false;
   bool mIsScanning = false;
   QString mServiceLabel;

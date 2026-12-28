@@ -31,15 +31,7 @@
 #include "wav_reader.h"
 #include "wavfiles.h"
 #include "device_exceptions.h"
-#include <sys/time.h>
 #include <cinttypes>
-
-static inline i64 getMyTime()
-{
-  timeval tv;
-  gettimeofday(&tv, nullptr);
-  return ((i64)tv.tv_sec * 1000000LL + (i64)tv.tv_usec);
-}
 
 WavReader::WavReader(WavFileHandler* ipWavFH, SNDFILE* ipFile, RingBuffer<cf32>* ipRingBuffer, const i32 iSampleRate)
   : mpFile(ipFile)
@@ -133,12 +125,14 @@ void WavReader::run()
 
   sf_seek(mpFile, 0, SEEK_SET);
 
+  // the resampler can deliver more samples than read from the file, consider also its rounding and the unprocessed rest of the previous block
+  const i32 maxOutputSize = (mSampleRate != INPUT_RATE ? (i32)((i64)cBufferSize * INPUT_RATE / mSampleRate) + 2 * 2048 : cBufferSize);
   i32 cnt = 0;
-  i64 nextStop_us = getMyTime();
+  mPacer.restart_time();
 
   while (mRunning.load())
   {
-    while (mRunning.load() && mpRingBuffer->get_ring_buffer_write_available() < cBufferSize)
+    while (mRunning.load() && mpRingBuffer->get_ring_buffer_write_available() < maxOutputSize)
     {
       usleep(1000);  // use minimum 1000us as Windows will ignore smaller values
     }
@@ -153,22 +147,21 @@ void WavReader::run()
     if (++cnt >= 10)  // about 6 times in a second
     {
       const i64 filePos = sf_seek(mpFile, 0, SEEK_CUR);
+      mPacer.announce_progress();
       emit signal_set_progress((i32)(1000 * filePos / mFileLength), (f32)filePos / (f32)mSampleRate);
       cnt = 0;
     }
 
-    if (mPaused.load())
+    if (mPacer.wait_if_paused())
     {
-      usleep(10000);
-      nextStop_us = getMyTime(); // do not catch up the paused time
       continue;
     }
 
-    nextStop_us += mPeriod_us;
-
     const i32 n = (i32)sf_readf_float(mpFile, (f32*)mCmplxBuffer.data(), cBufferSize);
 
-    if (n < cBufferSize)
+    const bool isFileEnd = n < cBufferSize;
+
+    if (isFileEnd)
     {
       // qInfo("End of file reached");
 
@@ -177,7 +170,6 @@ void WavReader::run()
       {
         mCmplxBuffer[i] = cf32(0, 0);
       }
-      emit signal_file_looped();
     }
 
     if (mSampleRate != INPUT_RATE)
@@ -212,11 +204,11 @@ void WavReader::run()
       mpRingBuffer->put_data_into_ring_buffer(mCmplxBuffer.data(), cBufferSize);
     }
 
-    // read the time only once, else the difference could get negative meanwhile, which results in a sleep of about 71 minutes
-    if (const i64 waitTime_us = nextStop_us - getMyTime();
-        waitTime_us > 0)
+    mPacer.wait_for_duration(mPeriod_us);
+
+    if (isFileEnd) // the last data must be already in the ring buffer here
     {
-      usleep(waitTime_us);
+      mPacer.handle_file_end([this]() { return mpRingBuffer->get_ring_buffer_read_available(); }, [this]() { emit signal_file_looped(); });
     }
   }
 

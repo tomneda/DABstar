@@ -52,6 +52,9 @@ public:
   f32 get_file_duration_s() const override { return mFileDuration_s; }
   void jump_to_file_pos_per_mill(i32 iPerMill) override;
   void set_file_paused(bool iPaused) override;
+  void set_file_fast_mode(bool iFastMode) override;
+  void acknowledge_file_progress() override;
+  void acknowledge_file_looped() override;
   IEtiSource* get_eti_source() override { return this; }
 
   // IEtiSource
@@ -65,4 +68,5 @@ private:
   std::atomic<bool> mIsRunning = false;
   f32 mFileDuration_s = 0.0f;
   bool mPaused = false;
+  bool mFastMode = false;
 };

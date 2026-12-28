@@ -35,6 +35,7 @@
 #include <QThread>
 #include <QMessageBox>
 #include <cstdio>
+#include "file_pacer.h"
 #include "ringbuffer.h"
 #include <stdint.h>
 #include <span>
@@ -55,9 +56,11 @@ public:
   ~XmlReader() override;
   void stopReader();
   void jump_to_relative_position(i32 pos);
-  void set_paused(bool iPaused) { mPaused.store(iPaused); }
+  FilePacer& get_pacer() { return mPacer; }
 
 private:
+  static constexpr i32 cMaxOutputBlockSize = 2048 + 10; // 1 ms of data, with some exaggerated samples for the resampler
+
   union UCnv // to avoid warnings "dereferencing type-punned pointer will break strict-aliasing rules"
   {
     i32 int32Data;
@@ -71,7 +74,7 @@ private:
   XmlFileReader* parent;
   std::atomic<bool> running;
   std::atomic<i64> mSetNewFilePos = -1;
-  std::atomic<bool> mPaused = false;
+  FilePacer mPacer{running};
   void run() override;
   i32 readSamples(FILE* f, void(XmlReader::*)(FILE*, const std::span<cf32>&));
   void readElements_IQ(FILE* f, const std::span<cf32>& oBuffer);

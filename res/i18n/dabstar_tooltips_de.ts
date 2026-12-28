@@ -328,6 +328,10 @@
             <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Wiedergabe der Datei anhalten oder fortsetzen&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
+            <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Fast file playback without audio&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The file is played as fast as the computer can decode it. Use this to collect data like slides, EPG or Journaline in a short time.&lt;/p&gt;&lt;p&gt;There is no audio output and the audio (WAV, AAC, MP2) cannot be recorded meanwhile. After the selection of a file it begins as soon as the services are found.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+            <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Schnelle Dateiwiedergabe ohne Ton&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Die Datei wird so schnell abgespielt, wie der Rechner sie dekodieren kann. Damit lassen sich Daten wie Slides, EPG oder Journaline in kurzer Zeit sammeln.&lt;/p&gt;&lt;p&gt;Es gibt keine Tonausgabe und der Ton (WAV, AAC, MP2) kann währenddessen nicht aufgenommen werden. Nach der Auswahl einer Datei beginnt sie, sobald die Dienste gefunden sind.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        </message>
+        <message>
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Elapsed time / total time of the played file&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
             <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-weight:700;"&gt;Abgelaufene Zeit / Gesamtzeit der abgespielten Datei&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>

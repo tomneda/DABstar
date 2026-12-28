@@ -2137,7 +2137,7 @@
        </widget>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="layoutFilePlayerCtrl" stretch="0,0,1,0">
+       <layout class="QHBoxLayout" name="layoutFilePlayerCtrl" stretch="0,0,0,1,0">
         <item>
          <widget class="QPushButton" name="btnFilePlayPause">
           <property name="minimumSize">
@@ -2160,6 +2160,38 @@
             <width>24</width>
             <height>24</height>
            </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnFileFast">
+          <property name="minimumSize">
+           <size>
+            <width>32</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>32</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Fast file playback without audio&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The file is played as fast as the computer can decode it. Use this to collect data like slides, EPG or Journaline in a short time.&lt;/p&gt;&lt;p&gt;There is no audio output and the audio (WAV, AAC, MP2) cannot be recorded meanwhile. After the selection of a file it begins as soon as the services are found.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
+          <property name="icon">
+           <iconset resource="../../../resources.qrc">
+            <normaloff>:/res/icons/fast24.svg</normaloff>:/res/icons/fast24.svg</iconset>
+          </property>
+          <property name="iconSize">
+           <size>
+            <width>24</width>
+            <height>24</height>
+           </size>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
           </property>
          </widget>
         </item>

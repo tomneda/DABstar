@@ -32,6 +32,7 @@
 
 #include <QThread>
 #include "dab_constants.h"
+#include "file_pacer.h"
 #include "ringbuffer.h"
 #include <atomic>
 
@@ -48,7 +49,7 @@ public:
   void start_reader();
   void stop_reader();
   void jump_to_relative_position_per_mill(i32 iPerMill);
-  void set_paused(bool iPaused) { mPaused.store(iPaused); }
+  FilePacer& get_pacer() { return mPacer; }
 
 private:
   static constexpr i32 cBufferSize = 32768;
@@ -60,7 +61,7 @@ private:
   RawFileHandler* const mParent;
   std::atomic<bool> mRunning = false;
   std::atomic<i64> mSetNewFilePos = -1;
-  std::atomic<bool> mPaused = false;
+  FilePacer mPacer{mRunning};
   i64 mFileLength = 0;
 
   std::array<f32, 256> mMapTable;

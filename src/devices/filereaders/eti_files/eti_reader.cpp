@@ -15,22 +15,12 @@
 #include "etifiles.h"
 #include <QLoggingCategory>
 #include <cstring>
-#include <sys/time.h>
 
 #ifndef _WIN32
   #include <unistd.h>
 #endif
 
 Q_LOGGING_CATEGORY(sLogEtiReader, "EtiReader", QtInfoMsg)
-
-static constexpr i64 cFrameDuration_us = 24000;
-
-static inline i64 get_cur_time_in_us()
-{
-  timeval tv;
-  gettimeofday(&tv, nullptr);
-  return ((i64)tv.tv_sec * 1000000 + (i64)tv.tv_usec);
-}
 
 static inline bool is_fsync(const u8* const ipData)
 {
@@ -130,7 +120,7 @@ void EtiReader::run()
   qCInfo(sLogEtiReader) << "Start playing ETI file";
 
   i32 cnt = 0;
-  i64 nextStop_us = get_cur_time_in_us();
+  mPacer.restart_time();
 
   while (mRunning.load())
   {
@@ -147,10 +137,8 @@ void EtiReader::run()
       cnt = 10; // retrigger emit below
     }
 
-    if (mPaused.load())
+    if (mPacer.wait_if_paused())
     {
-      usleep(10000);
-      nextStop_us = get_cur_time_in_us(); // do not catch up the paused time
       continue;
     }
 
@@ -164,30 +152,21 @@ void EtiReader::run()
       }
       fseek(mpFile, 0, SEEK_SET);
       mFilled = 0;
-      emit signal_file_looped();
+      mPacer.handle_file_end([this]() { return mpRingBuffer->get_ring_buffer_read_available(); }, [this]() { emit signal_file_looped(); });
       continue;
     }
 
     if (++cnt >= 10)
     {
       const f32 elapsed_s = (f32)frameStartPos / (f32)cEtiFrameSize * ((f32)cFrameDuration_us / 1e6f);
+      mPacer.announce_progress();
       emit signal_set_progress((i32)(1000 * frameStartPos / mFileLength), elapsed_s);
       cnt = 0;
     }
 
     mpRingBuffer->put_data_into_ring_buffer(mFrame.data(), cEtiFrameSize);
 
-    nextStop_us += cFrameDuration_us;
-    const i64 waitTime_us = nextStop_us - get_cur_time_in_us();
-
-    if (waitTime_us > 0)
-    {
-      usleep(waitTime_us);
-    }
-    else if (waitTime_us < -10 * cFrameDuration_us)
-    {
-      nextStop_us = get_cur_time_in_us(); // do not try to catch up a too long delay
-    }
+    mPacer.wait_for_duration(cFrameDuration_us);
   }
 
   qCInfo(sLogEtiReader) << "Playing ETI file stopped";

@@ -65,6 +65,9 @@ public:
   f32 get_file_duration_s() const override;
   void jump_to_file_pos_per_mill(i32 iPerMill) override;
   void set_file_paused(bool iPaused) override;
+  void set_file_fast_mode(bool iFastMode) override;
+  void acknowledge_file_progress() override;
+  void acknowledge_file_looped() override;
   i64 samplesToRead = 0;
   i64 mFileLength = 0;
 
@@ -76,6 +79,7 @@ private:
   XmlDescriptor* theDescriptor = nullptr;
   XmlReader* theReader = nullptr;
   bool mPaused = false;
+  bool mFastMode = false;
   i64 compute_nrSamples(XmlDescriptor* f, i32 blockNumber);
   i32 startPoint;
 

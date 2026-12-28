@@ -63,6 +63,7 @@ public:
   void set_audio_frame_type(EAudioFrameType type);
   void set_level_meters_enabled(bool isEnabled);
   void reset_audio_fifo();
+  void set_fast_playback(bool iFastPlayback); // disconnects the audio output while a file is played faster than real time
 
   void stop_audio_output();   // called when channel/app stops
   void stop_all_dumping();    // stop WAV and frame dump (called when channel stops)
@@ -97,6 +98,7 @@ private:
   bool mLevelMetersEnabled = true;
   bool mAudioDumpRunning = false;
   bool mFrameDumpRunning = false;
+  bool mFastPlayback = false;
   QString mServiceLabel;
   EAudioFrameType mAudioFrameType = EAudioFrameType::None;
 
@@ -105,6 +107,7 @@ private:
 
   void _update_level_meter(LevelMeter* ipMeter, const f32 iPeak, const f32 iRms) const;
   QString _seconds_to_timestring(const u32 iTimer) const;
+  void _enable_dump_buttons() const;
   void _set_frame_dump_button_idle() const;
   void _set_audio_dump_button_idle() const;
   void _set_dump_button_emphasized(IndicatorButton* ipButton, bool iEmphasized, u32 iBaseColor) const;

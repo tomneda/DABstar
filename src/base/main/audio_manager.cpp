@@ -135,8 +135,7 @@ void AudioManager::set_service_label(const QString& label)
 void AudioManager::set_audio_frame_type(const EAudioFrameType type)
 {
   mAudioFrameType = type;
-  mpFrameDumpButton->setEnabled(type != EAudioFrameType::None);
-  mpAudioDumpButton->setEnabled(type != EAudioFrameType::None);
+  _enable_dump_buttons();
   if (!mFrameDumpRunning)
   {
     _set_frame_dump_button_idle();
@@ -147,6 +146,33 @@ void AudioManager::set_audio_frame_type(const EAudioFrameType type)
 void AudioManager::set_level_meters_enabled(const bool isEnabled)
 {
   mLevelMetersEnabled = isEnabled;
+}
+
+void AudioManager::set_fast_playback(const bool iFastPlayback)
+{
+  if (mFastPlayback == iFastPlayback)
+  {
+    return;
+  }
+
+  mFastPlayback = iFastPlayback;
+  mpAudioPipeline->set_discard_audio(iFastPlayback);
+
+  if (mFastPlayback)
+  {
+    stop_all_dumping(); // the dumps would get gaps
+    stop_audio_output();
+  }
+  // else: the audio output is restarted with the next audio data
+
+  _enable_dump_buttons();
+}
+
+void AudioManager::_enable_dump_buttons() const
+{
+  const bool isEnabled = mAudioFrameType != EAudioFrameType::None && !mFastPlayback;
+  mpFrameDumpButton->setEnabled(isEnabled);
+  mpAudioDumpButton->setEnabled(isEnabled);
 }
 
 void AudioManager::reset_audio_fifo()

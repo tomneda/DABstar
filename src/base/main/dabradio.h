@@ -278,6 +278,7 @@ private:
   struct SEtiHiddenWindows { bool spectrum = false; bool cir = false; bool tii = false; bool map = false; } mEtiHiddenWindows;
   i32 mFileSliderMovementPos = -1;
   bool mFilePaused = false;
+  bool mFileServicesStarted = false; // the fast file playback is only allowed if the services of the file are known and started
   i32 mWindowBaseHeight = 0; // fixed window height without the file player bar
   QString mFileTotalTimeText;
   bool mUsingFileDevice = false;
@@ -444,6 +445,8 @@ private:
   void _initialize_file_player_bar();
   void _setup_file_player_bar(const QString& iFileName);
   void _set_file_paused(bool iPaused);
+  void _update_file_fast_mode();
+  void _handle_file_end();
   void _show_file_player_bar(bool iShow);
   void _initialize_status_info();
   void _initialize_dynamic_label();
@@ -563,6 +566,7 @@ private slots:
   void _slot_file_slider_released();
   void _slot_file_slider_moved(i32 iPerMill);
   void _slot_handle_file_play_pause_button();
+  void _slot_handle_file_fast_button(bool iChecked);
 
   // Button Handlers - Audio Control
   void _slot_handle_mute_button();

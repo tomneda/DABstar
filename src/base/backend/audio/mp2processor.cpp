@@ -609,6 +609,13 @@ i32 Mp2Processor::_mp2_decode_frame(const std::vector<u8>& iFrame, i16* opPcm)
   return frame_size;
 }
 
+// no audio is needed with fast file playback
+bool Mp2Processor::_is_audio_discarded() const
+{
+  const AudioPipeline* const pAudioPipeline = (myRadioInterface != nullptr ? myRadioInterface->get_audio_pipeline() : nullptr);
+  return pAudioPipeline != nullptr && pAudioPipeline->is_audio_discarded();
+}
+
 void Mp2Processor::_process_pad_data(const std::vector<u8>& iBits)
 {
   i16 vLengthBytes = 24 * bitRate / 8;
@@ -699,7 +706,7 @@ void Mp2Processor::add_to_frame(const std::vector<u8>& iBits)
         _process_pad_data(iBits);  // only the last frame contains the PAD data
         const i32 frameSize = _mp2_decode_frame(MP2frame, sample_buf);
 
-        if (frameSize > 0)
+        if (frameSize > 0 && !_is_audio_discarded())
         {
           frameBuffer->put_data_into_ring_buffer(MP2frame.data(), frameSize); // this is used by the "MP2 dump button" in the Audio Service Details widget
           audioBuffer->put_data_into_ring_buffer(sample_buf, 2 * (i32)KJMP2_SAMPLES_PER_FRAME);

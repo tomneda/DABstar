@@ -155,6 +155,12 @@ void AudioPipeline::slot_new_audio(const i32 iNumSamples, const u32 iAudioSample
     return;
   }
 
+  if (mDiscardAudio.load()) // this call was already queued as the discarding was switched on
+  {
+    mpAudioBufferFromDecoder->skip_data_in_ring_buffer(mpAudioBufferFromDecoder->get_ring_buffer_read_available());
+    return;
+  }
+
   if (mAudioFrameCnt++ > 10)
   {
     mAudioFrameCnt = 0;

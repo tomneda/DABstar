@@ -151,7 +151,8 @@ bool XmlFileReader::restartReader(i32 freq)
     return true;
   }
   theReader = new XmlReader(this, theFile, theDescriptor, startPoint, &_I_Buffer);
-  theReader->set_paused(mPaused);
+  theReader->get_pacer().set_paused(mPaused);
+  theReader->get_pacer().set_fast_mode(mFastMode);
   running.store(true);
   return true;
 }
@@ -285,6 +286,31 @@ void XmlFileReader::set_file_paused(const bool iPaused)
   mPaused = iPaused;
   if (theReader != nullptr)
   {
-    theReader->set_paused(iPaused);
+    theReader->get_pacer().set_paused(iPaused);
+  }
+}
+
+void XmlFileReader::set_file_fast_mode(const bool iFastMode)
+{
+  mFastMode = iFastMode;
+  if (theReader != nullptr)
+  {
+    theReader->get_pacer().set_fast_mode(iFastMode);
+  }
+}
+
+void XmlFileReader::acknowledge_file_progress()
+{
+  if (theReader != nullptr)
+  {
+    theReader->get_pacer().acknowledge_progress();
+  }
+}
+
+void XmlFileReader::acknowledge_file_looped()
+{
+  if (theReader != nullptr)
+  {
+    theReader->get_pacer().acknowledge_loop();
   }
 }

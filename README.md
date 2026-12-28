@@ -45,6 +45,7 @@
     * [Sorting](#sorting)
     * [Target Button](#target-button)
     * [File end action (Stop / Loop / ANS)](#file-end-action-stop--loop--ans)
+    * [Fast file playback](#fast-file-playback)
     * [Some help for scanning](#some-help-for-scanning)
 * [EPG (Electronic Programme Guide)](#epg-electronic-programme-guide)
 * [Saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg)
@@ -200,6 +201,7 @@ below the bottom row of the main window (it is hidden in device mode). It shows:
 |--------------------|------------------------------------------------------------------------------------------------------------------|
 | File name          | The path of the played file (shortened in the middle if too long, the tooltip shows the full path)               |
 | Play/Pause button  | Pauses or resumes the playback of the file                                                                       |
+| Fast button        | Plays the file as fast as possible without audio (see [Fast file playback](#fast-file-playback))                 |
 | Time               | Elapsed time / total time of the file                                                                            |
 | Position slider    | Shows the current position within the file. Grab the handle (or click on the groove) to jump to another position |
 | File end action    | What to do when the file end is reached: **Stop**, **Loop** or **ANS** (see [File end action](#file-end-action-stop--loop--ans)) |
@@ -526,6 +528,18 @@ This is only active in file mode. With the combo box in the file player bar of t
 
 With ANS you can listen to each service in a continuous stream.
 Additionally, all slideshow pictures of the services within the files can be captured.
+Together with the [fast file playback](#fast-file-playback) this is done in a much shorter time.
+
+### Fast file playback
+
+Click the fast button (double arrow) in the file player bar to play a recorded file as fast as the computer can decode it.
+This is useful to collect data like slides, EPG or Journaline without waiting for the whole recording time. It works with all supported file types. ETI files are played
+much faster than IQ sample files, as no OFDM and Viterbi decoding is needed.
+
+- There is no audio output while the fast playback is active, and the audio (WAV, AAC, MP2) cannot be recorded. Click the button again to continue with audio in real time.
+- After the selection of a file it is played in real time until the services are found, then the fast playback begins.
+- The button state is kept when another file is selected, but it is not stored for the next program start.
+- It has no effect while scanning files.
 
 
 ### Some help for scanning

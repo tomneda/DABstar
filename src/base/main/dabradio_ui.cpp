@@ -264,6 +264,7 @@ void DabRadio::_initialize_ui_elements()
   ui->btnEpg->setStyleSheet(get_bg_style_sheet(cEpgColor));            // amber    — EPG (red if only outdated programmes are available)
   ui->btnJournaline->setStyleSheet(get_bg_style_sheet(cJournalineColor)); // coral    — Journaline
   ui->btnFilePlayPause->setStyleSheet(get_bg_style_sheet(0x3C9C64));   // jade     — file play/pause
+  ui->btnFileFast->setStyleSheet(get_bg_style_sheet(0x3C9C64));        // jade     — fast file playback (orange while active)
   _set_dump_button_emphasized(ui->btnDumpRaw, false, cRawDumpColor);
   _set_dump_button_emphasized(ui->btnDumpEti, false, cEtiDumpColor);
 
@@ -1035,6 +1036,8 @@ void DabRadio::_slot_set_static_button_style()
   ui->btnOpenSlsFolder->setFixedSize(QSize(32, 32));
   ui->btnFilePlayPause->setIconSize(QSize(24, 24));
   ui->btnFilePlayPause->setFixedSize(QSize(32, 32));
+  ui->btnFileFast->setIconSize(QSize(24, 24));
+  ui->btnFileFast->setFixedSize(QSize(32, 32));
   ui->btnToggleMeterMode->setFixedSize(QSize(14, 32));
   ui->btnAudioLeveling->setFixedSize(QSize(14, 16));
   ui->btnAudioEffects->setFixedSize(QSize(14, 16));
@@ -1878,6 +1881,16 @@ void DabRadio::_slot_handle_next_service_button()
 
 void DabRadio::_slot_handle_file_looped()
 {
+  _handle_file_end();
+
+  if (mpInputDevice != nullptr) // in fast mode, the file reader waits until the file end is handled
+  {
+    mpInputDevice->acknowledge_file_looped();
+  }
+}
+
+void DabRadio::_handle_file_end()
+{
   // do nothing while the user holds the slider handle (e.g. moved to the file end)
   if (mIsScanning || !mIsFileMode || ui->sliderFilePos->isSliderDown())
   {
@@ -1929,6 +1942,7 @@ void DabRadio::_initialize_file_player_bar()
   connect(ui->sliderFilePos, &QSlider::sliderReleased, this, &DabRadio::_slot_file_slider_released);
   connect(ui->sliderFilePos, &QSlider::sliderMoved, this, &DabRadio::_slot_file_slider_moved);
   connect(ui->btnFilePlayPause, &QPushButton::clicked, this, &DabRadio::_slot_handle_file_play_pause_button);
+  connect(ui->btnFileFast, &QPushButton::toggled, this, &DabRadio::_slot_handle_file_fast_button);
 }
 
 // called after a new file reader was created
@@ -1986,6 +2000,29 @@ void DabRadio::_slot_handle_file_play_pause_button()
   _set_file_paused(!mFilePaused);
 }
 
+void DabRadio::_slot_handle_file_fast_button(const bool iChecked)
+{
+  // jade like the play/pause button, orange while active
+  ui->btnFileFast->setStyleSheet(get_bg_style_sheet(iChecked ? 0xF08020 : 0x3C9C64));
+  _update_file_fast_mode();
+}
+
+// The FIB data evaluation and the service start need real time, so a (short) file could be over before any data is collected.
+// Therefore, the fast mode begins not before the services are started.
+void DabRadio::_update_file_fast_mode()
+{
+  const bool isFast = mIsFileMode && ui->btnFileFast->isChecked() && mFileServicesStarted && !mIsScanning;
+
+  // disconnect the audio before the file gets fast
+  mpAudioManager->set_fast_playback(isFast);
+  ui->tlAudioBuffer->setEnabled(!isFast); // shown off if disabled
+
+  if (mpInputDevice != nullptr && mIsFileMode)
+  {
+    mpInputDevice->set_file_fast_mode(isFast);
+  }
+}
+
 void DabRadio::_slot_file_progress(const i32 iPerMill, const f32 iElapsed_s)
 {
   if (mFileSliderMovementPos < 0) // suppress slider update while mouse move on slider
@@ -1993,6 +2030,11 @@ void DabRadio::_slot_file_progress(const i32 iPerMill, const f32 iElapsed_s)
     ui->sliderFilePos->setValue(iPerMill);
   }
   ui->lblFileTime->setText(format_play_time(iElapsed_s) + " / " + mFileTotalTimeText);
+
+  if (mpInputDevice != nullptr) // in fast mode, the file reader waits if the GUI cannot follow
+  {
+    mpInputDevice->acknowledge_file_progress();
+  }
 }
 
 void DabRadio::_slot_file_slider_pressed()

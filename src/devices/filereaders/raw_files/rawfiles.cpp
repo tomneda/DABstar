@@ -104,7 +104,8 @@ bool RawFileHandler::restartReader(const i32 freq)
     return true;
   }
   mpRawReader = std::make_unique<RawReader>(this, mpFile, &mRingBuffer);
-  mpRawReader->set_paused(mPaused);
+  mpRawReader->get_pacer().set_paused(mPaused);
+  mpRawReader->get_pacer().set_fast_mode(mFastMode);
   mpRawReader->start_reader();
   mIsRunning.store(true);
   return true;
@@ -198,6 +199,31 @@ void RawFileHandler::set_file_paused(const bool iPaused)
   mPaused = iPaused;
   if (mpRawReader != nullptr)
   {
-    mpRawReader->set_paused(iPaused);
+    mpRawReader->get_pacer().set_paused(iPaused);
+  }
+}
+
+void RawFileHandler::set_file_fast_mode(const bool iFastMode)
+{
+  mFastMode = iFastMode;
+  if (mpRawReader != nullptr)
+  {
+    mpRawReader->get_pacer().set_fast_mode(iFastMode);
+  }
+}
+
+void RawFileHandler::acknowledge_file_progress()
+{
+  if (mpRawReader != nullptr)
+  {
+    mpRawReader->get_pacer().acknowledge_progress();
+  }
+}
+
+void RawFileHandler::acknowledge_file_looped()
+{
+  if (mpRawReader != nullptr)
+  {
+    mpRawReader->get_pacer().acknowledge_loop();
   }
 }

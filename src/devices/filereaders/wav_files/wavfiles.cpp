@@ -128,7 +128,8 @@ bool WavFileHandler::restartReader(const i32 freq)
     return true;
   }
   mpWavReader = std::make_unique<WavReader>(this, mpFile, &mRingBuffer, mSampleRate);
-  mpWavReader->set_paused(mPaused);
+  mpWavReader->get_pacer().set_paused(mPaused);
+  mpWavReader->get_pacer().set_fast_mode(mFastMode);
   mpWavReader->start_reader();
   mIsRunning.store(true);
   return true;
@@ -222,6 +223,31 @@ void WavFileHandler::set_file_paused(const bool iPaused)
   mPaused = iPaused;
   if (mpWavReader != nullptr)
   {
-    mpWavReader->set_paused(iPaused);
+    mpWavReader->get_pacer().set_paused(iPaused);
+  }
+}
+
+void WavFileHandler::set_file_fast_mode(const bool iFastMode)
+{
+  mFastMode = iFastMode;
+  if (mpWavReader != nullptr)
+  {
+    mpWavReader->get_pacer().set_fast_mode(iFastMode);
+  }
+}
+
+void WavFileHandler::acknowledge_file_progress()
+{
+  if (mpWavReader != nullptr)
+  {
+    mpWavReader->get_pacer().acknowledge_progress();
+  }
+}
+
+void WavFileHandler::acknowledge_file_looped()
+{
+  if (mpWavReader != nullptr)
+  {
+    mpWavReader->get_pacer().acknowledge_loop();
   }
 }
