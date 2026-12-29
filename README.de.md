@@ -488,7 +488,7 @@ Die SQLite-Datenbank speichert für jeden Eintrag die folgenden Informationen (d
 
 ## Dienstliste
 
-Die Dienstliste auf der linken Seite des Hauptfensters wird in der SQLite-Datenbank `dabstar07.db` im
+Die Dienstliste auf der linken Seite des Hauptfensters wird in der SQLite-Datenbank `dabstar08.db` im
 Ordner `~/.config/dabstar` gespeichert.
 
 ![](./res/for_readme/service-selector.png)
@@ -693,7 +693,7 @@ Alle Einstellungen, die Presets und Tipps stehen in [Audioverarbeitung](docs/use
 DABstar speichert seine Konfiguration und Datenbanken im Verzeichnis `~/.config/dabstar`:
 
 - `settings03.ini`: Programmkonfiguration, Fensterlayouts, SDR-Einstellungen, Koordinaten und Farbschemata.
-- `dabstar07.db`: SQLite-Datenbank mit der Ensemble-Liste (Kanal- und Dateisuchlauf-Einträge, Notizen), den durchsuchten Diensten und den Favoriten.
+- `dabstar08.db`: SQLite-Datenbank mit der Ensemble-Liste (Kanal- und Dateisuchlauf-Einträge, Notizen), den durchsuchten Diensten und den Favoriten.
   Die früheren Dateien `servicelist04.db` und `ensemblelist04.db` werden nicht übernommen und können gelöscht werden.
 Daten, die erneut geholt werden können, liegen im Cache-Verzeichnis `~/.cache/dabstar`:
 

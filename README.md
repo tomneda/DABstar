@@ -485,7 +485,7 @@ The SQLite database stores the following information for each entry (exact field
 
 ## Service List
 
-The service list on the left side of the main window is stored in the SQLite database `dabstar07.db` in the
+The service list on the left side of the main window is stored in the SQLite database `dabstar08.db` in the
 folder `~/.config/dabstar`.
 
 ![](./res/for_readme/service-selector.png)
@@ -690,7 +690,7 @@ All settings, the presets and tips are described in [Audio processing](docs/user
 DABstar stores its configuration and databases in the `~/.config/dabstar` directory:
 
 - `settings03.ini`: Application configuration, window layouts, SDR settings, coordinates, and color schemes.
-- `dabstar07.db`: SQLite database containing the Ensemble List (channel and file scan records, notes), the scanned services, and the favorites.
+- `dabstar08.db`: SQLite database containing the Ensemble List (channel and file scan records, notes), the scanned services, and the favorites.
   The former files `servicelist04.db` and `ensemblelist04.db` are not imported and can be deleted.
 Data which can be fetched again are stored in the cache directory `~/.cache/dabstar`:
 

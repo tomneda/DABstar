@@ -177,7 +177,7 @@ i32 main(i32 argc, char** argv)
 
   const QString initFileName02 = QDir::toNativeSeparators(configPath +  QSL("settings02.ini"));
   const QString initFileName03 = QDir::toNativeSeparators(configPath +  QSL("settings03.ini"));
-  const QString dbFileName = QDir::toNativeSeparators(configPath + QSL("dabstar07.db"));
+  const QString dbFileName = QDir::toNativeSeparators(configPath + QSL("dabstar08.db"));
   // the FFTW wisdom can be generated anew at any time, so it is stored in the cache folder (if known)
   const QString cacheDir = get_app_cache_dir();
   const QString fftwWisdomFileName = QDir::toNativeSeparators(QDir(cacheDir.isEmpty() ? configPath : cacheDir).filePath(QSL("fftwf_wisdom.txt")));
