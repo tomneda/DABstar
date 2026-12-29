@@ -28,6 +28,7 @@
 #include <QFileInfo>
 #include <QFile>
 #include <QFileDialog>
+#include <QMenu>
 #include <QMessageBox>
 #include <algorithm>
 #include <ranges>
@@ -98,6 +99,8 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   connect(ui->btnScanStart, &QPushButton::clicked, this, [this]() { _slot_handle_scan_button(EScanType::Auto); });
   connect(ui->btnDeepScan, &QPushButton::clicked, this, [this]() { _slot_handle_scan_button(EScanType::Deep); });
   connect(ui->tblEnsembleList, &QTableView::clicked, this, &EnsembleList::_slot_handle_table_click);
+  ui->tblEnsembleList->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(ui->tblEnsembleList, &QTableView::customContextMenuRequested, this, &EnsembleList::_slot_show_table_context_menu);
   connect(ui->cbShowSLCurChOnly, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_show_current_fid_or_ch_only);
   connect(ui->cbShowELNewEntries, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
   connect(ui->cbShowELValidSignals, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
@@ -646,8 +649,9 @@ void EnsembleList::_slot_handle_scan_button(const EScanType iScanType)
   }
 }
 
-// As the ensemble list will change while scan, it is necessary to make a copy of the entries which should be scanned
-bool EnsembleList::_fill_scan_list(const EScanType iScanType)
+// As the ensemble list will change while scan, it is necessary to make a copy of the entries which should be scanned.
+// With iOnlyFIdOrCh only this entry is scanned, also if this was already done before.
+bool EnsembleList::_fill_scan_list(const EScanType iScanType, const QString& iOnlyFIdOrCh)
 {
   const i32 nrRows = _get_nr_rows_in_table();
 
@@ -665,7 +669,17 @@ bool EnsembleList::_fill_scan_list(const EScanType iScanType)
     return mpDbHandler->get_entry(_get_fid_or_ch_from_table_index(iRowIdx)).S0Ws.scanLevel >= (i32)EScanLevel::SL4_DeepScan;
   };
 
-  bool skipDone = (iScanType == EScanType::Deep);
+  const auto is_wanted = [this, &iOnlyFIdOrCh](const i32 iRowIdx)
+  {
+    return iOnlyFIdOrCh.isEmpty() || _get_fid_or_ch_from_table_index(iRowIdx) == iOnlyFIdOrCh;
+  };
+
+  if (std::ranges::none_of(std::views::iota(0, nrRows), is_wanted))
+  {
+    return false; // the entry is not in the list anymore
+  }
+
+  bool skipDone = (iScanType == EScanType::Deep && iOnlyFIdOrCh.isEmpty());
 
   if (skipDone && std::ranges::all_of(std::views::iota(0, nrRows), is_done))
   {
@@ -686,7 +700,7 @@ bool EnsembleList::_fill_scan_list(const EScanType iScanType)
   for (i32 rowIdx = 0; rowIdx < nrRows; rowIdx++)
   {
     if (SIdentInfoEL ii;
-        !(skipDone && is_done(rowIdx)) && _get_ident_info_from_row_idx(ii, rowIdx))
+        is_wanted(rowIdx) && !(skipDone && is_done(rowIdx)) && _get_ident_info_from_row_idx(ii, rowIdx))
     {
       mIdentInfoListForScan.push_back(ii);
     }
@@ -993,6 +1007,33 @@ void EnsembleList::_slot_handle_table_click(const QModelIndex& index)
   QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 
   _signal_fid_or_ch_from_table_index(index.row());
+}
+
+void EnsembleList::_slot_show_table_context_menu(const QPoint& iPos)
+{
+  const QModelIndex index = ui->tblEnsembleList->indexAt(iPos);
+
+  if (!index.isValid() || mIsScanning || mListMode != EListMode::PlayFromFiles)
+  {
+    return;
+  }
+
+  const QString fId = _get_fid_or_ch_from_table_index(index.row()); // the rows could change while the menu is open
+
+  QMenu menu(&mFrame);
+  const QAction* const pActDeepScan = menu.addAction("Deep scan this file");
+
+  if (menu.exec(ui->tblEnsembleList->viewport()->mapToGlobal(iPos)) != pActDeepScan || mIsScanning || mListMode != EListMode::PlayFromFiles)
+  {
+    return;
+  }
+
+  mIndentGlobal = 0;
+
+  if (_fill_scan_list(EScanType::Deep, fId))
+  {
+    _start_scan_process(EScanType::Deep);
+  }
 }
 
 void EnsembleList::_flush_note()

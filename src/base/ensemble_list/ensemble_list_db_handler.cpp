@@ -137,7 +137,8 @@ bool CustomItemDelegate2::editorEvent(QEvent* event, QAbstractItemModel* model, 
     return true; // no other handling of mouse events in the star column
   }
 
-  if (event->type() == QEvent::MouseButtonPress)
+  if (event->type() == QEvent::MouseButtonPress &&
+      static_cast<const QMouseEvent*>(event)->button() == Qt::LeftButton) // a right click only opens the context menu
   {
     const QString fId = model->data(model->index(index.row(), mCurFIdOrChColIdx)).toString();
 

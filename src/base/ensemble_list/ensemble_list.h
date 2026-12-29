@@ -123,7 +123,7 @@ private:
   void _update_remove_invalid_files_button_state() const;
   void _update_scan_button_state() const;
   void _start_scan_process(EScanType iScanType);
-  bool _fill_scan_list(EScanType iScanType); // returns false if there is nothing to scan
+  bool _fill_scan_list(EScanType iScanType, const QString& iOnlyFIdOrCh = {}); // returns false if there is nothing to scan
   void _stop_scan_process();
   [[nodiscard]] QPushButton* _get_scan_button(EScanType iScanType) const;
   void _set_scan_button_inactive(EScanType iScanType) const;
@@ -146,6 +146,7 @@ private slots:
   void _slot_handle_filter_text_changed(const QString& iText);
   void _slot_handle_show_current_fid_or_ch_only(int iState);
   void _slot_handle_table_click(const QModelIndex& index);
+  void _slot_show_table_context_menu(const QPoint& iPos);
   void _slot_handle_target_entry_button() const;
   void _slot_favorite_clicked_in_list(const EnsembleListDB::SUserDataKey& iKey, bool iNewIsFav);
   void _slot_handle_note_changed();

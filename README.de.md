@@ -563,6 +563,7 @@ ETI-Dateien werden wesentlich schneller gelesen als IQ-Sample-Dateien.
 
 - Ein vorheriger Auto Scan ist nicht nötig. Dateien mit abgeschlossenem Deep Scan werden übersprungen, ein abgebrochener Deep Scan lässt sich also später fortsetzen.
   Wurden bereits alle sichtbaren Dateien vollständig eingelesen, wird nachgefragt, ob sie erneut eingelesen werden sollen.
+- Um nur eine Datei einzulesen, klicken Sie mit der rechten Maustaste auf ihren Eintrag in der Liste und wählen Sie **Deep scan this file**. Sie wird auch dann erneut gelesen, wenn ihr Deep Scan bereits abgeschlossen war.
 - Slides, MOT-Objekte und das EPG als XMLTV werden so gespeichert, wie es in der Konfiguration ausgewählt ist. Ist das Speichern der Slides ausgeschaltet, werden sie nur gezählt.
 - Eine nicht bis zum Ende gelesene Datei behält ihre bisherigen Daten in der Liste. Bereits gespeicherte Slides bleiben erhalten.
 - Das Ergebnis bleibt bei einem Auto Scan und beim Abspielen der Datei erhalten. **Reset database** löscht es.

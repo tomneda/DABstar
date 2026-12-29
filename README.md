@@ -560,6 +560,7 @@ ETI files are read much faster than IQ sample files.
 
 - An auto scan is not needed before. Files with a completed deep scan are skipped, so a stopped deep scan can be continued later.
   If a deep scan was already done for all visible files, you are asked whether to scan them again.
+- To scan only one file, right-click its entry in the list and select **Deep scan this file**. It is also read again if its deep scan was already done.
 - Slides, MOT objects and the EPG as XMLTV are saved as selected in the configuration. If saving slides is switched off, the slides are only counted.
 - A file which was not read to its end keeps its former data in the list. Slides already saved are kept.
 - The result is kept with an auto scan or when the file is played. It is deleted with **Reset database**.
