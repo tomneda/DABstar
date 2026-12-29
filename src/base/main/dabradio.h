@@ -378,6 +378,8 @@ private:
   void _check_for_itu_code();
   QString _get_scan_message(bool iEndMsg) const;
   void _begin_deep_scan_of_file();
+  i64 mDeepScanLastFibCount = -1; // to recognize whether the decoder has processed all data
+  i32 mDeepScanIdleCnt = 0;
   QString _get_record_start_str() const;
   [[nodiscard]] bool _is_quick_file_scan() const { return mIsFileMode && mIsScanning && !mIsDeepScan; }
   QString _get_record_length_str() const;

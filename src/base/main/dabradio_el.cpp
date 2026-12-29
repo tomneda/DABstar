@@ -120,6 +120,7 @@ void DabRadio::_slot_start_stop_scan(const bool iIsScanning, const EScanType iSc
     {
       // the file was read with maximum speed, so play it from its beginning if it is also the file from before the scan
       mpInputDevice->jump_to_file_pos_per_mill(0);
+      _set_file_paused(false); // a deep scan could be stopped while the reader is waiting
       mIsFileAtBegin = true;
     }
 
@@ -151,7 +152,9 @@ void DabRadio::_slot_ensemble_list_retrigger_timeout()
   }
 
   // with maximum speed, the first stable SNR and MER values are received very early, so give them some time to swing-in completely
-  const bool isSwingInTime = (_is_quick_file_scan() && !mIsEtiMode && mEnsListRetriggerCnt < cMinDeferredDataChecksFast);
+  // (a deep scan reads the whole file anyway, so this needs no further time)
+  const i32 minChecks = (_is_quick_file_scan() ? cMinDeferredDataChecksFast : cDeferredDataMaxWaitMs / cDeferredDataCheckMs);
+  const bool isSwingInTime = (mIsFileMode && mIsScanning && !mIsEtiMode && mEnsListRetriggerCnt < minChecks);
 
   // Second, try to send deferred data
   if (isSwingInTime || !_collect_deferred_data_and_emit_to_ensemble_list(mChannelDesc, false))
@@ -369,8 +372,12 @@ void DabRadio::_begin_deep_scan_of_file()
 {
   assert(mpInputDevice != nullptr);
 
-  // read the file from the beginning, as the part until here was played in real time without decoding the services
+  // read the file from the beginning, as the part until here was read without decoding the services,
+  // but wait at the beginning until the already read data are processed and the services are started
   mpInputDevice->jump_to_file_pos_per_mill(0);
+  mpInputDevice->set_file_paused(true);
+  mDeepScanLastFibCount = -1;
+  mDeepScanIdleCnt = 0;
   mDeepScanStartTimer.start();
 }
 
@@ -399,12 +406,30 @@ void DabRadio::_slot_start_deep_scan_collecting()
     return;
   }
 
+  if (const i64 fibCount = mpDabProcessor->get_fib_counts().total;
+      fibCount != mDeepScanLastFibCount)
+  {
+    mDeepScanLastFibCount = fibCount;
+    mDeepScanIdleCnt = 0;
+  }
+  else
+  {
+    ++mDeepScanIdleCnt;
+  }
+
+  if (mDeepScanIdleCnt < 2)
+  {
+    mDeepScanStartTimer.start(); // still data in the buffers
+    return;
+  }
+
   mpDeepScanCollector = std::make_unique<DeepScanCollector>();
   connect(mpDeepScanCollector.get(), &DeepScanCollector::signal_new_mot_object, mpEpgMotHandler.get(), &EpgMotHandler::save_collected_mot_object);
 
   _load_epg_cache(); // before the EPG services start, so the received objects replace the cached ones
   _start_epg_services();
   mpDabProcessor->reset_fib_counts();
+  mIsPlayTimeValid = true; // the file is read from its beginning again
 
   const IFibDecoder* const pFibDec = mpDabProcessor->get_fib_decoder();
 
@@ -447,6 +472,7 @@ void DabRadio::_slot_start_deep_scan_collecting()
 
   mFileServicesStarted = true;
   _update_file_fast_mode();
+  mpInputDevice->set_file_paused(mFilePaused);
 }
 
 // The file was completely read and the results of the last data are received

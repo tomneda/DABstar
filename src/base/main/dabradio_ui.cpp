@@ -2042,12 +2042,11 @@ void DabRadio::_slot_handle_file_fast_button(const bool iChecked)
 }
 
 // The FIB data evaluation and the service start need real time, so a (short) file could be over before any data is collected.
-// Therefore, the fast mode begins not before the services are started.
+// Therefore, while playing the fast mode begins not before the services are started.
 void DabRadio::_update_file_fast_mode()
 {
-  // the quick scan starts no services, so the file can be read fast from its beginning
-  const bool isFastWanted = mIsDeepScan || ui->btnFileFast->isChecked();
-  const bool isFast = _is_quick_file_scan() || (mIsFileMode && isFastWanted && mFileServicesStarted);
+  // a scan starts no services with audio, so the file can be read fast from its beginning
+  const bool isFast = mIsFileMode && (mIsScanning || (ui->btnFileFast->isChecked() && mFileServicesStarted));
 
   // disconnect the audio before the file gets fast
   mpAudioManager->set_fast_playback(isFast);

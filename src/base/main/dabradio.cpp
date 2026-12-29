@@ -2027,9 +2027,9 @@ void DabRadio::_initialize_and_start_timers()
   mScanSecurityTimer.setInterval(cScanningTimeoutMs);
   connect(&mScanSecurityTimer, &QTimer::timeout, this, &DabRadio::_slot_scanning_security_timeout);
 
-  constexpr i32 cDeepScanStartDelayMs = 250; // until the data read before the jump to the file begin are processed
+  constexpr i32 cDeepScanIdleCheckMs = 125; // interval to check whether the data read before the jump to the file begin are processed
   mDeepScanStartTimer.setSingleShot(true);
-  mDeepScanStartTimer.setInterval(cDeepScanStartDelayMs);
+  mDeepScanStartTimer.setInterval(cDeepScanIdleCheckMs);
   connect(&mDeepScanStartTimer, &QTimer::timeout, this, &DabRadio::_slot_start_deep_scan_collecting);
 
   constexpr i32 cDeepScanEndDelayMs = 100;
