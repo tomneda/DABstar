@@ -76,7 +76,7 @@ enum class EScanLevel // this is the info contained in EnsembleList or which to 
 
 enum class EScanType
 {
-  Auto, // only the FIB data and some data following soon are read
-  Deep  // each file is completely read once, the data (e.g. slides) of all services are collected
+  Quick, // only the FIB data and some data following soon are read
+  Deep   // each file is completely read once, the data (e.g. slides) of all services are collected
 };
 

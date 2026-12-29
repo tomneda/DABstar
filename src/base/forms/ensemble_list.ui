@@ -135,7 +135,7 @@
       <item>
        <widget class="QCheckBox" name="cbShowELNewEntries">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show new entries (not yet scanned)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Entries are shown with a greenish background.&lt;/p&gt;&lt;p&gt;No metadata has been collected for these entries yet. Clicking an entry (or using &amp;quot;Auto scan&amp;quot;) will attempt to scan it. If scanning fails, the entry becomes &amp;quot;No signal&amp;quot;; otherwise it becomes &amp;quot;Valid&amp;quot;.&lt;/p&gt;&lt;p&gt;The filter state may change automatically in certain situations.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Show new entries (not yet scanned)&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Entries are shown with a greenish background.&lt;/p&gt;&lt;p&gt;No metadata has been collected for these entries yet. Clicking an entry (or using &amp;quot;Start scan&amp;quot;) will attempt to scan it. If scanning fails, the entry becomes &amp;quot;No signal&amp;quot;; otherwise it becomes &amp;quot;Valid&amp;quot;.&lt;/p&gt;&lt;p&gt;The filter state may change automatically in certain situations.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="text">
          <string>New</string>
@@ -265,22 +265,34 @@
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="btnScanStart">
+       <widget class="QComboBox" name="cmbScanType">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Automatically scan all entries in the current list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only the currently visible (filtered) list is scanned. Use the filter controls to select what to scan.&lt;/p&gt;&lt;p&gt;This is equivalent to clicking each row individually, except that no service is played during the scan.&lt;/p&gt;&lt;p&gt;While scanning, the button shows the scan progress. Click it again to stop the scan.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Select how the files are scanned&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Quick scan:&lt;/span&gt; Reads only the beginning of each file to get the basic data of the ensemble.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Deep scan (missing):&lt;/span&gt; Reads all files completely which have no completed deep scan yet. Use this also to continue a stopped deep scan.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Deep scan (all):&lt;/span&gt; Reads all files completely, also those already deep scanned.&lt;/p&gt;&lt;p&gt;With a deep scan, each file is read once at maximum speed, without audio. The slides, logos and EPG data of all services are collected at the same time, and further details are added to the list. The slides are saved if this is selected in the configuration.&lt;/p&gt;&lt;p&gt;To deep scan only one file, right-click its entry in the list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
-        <property name="text">
-         <string>Auto scan</string>
-        </property>
+        <item>
+         <property name="text">
+          <string>Quick scan</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Deep scan (missing)</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Deep scan (all)</string>
+         </property>
+        </item>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="btnDeepScan">
+       <widget class="QPushButton" name="btnScanStart">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Read all files in the current list completely&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Each file is read once at maximum speed, without audio. The slides, logos and EPG data of all services are collected at the same time, and further details are added to the list.&lt;/p&gt;&lt;p&gt;Only the currently visible (filtered) list is scanned. Files with a completed deep scan are skipped, so a stopped deep scan can be continued later.&lt;/p&gt;&lt;p&gt;To scan only one file, right-click its entry in the list.&lt;/p&gt;&lt;p&gt;The slides are saved if this is selected in the configuration.&lt;/p&gt;&lt;p&gt;While scanning, the button shows the scan progress. Click it again to stop the scan.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;Scan the entries in the current list&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Only the currently visible (filtered) list is scanned. Use the filter controls to select what to scan.&lt;/p&gt;&lt;p&gt;For files, the kind of scan is selected to the left of this button. No service is played during the scan.&lt;/p&gt;&lt;p&gt;While scanning, the button shows the scan progress. Click it again to stop the scan.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="text">
-         <string>Deep scan</string>
+         <string>Start scan</string>
         </property>
        </widget>
       </item>

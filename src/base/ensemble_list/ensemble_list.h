@@ -66,7 +66,7 @@ public:
   void setVisible(bool iVisible) { if (iVisible) show(); else hide(); }
   void init_after_connect();
   void set_show_current_fid_or_ch_only(bool iShowOnly); // like the check box, e.g. from the filter chips of the service list
-  void set_device_available(bool iIsAvailable); // only relevant in device mode, the auto scan is possible only with a selected device
+  void set_device_available(bool iIsAvailable); // only relevant in device mode, the scan is possible only with a selected device
   void set_deep_scan_file_progress(i32 iPerMill); // progress within the currently read file
   bool add_paths_and_play_first(const QStringList& iPaths);
   [[nodiscard]] QString get_ensemble_name(const QString& iFIdOrCh) const; // empty if not known
@@ -74,9 +74,8 @@ public:
   [[nodiscard]] std::optional<bool> has_spi_packet_service(const QString& iFIdOrCh) const; // from the FIB data of the last reception, empty if not known // file mode only, files like "Add a single file and play...", folders like "Add files in path", returns true if a file is played
 
 private:
-  static constexpr u32 cBgColorAutoScanInactive = 0x4858C8;
-  static constexpr u32 cBgColorDeepScanInactive = 0x3A6EA8;
-  static constexpr u32 cBgColorAutoScanActive   = 0xFF4648;
+  static constexpr u32 cBgColorScanInactive     = 0x4858C8;
+  static constexpr u32 cBgColorScanActive       = 0xFF4648;
   static constexpr u32 cBgColorBtnResetDataBase = 0xC50F09;
 
   static constexpr i64 cMinFileSize = 4LL * 1024LL * 1024LL;
@@ -94,7 +93,7 @@ private:
   i32 mScanPercentLast = -1; // last shown scan progress in the scan button (-1 if not shown yet)
   QVector<SIdentInfoEL> mIdentInfoListForScan;
   std::atomic<bool> mIsScanning = false;
-  EScanType mScanType = EScanType::Auto; // type of the running scan
+  EScanType mScanType = EScanType::Quick; // type of the running scan
   QString mFIdOrChLast;
   BandHandler mBandHandler;
   EnsembleListDB::SDataFilter mDataFilter{};
@@ -103,6 +102,8 @@ private:
   EnsembleListDB::SUserDataKey mUserDataKey; // key of the entry whose note is shown (invalid if none)
   bool mNoteChanged = false; // the note was edited but not stored yet
   QTimer mNoteSaveTimer;
+
+  enum class EScanSelection { Quick = 0, DeepMissing = 1, DeepAll = 2 }; // same order as in cmbScanType
 
   enum class ELogType { WARN, ERROR2, INFONEUT, INFOACK, INFONACK }; // ERROR is not working on Windows -> renamed to ERROR2
   void _log_to_result_display(ELogType iLogType, const QString& iMessage, i32 iAddIndent = 0) const;
@@ -123,10 +124,9 @@ private:
   void _update_remove_invalid_files_button_state() const;
   void _update_scan_button_state() const;
   void _start_scan_process(EScanType iScanType);
-  bool _fill_scan_list(EScanType iScanType, const QString& iOnlyFIdOrCh = {}); // returns false if there is nothing to scan
+  bool _fill_scan_list(bool iSkipDeepScanned, const QString& iOnlyFIdOrCh = {}); // returns false if there is nothing to scan
   void _stop_scan_process();
-  [[nodiscard]] QPushButton* _get_scan_button(EScanType iScanType) const;
-  void _set_scan_button_inactive(EScanType iScanType) const;
+  void _set_scan_button_inactive() const;
   void _show_scan_progress_in_button(i32 iPercent);
   void _flush_note();
   static void _setup_filter_chip(QCheckBox* ipCheckBox, const QColor& iCheckedColor, const QColor& iBorderColor);
@@ -136,7 +136,7 @@ public slots:
   void slot_decoded_data_status(const SScanResultEL& iResult); // this will fill up the database if valid
 
 private slots:
-  void _slot_handle_scan_button(EScanType iScanType);
+  void _slot_handle_scan_button();
   void _slot_handle_reset_data_base_button();
   void _slot_handle_remove_invalid_entries_button();
   void _slot_handle_path_with_files_to_add_button();

@@ -632,13 +632,13 @@ bool test_deep_scan(const QString& iDbFileName)
   ok &= check("file path is last column", pModel->columnCount() == EnsembleListDB::CI_FPath + 1 &&
                                           pModel->headerData(EnsembleListDB::CI_FPath, Qt::Horizontal).toString() == "FilePath");
 
-  // neither an auto scan nor playing the file reduces the scan level, also the service details are kept
+  // neither a quick scan nor playing the file reduces the scan level, also the service details are kept
   srvDb.add_entry(fId, "Radio A", 0xD210);
   srvDb.delete_channel(fId);
-  ok &= check("auto scan FIB data", ensDb.insert_or_update_entry(make_entry(fId), EnsembleListDB::EDbDataType::UpdateSL2FibData));
-  ok &= check("auto scan deferred data", set_eid(ensDb, fId, "10c2"));
-  ok &= check("level kept after auto scan", ensDb.get_entry(fId).S0Ws.scanLevel == 4);
-  ok &= check("details kept after auto scan", ensDb.get_service_details(fId).size() == 2);
+  ok &= check("quick scan FIB data", ensDb.insert_or_update_entry(make_entry(fId), EnsembleListDB::EDbDataType::UpdateSL2FibData));
+  ok &= check("quick scan deferred data", set_eid(ensDb, fId, "10c2"));
+  ok &= check("level kept after quick scan", ensDb.get_entry(fId).S0Ws.scanLevel == 4);
+  ok &= check("details kept after quick scan", ensDb.get_service_details(fId).size() == 2);
 
   // a repeated deep scan replaces the details
   EnsembleListDB::SDbEntryData entry = make_deep_scan_entry(fId);

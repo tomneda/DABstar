@@ -416,8 +416,8 @@ angeschlossenes SDR-Gerät oder aus zuvor aufgezeichneten IQ-Sample-Dateien.
 |--------------------------------------------|:----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Reset database                             | beide     | Löscht die Datenbank des aktuellen Modus. Damit lässt sich ein vollständiger neuer Suchlauf erzwingen. Favoriten und Notizen bleiben erhalten. *Hinweis: Das erneute Durchsuchen vieler Dateien dauert eine Weile.*                              |
 | Service list: current only                 | beide     | Filtert die **Dienstliste** im Hauptfenster, sodass nur das aktuell gewählte Ensemble angezeigt wird (wie der Kanal-Chip in der Dienstliste).                                                                                                     |
-| Auto scan                                  | beide     | Durchsucht alle aktuell in der Liste sichtbaren Einträge. Während des Suchlaufs zeigt die Schaltfläche den Fortschritt („Stop scan 42%“) und beendet den Suchlauf beim Anklicken. Nach dem Suchlauf werden der zuvor gespielte Kanal bzw. die Datei und der Dienst wieder ausgewählt. Einzelne Zeilen können auch durch direktes Anklicken durchsucht werden. |
-| Deep scan                                  | nur Datei | Liest jede sichtbare Datei einmal vollständig ein und sammelt die Daten aller ihrer Dienste, siehe [Deep Scan von Dateien](#deep-scan-von-dateien). |
+| Start scan                                 | beide     | Durchsucht die aktuell in der Liste sichtbaren Einträge. Während des Suchlaufs zeigt die Schaltfläche den Fortschritt („Stop scan 42%“) und beendet den Suchlauf beim Anklicken. Nach dem Suchlauf werden der zuvor gespielte Kanal bzw. die Datei und der Dienst wieder ausgewählt. Einzelne Zeilen können auch durch direktes Anklicken durchsucht werden. |
+| Suchlaufart (links von „Start scan“)       | nur Datei | **Quick scan**: liest nur den Anfang jeder Datei. **Deep scan (missing)**: liest alle Dateien vollständig, deren Deep Scan noch nicht abgeschlossen ist. **Deep scan (all)**: liest alle Dateien vollständig, auch die bereits eingelesenen. Siehe [Deep Scan von Dateien](#deep-scan-von-dateien). |
 | Ziel-Schaltfläche                          | beide     | Scrollt die Liste so, dass der aktuelle Eintrag in der Mitte angezeigt wird.                                                                                                                                                                      |
 | Filter entries                             | beide     | Zeigt nur die Einträge, die den eingegebenen Text in einer beliebigen Spalte enthalten (einschließlich der vollständigen Notiz), ohne Beachtung der Groß-/Kleinschreibung.                                                                        |
 | Note                                       | beide     | Eine persönliche Notiz zum aktuellen Eintrag (max. 128 Zeichen), wird automatisch gespeichert. Die Liste zeigt die ersten Zeichen der Notiz.                                                                                                       |
@@ -557,16 +557,16 @@ ETI-Dateien werden wesentlich schneller abgespielt als IQ-Sample-Dateien, da kei
 
 ### Deep Scan von Dateien
 
-Klicken Sie in der Ensembleliste (Dateimodus) auf **Deep scan**, um alle sichtbaren Dateien vollständig einzulesen. Jede Datei wird nur einmal gelesen, so schnell der Rechner sie dekodieren kann.
+Wählen Sie in der Ensembleliste (Dateimodus) **Deep scan (missing)** oder **Deep scan (all)** und klicken Sie auf **Start scan**, um die sichtbaren Dateien vollständig einzulesen. Jede Datei wird nur einmal gelesen, so schnell der Rechner sie dekodieren kann.
 Dabei werden alle Dienste einer Datei gleichzeitig und ohne Ton dekodiert. Slides, Logos und EPG-Daten werden gesammelt und weitere Spalten der Liste gefüllt.
 ETI-Dateien werden wesentlich schneller gelesen als IQ-Sample-Dateien.
 
-- Ein vorheriger Auto Scan ist nicht nötig. Dateien mit abgeschlossenem Deep Scan werden übersprungen, ein abgebrochener Deep Scan lässt sich also später fortsetzen.
-  Wurden bereits alle sichtbaren Dateien vollständig eingelesen, wird nachgefragt, ob sie erneut eingelesen werden sollen.
+- Ein vorheriger Quick Scan ist nicht nötig.
+- **Deep scan (missing)** überspringt Dateien mit abgeschlossenem Deep Scan, ein abgebrochener Deep Scan lässt sich also später fortsetzen. **Deep scan (all)** liest sie erneut ein.
 - Um nur eine Datei einzulesen, klicken Sie mit der rechten Maustaste auf ihren Eintrag in der Liste und wählen Sie **Deep scan this file**. Sie wird auch dann erneut gelesen, wenn ihr Deep Scan bereits abgeschlossen war.
 - Slides, MOT-Objekte und das EPG als XMLTV werden so gespeichert, wie es in der Konfiguration ausgewählt ist. Ist das Speichern der Slides ausgeschaltet, werden sie nur gezählt.
 - Eine nicht bis zum Ende gelesene Datei behält ihre bisherigen Daten in der Liste. Bereits gespeicherte Slides bleiben erhalten.
-- Das Ergebnis bleibt bei einem Auto Scan und beim Abspielen der Datei erhalten. **Reset database** löscht es.
+- Das Ergebnis bleibt bei einem Quick Scan und beim Abspielen der Datei erhalten. **Reset database** löscht es.
 
 
 ### Hinweise zum Suchlauf

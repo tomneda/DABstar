@@ -413,8 +413,8 @@ device or from pre-recorded IQ sample files.
 |--------------------------------------------|:----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Reset database                             | both      | Clears the database for the current mode. Use this to force a complete rescan. Favorites and notes are kept. *Note: rescanning a large set of files takes time.*                                                                                  |
 | Service list: current only                 | both      | Filters the **Service List** in the main window to show the current selected ensemble only (same as the channel chip in the service list).                                                                                                        |
-| Auto scan                                  | both      | Scans all entries currently visible in the list. While scanning the button shows the progress ("Stop scan 42%") and stops the scan when clicked. After the scan the channel/file and service played before are selected again. Individual rows can also be scanned by clicking them directly. |
-| Deep scan                                  | file only | Reads each visible file completely once and collects the data of all its services, see [Deep scan of files](#deep-scan-of-files). |
+| Start scan                                 | both      | Scans the entries currently visible in the list. While scanning the button shows the progress ("Stop scan 42%") and stops the scan when clicked. After the scan the channel/file and service played before are selected again. Individual rows can also be scanned by clicking them directly. |
+| Scan type (left of "Start scan")           | file only | **Quick scan**: reads only the beginning of each file. **Deep scan (missing)**: reads all files completely which have no completed deep scan yet. **Deep scan (all)**: reads all files completely, also those already deep scanned. See [Deep scan of files](#deep-scan-of-files). |
 | Target button                              | both      | Scrolls the list to show the current entry in the center.                                                                                                                                                                                         |
 | Filter entries                             | both      | Shows only the entries containing the entered text in any column (including the full note), case-insensitive.                                                                                                                                     |
 | Note                                       | both      | A personal note for the current entry (max. 128 characters), saved automatically. The list shows the first characters of the note.                                                                                                                |
@@ -554,16 +554,16 @@ much faster than IQ sample files, as no OFDM and Viterbi decoding is needed.
 
 ### Deep scan of files
 
-Click **Deep scan** in the [Ensemble List](#ensemble-list) (file mode) to read all visible files completely, each one only once, as fast as the computer can decode them.
+Select **Deep scan (missing)** or **Deep scan (all)** in the [Ensemble List](#ensemble-list) (file mode) and click **Start scan** to read the visible files completely, each one only once, as fast as the computer can decode them.
 All services of a file are decoded at the same time without audio. The slides, logos and EPG data are collected and further columns of the list are filled.
 ETI files are read much faster than IQ sample files.
 
-- An auto scan is not needed before. Files with a completed deep scan are skipped, so a stopped deep scan can be continued later.
-  If a deep scan was already done for all visible files, you are asked whether to scan them again.
+- A quick scan is not needed before.
+- **Deep scan (missing)** skips files with a completed deep scan, so a stopped deep scan can be continued later. **Deep scan (all)** reads them again.
 - To scan only one file, right-click its entry in the list and select **Deep scan this file**. It is also read again if its deep scan was already done.
 - Slides, MOT objects and the EPG as XMLTV are saved as selected in the configuration. If saving slides is switched off, the slides are only counted.
 - A file which was not read to its end keeps its former data in the list. Slides already saved are kept.
-- The result is kept with an auto scan or when the file is played. It is deleted with **Reset database**.
+- The result is kept with a quick scan or when the file is played. It is deleted with **Reset database**.
 
 
 ### Some help for scanning
