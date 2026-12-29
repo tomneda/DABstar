@@ -98,6 +98,7 @@ private:
   std::vector<f32> mMeanPowerVector;
   std::vector<f32> mMeanNullLevel;
   std::vector<f32> mMeanNullPowerWithoutTII;
+  MeanFilterStartWeight mNullPowerWeight{ 0.05f }; // otherwise the SNR would be too high for the first seconds
   f32 mMeanPowerOvrAll = 1.0f;
   f32 mAbsNullLevelMin = 0.0f;
   f32 mAbsNullLevelGain = 0.0f;

@@ -107,6 +107,7 @@ private:
   CoherentDemod mCoherentDemod; // uses mFreqInterleaver, has to be constructed after it
   bool mCoherentFrame = false;  // coherent demodulation selected for the current frame (chosen at its PRS)
 
+  MeanFilterStartWeight mNullPowerWeight{ 0.05f }; // otherwise the SNR would be too high for the first seconds
   f32 mMeanPowerOvrAll = 1.0f;
   f32 mAbsNullLevelMin = 0.0f;
   f32 mAbsNullLevelGain = 0.0f;

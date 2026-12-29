@@ -94,6 +94,7 @@ void OfdmDecoder::reset()
   std::ranges::fill(mMeanSigmaSqVector, 0.0f);
   std::ranges::fill(mMeanNullPowerWithoutTII, 0.0f);
 
+  mNullPowerWeight.reset();
   mMeanPowerOvrAll = 1.0f;
 
   mCoherentDemod.reset();
@@ -119,14 +120,14 @@ void OfdmDecoder::store_null_symbol_without_tii(const TArrayTu& iV) // with TII 
     _eval_null_symbol_statistics(iV);
   }
 
-  constexpr f32 ALPHA = 0.05f;
+  const f32 alpha = mNullPowerWeight.get_next();
 
   for (i32 idx = -cK / 2; idx < cK / 2; ++idx)
   {
     // Consider FFT shift and skipping DC (0 Hz) bin.
     const i32 fftIdx = fft_shift_skip_dc<cTu>(idx);
     const f32 power = std::norm(iV[fftIdx]) + cMinNoisePower; // add a small noise floor to avoid division by zero (this value is too small to be seen in the statistics)
-    mean_filter(mMeanNullPowerWithoutTII[fftIdx], power, ALPHA);
+    mean_filter(mMeanNullPowerWithoutTII[fftIdx], power, alpha);
   }
 }
 

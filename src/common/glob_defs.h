@@ -287,6 +287,32 @@ template<typename T> inline void mean_filter(T& ioVal, const T iVal, const f32 i
   ioVal += iAlpha * (iVal - ioVal);
 }
 
+// Weight for mean_filter() to avoid the slow swing-in from the start value: the first values are plainly averaged until the final weight is reached
+class MeanFilterStartWeight
+{
+public:
+  explicit constexpr MeanFilterStartWeight(const f32 iAlphaFinal) : mAlphaFinal(iAlphaFinal) {}
+
+  constexpr void reset() { mAlpha = 1.0f; mCount = 0; }
+
+  // to be called once per filter step
+  [[nodiscard]] constexpr f32 get_next()
+  {
+    if (mAlpha > mAlphaFinal)
+    {
+      ++mCount;
+      mAlpha = 1.0f / (f32)mCount;
+      if (mAlpha < mAlphaFinal) { mAlpha = mAlphaFinal; }
+    }
+    return mAlpha;
+  }
+
+private:
+  const f32 mAlphaFinal;
+  f32 mAlpha = 1.0f;
+  i32 mCount = 0;
+};
+
 template<typename T> inline void mean_filter_adaptive(T& ioVal, const T iVal, const T iValFinal, const T iAlphaBegin, const T iAlphaFinal)
 {
   assert(iValFinal != 0);

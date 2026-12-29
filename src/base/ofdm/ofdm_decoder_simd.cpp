@@ -72,6 +72,7 @@ void OfdmDecoder::reset()
   mSimdVecMeanSigmaSq.fill_zeros();
   mSimdVecIntegAbsPhase.fill_zeros();
 
+  mNullPowerWeight.reset();
   mMeanPowerOvrAll = 1.0f;
 
   mCoherentDemod.reset();
@@ -103,8 +104,7 @@ void OfdmDecoder::store_null_symbol_without_tii(const TArrayTu& iFftBuffer)
     mSimdVecTemp1Float[nomCarrIdx] = std::norm(iFftBuffer[fftIdx]) + cMinNoisePower; // noise power
   }
 
-  constexpr f32 cAlpha = 0.05f;
-  mSimdVecMeanNullPowerWithoutTII.modify_mean_filter_each_element(mSimdVecTemp1Float, cAlpha);
+  mSimdVecMeanNullPowerWithoutTII.modify_mean_filter_each_element(mSimdVecTemp1Float, mNullPowerWeight.get_next());
 }
 
 void OfdmDecoder::store_reference_symbol_0(const TArrayTu& iFftBuffer)
