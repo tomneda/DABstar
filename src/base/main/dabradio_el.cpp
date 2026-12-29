@@ -11,6 +11,14 @@
 #include "itu_regions.h"
 #include "qt_compat.h"
 #include "file_drop_filter.h"
+#include "audio_manager.h"
+#include "epg_cache.h"
+#include "epg_manager.h"
+#include "logo_cache.h"
+#include <algorithm>
+#include <cmath>
+#include <ranges>
+#include "deep_scan_collector.h"
 
 void DabRadio::_initialize_ensemble_list()
 {
@@ -90,15 +98,23 @@ void DabRadio::_slot_file_or_channel_to_play(const SIdentInfoEL& iIdentInfo)
 }
 
 // This is called by the EnsembleList to start or stop a scan (both for device and file scan)
-void DabRadio::_slot_start_stop_scan(const bool iIsScanning)
+void DabRadio::_slot_start_stop_scan(const bool iIsScanning, const EScanType iScanType)
 {
   if (iIsScanning && !mIsScanning)
   {
+    mIsDeepScan = (iScanType == EScanType::Deep);
     _start_scanning(mChannelDesc);
   }
   else if (!iIsScanning && mIsScanning)
   {
     _stop_scanning(mChannelDesc);
+
+    if (iScanType == EScanType::Deep && mIsChannelRunning)
+    {
+      // stop also the services of the last file, they are only used to collect data
+      _stop_channel();
+      mChannelDesc.clean_channel();
+    }
 
     // do not keep the last scanned file/channel running, play again the file/channel and service from before the scan (the presets are not written while scanning)
     const QString fIdOrCh = (mIsFileMode ? Settings::Main::varPresetFId : Settings::Main::varPresetCh).read().toString();
@@ -305,6 +321,225 @@ bool DabRadio::_collect_deferred_data_and_emit_to_ensemble_list(const SChannelDe
   emit signal_fib_data_status(sr); // this fills up the EnsembleList database
 
   return true;
+}
+
+// All necessary data to start the services of the file are known now
+void DabRadio::_begin_deep_scan_of_file()
+{
+  assert(mpInputDevice != nullptr);
+
+  // read the file from the beginning, as the part until here was played in real time without decoding the services
+  mpInputDevice->jump_to_file_pos_per_mill(0);
+  mDeepScanStartTimer.start();
+}
+
+// A service with several components (e.g. audio and data) can be contained several times in the service list
+std::map<u32, SServiceId> DabRadio::_get_unique_services() const
+{
+  std::map<u32, SServiceId> services;
+
+  for (const SServiceId& sl : mServiceList)
+  {
+    const auto [it, isNew] = services.try_emplace(sl.SId, sl);
+
+    if (!isNew && sl.isAudioChannel && !it->second.isAudioChannel)
+    {
+      it->second = sl; // prefer the audio component, its label is the one of the service
+    }
+  }
+
+  return services;
+}
+
+void DabRadio::_slot_start_deep_scan_collecting()
+{
+  if (!mIsDeepScan || !mIsChannelRunning || mpDabProcessor == nullptr || mpDeepScanCollector != nullptr)
+  {
+    return;
+  }
+
+  mpDeepScanCollector = std::make_unique<DeepScanCollector>();
+  connect(mpDeepScanCollector.get(), &DeepScanCollector::signal_new_mot_object, mpEpgMotHandler.get(), &EpgMotHandler::save_collected_mot_object);
+
+  _load_epg_cache(); // before the EPG services start, so the received objects replace the cached ones
+  _start_epg_services();
+  mpDabProcessor->reset_fib_counts();
+
+  const IFibDecoder* const pFibDec = mpDabProcessor->get_fib_decoder();
+
+  for (const SServiceId& sl : _get_unique_services() | std::views::values)
+  {
+    if (sl.isAudioChannel)
+    {
+      SAudioData ad;
+      pFibDec->get_data_for_audio_service(sl.SId, ad);
+
+      if (ad.isDefined && ad.bitRate > 0)
+      {
+        i16 spiXPadAppTy = -1;
+
+        for (const auto& xua : pFibDec->get_xpad_user_apps_of_audio_service(sl.SId))
+        {
+          if (xua.DataGroupsUsed && xua.UserAppType == cUserAppTypeSpi && xua.DSCTy == cDSCTyMot)
+          {
+            spiXPadAppTy = xua.XPadAppTy;
+            break;
+          }
+        }
+
+        mpDabProcessor->start_collecting_audio_service(ad, mpDeepScanCollector->add_service(sl.SId, sl.serviceLabel, spiXPadAppTy));
+      }
+    }
+
+    // stand-alone data services and data services belonging to an audio service, SPI is received via the EPG services
+    std::vector<SPacketData> pdVec;
+    pFibDec->get_data_for_packet_service(sl.SId, pdVec);
+
+    for (const SPacketData& pd : pdVec)
+    {
+      if (pd.isDefined && pd.bitRate > 0 && pd.DSCTy == cDSCTyMot && std::ranges::find(pd.appTypeVec, cUserAppTypeSpi) == pd.appTypeVec.cend())
+      {
+        mpDabProcessor->start_collecting_packet_service(pd, mpDeepScanCollector->add_service(sl.SId, sl.serviceLabel));
+      }
+    }
+  }
+
+  mFileServicesStarted = true;
+  _update_file_fast_mode();
+}
+
+// The file was completely read and the results of the last data are received
+void DabRadio::_slot_finish_deep_scan_of_file()
+{
+  if (!mIsDeepScan || mpDeepScanCollector == nullptr || mpDabProcessor == nullptr)
+  {
+    return;
+  }
+
+  // the file could be read faster than the time waited for the data of the former scan levels
+  if (mEnsListRetriggerTimer.isActive())
+  {
+    mEnsListRetriggerTimer.stop();
+
+    if (!mChannelDesc.fibDataSentToEL)
+    {
+      mChannelDesc.fibDataSentToEL = true;
+      _collect_fib_data_and_emit_to_ensemble_list(mChannelDesc);
+    }
+    (void)_collect_deferred_data_and_emit_to_ensemble_list(mChannelDesc, true);
+  }
+
+  _store_received_logos();
+  mpEpgMotHandler->save_epg_xmltv(*mpEpgManager, mChannelDesc.ecc_byte, (u16)mChannelDesc.Eid);
+
+  _collect_deep_scan_data_and_emit_to_ensemble_list(mChannelDesc); // this starts also the next file, so do nothing behind it
+}
+
+void DabRadio::_collect_deep_scan_data_and_emit_to_ensemble_list(const SChannelDescriptor& iChannelDesc) const
+{
+  const IFibDecoder* const pFibDec = mpDabProcessor->get_fib_decoder();
+  const auto& idi = iChannelDesc.get_ident_info();
+  const DeepScanCollector::SResult result = mpDeepScanCollector->get_result();
+
+  SScanResultEL sr{};
+  sr.infoReason = EInfoReason::DeepScanData;
+  sr.curPacketIdx = idi.curPacketIdx;
+  sr.nrPackets = idi.nrPackets;
+  sr.key.fIdOrCh = iChannelDesc.get_fId_or_ch();
+  const QFileInfo fileInfo(idi.absPath);
+  sr.S0Ws.fileName = fileInfo.fileName();
+  sr.S0Ws.filePath = fileInfo.absolutePath();
+
+  auto& ds = sr.S4DeepScan;
+  const i32 length_s = (i32)std::lround(mpInputDevice->get_file_duration_s());
+  ds.recLength = QSL("%1:%2:%3").arg(length_s / 3600, 2, 10, QChar('0')).arg((length_s / 60) % 60, 2, 10, QChar('0')).arg(length_s % 60, 2, 10, QChar('0'));
+  ds.recStart = (mRecordStartUtc.isValid() ? mRecordStartUtc.toString("yyyy-MM-dd hh:mm") : QString());
+  ds.numSlides = result.numSlides;
+  ds.numDlPlus = result.numDlPlus;
+  ds.numProgrammes = (i32)mpEpgManager->get_num_programmes();
+
+  const auto round_percent = [](const f64 iPercent) { return std::round(iPercent * 100.0) / 100.0; };
+
+  if (result.audioErrorRate.has_value())
+  {
+    ds.audioErrorRate = round_percent(*result.audioErrorRate);
+  }
+
+  if (const auto fibCounts = mpDabProcessor->get_fib_counts();
+      fibCounts.total > 0)
+  {
+    ds.ficErrorRate = round_percent(100.0 * (f64)fibCounts.faulty / (f64)fibCounts.total);
+  }
+
+  if (!mIsEtiMode) // ETI contains no TII
+  {
+    ds.numTransmitters = result.numTransmitters;
+
+    if (result.strongestTransmitter.has_value())
+    {
+      const auto& tx = *result.strongestTransmitter;
+      const QString name = mpTiiManager->get_transmitter_name(tx.mainId, tx.subId);
+      ds.transmitter = (name.isEmpty() ? QSL("TII %1-%2").arg(tx.mainId, 2, 10, QChar('0')).arg(tx.subId, 2, 10, QChar('0')) : name);
+    }
+  }
+
+  for (const SServiceId& sl : _get_unique_services() | std::views::values)
+  {
+    EnsembleListDB::SServiceDetails sd;
+    sd.SId = sl.SId;
+    sd.label = sl.serviceLabel.trimmed();
+    sd.isAudio = sl.isAudioChannel;
+    bool hasJournaline = false;
+
+    if (sl.isAudioChannel)
+    {
+      SAudioData ad;
+      pFibDec->get_data_for_audio_service(sl.SId, ad);
+
+      if (ad.isDefined)
+      {
+        sd.isDabPlus = (ad.ASCTy == 0x3F);
+        sd.bitRate = ad.bitRate;
+        sd.errorProtection = getProtectionLevel(ad.shortForm, ad.protLevel);
+      }
+
+      SAudioDataAddOns adao;
+      pFibDec->get_data_for_audio_service_addon(sl.SId, adao);
+      sd.programType = adao.programType;
+      sd.language = adao.language;
+
+      for (const auto& xua : pFibDec->get_xpad_user_apps_of_audio_service(sl.SId))
+      {
+        hasJournaline |= (xua.UserAppType == cUserAppTypeJournaline && xua.DataGroupsUsed);
+      }
+    }
+
+    std::vector<SPacketData> pdVec;
+    pFibDec->get_data_for_packet_service(sl.SId, pdVec);
+
+    for (const SPacketData& pd : pdVec)
+    {
+      hasJournaline |= (pd.DSCTy == 44 || (pd.DSCTy == 5 && std::ranges::find(pd.appTypeVec, cUserAppTypeJournaline) != pd.appTypeVec.cend()));
+
+      if (!sl.isAudioChannel && pd.isDefined && sd.bitRate == 0)
+      {
+        sd.bitRate = pd.bitRate;
+        sd.errorProtection = getProtectionLevel(pd.shortForm, pd.protLevel);
+        sd.language = pd.language;
+      }
+    }
+
+    if (const auto it = result.services.find(sl.SId); it != result.services.cend())
+    {
+      sd.numSlides = it->second.numSlides;
+    }
+
+    ds.numJournaline += (hasJournaline ? 1 : 0);
+    ds.numLogos += (mpEpgManager->get_logo(sl.SId, LogoCache::cLogoSize).isNull() ? 0 : 1);
+    ds.services.emplace_back(std::move(sd));
+  }
+
+  emit signal_fib_data_status(sr); // this fills up the EnsembleList database
 }
 
 // This is called if there was a failure while scanning

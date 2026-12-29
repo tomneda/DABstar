@@ -49,6 +49,7 @@ Die Bezeichnungen der Bedienelemente sind wie in der (englischsprachigen) Oberfl
     * [Ziel-Schaltfläche](#ziel-schaltfläche)
     * [Aktion am Dateiende (Stop / Loop / ANS)](#aktion-am-dateiende-stop--loop--ans)
     * [Schnelle Dateiwiedergabe](#schnelle-dateiwiedergabe)
+    * [Deep Scan von Dateien](#deep-scan-von-dateien)
     * [Hinweise zum Suchlauf](#hinweise-zum-suchlauf)
 * [EPG (Elektronischer Programmführer)](#epg-elektronischer-programmführer)
 * [Speichern von Slides, MOT-Objekten und EPG](#speichern-von-slides-mot-objekten-und-epg)
@@ -416,6 +417,7 @@ angeschlossenes SDR-Gerät oder aus zuvor aufgezeichneten IQ-Sample-Dateien.
 | Reset database                             | beide     | Löscht die Datenbank des aktuellen Modus. Damit lässt sich ein vollständiger neuer Suchlauf erzwingen. Favoriten und Notizen bleiben erhalten. *Hinweis: Das erneute Durchsuchen vieler Dateien dauert eine Weile.*                              |
 | Service list: current only                 | beide     | Filtert die **Dienstliste** im Hauptfenster, sodass nur das aktuell gewählte Ensemble angezeigt wird (wie der Kanal-Chip in der Dienstliste).                                                                                                     |
 | Auto scan                                  | beide     | Durchsucht alle aktuell in der Liste sichtbaren Einträge. Während des Suchlaufs zeigt die Schaltfläche den Fortschritt („Stop scan 42%“) und beendet den Suchlauf beim Anklicken. Nach dem Suchlauf werden der zuvor gespielte Kanal bzw. die Datei und der Dienst wieder ausgewählt. Einzelne Zeilen können auch durch direktes Anklicken durchsucht werden. |
+| Deep scan                                  | nur Datei | Liest jede sichtbare Datei einmal vollständig ein und sammelt die Daten aller ihrer Dienste, siehe [Deep Scan von Dateien](#deep-scan-von-dateien). |
 | Ziel-Schaltfläche                          | beide     | Scrollt die Liste so, dass der aktuelle Eintrag in der Mitte angezeigt wird.                                                                                                                                                                      |
 | Filter entries                             | beide     | Zeigt nur die Einträge, die den eingegebenen Text in einer beliebigen Spalte enthalten (einschließlich der vollständigen Notiz), ohne Beachtung der Groß-/Kleinschreibung.                                                                        |
 | Note                                       | beide     | Eine persönliche Notiz zum aktuellen Eintrag (max. 128 Zeichen), wird automatisch gespeichert. Die Liste zeigt die ersten Zeichen der Notiz.                                                                                                       |
@@ -440,6 +442,7 @@ Die Tabelle verwendet Hintergrundfarben für einen schnellen Statusüberblick:
 |----------|-------------------------------------------|
 | Grünlich | Kanal / Datei noch nicht durchsucht       |
 | Gräulich | Erfolgreich durchsuchter Eintrag          |
+| Bläulich | Abgeschlossener Deep Scan (Dateimodus)    |
 | Rötlich  | Kein Signal erkannt (fehlgeschlagen)      |
 
 ### Filter-Chips
@@ -472,6 +475,12 @@ Die SQLite-Datenbank speichert für jeden Eintrag die folgenden Informationen (d
 | Last SId             | Zuletzt gespielte Service-ID – dient dazu, nach einem Ensemblewechsel denselben Dienst fortzusetzen |
 | Datum                | Das im DAB-Signal kodierte Datum (UTC)                                                           |
 | Suchlaufstufe        | Höchste erreichte Suchlaufstufe (wird in der Liste nicht als Spalte angezeigt)                   |
+| Start / Length       | Startzeit (UTC) und Spieldauer der Aufnahme (Deep Scan)                                          |
+| Slides / Logos / EPG Progr. | Anzahl der verschiedenen Slides, der Dienste mit Logo und der EPG-Sendungen (Deep Scan)   |
+| Journaline / DL+     | Anzahl der Dienste mit Journaline und mit DL Plus (Deep Scan)                                    |
+| TII / Strongest Transmitter | Anzahl der empfangenen Sender und Name des stärksten Senders (Deep Scan, nicht bei ETI-Dateien) |
+| FIC err. / Audio err. | Anteil fehlerhafter FIBs und Audio-Frames in der gesamten Datei (Deep Scan)                     |
+| Dienstdetails        | Programmtyp, Sprache, Bitrate, Fehlerschutz und Anzahl der Slides pro Dienst (Deep Scan, wird noch nicht in der Liste angezeigt) |
 | Favorit / Notiz      | Favoritenstatus und persönliche Notiz (bleiben beim Zurücksetzen der Datenbank und bei erneuten Suchläufen erhalten) |
 
 ---
@@ -543,6 +552,19 @@ ETI-Dateien werden wesentlich schneller abgespielt als IQ-Sample-Dateien, da kei
 - Nach der Auswahl einer Datei wird sie in Echtzeit abgespielt, bis die Dienste gefunden sind. Dann beginnt die schnelle Wiedergabe.
 - Der Zustand der Schaltfläche bleibt beim Wechsel der Datei erhalten, wird aber nicht für den nächsten Programmstart gespeichert.
 - Beim Durchsuchen (Scan) von Dateien hat sie keine Wirkung.
+- Um die Daten aller Dienste vieler Dateien zu sammeln, verwenden Sie besser den [Deep Scan](#deep-scan-von-dateien).
+
+### Deep Scan von Dateien
+
+Klicken Sie in der Ensembleliste (Dateimodus) auf **Deep scan**, um alle sichtbaren Dateien vollständig einzulesen. Jede Datei wird nur einmal gelesen, so schnell der Rechner sie dekodieren kann.
+Dabei werden alle Dienste einer Datei gleichzeitig und ohne Ton dekodiert. Slides, Logos und EPG-Daten werden gesammelt und weitere Spalten der Liste gefüllt.
+ETI-Dateien werden wesentlich schneller gelesen als IQ-Sample-Dateien.
+
+- Ein vorheriger Auto Scan ist nicht nötig. Dateien mit abgeschlossenem Deep Scan werden übersprungen, ein abgebrochener Deep Scan lässt sich also später fortsetzen.
+  Wurden bereits alle sichtbaren Dateien vollständig eingelesen, wird nachgefragt, ob sie erneut eingelesen werden sollen.
+- Slides, MOT-Objekte und das EPG als XMLTV werden so gespeichert, wie es in der Konfiguration ausgewählt ist. Ist das Speichern der Slides ausgeschaltet, werden sie nur gezählt.
+- Eine nicht bis zum Ende gelesene Datei behält ihre bisherigen Daten in der Liste. Bereits gespeicherte Slides bleiben erhalten.
+- Das Ergebnis bleibt bei einem Auto Scan und beim Abspielen der Datei erhalten. **Reset database** löscht es.
 
 
 ### Hinweise zum Suchlauf

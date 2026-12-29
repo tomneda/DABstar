@@ -90,6 +90,12 @@ void TiiManager::set_channel_info(const QString& fIdOrCh, const u32 eid, const Q
   mTiiListDisplay.set_channel(fIdOrCh);
 }
 
+QString TiiManager::get_transmitter_name(const u8 iMainId, const u8 iSubId)
+{
+  const STiiDataEntry* const pTr = mTiiHandler.get_transmitter_data((mIsFileMode ? TiiHandler::cChannelAny : mCurFIdOrCh), mCurEid, iMainId, iSubId);
+  return (pTr != nullptr ? pTr->transmitterName : QString());
+}
+
 bool TiiManager::init_tii_file()
 {
   QString tiiFileName = get_tii_file_name();

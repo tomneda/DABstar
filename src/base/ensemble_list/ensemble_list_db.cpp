@@ -46,6 +46,18 @@ static const QString sTeNomFreq             = QSL("NomFreq");
 static const QString sTeDateUtc             = QSL("Date");
 static const QString sTeLastPlayedSId       = QSL("LastPlayedSId");
 
+static const QString sTeRecStart            = QSL("RecStart");
+static const QString sTeRecLength           = QSL("RecLength");
+static const QString sTeNumSlides           = QSL("NumSlides");
+static const QString sTeNumLogos            = QSL("NumLogos");
+static const QString sTeNumProgrammes       = QSL("NumProgrammes");
+static const QString sTeNumJournaline       = QSL("NumJournaline");
+static const QString sTeNumDlPlus           = QSL("NumDlPlus");
+static const QString sTeNumTransmitters     = QSL("NumTransmitters");
+static const QString sTeTransmitter         = QSL("Transmitter");
+static const QString sTeFicErrorRate        = QSL("FicErrorRate");
+static const QString sTeAudioErrorRate      = QSL("AudioErrorRate");
+
 static const QString& sTabUserData = DbNames::cTabEnsUserData;
 static const QString& sTuIsFav     = DbNames::cColIsFav;
 static const QString& sTuNote      = DbNames::cColNote;
@@ -130,8 +142,19 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
                      sTeNomFreq          + " = 0, " +
                      sTeSNR              + " = 0, " +
                      sTeMER              + " = 0, " +
-                     sTeBasebandOffset   + " = 0");
-    
+                     sTeBasebandOffset   + " = 0, " +
+                     sTeRecStart         + " = NULL, " +
+                     sTeRecLength        + " = NULL, " +
+                     sTeNumSlides        + " = NULL, " +
+                     sTeNumLogos         + " = NULL, " +
+                     sTeNumProgrammes    + " = NULL, " +
+                     sTeNumJournaline    + " = NULL, " +
+                     sTeNumDlPlus        + " = NULL, " +
+                     sTeNumTransmitters  + " = NULL, " +
+                     sTeTransmitter      + " = NULL, " +
+                     sTeFicErrorRate     + " = NULL, " +
+                     sTeAudioErrorRate   + " = NULL");
+
     queryAdd.bindValue(":fidorch", iEntryData.key.fIdOrCh);
     queryAdd.bindValue(":filepath", iEntryData.S0Ws.filePath);
     queryAdd.bindValue(":filename", iEntryData.S0Ws.fileName);
@@ -155,7 +178,7 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
                      sTeNumDabDabPlus    + " = :dabdabplus, " +
                      sTeDscTyAppTy       + " = :dscTyAppTy, " +
                      sTeAudioDataRates   + " = :datarates, " +
-                     sTeScanLevel        + " = :scanlevel, " +
+                     sTeScanLevel        + " = MAX(COALESCE(" + sTeScanLevel + ", 0), :scanlevel), " +
                      sTeLastPlayedSId    + " = :lastplayedsid " +
                      "WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch");
 
@@ -178,7 +201,7 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
                       sTeMER            + " = :mer, " +
                       sTeBasebandOffset + " = :offset, " +
                       sTeNomFreq        + " = :freq, " +
-                      sTeScanLevel      + " = :scanlevel " +
+                      sTeScanLevel      + " = MAX(COALESCE(" + sTeScanLevel + ", 0), :scanlevel) " + // keep a deep scan state
                       "WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch");
 
     queryAdd.bindValue(":fidorch", iEntryData.key.fIdOrCh);
@@ -192,6 +215,9 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
     queryAdd.bindValue(":offset", iEntryData.S2MedRun.basebandOffset);
     queryAdd.bindValue(":freq", iEntryData.S2MedRun.nomFreqkHz);
     break;
+
+  case EDbDataType::UpdateSL4DeepScanData:
+    return _store_deep_scan_data(iEntryData);
 
   case EDbDataType::UpdateLastPlayedSId:
     queryAdd.prepare("UPDATE " + sTabEnsList + " SET " +
@@ -208,6 +234,11 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
   if (!_exec(queryAdd, "insert/update entry"))
   {
     return false;
+  }
+
+  if (iDataType == EDbDataType::InsertKeyAndS0WsData)
+  {
+    return _delete_service_details(iEntryData.key.fIdOrCh);
   }
 
   if (iDataType == EDbDataType::UpdateSL3MedRunData && mDataMode == EDataMode::Device)
@@ -227,7 +258,8 @@ EnsembleListDB::SDbEntryData EnsembleListDB::get_entry(const QString& iFIdOrCh) 
                 sTeFileName         + "," +
                 sTeEnsembleName     + "," +
                 sTeDscTyAppTy       + "," +
-                sTeLastPlayedSId    +
+                sTeLastPlayedSId    + "," +
+                sTeScanLevel        +
                 " FROM " + sTabEnsList + " WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch");
   query.bindValue(":mode", _cur_mode());
   query.bindValue(":fidorch", iFIdOrCh);
@@ -239,6 +271,7 @@ EnsembleListDB::SDbEntryData EnsembleListDB::get_entry(const QString& iFIdOrCh) 
     entryData.key.fIdOrCh    = query.value(sTeFIdOrCh).toString();
     entryData.S0Ws.filePath  = query.value(sTeFilePath).toString();
     entryData.S0Ws.fileName  = query.value(sTeFileName).toString();
+    entryData.S0Ws.scanLevel = query.value(sTeScanLevel).toInt();
     entryData.S0Ws.sIdPlayed = query.value(sTeLastPlayedSId).toString();
     entryData.S2MedRun.ensembleName = query.value(sTeEnsembleName).toString();
     entryData.S1Fib.dscTyAppTy = query.value(sTeDscTyAppTy).toString();
@@ -347,6 +380,18 @@ QAbstractItemModel* EnsembleListDB::create_model()
   if (mDataMode == EDataMode::Files)
   {
     cols << sTeDateUtc         + " AS 'Date\n(UTC)'";
+    // data of the deep scan, empty until it was done
+    cols << sTeRecStart        + " AS 'Start\n(UTC)'";
+    cols << sTeRecLength       + " AS 'Length\n(h:m:s)'";
+    cols << sTeNumSlides       + " AS 'Slides'";
+    cols << sTeNumLogos        + " AS 'Logos'";
+    cols << sTeNumProgrammes   + " AS 'EPG\nProgr.'";
+    cols << sTeNumJournaline   + " AS 'Jour-\nnaline'";
+    cols << sTeNumDlPlus       + " AS 'DL+'";
+    cols << sTeNumTransmitters + " AS 'TII'";
+    cols << sTeTransmitter     + " AS 'Strongest\nTransmitter'";
+    cols << sTeFicErrorRate    + " AS 'FIC err.\n(%)'";
+    cols << sTeAudioErrorRate  + " AS 'Audio err.\n(%)'";
     cols << sTeFilePath        + " AS 'FilePath'"; // see CI_FPath
   }
 
@@ -535,6 +580,129 @@ bool EnsembleListDB::_take_over_user_data_without_eid(const QString& iCh, const 
 void EnsembleListDB::set_data_filter(const SDataFilter& iDataFilter)
 {
   mDataFilter = iDataFilter;
+}
+
+bool EnsembleListDB::_store_deep_scan_data(const SDbEntryData& iEntryData) const
+{
+  const auto to_variant = [](const auto& iOptional) { return (iOptional.has_value() ? QVariant(*iOptional) : QVariant()); };
+  const auto& ds = iEntryData.S4DeepScan;
+
+  if (!mDB.transaction())
+  {
+    qCritical() << "Error: Unable to start transaction:" << mDB.lastError().text();
+    return false;
+  }
+
+  QSqlQuery query(mDB);
+  query.prepare("UPDATE " + sTabEnsList + " SET " +
+                sTeScanLevel       + " = :scanlevel, " +
+                sTeRecStart        + " = :start, " +
+                sTeRecLength       + " = :length, " +
+                sTeNumSlides       + " = :slides, " +
+                sTeNumLogos        + " = :logos, " +
+                sTeNumProgrammes   + " = :programmes, " +
+                sTeNumJournaline   + " = :journaline, " +
+                sTeNumDlPlus       + " = :dlplus, " +
+                sTeNumTransmitters + " = :numtx, " +
+                sTeTransmitter     + " = :tx, " +
+                sTeFicErrorRate    + " = :ficerr, " +
+                sTeAudioErrorRate  + " = :audioerr " +
+                "WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch");
+  query.bindValue(":scanlevel", (int)EScanLevel::SL4_DeepScan);
+  query.bindValue(":start", ds.recStart);
+  query.bindValue(":length", ds.recLength);
+  query.bindValue(":slides", ds.numSlides);
+  query.bindValue(":logos", ds.numLogos);
+  query.bindValue(":programmes", ds.numProgrammes);
+  query.bindValue(":journaline", ds.numJournaline);
+  query.bindValue(":dlplus", ds.numDlPlus);
+  query.bindValue(":numtx", to_variant(ds.numTransmitters));
+  query.bindValue(":tx", ds.transmitter);
+  query.bindValue(":ficerr", to_variant(ds.ficErrorRate));
+  query.bindValue(":audioerr", to_variant(ds.audioErrorRate));
+  query.bindValue(":mode", _cur_mode());
+  query.bindValue(":fidorch", iEntryData.key.fIdOrCh);
+
+  bool ok = _exec(query, "store deep scan data") && _delete_service_details(iEntryData.key.fIdOrCh);
+
+  for (const SServiceDetails& sd : ds.services)
+  {
+    if (!ok)
+    {
+      break;
+    }
+
+    QSqlQuery querySrv(mDB);
+    querySrv.prepare("INSERT INTO " + DbNames::cTabServiceDetails + " (" + DbNames::cColEnsRef + "," + DbNames::cColSId + "," + DbNames::cColService +
+                     ",IsAudio,IsDabPlus,BitRate,ErrorProtection,ProgramType,Language,NumSlides) "
+                     "SELECT " + DbNames::cColId + ", :sid, :label, :audio, :dabplus, :bitrate, :errprot, :pty, :lang, :slides FROM " + sTabEnsList +
+                     " WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch");
+    querySrv.bindValue(":sid", sd.SId);
+    querySrv.bindValue(":label", not_null(sd.label));
+    querySrv.bindValue(":audio", sd.isAudio ? 1 : 0);
+    querySrv.bindValue(":dabplus", sd.isDabPlus ? 1 : 0);
+    querySrv.bindValue(":bitrate", sd.bitRate);
+    querySrv.bindValue(":errprot", sd.errorProtection);
+    querySrv.bindValue(":pty", to_variant(sd.programType));
+    querySrv.bindValue(":lang", to_variant(sd.language));
+    querySrv.bindValue(":slides", sd.numSlides);
+    querySrv.bindValue(":mode", _cur_mode());
+    querySrv.bindValue(":fidorch", iEntryData.key.fIdOrCh);
+    ok = _exec(querySrv, "store service details");
+  }
+
+  if (!ok || !mDB.commit())
+  {
+    mDB.rollback();
+    return false;
+  }
+
+  return true;
+}
+
+bool EnsembleListDB::_delete_service_details(const QString& iFIdOrCh) const
+{
+  QSqlQuery query(mDB);
+  query.prepare("DELETE FROM " + DbNames::cTabServiceDetails + " WHERE " + DbNames::cColEnsRef + " IN (SELECT " + DbNames::cColId + " FROM " + sTabEnsList +
+                " WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch)");
+  query.bindValue(":mode", _cur_mode());
+  query.bindValue(":fidorch", iFIdOrCh);
+
+  return _exec(query, "delete service details");
+}
+
+std::vector<EnsembleListDB::SServiceDetails> EnsembleListDB::get_service_details(const QString& iFIdOrCh) const
+{
+  const auto to_optional = [](const QVariant& iValue) { return (iValue.isNull() ? std::optional<i32>() : std::optional<i32>(iValue.toInt())); };
+
+  QSqlQuery query(mDB);
+  query.prepare("SELECT d." + DbNames::cColSId + ", d." + DbNames::cColService + ", d.IsAudio, d.IsDabPlus, d.BitRate, d.ErrorProtection, d.ProgramType, d.Language, d.NumSlides"
+                " FROM " + DbNames::cTabServiceDetails + " d JOIN " + sTabEnsList + " e ON e." + DbNames::cColId + " = d." + DbNames::cColEnsRef +
+                " WHERE e." + sTeMode + " = :mode AND e." + sTeFIdOrCh + " = :fidorch ORDER BY d." + DbNames::cColSId);
+  query.bindValue(":mode", _cur_mode());
+  query.bindValue(":fidorch", iFIdOrCh);
+
+  std::vector<SServiceDetails> services;
+
+  if (_exec(query, "read service details"))
+  {
+    while (query.next())
+    {
+      SServiceDetails sd;
+      sd.SId = query.value(0).toUInt();
+      sd.label = query.value(1).toString();
+      sd.isAudio = query.value(2).toBool();
+      sd.isDabPlus = query.value(3).toBool();
+      sd.bitRate = query.value(4).toInt();
+      sd.errorProtection = query.value(5).toString();
+      sd.programType = to_optional(query.value(6));
+      sd.language = to_optional(query.value(7));
+      sd.numSlides = query.value(8).toInt();
+      services.emplace_back(std::move(sd));
+    }
+  }
+
+  return services;
 }
 
 bool EnsembleListDB::_exec(QSqlQuery& ioQuery, const char* const iWhat) const

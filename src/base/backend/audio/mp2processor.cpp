@@ -36,6 +36,7 @@
 //	of the sdr-j DAB/DAB+ software
 //
 #include "mp2processor.h"
+#include "service_data_sink.h"
 #include "dabradio.h"
 #include "audio_pipeline.h"
 #include "bit_extractors.h"
@@ -195,8 +196,9 @@ static struct SQuantizerSpec quantizer_table[17] = {{ 3,     1,  5 },  //  1
 //	(J van Katwijk)
 ////////////////////////////////////////////////////////////////////////////////
 
-Mp2Processor::Mp2Processor(DabRadio* mr, i16 bitRate, RingBuffer<i16>* const iopAudioBuffer, RingBuffer<u8>* const iopFrameBuffer)
-  : my_padhandler(mr)
+Mp2Processor::Mp2Processor(DabRadio* mr, i16 bitRate, RingBuffer<i16>* const iopAudioBuffer, RingBuffer<u8>* const iopFrameBuffer, ServiceDataSink* const ipSink)
+  : mpSink(ipSink)
+  , my_padhandler(mr, ipSink)
   , audioBuffer(iopAudioBuffer)
   , frameBuffer(iopFrameBuffer)
 {
@@ -224,13 +226,16 @@ Mp2Processor::Mp2Processor(DabRadio* mr, i16 bitRate, RingBuffer<i16>* const iop
   myRadioInterface = mr;
   this->bitRate = bitRate;
 
-  connect(this, &Mp2Processor::signal_show_frameErrors, mr, &DabRadio::slot_show_frame_errors);
-  if (mr != nullptr && mr->get_audio_pipeline() != nullptr)
+  if (mpSink == nullptr)
+  {
+    connect(this, &Mp2Processor::signal_show_frameErrors, mr, &DabRadio::slot_show_frame_errors);
+    connect(this, &Mp2Processor::signal_is_stereo, mr, &DabRadio::slot_set_stereo);
+  }
+  if (mpSink == nullptr && mr != nullptr && mr->get_audio_pipeline() != nullptr)
   {
     connect(this, &Mp2Processor::signal_new_audio, mr->get_audio_pipeline(), &AudioPipeline::slot_new_audio);
     connect(this, &Mp2Processor::signal_new_mp2_frame, mr->get_audio_pipeline(), &AudioPipeline::slot_new_aac_mp2_frame);
   }
-  connect(this, &Mp2Processor::signal_is_stereo, mr, &DabRadio::slot_set_stereo);
 
   Voffs = 0;
   sampleRate = 48000;  // default for DAB
@@ -499,6 +504,11 @@ i32 Mp2Processor::_mp2_decode_frame(const std::vector<u8>& iFrame, i16* opPcm)
       scfsi[1][sb] = scfsi[0][sb];
   }
 
+  if (mpSink != nullptr)
+  {
+    return _check_frame_crc(iFrame, _get_bit_pos(iFrame)) ? (i32)frame_size : 0; // no audio needed
+  }
+
   // read scale factors
   for (sb = 0; sb < sblimit; ++sb)
   {
@@ -609,6 +619,40 @@ i32 Mp2Processor::_mp2_decode_frame(const std::vector<u8>& iFrame, i16* opPcm)
   return frame_size;
 }
 
+i32 Mp2Processor::_get_bit_pos(const std::vector<u8>& iFrame) const
+{
+  return 8 * (i32)(frame_pos - iFrame.data()) - bits_in_window;
+}
+
+// The CRC (ISO/IEC 11172-3, 2.4.3.1) covers the last 16 bits of the header, the bit allocation and the scale factor selector information
+bool Mp2Processor::_check_frame_crc(const std::vector<u8>& iFrame, const i32 iEndBitPos)
+{
+  if ((iFrame[1] & 1) != 0)
+  {
+    return true; // no CRC available
+  }
+
+  u16 crc = 0xFFFF;
+
+  for (i32 bitPos = 16; bitPos < iEndBitPos; ++bitPos)
+  {
+    if (bitPos == 32)
+    {
+      bitPos = 48; // skip the CRC itself
+    }
+
+    const u16 bit = (iFrame[bitPos / 8] >> (7 - bitPos % 8)) & 1;
+    const bool invert = ((crc >> 15) ^ bit) != 0;
+    crc = (u16)(crc << 1);
+    if (invert)
+    {
+      crc ^= 0x8005;
+    }
+  }
+
+  return crc == ((iFrame[4] << 8) | iFrame[5]);
+}
+
 // no audio is needed with fast file playback
 bool Mp2Processor::_is_audio_discarded() const
 {
@@ -706,7 +750,11 @@ void Mp2Processor::add_to_frame(const std::vector<u8>& iBits)
         _process_pad_data(iBits);  // only the last frame contains the PAD data
         const i32 frameSize = _mp2_decode_frame(MP2frame, sample_buf);
 
-        if (frameSize > 0 && !_is_audio_discarded())
+        if (mpSink != nullptr)
+        {
+          mpSink->add_audio_frames(1, frameSize > 0 ? 0 : 1);
+        }
+        else if (frameSize > 0 && !_is_audio_discarded())
         {
           frameBuffer->put_data_into_ring_buffer(MP2frame.data(), frameSize); // this is used by the "MP2 dump button" in the Audio Service Details widget
           audioBuffer->put_data_into_ring_buffer(sample_buf, 2 * (i32)KJMP2_SAMPLES_PER_FRAME);

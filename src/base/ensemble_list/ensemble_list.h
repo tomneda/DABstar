@@ -22,6 +22,7 @@
 
 class Ui_ensembleList;
 class QCheckBox;
+class QPushButton;
 class QColor;
 class EnsembleListDbHandler;
 
@@ -66,6 +67,7 @@ public:
   void init_after_connect();
   void set_show_current_fid_or_ch_only(bool iShowOnly); // like the check box, e.g. from the filter chips of the service list
   void set_device_available(bool iIsAvailable); // only relevant in device mode, the auto scan is possible only with a selected device
+  void set_deep_scan_file_progress(i32 iPerMill); // progress within the currently read file
   bool add_paths_and_play_first(const QStringList& iPaths);
   [[nodiscard]] QString get_ensemble_name(const QString& iFIdOrCh) const; // empty if not known
   [[nodiscard]] QString get_file_name(const QString& iFId) const;           // file mode only, empty if not known
@@ -73,6 +75,7 @@ public:
 
 private:
   static constexpr u32 cBgColorAutoScanInactive = 0x4858C8;
+  static constexpr u32 cBgColorDeepScanInactive = 0x3A6EA8;
   static constexpr u32 cBgColorAutoScanActive   = 0xFF4648;
   static constexpr u32 cBgColorBtnResetDataBase = 0xC50F09;
 
@@ -91,6 +94,7 @@ private:
   i32 mScanPercentLast = -1; // last shown scan progress in the scan button (-1 if not shown yet)
   QVector<SIdentInfoEL> mIdentInfoListForScan;
   std::atomic<bool> mIsScanning = false;
+  EScanType mScanType = EScanType::Auto; // type of the running scan
   QString mFIdOrChLast;
   BandHandler mBandHandler;
   EnsembleListDB::SDataFilter mDataFilter{};
@@ -118,7 +122,11 @@ private:
   void _signal_ident_info(const SIdentInfoEL& iIdentInfo);
   void _update_remove_invalid_files_button_state() const;
   void _update_scan_button_state() const;
+  void _start_scan_process(EScanType iScanType);
+  bool _fill_scan_list(EScanType iScanType); // returns false if there is nothing to scan
   void _stop_scan_process();
+  [[nodiscard]] QPushButton* _get_scan_button(EScanType iScanType) const;
+  void _set_scan_button_inactive(EScanType iScanType) const;
   void _show_scan_progress_in_button(i32 iPercent);
   void _flush_note();
   static void _setup_filter_chip(QCheckBox* ipCheckBox, const QColor& iCheckedColor, const QColor& iBorderColor);
@@ -128,7 +136,7 @@ public slots:
   void slot_decoded_data_status(const SScanResultEL& iResult); // this will fill up the database if valid
 
 private slots:
-  void _slot_handle_scan_button();
+  void _slot_handle_scan_button(EScanType iScanType);
   void _slot_handle_reset_data_base_button();
   void _slot_handle_remove_invalid_entries_button();
   void _slot_handle_path_with_files_to_add_button();
@@ -145,7 +153,7 @@ private slots:
   void _slot_entry_stats_changed(i32 iNrShown, const EnsembleListDB::SEntryCounts& iCounts);
 
 signals:
-  void signal_start_stop_scan(bool oIsScanning);
+  void signal_start_stop_scan(bool oIsScanning, EScanType oScanType);
   void signal_file_or_channel_to_play(const SIdentInfoEL& oIdentInfo); // starts playing (also while scan), provide a file or channel name, called with slot_select_FId_or_Ch or by a click in the table
   void signal_delete_unused_fid_or_ch(QStringList oFIds);
   void signal_entries_deleted(); // the services of deleted entries are deleted automatically, too

@@ -72,6 +72,7 @@ public:
   [[nodiscard]] const SService* get_service(u32 iSId) const;
   [[nodiscard]] std::vector<Spi::SProgramme> get_programmes(u32 iSId, EData iData = EData::Current) const; // sorted by start time
   [[nodiscard]] std::optional<Spi::SProgramme> get_current_programme(u32 iSId) const; // the programme running at the current time
+  [[nodiscard]] usize get_num_programmes() const; // of all services, including the outdated ones
   [[nodiscard]] QPixmap get_logo(u32 iSId, i32 iPreferredSize) const;
   [[nodiscard]] std::map<u32, u8> get_logo_services() const; // SId -> ECC (0 if not known) of all services a logo could be received for, also of other ensembles
   [[nodiscard]] static SLogoName parse_logo_name(const QString& iContentName);

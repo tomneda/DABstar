@@ -71,7 +71,8 @@ enum class EProcessFlag
 {
   Primary,
   Secondary,
-  Global     // background service of the ensemble (like SPI/EPG), independent of the selected service
+  Global,    // background service of the ensemble (like SPI/EPG), independent of the selected service
+  Collect    // several services are decoded at the same time to collect their data without audio output (deep scan)
 };
 
 enum ETMId // TransportMechanismMode
@@ -140,6 +141,7 @@ struct SAudioData : SDescriptorType
 };
 
 constexpr i16 cUserAppTypeSlideShow = 0x002; // ETSI TS 101 756, table 16: MOT Slideshow
+constexpr i16 cUserAppTypeJournaline = 0x44A;
 constexpr i16 cUserAppTypeSpi = 0x007; // ETSI TS 101 756, table 16: SPI (Service and Programme Information, formerly EPG)
 constexpr i16 cDSCTyMot = 60;          // ETSI TS 101 756, table 2b: Multimedia Object Transfer (MOT)
 

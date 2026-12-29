@@ -692,6 +692,19 @@ std::map<u32, u8> EpgManager::get_logo_services() const
   return services;
 }
 
+usize EpgManager::get_num_programmes() const
+{
+  usize num = 0;
+  for (const TProgrammeMap* const pMap : { &mProgrammes, &mOutdatedProgrammes })
+  {
+    for (const auto& programmes : *pMap | std::views::values)
+    {
+      num += programmes.size();
+    }
+  }
+  return num;
+}
+
 QPixmap EpgManager::get_logo(const u32 iSId, const i32 iPreferredSize) const
 {
   const QByteArray* pBest = nullptr;

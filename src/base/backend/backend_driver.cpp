@@ -35,24 +35,25 @@
 
 // Driver program for the selected backend. Embodying that in a separate class simplifies the "Backend" class.
 
-BackendDriver::BackendDriver(DabRadio* ipDR, const SDescriptorType* ipDT, RingBuffer<i16>* const ipAudioBuffer, RingBuffer<u8>* const ipDataBuffer, RingBuffer<u8>* const ipFrameBuffer)
+BackendDriver::BackendDriver(DabRadio* ipDR, const SDescriptorType* ipDT, RingBuffer<i16>* const ipAudioBuffer, RingBuffer<u8>* const ipDataBuffer, RingBuffer<u8>* const ipFrameBuffer,
+                             ServiceDataSink* const ipSink)
 {
   if (ipDT->TMId == ETMId::StreamModeAudio)
   {
     if (((SAudioData*)ipDT)->ASCTy != 077)
     {
-      mpFrameProcessor = std::make_unique<Mp2Processor>(ipDR, ipDT->bitRate, ipAudioBuffer, ipFrameBuffer);
+      mpFrameProcessor = std::make_unique<Mp2Processor>(ipDR, ipDT->bitRate, ipAudioBuffer, ipFrameBuffer, ipSink);
     }
     else // if (((AudioData *)d)->ASCTy == 077)
     {
-      auto filter = std::make_unique<Mp4Processor>(ipDR, ipDT->bitRate, ipAudioBuffer, ipFrameBuffer);
+      auto filter = std::make_unique<Mp4Processor>(ipDR, ipDT->bitRate, ipAudioBuffer, ipFrameBuffer, ipSink);
       superframeFilter = filter.get();
       mpFrameProcessor = std::move(filter);
     }
   }
   else if (ipDT->TMId == ETMId::PacketModeData)
   {
-    mpFrameProcessor = std::make_unique<DataProcessor>(ipDR, static_cast<const SPacketData*>(ipDT), ipDataBuffer);
+    mpFrameProcessor = std::make_unique<DataProcessor>(ipDR, static_cast<const SPacketData*>(ipDT), ipDataBuffer, ipSink);
   }
   else
   {

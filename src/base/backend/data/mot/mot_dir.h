@@ -42,13 +42,14 @@
 #include <vector>
 
 class DabRadio;
+class ServiceDataSink;
 class MotObject;
 
 // Collects the segments of a MOT directory (ETSI EN 301 234, 7.2) and holds the MOT objects described by it
 class MotDirectory
 {
 public:
-  MotDirectory(DabRadio* ipRadio, u16 iTransportId, const std::span<const u8>& iFirstSegment, bool iLastSegment, bool iIsSpi);
+  MotDirectory(DabRadio* ipRadio, u16 iTransportId, const std::span<const u8>& iFirstSegment, bool iLastSegment, bool iIsSpi, ServiceDataSink* ipSink = nullptr);
   ~MotDirectory();
 
   MotObject* getHandle(u16 iTransportId) const;
@@ -66,6 +67,7 @@ private:
   };
 
   DabRadio* const mpRadioInterface;
+  ServiceDataSink* const mpSink; // see MotObject
   const u16 mTransportId;
   const bool mIsSpi;
   std::vector<u8> mDirData;

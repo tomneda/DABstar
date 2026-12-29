@@ -16,6 +16,8 @@
 #include "glob_data_types.h"
 #include <QtSql/QSqlDatabase>
 #include <QDir>
+#include <optional>
+#include <vector>
 
 #include "glob_enums.h"
 
@@ -44,6 +46,7 @@ public:
     UpdateSL1Failed,      // data scanned but contains invalid data
     UpdateSL2FibData,
     UpdateSL3MedRunData,
+    UpdateSL4DeepScanData,
     UpdateLastPlayedSId
   };
 
@@ -57,7 +60,7 @@ public:
   static constexpr i32 CI_FItu  = 8; // column index of the ITU code in file mode
   static constexpr i32 CI_CItu  = 6; // column index of the ITU code in device mode
   static constexpr i32 CI_FFreq = 17; // column index of the nominal frequency in file mode (shown as channel name)
-  static constexpr i32 CI_FPath = 19; // column index of the file path in file mode (last column)
+  static constexpr i32 CI_FPath = 30; // column index of the file path in file mode (last column)
 
   struct SDataFilter
   {
@@ -70,6 +73,20 @@ public:
              showScannedEntries    != data_filter.showScannedEntries ||
              showNoSignalEntries   != data_filter.showNoSignalEntries;
     }
+  };
+
+  // details of a service, collected with a deep scan
+  struct SServiceDetails
+  {
+    u32 SId = 0;
+    QString label;
+    bool isAudio = false;
+    bool isDabPlus = false;
+    i32 bitRate = 0;
+    QString errorProtection;
+    std::optional<i32> programType;
+    std::optional<i32> language;
+    i32 numSlides = 0;
   };
 
   struct SDbEntryData
@@ -115,8 +132,19 @@ public:
 
     struct
     {
-      i32 numTiiEntries;
-    } S3LongRun;
+      QString recStart;  // start time of the recording (UTC), empty if not known
+      QString recLength; // hh:mm:ss
+      i32 numSlides;     // different slides of all services
+      i32 numLogos;      // services with a logo
+      i32 numProgrammes; // EPG programmes of all services
+      i32 numJournaline; // services with Journaline
+      i32 numDlPlus;     // services with DL Plus
+      std::optional<i32> numTransmitters; // empty if no TII is available (ETI)
+      QString transmitter; // name of the strongest transmitter
+      std::optional<f64> ficErrorRate;   // in percent
+      std::optional<f64> audioErrorRate; // in percent, of all services
+      std::vector<SServiceDetails> services;
+    } S4DeepScan;
   };
 
   // key of the user data of an entry: in device mode channel + EId of the received ensemble (so the data does not
@@ -159,6 +187,7 @@ public:
   bool is_entry_existing(const QString& iFIdOrCh) const;
   void set_data_filter(const SDataFilter& iDataFilter);
   QAbstractItemModel* create_model();
+  [[nodiscard]] std::vector<SServiceDetails> get_service_details(const QString& iFIdOrCh) const; // empty if no deep scan was done
   [[nodiscard]] QString get_full_path(const QString& iFId) const;
   [[nodiscard]] SUserDataKey get_user_data_key(const QString& iFIdOrCh) const; // invalid key if no user data can be assigned
   [[nodiscard]] SUserData get_user_data(const SUserDataKey& iKey) const;
@@ -166,11 +195,13 @@ public:
   bool set_note(const SUserDataKey& iKey, const QString& iNote) const;
 
 private:
-  QSqlDatabase mDB;
+  mutable QSqlDatabase mDB; // mutable for the transactions
   EDataMode mDataMode = EDataMode::Invalid;
   SDataFilter mDataFilter{};
 
   [[nodiscard]] i32 _cur_mode() const;
+  bool _store_deep_scan_data(const SDbEntryData& iEntryData) const;
+  bool _delete_service_details(const QString& iFIdOrCh) const;
   bool _exec(QSqlQuery& ioQuery, const char* iWhat) const;
   bool _delete_empty_user_data(const SUserDataKey& iKey) const;
   bool _take_over_user_data_without_eid(const QString& iCh, const QString& iEId) const;

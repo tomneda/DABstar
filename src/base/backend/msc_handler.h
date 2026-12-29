@@ -32,6 +32,7 @@
 #include <vector>
 
 class DabRadio;
+class ServiceDataSink;
 class Backend;
 
 // One sub-channel stream of an ETI frame (MST data is already decoded and without energy dispersal)
@@ -50,7 +51,8 @@ public:
 
   void process_block(const std::vector<i16>& iSoftBits, i32 iBlockNr);
   void process_eti_frame(const std::vector<SEtiSubChannel>& iSubChannels);
-  bool set_channel(const SDescriptorType* d, RingBuffer<i16>* ipoAudioBuffer, RingBuffer<u8>* ipoDataBuffer, EProcessFlag iProcessFlag);
+  bool set_channel(const SDescriptorType* d, RingBuffer<i16>* ipoAudioBuffer, RingBuffer<u8>* ipoDataBuffer, EProcessFlag iProcessFlag,
+                   ServiceDataSink* ipSink = nullptr);
   void reset_channel();
   void stop_service(i32 iSubChId, EProcessFlag iProcessFlag);
   void stop_all_services(bool iKeepGlobalServices = false);

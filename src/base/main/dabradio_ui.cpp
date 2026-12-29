@@ -12,6 +12,7 @@
 #include "spectrum_viewer.h"
 #include "cir_viewer.h"
 #include "epg_manager.h"
+#include "deep_scan_collector.h"
 #include "epg_viewer.h"
 #include "epg_cache.h"
 #include <QTimeZone>
@@ -1370,6 +1371,13 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
   mpEpgManager->set_current_time(QDateTime(QDate(mUTC.year, mUTC.month, mUTC.day), QTime(mUTC.hour, mUTC.minute, std::max<i32>(iFibTimeInfo.Second, 0)), utc_time_zone()),
                                  iFibTimeInfo.LTO_Minutes);
 
+  if (mIsFileMode && !mRecordStartUtc.isValid() && mpDabProcessor != nullptr)
+  {
+    // the number of FIBs is a more exact measure of the play time than the progress of the file reader (which is ahead of the decoder)
+    constexpr i32 cFibDurationMs = 8; // 12 FIBs per 96 ms frame
+    mRecordStartUtc = DeepScanCollector::calc_start_time(mpEpgManager->get_current_time(), mpDabProcessor->get_fib_counts().total * cFibDurationMs);
+  }
+
   if (mUTC.minute != mServiceListMinute) // the current programmes in the service list could have changed
   {
     mServiceListMinute = mUTC.minute;
@@ -1631,6 +1639,11 @@ void DabRadio::slot_show_tii(const std::vector<STiiResult>& iTiiList)
     mpMapViewer->set_snr(mChannelDesc.snrLast);
   }
   mpTiiManager->show_tii(iTiiList);
+
+  if (mpDeepScanCollector != nullptr)
+  {
+    mpDeepScanCollector->add_tii(iTiiList);
+  }
 }
 
 void DabRadio::slot_show_spectrum(i32 /*amount*/) const
@@ -1881,6 +1894,12 @@ void DabRadio::_slot_handle_next_service_button()
 
 void DabRadio::_slot_handle_file_looped()
 {
+  if (mpDeepScanCollector != nullptr)
+  {
+    mDeepScanEndTimer.start(); // the file reader waits at the file end, as it is not acknowledged here
+    return;
+  }
+
   _handle_file_end();
 
   if (mpInputDevice != nullptr) // in fast mode, the file reader waits until the file end is handled
@@ -2011,7 +2030,8 @@ void DabRadio::_slot_handle_file_fast_button(const bool iChecked)
 // Therefore, the fast mode begins not before the services are started.
 void DabRadio::_update_file_fast_mode()
 {
-  const bool isFast = mIsFileMode && ui->btnFileFast->isChecked() && mFileServicesStarted && !mIsScanning;
+  const bool isFastWanted = (mIsScanning ? mIsDeepScan : ui->btnFileFast->isChecked());
+  const bool isFast = mIsFileMode && isFastWanted && mFileServicesStarted;
 
   // disconnect the audio before the file gets fast
   mpAudioManager->set_fast_playback(isFast);
@@ -2030,6 +2050,11 @@ void DabRadio::_slot_file_progress(const i32 iPerMill, const f32 iElapsed_s)
     ui->sliderFilePos->setValue(iPerMill);
   }
   ui->lblFileTime->setText(format_play_time(iElapsed_s) + " / " + mFileTotalTimeText);
+
+  if (mpDeepScanCollector != nullptr)
+  {
+    mpEnsembleList->set_deep_scan_file_progress(iPerMill);
+  }
 
   if (mpInputDevice != nullptr) // in fast mode, the file reader waits if the GUI cannot follow
   {

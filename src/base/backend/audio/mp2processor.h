@@ -53,17 +53,19 @@ struct SQuantizerSpec
 };
 
 class DabRadio;
+class ServiceDataSink;
 
 class Mp2Processor : public QObject, public FrameProcessor
 {
 Q_OBJECT
 public:
-  Mp2Processor(DabRadio*, i16, RingBuffer<i16>*, RingBuffer<u8>*);
+  Mp2Processor(DabRadio*, i16, RingBuffer<i16>*, RingBuffer<u8>*, ServiceDataSink* ipSink = nullptr); // no audio decoding if ipSink is set
   ~Mp2Processor() override;
   void add_to_frame(const std::vector<u8>&) override;
 
 private:
   DabRadio* myRadioInterface;
+  ServiceDataSink* const mpSink;
   i16 bitRate;
   PadHandler my_padhandler;
   RingBuffer<i16>* const audioBuffer;
@@ -101,6 +103,8 @@ private:
   void _add_bit_to_mp2(std::vector<u8>&, u8, i16);
   void _process_pad_data(const std::vector<u8>& iBits);
   bool _is_audio_discarded() const;
+  [[nodiscard]] i32 _get_bit_pos(const std::vector<u8>& iFrame) const; // number of bits of the frame read so far
+  [[nodiscard]] static bool _check_frame_crc(const std::vector<u8>& iFrame, i32 iEndBitPos);
 
 signals:
   void signal_show_frameErrors(i32);

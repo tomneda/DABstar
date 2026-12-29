@@ -65,6 +65,7 @@
 #endif
 
 class DabRadio;
+class ServiceDataSink;
 class DabParams;
 class ProcessParams;
 class EtiGenerator;
@@ -100,6 +101,11 @@ public:
   void stop_all_services(bool iKeepGlobalServices = false);
   bool set_audio_channel(const SAudioData& iAD, RingBuffer<i16>* ipoAudioBuffer, EProcessFlag iProcessFlag);
   bool set_data_channel(const SPacketData& iPD, RingBuffer<u8>*, EProcessFlag iProcessFlag);
+  void start_collecting_audio_service(const SAudioData& iAD, ServiceDataSink& ioSink); // without audio output, the sink must live until the services are stopped
+  void start_collecting_packet_service(const SPacketData& iPD, ServiceDataSink& ioSink);
+
+  FicDecoder::SFibCounts get_fib_counts() const { return mFicHandler.get_fib_counts(); }
+  void reset_fib_counts() { mFicHandler.reset_fib_counts(); }
 
   void set_sync_on_strongest_peak(bool);
   void set_dc_avoidance_algorithm(bool iUseDcAvoidanceAlgorithm);

@@ -217,3 +217,11 @@ add_executable(file_pacer_test file_pacer_test.cpp ${PROJECT_SOURCE_DIR}/src/dev
 target_include_directories(file_pacer_test PRIVATE ${PROJECT_SOURCE_DIR}/src/devices/filereaders/filereader ${PROJECT_SOURCE_DIR}/src/common)
 target_link_libraries(file_pacer_test PRIVATE Threads::Threads)
 add_test(NAME file_pacer_test COMMAND file_pacer_test)
+
+add_executable(deep_scan_collector_test deep_scan_collector_test.cpp ${PROJECT_SOURCE_DIR}/src/base/main/deep_scan_collector.cpp
+        ${PROJECT_SOURCE_DIR}/src/base/main/deep_scan_collector.h ${PROJECT_SOURCE_DIR}/src/base/backend/service_data_sink.h
+        ${PROJECT_SOURCE_DIR}/src/base/backend/data/dl_plus.cpp)
+target_include_directories(deep_scan_collector_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/main ${PROJECT_SOURCE_DIR}/src/base/backend
+        ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/base/ofdm ${PROJECT_SOURCE_DIR}/src/common ${FFTW3F_INCLUDE_DIRS})
+target_link_libraries(deep_scan_collector_test PRIVATE Qt6::Core)
+add_test(NAME deep_scan_collector_test COMMAND deep_scan_collector_test)

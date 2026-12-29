@@ -131,11 +131,11 @@ void EpgMotHandler::handle_mot_object(const QByteArray& iResult, const QString& 
   switch (getContentBaseType((MOTContentType)iContentType))
   {
   case MOTBaseTypeGeneralData: break;
-  case MOTBaseTypeText:        _save_mot_file(iResult, iContentType); break;
+  case MOTBaseTypeText:        _save_mot_file(iResult, iContentType, mCurServiceLabel); break;
   case MOTBaseTypeImage:       _show_mot_image(iResult, iContentType, iObjectName, 0); break;
   case MOTBaseTypeAudio: break;
   case MOTBaseTypeVideo: break;
-  case MOTBaseTypeTransport:   _save_mot_file(iResult, iContentType); break;
+  case MOTBaseTypeTransport:   _save_mot_file(iResult, iContentType, mCurServiceLabel); break;
   case MOTBaseTypeSystem: break;
   case MOTBaseTypeApplication: break; // SPI (EPG) objects are handled by the EpgManager
   case MOTBaseTypeProprietary: break;
@@ -292,14 +292,14 @@ void EpgMotHandler::save_epg_xmltv(const EpgManager& iEpgManager, const u8 iEcc,
 // Saves MOT objects which are no pictures by content type (text and MOT transport objects) into the MOT folder,
 // if selected in the configuration. The files are stored flat, their names contain the ensemble and the service.
 // The file extension is taken from the content if possible.
-void EpgMotHandler::_save_mot_file(const QByteArray& iData, const i32 iContentType) const
+void EpgMotHandler::_save_mot_file(const QByteArray& iData, const i32 iContentType, const QString& iServiceLabel) const
 {
   if (mMotPath.isEmpty() || !mpConfig->cbSaveMotObjects->isChecked() || iData.isEmpty())
   {
     return;
   }
 
-  const QString path = mMotPath + _generate_unique_file_name_from_hash(get_mot_file_extension(iData, iContentType), iData); // keep '/' for file operations
+  const QString path = mMotPath + _generate_unique_file_name_from_hash(get_mot_file_extension(iData, iContentType), iData, iServiceLabel); // keep '/' for file operations
   _create_directory(path, true);
 
   if (QFile::exists(path))
@@ -326,42 +326,18 @@ void EpgMotHandler::_show_mot_image(const QByteArray& iData, const i32 iContentT
     return;
   }
 
-  const char* type;
+  const char* const type = _get_picture_type(iContentType);
 
-  switch (static_cast<MOTContentType>(iContentType))
+  if (type == nullptr)
   {
-  case MOTCTImageGIF:  type = "gif"; break;
-  case MOTCTImageJFIF: type = "jpg"; break;
-  case MOTCTImageBMP:  type = "bmp"; break;
-  case MOTCTImagePNG:  type = "png"; break;
-  default:
-    qWarning() << "Unknown content type 0x" << QString::number(iContentType, 16) << "for picture";
     return;
   }
 
   qCDebug(sLogEpgMot, "show_MOTlabel %s, contentType 0x%x, dirs %d, type %s", iPictureName.toLocal8Bit().constData(), iContentType, iDirs, type);
 
-  if (mpConfig->cbSaveSlides->isChecked() && !mSlsPath.isEmpty() && !mCurServiceLabel.isEmpty())
+  if (const QString pict = _save_slide(iData, type, mCurServiceLabel);
+      !pict.isEmpty())
   {
-    const SlideStore::SPaths paths = SlideStore::get_paths(mSlsPath, to_path_element(mCurEnsembleName), to_path_element(mCurServiceLabel),
-                                                           _generate_unique_file_name_from_hash(type, iData));
-    const QString pict = QDir::toNativeSeparators(paths.byEnsembleService);
-
-    switch (SlideStore::store(paths, iData, mpConfig->cbSaveSlidesFlatLink->isChecked()))
-    {
-    case SlideStore::EResult::Written:
-      qCInfo(sLogEpgMot) << "Write picture to" << pict;
-      break;
-    case SlideStore::EResult::AlreadyStored:
-      if (pict != mSlsPathLast) // show this message only once because some services transfers only one picture all day long
-      {
-        qCInfo(sLogEpgMot) << "File" << pict << "already exists";
-      }
-      break;
-    case SlideStore::EResult::Failed:
-      qCCritical(sLogEpgMot) << "Cannot write file" << pict;
-      break;
-    }
     mSlsPathLast = pict;
   }
 
@@ -369,6 +345,69 @@ void EpgMotHandler::_show_mot_image(const QByteArray& iData, const i32 iContentT
     QPixmap p;
     p.loadFromData(iData, type);
     _write_picture(p);
+  }
+}
+
+const char* EpgMotHandler::_get_picture_type(const i32 iContentType)
+{
+  switch (static_cast<MOTContentType>(iContentType))
+  {
+  case MOTCTImageGIF:  return "gif";
+  case MOTCTImageJFIF: return "jpg";
+  case MOTCTImageBMP:  return "bmp";
+  case MOTCTImagePNG:  return "png";
+  default:
+    qWarning() << "Unknown content type 0x" << QString::number(iContentType, 16) << "for picture";
+    return nullptr;
+  }
+}
+
+QString EpgMotHandler::_save_slide(const QByteArray& iData, const QString& iFileExt, const QString& iServiceLabel) const
+{
+  if (!mpConfig->cbSaveSlides->isChecked() || mSlsPath.isEmpty() || iServiceLabel.isEmpty())
+  {
+    return {};
+  }
+
+  const SlideStore::SPaths paths = SlideStore::get_paths(mSlsPath, to_path_element(mCurEnsembleName), to_path_element(iServiceLabel),
+                                                         _generate_unique_file_name_from_hash(iFileExt, iData, iServiceLabel));
+  const QString pict = QDir::toNativeSeparators(paths.byEnsembleService);
+
+  switch (SlideStore::store(paths, iData, mpConfig->cbSaveSlidesFlatLink->isChecked()))
+  {
+  case SlideStore::EResult::Written:
+    qCInfo(sLogEpgMot) << "Write picture to" << pict;
+    break;
+  case SlideStore::EResult::AlreadyStored:
+    if (pict != mSlsPathLast) // show this message only once because some services transfers only one picture all day long
+    {
+      qCInfo(sLogEpgMot) << "File" << pict << "already exists";
+    }
+    break;
+  case SlideStore::EResult::Failed:
+    qCCritical(sLogEpgMot) << "Cannot write file" << pict;
+    break;
+  }
+
+  return pict;
+}
+
+void EpgMotHandler::save_collected_mot_object(const QByteArray& iData, const i32 iContentType, const QString& iServiceLabel) const
+{
+  switch (getContentBaseType(static_cast<MOTContentType>(iContentType)))
+  {
+  case MOTBaseTypeImage:
+    if (const char* const type = _get_picture_type(iContentType); type != nullptr)
+    {
+      (void)_save_slide(iData, type, iServiceLabel);
+    }
+    break;
+  case MOTBaseTypeText:
+  case MOTBaseTypeTransport:
+    _save_mot_file(iData, iContentType, iServiceLabel);
+    break;
+  default:
+    break;
   }
 }
 
@@ -421,9 +460,9 @@ void EpgMotHandler::_create_directory(const QString& iDirOrPath, const bool iCon
   }
 }
 
-QString EpgMotHandler::_generate_unique_file_name_from_hash(const QString& iFileExt, const QByteArray& iData) const
+QString EpgMotHandler::_generate_unique_file_name_from_hash(const QString& iFileExt, const QByteArray& iData, const QString& iServiceLabel) const
 {
-  QString filename = to_path_element(mCurEnsembleName) + "_" + to_path_element(mCurServiceLabel) + "_"
+  QString filename = to_path_element(mCurEnsembleName) + "_" + to_path_element(iServiceLabel) + "_"
                    + QCryptographicHash::hash(iData, QCryptographicHash::Sha1).toHex().left(8);
   if (!iFileExt.isEmpty())
   {

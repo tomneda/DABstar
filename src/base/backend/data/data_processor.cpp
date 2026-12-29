@@ -40,7 +40,7 @@
 #include <algorithm>
 
 // The main function of this class is to assemble the MSCdatagroups and dispatch to the appropriate handler
-DataProcessor::DataProcessor(DabRadio* ipDR, const SPacketData* const ipPD, RingBuffer<u8>* const ipDataBuffer)
+DataProcessor::DataProcessor(DabRadio* ipDR, const SPacketData* const ipPD, RingBuffer<u8>* const ipDataBuffer, ServiceDataSink* const ipSink)
   : mpDabRadio(ipDR)
   , mBitRate(ipPD->bitRate)
   , mDSCTy(ipPD->DSCTy)
@@ -50,6 +50,12 @@ DataProcessor::DataProcessor(DabRadio* ipDR, const SPacketData* const ipPD, Ring
   , mFEC_scheme(ipPD->FEC_scheme)
   , mpDataBuffer(ipDataBuffer)
 {
+  if (ipSink != nullptr && mDSCTy != cDSCTyMot)
+  {
+    mpDataHandler.reset(new VirtualDataHandler); // only MOT objects are collected for a sink, the other handlers need the GUI
+    return;
+  }
+
   switch (mDSCTy)
   {
   case 5:
@@ -93,7 +99,7 @@ DataProcessor::DataProcessor(DabRadio* ipDR, const SPacketData* const ipPD, Ring
   {
     const bool isSpi = std::ranges::find(ipPD->appTypeVec, cUserAppTypeSpi) != ipPD->appTypeVec.cend();
     qInfo() << "Create MOT (DSCTy 60) data handler" << (isSpi ? "for SPI (EPG)" : "");
-    mpDataHandler.reset(new MotHandler(ipDR, isSpi));
+    mpDataHandler.reset(new MotHandler(ipDR, isSpi, ipSink));
     break;
   }
 

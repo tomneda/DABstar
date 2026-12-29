@@ -61,7 +61,8 @@ enum class EInfoReason // this is the info given back from DabRadio to the Ensem
   WeakSignalDet,       // null symbol detected but no FIB decoding possible after a while
   NewFib,              // FIB data decoded (inclusive ensemble name)
   DeferredData,        // data which are received or evaluated later
-  NewSId               // service is already running, FIB loaded, only update current SID in service
+  NewSId,              // service is already running, FIB loaded, only update current SID in service
+  DeepScanData         // a file was completely read by a deep scan
 };
 
 enum class EScanLevel // this is the info contained in EnsembleList or which to be retrieved from FIB/etc
@@ -69,6 +70,13 @@ enum class EScanLevel // this is the info contained in EnsembleList or which to 
   SL0_Init,
   SL1_ScanFailed, // scan tried but no signal detected
   SL2_FibData,    // relates to UpdateSL2FibData (includes Ensemble name)
-  SL3_MedRun      // relates to UpdateSL3MedRunData (like DAB time, SNR, Ensemble name, etc)
+  SL3_MedRun,     // relates to UpdateSL3MedRunData (like DAB time, SNR, Ensemble name, etc)
+  SL4_DeepScan    // relates to UpdateSL4DeepScanData (the complete file was read, only file mode)
+};
+
+enum class EScanType
+{
+  Auto, // only the FIB data and some data following soon are read
+  Deep  // each file is completely read once, the data (e.g. slides) of all services are collected
 };
 

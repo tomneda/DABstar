@@ -39,9 +39,10 @@
 
 Q_LOGGING_CATEGORY(sLogMotHandler, "MotHandler", QtWarningMsg)
 
-MotHandler::MotHandler(DabRadio* const ipRadio, const bool iIsSpi)
+MotHandler::MotHandler(DabRadio* const ipRadio, const bool iIsSpi, ServiceDataSink* const ipSink)
   : mpRadioInterface(ipRadio)
   , mIsSpi(iIsSpi)
+  , mpSink(ipSink)
 {
   for (auto& mt: mMotTable)
   {
@@ -163,7 +164,7 @@ void MotHandler::add_MSC_data_group(const std::vector<u8>& msc)
         break;
       }
       h = new MotObject(mpRadioInterface, false, false, // not within a directory
-                        transportId, segment, lastFlag, mIsSpi);
+                        transportId, segment, lastFlag, mIsSpi, mpSink);
       setHandle(h, transportId);
     }
     break;
@@ -213,7 +214,7 @@ void MotHandler::add_MSC_data_group(const std::vector<u8>& msc)
         const auto durationMs = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - mCreationTime).count();
         qCDebug(sLogMotHandler) << "First segment of SPI MOT directory" << transportId << "received" << durationMs << "ms after the start of the service";
       }
-      mpDirectory = new MotDirectory(mpRadioInterface, transportId, segment, lastFlag, mIsSpi);
+      mpDirectory = new MotDirectory(mpRadioInterface, transportId, segment, lastFlag, mIsSpi, mpSink);
     }
     else
     {

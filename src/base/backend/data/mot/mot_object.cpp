@@ -35,6 +35,7 @@
 #include "mot_object.h"
 #include "dabradio.h"
 #include "bit_extractors.h"
+#include "service_data_sink.h"
 #include "qt_compat.h"
 #include <QLoggingCategory>
 
@@ -42,11 +43,12 @@
 Q_LOGGING_CATEGORY(sLogMotObject, "MotObject", QtWarningMsg)
 
 
-MotObject::MotObject(DabRadio* ipDR, const bool iDirElement, const bool iPadElement, const u16 iTransportId, const std::span<const u8>& iSegment, const bool iLastFlag, const bool iIsSpi)
+MotObject::MotObject(DabRadio* ipDR, const bool iDirElement, const bool iPadElement, const u16 iTransportId, const std::span<const u8>& iSegment, const bool iLastFlag, const bool iIsSpi, ServiceDataSink* const ipSink)
   : mpDR(ipDR)
   , mIsDirElement(iDirElement)
   , mIsPadElement(iPadElement)
   , mIsSpi(iIsSpi)
+  , mpSink(ipSink)
 {
   qCDebug(sLogMotObject()) << "Init MotObject() (1) with dirElement" << iDirElement << "and transportId" << iTransportId << "and segmentSize" << iSegment.size() << "and lastFlag" << iLastFlag;
 
@@ -54,11 +56,12 @@ MotObject::MotObject(DabRadio* ipDR, const bool iDirElement, const bool iPadElem
   set_header(iSegment, iLastFlag, iTransportId);
 }
 
-MotObject::MotObject(DabRadio* const ipDR, const bool iDirElement, const bool iPadElement, const bool iIsSpi)
+MotObject::MotObject(DabRadio* const ipDR, const bool iDirElement, const bool iPadElement, const bool iIsSpi, ServiceDataSink* const ipSink)
   : mpDR(ipDR)
   , mIsDirElement(iDirElement)
   , mIsPadElement(iPadElement)
   , mIsSpi(iIsSpi)
+  , mpSink(ipSink)
 {
   qCDebug(sLogMotObject()) << "Init MotObject() (2) with dirElement" << iDirElement;
 
@@ -70,6 +73,11 @@ void MotObject::_connect_signals()
   if (mIsSpi)
   {
     connect(this, &MotObject::signal_new_spi_object, mpDR, &DabRadio::slot_handle_spi_object);
+  }
+  else if (mpSink != nullptr)
+  {
+    connect(this, &MotObject::signal_new_mot_object, mpSink, &ServiceDataSink::signal_mot_object);
+    return; // there is no progress to show
   }
   else
   {

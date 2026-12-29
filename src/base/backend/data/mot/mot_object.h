@@ -44,13 +44,14 @@
 #include <span>
 
 class DabRadio;
+class ServiceDataSink;
 
 class MotObject : public QObject
 {
 Q_OBJECT
 public:
-  MotObject(DabRadio* ipDR, bool iDirElement, bool iPadElement, bool iIsSpi = false);
-  MotObject(DabRadio* ipDR, bool iDirElement, bool iPadElement, u16 iTransportId, const std::span<const u8>& iSegment, bool iLastFlag, bool iIsSpi = false);
+  MotObject(DabRadio* ipDR, bool iDirElement, bool iPadElement, bool iIsSpi = false, ServiceDataSink* ipSink = nullptr);
+  MotObject(DabRadio* ipDR, bool iDirElement, bool iPadElement, u16 iTransportId, const std::span<const u8>& iSegment, bool iLastFlag, bool iIsSpi = false, ServiceDataSink* ipSink = nullptr);
   ~MotObject() override = default;
 
   void set_header(const std::span<const u8>& iSegment, bool iLastFlag, i32 iTransportId);
@@ -66,6 +67,7 @@ private:
   const bool mIsDirElement;
   const bool mIsPadElement;
   const bool mIsSpi; // object of an SPI (EPG) service, it is emitted with signal_new_spi_object()
+  ServiceDataSink* const mpSink; // if set, it gets the (non SPI) objects instead of DabRadio
 
   struct SHeaderCore
   {

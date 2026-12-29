@@ -226,6 +226,7 @@ HEADERS += \
     src/base/backend/charsets.h \
     src/base/backend/crc.h \
     src/base/backend/firecode_checker.h \
+    src/base/backend/service_data_sink.h \
     src/base/backend/frame_processor.h \
     src/base/backend/mm_malloc.h \
     src/base/backend/msc_handler.h \
@@ -285,6 +286,7 @@ HEADERS += \
     src/base/main/epg_xmltv.h \
     src/base/main/mot_file_type.h \
     src/base/main/slide_store.h \
+    src/base/main/deep_scan_collector.h \
     src/base/main/gap_progress_bar.h \
     src/base/main/glob_enums.h \
     src/base/main/mot_content_types.h \
@@ -446,6 +448,7 @@ SOURCES += \
     src/base/main/epg_xmltv.cpp \
     src/base/main/mot_file_type.cpp \
     src/base/main/slide_store.cpp \
+    src/base/main/deep_scan_collector.cpp \
     src/base/main/main.cpp \
     src/base/main/mot_slide_progress.cpp \
     src/base/main/tii_manager.cpp \

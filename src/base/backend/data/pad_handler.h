@@ -46,6 +46,7 @@
 #include <QScopedPointer>
 
 class DabRadio;
+class ServiceDataSink;
 class MotObject;
 class VirtualDataHandler;
 
@@ -54,7 +55,7 @@ class PadHandler : public QObject
   Q_OBJECT
 
 public:
-  explicit PadHandler(DabRadio*);
+  explicit PadHandler(DabRadio*, ServiceDataSink* ipSink = nullptr); // ipSink: if set, it gets the data of the service instead of DabRadio
   ~PadHandler() override;
 
   void process_PAD(const u8* iBuffer, i16 iLast, u8 iL1, u8 iL0);

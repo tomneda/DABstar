@@ -39,8 +39,9 @@
 
 Q_LOGGING_CATEGORY(sLogMotDir, "MotDir", QtWarningMsg)
 
-MotDirectory::MotDirectory(DabRadio* const ipRadio, const u16 iTransportId, const std::span<const u8>& iFirstSegment, const bool iLastSegment, const bool iIsSpi)
+MotDirectory::MotDirectory(DabRadio* const ipRadio, const u16 iTransportId, const std::span<const u8>& iFirstSegment, const bool iLastSegment, const bool iIsSpi, ServiceDataSink* const ipSink)
   : mpRadioInterface(ipRadio)
+  , mpSink(ipSink)
   , mTransportId(iTransportId)
   , mIsSpi(iIsSpi)
 {
@@ -226,7 +227,7 @@ void MotDirectory::_analyse_the_directory()
       break;
     }
 
-    auto pMotObject = std::make_unique<MotObject>(mpRadioInterface, true, false, transportId, dir.subspan(pos + 2), false, mIsSpi);
+    auto pMotObject = std::make_unique<MotObject>(mpRadioInterface, true, false, transportId, dir.subspan(pos + 2), false, mIsSpi, mpSink);
 
     if (!pMotObject->has_header())
     {

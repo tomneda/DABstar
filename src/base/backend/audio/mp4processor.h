@@ -50,12 +50,13 @@
 #endif
 
 class DabRadio;
+class ServiceDataSink;
 
 class Mp4Processor : public QObject, public FrameProcessor
 {
 Q_OBJECT
 public:
-  Mp4Processor(DabRadio*, i16, RingBuffer<i16>*, RingBuffer<u8>*);
+  Mp4Processor(DabRadio*, i16, RingBuffer<i16>*, RingBuffer<u8>*, ServiceDataSink* ipSink = nullptr); // no audio decoding if ipSink is set
   ~Mp4Processor() override = default;
 
   void add_to_frame(const std::vector<u8>&) override;
@@ -63,6 +64,7 @@ public:
 
 private:
   DabRadio* const mpRadioInterface;
+  ServiceDataSink* const mpSink;
   PadHandler mPadhandler;
   i16 const mBitRate;
   RingBuffer<u8>* const mpFrameBuffer;
@@ -104,6 +106,7 @@ private:
   // -1 before the first one or when the alignment is lost
   i32 frames_since_sync = -1;
   i32 sync_frames = 0;
+  i32 mSyncAttempts = 0; // failed attempts since the last valid superframe, used to count lost superframes for mpSink
   std::vector<bool> codeword_ok;
   std::vector<u8> known_bytes;
   void Redecode(i32& total_corr_count, i32& uncorr_errors);

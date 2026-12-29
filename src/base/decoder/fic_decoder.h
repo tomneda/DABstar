@@ -57,6 +57,16 @@ public:
   void start_fic_dump(FILE*);
   void stop_fic_dump();
 
+  struct SFibCounts
+  {
+    i64 total = 0;
+    i64 faulty = 0; // with CRC error
+  };
+
+  // number of FIBs since the last reset
+  SFibCounts get_fib_counts() const { return { mFibCount.load(), mFaultyFibCount.load() }; }
+  void reset_fib_counts() { mFibCount = 0; mFaultyFibCount = 0; }
+
   IFibDecoder* get_fib_decoder() { return mpFibDecoder.get(); };
 
 private:
@@ -68,8 +78,10 @@ private:
   std::array<i16, cFicSizeVitIn> mFicViterbiSoftInput;
   std::array<u8, cViterbiBlockSize> mPunctureTable{false}; // TODO: mViterbiBlockAddresses would be a substitute for this but still needed for BER measurement
   std::vector<i16*> mViterbiBlockAddresses; // this holds the addresses of mViterbiBlock where non-punctured data is stored
-  std::array<i16, cViterbiBlockSize> mViterbiBlock{0}; // Viterbi input buffer with punctuation
+  alignas(16) std::array<i16, cViterbiBlockSize> mViterbiBlock{0}; // Viterbi input buffer with punctuation, aligned for the SIMD access
   std::array<bool, 4> mFicValid{false};
+  std::atomic<i64> mFibCount = 0;
+  std::atomic<i64> mFaultyFibCount = 0;
   i16 mIndex = 0;
   i16 mFicIdx = 0;
   i32 mFicBlock = 0;

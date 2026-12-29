@@ -38,13 +38,14 @@
 #include <vector>
 
 class DabRadio;
+class ServiceDataSink;
 class MotObject;
 class MotDirectory;
 
 class MotHandler : public VirtualDataHandler
 {
 public:
-  MotHandler(DabRadio* ipRadio, bool iIsSpi); // iIsSpi: MOT carousel of an SPI (EPG) service
+  MotHandler(DabRadio* ipRadio, bool iIsSpi, ServiceDataSink* ipSink = nullptr); // iIsSpi: MOT carousel of an SPI (EPG) service
   ~MotHandler() override;
 
   void add_MSC_data_group(const std::vector<u8>&) override;
@@ -62,6 +63,7 @@ private:
 
   DabRadio* const mpRadioInterface;
   const bool mIsSpi;
+  ServiceDataSink* const mpSink; // see MotObject
   std::array<std::chrono::steady_clock::time_point, Spi::cNumContentKinds> mLastActivityTimes{}; // per SPI content kind
   const std::chrono::steady_clock::time_point mCreationTime = std::chrono::steady_clock::now(); // for the debug log of the reception time
   int mOrderNumber = 0;

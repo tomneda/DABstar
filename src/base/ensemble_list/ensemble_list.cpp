@@ -28,6 +28,9 @@
 #include <QFileInfo>
 #include <QFile>
 #include <QFileDialog>
+#include <QMessageBox>
+#include <algorithm>
+#include <ranges>
 
 constexpr f32 cRefLuminance = 0.40f;
 
@@ -50,11 +53,16 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   _setup_ui_regarding_list_mode();
 
   const QColor fg("white");
-  ui->btnScanStart->setStyleSheet(get_bg_style_sheet(cBgColorAutoScanInactive, fg));
-  // reserve the width of the longest text shown while scanning, so the button does not change its size while the progress counts up
-  ui->btnScanStart->setText(QSL("Stop scan 100%"));
-  ui->btnScanStart->setMinimumWidth(ui->btnScanStart->sizeHint().width());
-  ui->btnScanStart->setText(QSL("Auto scan"));
+  for (const EScanType scanType : { EScanType::Auto, EScanType::Deep })
+  {
+    _set_scan_button_inactive(scanType);
+    // reserve the width of the longest text shown while scanning, so the button does not change its size while the progress counts up
+    QPushButton* const pButton = _get_scan_button(scanType);
+    const QString text = pButton->text();
+    pButton->setText(QSL("Stop scan 100%"));
+    pButton->setMinimumWidth(pButton->sizeHint().width());
+    pButton->setText(text);
+  }
   ui->btnResetDataBase->setStyleSheet(get_bg_style_sheet(cBgColorBtnResetDataBase, fg));
   ui->btnPathToScan->setStyleSheet(get_bg_style_sheet(0x4A7898, fg));
   ui->btnAddFilesInPath->setStyleSheet(get_bg_style_sheet(0x408870, fg));
@@ -87,7 +95,8 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   connect(ui->btnPathToScan, &QPushButton::clicked, this, &EnsembleList::_slot_handle_path_with_files_to_add_button);
   connect(ui->btnAddFilesInPath, &QPushButton::clicked, this, &EnsembleList::_slot_handle_add_files_in_path);
   connect(ui->btnAddSingleFile, &QPushButton::clicked, this, &EnsembleList::_slot_handle_add_single_file);
-  connect(ui->btnScanStart, &QPushButton::clicked, this, &EnsembleList::_slot_handle_scan_button);
+  connect(ui->btnScanStart, &QPushButton::clicked, this, [this]() { _slot_handle_scan_button(EScanType::Auto); });
+  connect(ui->btnDeepScan, &QPushButton::clicked, this, [this]() { _slot_handle_scan_button(EScanType::Deep); });
   connect(ui->tblEnsembleList, &QTableView::clicked, this, &EnsembleList::_slot_handle_table_click);
   connect(ui->cbShowSLCurChOnly, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_show_current_fid_or_ch_only);
   connect(ui->cbShowELNewEntries, &QCheckBox::stateChangedSubst, this, &EnsembleList::_slot_handle_ensemble_list_filter, Qt::DirectConnection);
@@ -262,7 +271,9 @@ void EnsembleList::_update_scan_button_state() const
 {
   // in file mode each file is its own source, so the scan is always possible there
   const bool isScanPossible = mIsScanning || mListMode == EListMode::PlayFromFiles || mIsDeviceAvailable;
-  ui->btnScanStart->setEnabled(isScanPossible);
+  // while a scan is running only its own button is usable (to stop it)
+  ui->btnScanStart->setEnabled(isScanPossible && (!mIsScanning || mScanType == EScanType::Auto));
+  ui->btnDeepScan->setEnabled(isScanPossible && (!mIsScanning || mScanType == EScanType::Deep));
 
   if (!isScanPossible)
   {
@@ -315,6 +326,7 @@ void EnsembleList::_setup_ui_regarding_list_mode() const
   const bool isFileMode = (mListMode == EListMode::PlayFromFiles);
   ui->containerFilePath->setVisible(isFileMode);
   ui->btnRemoveFilesWithoutSignal->setVisible(isFileMode);
+  ui->btnDeepScan->setVisible(isFileMode);
   ui->teScanResult->clear();
   _update_remove_invalid_files_button_state();
   _update_scan_button_state();
@@ -444,7 +456,7 @@ void EnsembleList::slot_decoded_data_status(const SScanResultEL& iResult)
 {
   assert(mListMode != EListMode::Invalid);
 
-  if (mIsScanning)
+  if (mIsScanning && mScanType == EScanType::Auto)
   {
     assert(iResult.nrPackets > 0);
     assert(iResult.curPacketIdx < iResult.nrPackets);
@@ -489,9 +501,20 @@ void EnsembleList::slot_decoded_data_status(const SScanResultEL& iResult)
     _log_to_result_display(ELogType::INFOACK, _list_mode_str("Get extended info from channel " + iResult.key.fIdOrCh,
                                                              "Get extended info from file: " + iResult.S0Ws.fileName), 1);
     mpDbHandler->insert_or_update_entry(ed, EnsembleListDB::EDbDataType::UpdateSL3MedRunData);
+    if (mIsScanning && mScanType == EScanType::Deep)
+    {
+      return; // we wait for state EInfoReason::DeepScanData
+    }
     mCountScanOk++;
     break;
   }
+
+  case EInfoReason::DeepScanData:
+    _log_to_result_display(ELogType::INFOACK, QSL("File completely read: %1 slides, %2 logos, %3 EPG programmes")
+                                              .arg(iResult.S4DeepScan.numSlides).arg(iResult.S4DeepScan.numLogos).arg(iResult.S4DeepScan.numProgrammes), 1);
+    mpDbHandler->insert_or_update_entry(ed, EnsembleListDB::EDbDataType::UpdateSL4DeepScanData);
+    mCountScanOk++;
+    break;
 
   case EInfoReason::NewSId:
     _log_to_result_display(ELogType::INFOACK, "New SId selected: " + iResult.S0Ws.sIdPlayed, 1);
@@ -521,6 +544,10 @@ void EnsembleList::slot_decoded_data_status(const SScanResultEL& iResult)
 
     if (mCurrScanIdx < rowCount)
     {
+      if (mScanType == EScanType::Deep)
+      {
+        set_deep_scan_file_progress(0);
+      }
       _signal_ident_info(mIdentInfoListForScan[mCurrScanIdx]);
     }
     else
@@ -543,15 +570,18 @@ void EnsembleList::slot_decoded_data_status(const SScanResultEL& iResult)
 void EnsembleList::_stop_scan_process()
 {
   // set filter to a reasonable state after scan
-  ui->cbShowELNoSignals->setCheckState(Qt::CheckState::Unchecked);
   ui->cbShowELValidSignals->setCheckState(Qt::CheckState::Checked);
-  ui->cbShowELNewEntries->setCheckState(Qt::CheckState::Unchecked);
+  if (mScanType == EScanType::Auto) // a stopped deep scan is usually continued later, so keep the not scanned files visible
+  {
+    ui->cbShowELNoSignals->setCheckState(Qt::CheckState::Unchecked);
+    ui->cbShowELNewEntries->setCheckState(Qt::CheckState::Unchecked);
+  }
 
   mIndentGlobal = 0;
   mIsScanning = false;
   mScanPercentLast = -1;
-  ui->btnScanStart->setText("Auto scan");
-  ui->btnScanStart->setStyleSheet(get_bg_style_sheet(cBgColorAutoScanInactive, Qt::white));
+  _set_scan_button_inactive(mScanType);
+  _update_scan_button_state();
   ui->cbShowELNoSignals->setEnabled(true);
   mIdentInfoListForScan.clear();
 
@@ -563,7 +593,28 @@ void EnsembleList::_stop_scan_process()
 
   mpDbHandler->set_sorting_to_FId_or_Ch(true); // restore storting to point before scan
 
-  emit signal_start_stop_scan(false);
+  emit signal_start_stop_scan(false, mScanType);
+}
+
+QPushButton* EnsembleList::_get_scan_button(const EScanType iScanType) const
+{
+  return (iScanType == EScanType::Deep ? ui->btnDeepScan : ui->btnScanStart);
+}
+
+void EnsembleList::_set_scan_button_inactive(const EScanType iScanType) const
+{
+  const bool isDeepScan = (iScanType == EScanType::Deep);
+  _get_scan_button(iScanType)->setText(isDeepScan ? QSL("Deep scan") : QSL("Auto scan"));
+  _get_scan_button(iScanType)->setStyleSheet(get_bg_style_sheet(isDeepScan ? cBgColorDeepScanInactive : cBgColorAutoScanInactive, Qt::white));
+}
+
+// A file can need some minutes, so the progress within the file is considered, too
+void EnsembleList::set_deep_scan_file_progress(const i32 iPerMill)
+{
+  if (mIsScanning && mScanType == EScanType::Deep && !mIdentInfoListForScan.isEmpty())
+  {
+    _show_scan_progress_in_button((mCurrScanIdx * 1000 + iPerMill) / (10 * (i32)mIdentInfoListForScan.size()));
+  }
 }
 
 void EnsembleList::_show_scan_progress_in_button(const i32 iPercent)
@@ -574,11 +625,12 @@ void EnsembleList::_show_scan_progress_in_button(const i32 iPercent)
   }
 
   mScanPercentLast = iPercent;
-  ui->btnScanStart->setText(QSL("Stop scan %1%").arg(iPercent));
-  ui->btnScanStart->setStyleSheet(get_progress_bg_style_sheet(cBgColorAutoScanActive, (f32)iPercent / 100.0f, Qt::white));
+  QPushButton* const pButton = _get_scan_button(mScanType);
+  pButton->setText(QSL("Stop scan %1%").arg(iPercent));
+  pButton->setStyleSheet(get_progress_bg_style_sheet(cBgColorAutoScanActive, (f32)iPercent / 100.0f, Qt::white));
 }
 
-void EnsembleList::_slot_handle_scan_button()
+void EnsembleList::_slot_handle_scan_button(const EScanType iScanType)
 {
   mIndentGlobal = 0;
 
@@ -588,38 +640,78 @@ void EnsembleList::_slot_handle_scan_button()
     return;
   }
 
+  if (_fill_scan_list(iScanType))
+  {
+    _start_scan_process(iScanType);
+  }
+}
+
+// As the ensemble list will change while scan, it is necessary to make a copy of the entries which should be scanned
+bool EnsembleList::_fill_scan_list(const EScanType iScanType)
+{
   const i32 nrRows = _get_nr_rows_in_table();
+
+  mIdentInfoListForScan.clear();
 
   if (nrRows == 0)
   {
     _log_to_result_display(ELogType::WARN, "No entries in the list");
-    return;
+    return false;
   }
 
-  mIsScanning = true;
+  // files which were already completely read are skipped
+  const auto is_done = [this](const i32 iRowIdx)
+  {
+    return mpDbHandler->get_entry(_get_fid_or_ch_from_table_index(iRowIdx)).S0Ws.scanLevel >= (i32)EScanLevel::SL4_DeepScan;
+  };
 
-  _setup_ui_regarding_scan_mode(true);
-  mScanPercentLast = -1;
-  _show_scan_progress_in_button(0);
+  bool skipDone = (iScanType == EScanType::Deep);
+
+  if (skipDone && std::ranges::all_of(std::views::iota(0, nrRows), is_done))
+  {
+    const QString question = QSL("A deep scan was already done for all %1 files shown in the list.\n\nScan them again?").arg(nrRows);
+
+    if (QMessageBox::question(&mFrame, PRJ_NAME, question, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+    {
+      return false;
+    }
+    skipDone = false;
+  }
 
   mpDbHandler->set_selector(""); // deselect current marked row
   mpDbHandler->set_sorting_to_FId_or_Ch(false); // needed as DB content may change while scan, so sorting could be changed while scan
 
-  assert(mListMode != EListMode::Invalid);
-
-  // as the ensemble list will change while scan, it is necessary to make a copy of the entries which should be scanned
-  mIdentInfoListForScan.clear();
   mIdentInfoListForScan.reserve(nrRows);
 
   for (i32 rowIdx = 0; rowIdx < nrRows; rowIdx++)
   {
-    SIdentInfoEL ii;
-    if (!_get_ident_info_from_row_idx(ii, rowIdx))
+    if (SIdentInfoEL ii;
+        !(skipDone && is_done(rowIdx)) && _get_ident_info_from_row_idx(ii, rowIdx))
     {
-      return;
+      mIdentInfoListForScan.push_back(ii);
     }
-    mIdentInfoListForScan.push_back(ii);
   }
+
+  for (i32 idx = 0; idx < (i32)mIdentInfoListForScan.size(); ++idx)
+  {
+    mIdentInfoListForScan[idx].curPacketIdx = idx;
+    mIdentInfoListForScan[idx].nrPackets = (i32)mIdentInfoListForScan.size();
+  }
+
+  return true;
+}
+
+void EnsembleList::_start_scan_process(const EScanType iScanType)
+{
+  mScanType = iScanType;
+  mIsScanning = true;
+
+  _setup_ui_regarding_scan_mode(true);
+  _update_scan_button_state();
+  mScanPercentLast = -1;
+  _show_scan_progress_in_button(0);
+
+  assert(mListMode != EListMode::Invalid);
 
   ui->teScanResult->clear();
 
@@ -627,9 +719,15 @@ void EnsembleList::_slot_handle_scan_button()
   mCountScanOk = 0;
   mCountScanFailed = 0;
 
-  emit signal_start_stop_scan(true);
+  emit signal_start_stop_scan(true, iScanType);
 
-  _log_to_result_display(ELogType::INFONEUT, _list_mode_str("Start scanning device channels ...", "Start scanning files ...") + " (this may take a while, please wait ...)");
+  _log_to_result_display(ELogType::INFONEUT, _list_mode_str("Start scanning device channels ...", QString(iScanType == EScanType::Deep ? "Start deep scan of files ..." : "Start scanning files ...")) + " (this may take a while, please wait ...)");
+
+  if (iScanType == EScanType::Deep && !Settings::Config::cbSaveSlides.read().toBool())
+  {
+    _log_to_result_display(ELogType::WARN, "The slides are only counted, as saving slides is switched off in the configuration");
+  }
+
   mIndentGlobal++;
 
   _signal_ident_info(mIdentInfoListForScan[0]);
@@ -834,7 +932,7 @@ bool EnsembleList::_get_ident_info_from_row_idx(SIdentInfoEL& oIdentInfo, const 
   oIdentInfo.sIdToPlay = dbEntry.S0Ws.get_sid_played();
   oIdentInfo.curScanLevel = static_cast<EScanLevel>(dbEntry.S0Ws.scanLevel);
   oIdentInfo.scanLevelToAchieve = EScanLevel::SL2_FibData; // TODO:
-  oIdentInfo.reReadScanLevel = false;
+  oIdentInfo.reReadScanLevel = true; // refresh the entry with each playing, a higher scan level is kept in the database
   oIdentInfo.absPath = dbEntry.S0Ws.get_path(); // only useful in file list mode
   return true;
 }

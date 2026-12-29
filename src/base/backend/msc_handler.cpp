@@ -40,6 +40,7 @@ static const char* _get_process_flag_str(const EProcessFlag iProcessFlag)
   case EProcessFlag::Primary:   return "Primary";
   case EProcessFlag::Secondary: return "Secondary";
   case EProcessFlag::Global:    return "Global";
+  case EProcessFlag::Collect:   return "Collect";
   }
   return "?";
 }
@@ -152,7 +153,8 @@ bool MscHandler::is_service_running(const i32 iSubChId, const EProcessFlag iProc
   return false;
 }
 
-bool MscHandler::set_channel(const SDescriptorType* d, RingBuffer<i16>* ipoAudioBuffer, RingBuffer<u8>* ipoDataBuffer, const EProcessFlag iProcessFlag)
+bool MscHandler::set_channel(const SDescriptorType* d, RingBuffer<i16>* ipoAudioBuffer, RingBuffer<u8>* ipoDataBuffer, const EProcessFlag iProcessFlag,
+                             ServiceDataSink* const ipSink)
 {
   qInfo() << "Create backend" << mBackendList.size() + 1 << "for SId" <<  Qt::hex << Qt::showbase << d->SId
           << "and ServiceLabel" << (d->serviceLabel.isEmpty() ? "(Unknown yet)" : d->serviceLabel.trimmed())
@@ -160,7 +162,7 @@ bool MscHandler::set_channel(const SDescriptorType* d, RingBuffer<i16>* ipoAudio
           << "ProcessFlag" << _get_process_flag_str(iProcessFlag);
 
   QMutexLocker lock(&mMutex);
-  const QSharedPointer<Backend> backend(new Backend(mpRadioInterface, d, ipoAudioBuffer, ipoDataBuffer, mpFrameBuffer, iProcessFlag));
+  const QSharedPointer<Backend> backend(new Backend(mpRadioInterface, d, ipoAudioBuffer, ipoDataBuffer, mpFrameBuffer, iProcessFlag, ipSink));
   mBackendList.append(backend);
   return true;
 }

@@ -123,6 +123,7 @@ set(${baseLibName}_HDRS
         main/epg_xmltv.h
         main/mot_file_type.h
         main/slide_store.h
+        main/deep_scan_collector.h
         main/tii_manager.h
         main/gap_progress_bar.h
         main/dab_channel_desc.h
@@ -152,6 +153,7 @@ set(${baseLibName}_HDRS
         protection/uep_protection.h
         protection/eep_protection.h
         backend/firecode_checker.h
+        backend/service_data_sink.h
         backend/crc.h
         backend/frame_processor.h
         backend/charsets.h
@@ -262,6 +264,7 @@ set(${baseLibName}_SRCS
         main/epg_xmltv.cpp
         main/mot_file_type.cpp
         main/slide_store.cpp
+        main/deep_scan_collector.cpp
         main/tii_manager.cpp
         main/dabradio_el.cpp
         main/dabradio_ctrl.cpp

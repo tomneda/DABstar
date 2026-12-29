@@ -34,6 +34,7 @@
 #include "mot_handler.h"
 #include "dabradio.h"
 #include "crc.h"
+#include "service_data_sink.h"
 #include <QLoggingCategory>
 #include <algorithm>
 
@@ -51,15 +52,27 @@ private:
   static constexpr std::array<i16, 8> cLengthTable = { 4, 6, 8, 12, 16, 24, 32, 48 };
 };
 
-PadHandler::PadHandler(DabRadio* mr)
+PadHandler::PadHandler(DabRadio* mr, ServiceDataSink* const ipSink)
   : mpRadioInterface(mr)
 {
-  mpMotObject.reset(new MotObject(mr, false, true));
+  mpMotObject.reset(new MotObject(mr, false, true, false, ipSink));
 
-  connect(this, &PadHandler::signal_show_label, mr, &DabRadio::slot_show_label);
-  connect(this, &PadHandler::signal_show_dl_plus, mr, &DabRadio::slot_show_dl_plus);
-  connect(this, &PadHandler::signal_show_mot_handling, mr, &DabRadio::slot_trigger_mot_indicator);
-  connect(mr, &DabRadio::signal_xpad_data_group_app_type, this, &PadHandler::slot_set_xpad_data_group_app_type);
+  if (ipSink != nullptr)
+  {
+    connect(this, &PadHandler::signal_show_dl_plus, ipSink, &ServiceDataSink::signal_dl_plus);
+
+    if (ipSink->get_spi_xpad_app_type() >= 0)
+    {
+      slot_set_xpad_data_group_app_type(EXPadDataGroupApp::Spi, ipSink->get_spi_xpad_app_type());
+    }
+  }
+  else
+  {
+    connect(this, &PadHandler::signal_show_label, mr, &DabRadio::slot_show_label);
+    connect(this, &PadHandler::signal_show_dl_plus, mr, &DabRadio::slot_show_dl_plus);
+    connect(this, &PadHandler::signal_show_mot_handling, mr, &DabRadio::slot_trigger_mot_indicator);
+    connect(mr, &DabRadio::signal_xpad_data_group_app_type, this, &PadHandler::slot_set_xpad_data_group_app_type);
+  }
   // the data groups are collected in the backend thread but the data handlers (e.g. Journaline with its viewer) live in the GUI thread
   connect(this, &PadHandler::signal_xpad_data_group, this, &PadHandler::_slot_handle_xpad_data_group, Qt::QueuedConnection);
 

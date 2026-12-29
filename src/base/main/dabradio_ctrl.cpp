@@ -17,6 +17,7 @@
 #include "configuration.h"
 #include "audio_manager.h"
 #include "mot_slide_progress.h"
+#include "deep_scan_collector.h"
 #include "window_visibility_watcher.h"
 
 
@@ -29,7 +30,7 @@ void DabRadio::_create_and_init_dab_processor()
   _connect_dab_processor_signals();
   mpTiiManager->set_dab_processor(mpDabProcessor.get());
 
-  mpDabProcessor->set_scan_mode(mIsScanning);
+  mpDabProcessor->set_scan_mode(mIsScanning && !mIsDeepScan);
   mpDabProcessor->set_sync_on_strongest_peak(Settings::Config::cbUseStrongestPeak.read().toBool());
   mpDabProcessor->set_dc_avoidance_algorithm(!mIsFileMode && Settings::Config::cbUseDcAvoidance.read().toBool());
   mpDabProcessor->set_dc_and_iq_correction(Settings::Config::cbDoDcCorrOnly.read().toBool() || Settings::Config::cbDoDcAndIqCorr.read().toBool(),
@@ -148,6 +149,8 @@ void DabRadio::_stop_services(const bool iStopAlsoGlobServices)
 {
   mEnsListRetriggerTimer.stop();
   mScanSecurityTimer.stop();
+  mDeepScanStartTimer.stop();
+  mDeepScanEndTimer.stop();
 
   if (mpDabProcessor == nullptr)
   {
@@ -163,6 +166,7 @@ void DabRadio::_stop_services(const bool iStopAlsoGlobServices)
 
   // keep the global services (like SPI/EPG) running if only the selected service changes
   mpDabProcessor->stop_all_services(!iStopAlsoGlobServices);
+  mpDeepScanCollector.reset(); // not before the services using its sinks are stopped
 
   if (iStopAlsoGlobServices)
   {
@@ -210,7 +214,15 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
   mFileServicesStarted = false;
   _update_file_fast_mode();
   mpInputDevice->resetBuffer();
+  mpDabProcessor->reset_fib_counts();
+  mRecordStartUtc = {};
   mpInputDevice->restartReader(tunedFrequencyHz);
+
+  if (mIsDeepScan) // the reader could already exist and be paused somewhere within the file
+  {
+    mpInputDevice->jump_to_file_pos_per_mill(0);
+    _set_file_paused(false);
+  }
 
   mServiceList.clear();
 

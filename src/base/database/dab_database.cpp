@@ -171,8 +171,13 @@ bool DabDatabase::_migrate(const i32 iFromVersion)
     return false;
   }
 
+  if (iFromVersion < 4 && !_migrate_to_schema_v4())
+  {
+    return false;
+  }
+
   // add further steps here, e.g.:
-  // if (iFromVersion < 4 && !_exec("ALTER TABLE ...")) return false;
+  // if (iFromVersion < 5 && !_exec("ALTER TABLE ...")) return false;
 
   return _exec(QSL("PRAGMA user_version = %1").arg(cSchemaVersion));
 }
@@ -269,6 +274,38 @@ bool DabDatabase::_migrate_to_schema_v3()
          _exec(queryCopy) &&
          _exec("DROP TABLE " + cTabEnsUserData) &&
          _exec("ALTER TABLE " + tabNew + " RENAME TO " + cTabEnsUserData);
+}
+
+bool DabDatabase::_migrate_to_schema_v4()
+{
+  // results of the deep scan (file mode only), NULL until a deep scan was done
+  for (const char* const pColumn : { "RecStart TEXT", "RecLength TEXT", "NumSlides INTEGER", "NumLogos INTEGER", "NumProgrammes INTEGER",
+                                     "NumJournaline INTEGER", "NumDlPlus INTEGER", "NumTransmitters INTEGER", "Transmitter TEXT",
+                                     "FicErrorRate REAL", "AudioErrorRate REAL" })
+  {
+    if (!_exec("ALTER TABLE " + cTabEnsemble + " ADD COLUMN " + pColumn))
+    {
+      return false;
+    }
+  }
+
+  // The details are not stored in the service table, as its entries are deleted and created anew with each scan
+  const QString queryDetails = "CREATE TABLE " + cTabServiceDetails + " ("
+                               + cColId      + " INTEGER PRIMARY KEY,"
+                               + cColEnsRef  + " INTEGER NOT NULL REFERENCES " + cTabEnsemble + "(" + cColId + ") ON DELETE CASCADE,"
+                               + cColSId     + " INTEGER NOT NULL,"
+                               + cColService + " TEXT NOT NULL,"
+                               "IsAudio         INTEGER NOT NULL,"
+                               "IsDabPlus       INTEGER NOT NULL,"
+                               "BitRate         INTEGER,"
+                               "ErrorProtection TEXT,"
+                               "ProgramType     INTEGER," // code of FIG 0/17, NULL if not received
+                               "Language        INTEGER," // code of FIG 0/5, NULL if not received
+                               "NumSlides       INTEGER NOT NULL DEFAULT 0,"
+                               "UNIQUE(" + cColEnsRef + "," + cColSId + ")"
+                               ");";
+
+  return _exec(queryDetails);
 }
 
 bool DabDatabase::_exec(const QString& iQuery)

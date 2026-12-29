@@ -53,6 +53,8 @@ public:
   void set_local_pos(const cf32& localPos)  { mLocalPos = localPos; }
   void set_channel_info(const QString& fIdOrCh, u32 eid, const QString& countryName, const QString& typeInfo);
 
+  [[nodiscard]] QString get_transmitter_name(u8 iMainId, u8 iSubId); // of the current ensemble, empty if not known
+
   // Called once to initialize (load) TII database from settings/resources
   bool init_tii_file();
   // Called by slot_load_table and on reinit to load a specific file

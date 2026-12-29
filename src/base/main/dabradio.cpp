@@ -37,6 +37,7 @@
 #include "setting_helper.h"
 #include "qt_compat.h"
 #include "epg_manager.h"
+#include "deep_scan_collector.h"
 #include "epg_cache.h"
 #include "epg_viewer.h"
 #include "map_viewer.h"
@@ -229,6 +230,11 @@ void DabRadio::_slot_device_selected(const QString& iDeviceName)
 // might be called when scanning only from DAB processor and security timer
 void DabRadio::_slot_no_dip_sync_found()
 {
+  if (_is_deep_scan_reading_file())
+  {
+    return; // the signal was already found, it may be lost for some time within the file
+  }
+
   mScanSecurityTimer.stop();
   if (mDipSyncState != EDipSyncState::DipNotFound) // avoid repeated calls to the ensemble list
   {
@@ -1166,6 +1172,11 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
     else // while scanning
     {
       _show_dl_message(_get_scan_message(false));
+
+      if (mIsDeepScan && !_is_deep_scan_reading_file())
+      {
+        _begin_deep_scan_of_file();
+      }
     }
 
     if (mIsScanning || fibDataNeeded)
@@ -1195,7 +1206,12 @@ void DabRadio::_start_scanning(SChannelDescriptor& ioChannelDesc)
   mScanResult = {};
   _show_dl_message(_get_scan_message(false));
 
-  if (mpDabProcessor != nullptr) mpDabProcessor->set_scan_mode(true); // avoid MSC activities
+  if (mpDabProcessor != nullptr) mpDabProcessor->set_scan_mode(!mIsDeepScan); // avoid MSC activities (but these are needed for the deep scan)
+
+  // the deep scan has to read the whole file
+  ui->sliderFilePos->setEnabled(!mIsDeepScan);
+  ui->btnFileFast->setEnabled(!mIsDeepScan);
+  mpConfig->btnResetSync->setEnabled(!mIsDeepScan);
 
   ui->rbDevicePlayer->setEnabled(false);
   ui->rbFilePlayer->setEnabled(false);
@@ -1224,6 +1240,12 @@ void DabRadio::_stop_scanning(SChannelDescriptor& ioChannelDesc)
     ui->rbFilePlayer->setEnabled(true);
     ui->cmbDeviceSelect->setEnabled(!mIsFileMode);
     // ioChannelDesc.set_device_channel(""); // trigger restart of channel after next service list click (TODO: ??)
+    mDeepScanStartTimer.stop();
+    mDeepScanEndTimer.stop();
+    ui->sliderFilePos->setEnabled(true);
+    ui->btnFileFast->setEnabled(true);
+    mpConfig->btnResetSync->setEnabled(true);
+    mIsDeepScan = false;
     mIsScanning.store(false);
     mpAudioManager->set_scanning(false);
     _update_file_fast_mode();
@@ -1235,7 +1257,7 @@ void DabRadio::_stop_scanning(SChannelDescriptor& ioChannelDesc)
 // Starts the SPI (EPG) services of the ensemble in the background, they keep running when the selected service changes
 void DabRadio::_start_epg_services()
 {
-  if (mIsScanning)
+  if (mIsScanning && !mIsDeepScan)
   {
     return;
   }
@@ -1999,6 +2021,16 @@ void DabRadio::_initialize_and_start_timers()
   mScanSecurityTimer.setSingleShot(true);
   mScanSecurityTimer.setInterval(cScanningTimeoutMs);
   connect(&mScanSecurityTimer, &QTimer::timeout, this, &DabRadio::_slot_scanning_security_timeout);
+
+  constexpr i32 cDeepScanStartDelayMs = 250; // until the data read before the jump to the file begin are processed
+  mDeepScanStartTimer.setSingleShot(true);
+  mDeepScanStartTimer.setInterval(cDeepScanStartDelayMs);
+  connect(&mDeepScanStartTimer, &QTimer::timeout, this, &DabRadio::_slot_start_deep_scan_collecting);
+
+  constexpr i32 cDeepScanEndDelayMs = 100;
+  mDeepScanEndTimer.setSingleShot(true);
+  mDeepScanEndTimer.setInterval(cDeepScanEndDelayMs);
+  connect(&mDeepScanEndTimer, &QTimer::timeout, this, &DabRadio::_slot_finish_deep_scan_of_file);
 
   // mEnsembleList.FibTimeoutTimer.setSingleShot(true);
   mEnsListRetriggerTimer.setSingleShot(true);

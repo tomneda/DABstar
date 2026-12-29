@@ -38,10 +38,11 @@
 constexpr i32 cCuSizeBits = 64;
 
 //  fragmentsize == Length * CUSize
-Backend::Backend(DabRadio* ipRI, const SDescriptorType* ipDescType, RingBuffer<i16>* ipoAudiobuffer, RingBuffer<u8>* ipoDatabuffer, RingBuffer<u8>* frameBuffer, EProcessFlag iProcessFlag)
+Backend::Backend(DabRadio* ipRI, const SDescriptorType* ipDescType, RingBuffer<i16>* ipoAudiobuffer, RingBuffer<u8>* ipoDatabuffer, RingBuffer<u8>* frameBuffer, EProcessFlag iProcessFlag,
+                 ServiceDataSink* const ipSink)
   : deconvolver(ipDescType)
   , outV(ipDescType->bitRate /*kbit/s*/ * 24 /*ms*/)
-  , driver(ipRI, ipDescType, ipoAudiobuffer, ipoDatabuffer, frameBuffer)
+  , driver(ipRI, ipDescType, ipoAudiobuffer, ipoDatabuffer, frameBuffer, ipSink)
 #ifdef  __THREADED_BACKEND__
   , freeSlots(NUMBER_SLOTS)
 #endif

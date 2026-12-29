@@ -685,6 +685,16 @@ bool DabProcessor::set_audio_channel(const SAudioData& iAD, RingBuffer<i16>* ipo
   }
 }
 
+void DabProcessor::start_collecting_audio_service(const SAudioData& iAD, ServiceDataSink& ioSink)
+{
+  mMscHandler.set_channel(&iAD, nullptr, nullptr, EProcessFlag::Collect, &ioSink);
+}
+
+void DabProcessor::start_collecting_packet_service(const SPacketData& iPD, ServiceDataSink& ioSink)
+{
+  mMscHandler.set_channel(&iPD, nullptr, nullptr, EProcessFlag::Collect, &ioSink);
+}
+
 bool DabProcessor::set_data_channel(const SPacketData& iPD, RingBuffer<u8>* ipoDataBuffer, const EProcessFlag iProcessFlag)
 {
   if (!mScanMode)

@@ -44,6 +44,7 @@
 #define  NUMBER_SLOTS  25
 
 class DabRadio;
+class ServiceDataSink;
 
 #ifdef  __THREADED_BACKEND__
 class Backend : public QThread
@@ -55,7 +56,8 @@ class Backend : public FrameRedecoder
 #endif
 
 public:
-  Backend(DabRadio* ipRI, const SDescriptorType* ipDescType, RingBuffer<i16>* ipoAudiobuffer, RingBuffer<u8>* ipoDatabuffer, RingBuffer<u8>* frameBuffer, EProcessFlag iProcessFlag);
+  Backend(DabRadio* ipRI, const SDescriptorType* ipDescType, RingBuffer<i16>* ipoAudiobuffer, RingBuffer<u8>* ipoDatabuffer, RingBuffer<u8>* frameBuffer, EProcessFlag iProcessFlag,
+          ServiceDataSink* ipSink = nullptr);
   ~Backend();
 
   i32 process(const std::span<const i16>& iV);

@@ -41,12 +41,13 @@
 #include <QObject>
 
 class DabRadio;
+class ServiceDataSink;
 
 class DataProcessor : public QObject, public FrameProcessor
 {
 Q_OBJECT
 public:
-  DataProcessor(DabRadio* ipDR, const SPacketData* ipPD, RingBuffer<u8>* ipDataBuffer);
+  DataProcessor(DabRadio* ipDR, const SPacketData* ipPD, RingBuffer<u8>* ipDataBuffer, ServiceDataSink* ipSink = nullptr);
   ~DataProcessor() override = default;
 
   void add_to_frame(const std::vector<u8>&) override;

@@ -45,6 +45,7 @@
 #include "crc.h"
 #include "bit_writer.h"
 #include "setting_helper.h"
+#include "service_data_sink.h"
 #include <cstring>
 #include <QLoggingCategory>
 
@@ -61,13 +62,24 @@ static const i32 max_superframes_without_sync = 10;
   * the class proper processes input and extracts the aac frames
   * that are processed by the "faadDecoder" class
   */
-Mp4Processor::Mp4Processor(DabRadio* iRI, const i16 iBitRate, RingBuffer<i16>* const iopAudioBuffer, RingBuffer<u8>* const iopFrameBuffer)
+Mp4Processor::Mp4Processor(DabRadio* iRI, const i16 iBitRate, RingBuffer<i16>* const iopAudioBuffer, RingBuffer<u8>* const iopFrameBuffer,
+                           ServiceDataSink* const ipSink)
   : mpRadioInterface(iRI)
-  , mPadhandler(iRI)
+  , mpSink(ipSink)
+  , mPadhandler(iRI, ipSink)
   , mBitRate(iBitRate)
   , mpFrameBuffer(iopFrameBuffer)  // input rate
   , mRsDims(iBitRate / 8)
 {
+  mFrameByteVec.resize(mRsDims * 120);  // input
+  mOutVec.resize(mRsDims * 120);
+  codeword_ok.resize(mRsDims);
+
+  if (mpSink != nullptr)
+  {
+    return; // neither the GUI nor the AAC decoder is needed
+  }
+
   connect(this, &Mp4Processor::signal_show_frame_errors, iRI, &DabRadio::slot_show_frame_errors);
   connect(this, &Mp4Processor::signal_show_aac_errors, iRI, &DabRadio::slot_show_aac_errors);
   connect(this, &Mp4Processor::signal_is_stereo, iRI, &DabRadio::slot_set_stereo);
@@ -84,10 +96,6 @@ Mp4Processor::Mp4Processor(DabRadio* iRI, const i16 iBitRate, RingBuffer<i16>* c
 #else
   mpAacDecoder = std::make_unique<FaadDecoder>(iRI, iopAudioBuffer);
 #endif
-
-  mFrameByteVec.resize(mRsDims * 120);  // input
-  mOutVec.resize(mRsDims * 120);
-  codeword_ok.resize(mRsDims);
 }
 
 /**
@@ -148,6 +156,11 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
 
   if (!_check_reed_solomon_frame(aligned))
   {
+    // a lost superframe causes 5 failed attempts, until the next one can be found
+    if (mpSink != nullptr && mNumAUs > 0 && mSyncAttempts++ % 5 == 0)
+    {
+      mpSink->add_audio_frames(mNumAUs, mNumAUs);
+    }
     mBlocksInBuffer = 4;
     if(frames_since_sync >= 5 * max_superframes_without_sync)
     {
@@ -178,6 +191,7 @@ void Mp4Processor::add_to_frame(const std::vector<u8>& iV)
   }
 
   frames_since_sync = 0;
+  mSyncAttempts = 0;
   mBlocksInBuffer = 0;
 
   if (++mSuccessFrames > 25)
@@ -340,10 +354,12 @@ void Mp4Processor::_process_super_frame()
 
   // When concealment is switched off in the configuration, lost frames are left as gaps (the
   // audio buffer is not filled at all) - the former behaviour before packet-loss concealment.
-  // No audio is needed at all with fast file playback, but the PAD data have to be evaluated.
+  // No audio is needed at all with fast file playback or for a sink, but the PAD data have to be evaluated.
   const AudioPipeline* const pAudioPipeline = (mpRadioInterface != nullptr ? mpRadioInterface->get_audio_pipeline() : nullptr);
-  const bool discardAudio = pAudioPipeline != nullptr && pAudioPipeline->is_audio_discarded();
+  const bool discardAudio = mpSink != nullptr || (pAudioPipeline != nullptr && pAudioPipeline->is_audio_discarded());
   const bool concealDropouts = !discardAudio && Settings::Config::cbAudioConcealment.read().toBool();
+
+  i32 numFaultyAUs = 0;
 
   for (i16 auIdx = 0; auIdx < numAUs; ++auIdx)
   {
@@ -354,6 +370,7 @@ void Mp4Processor::_process_super_frame()
     {
       qCWarning(sLogMp4Processor) << "Invalid aacFrameLen =" << aacFrameLen;
       mAacErrors++;
+      numFaultyAUs++;
       // Conceal this AU and continue rather than abandoning all remaining AUs.
       if (concealDropouts) mpAacDecoder->conceal_lost_frame(numConcealSamples);
     }
@@ -413,6 +430,7 @@ void Mp4Processor::_process_super_frame()
     else
     {
       mCrcErrors++;
+      numFaultyAUs++;
       mSumCrcErrors++;
       if (concealDropouts) mpAacDecoder->conceal_lost_frame(numConcealSamples);
     }
@@ -428,6 +446,11 @@ void Mp4Processor::_process_super_frame()
       mAacErrors = 0;
       mAacFrames = 0;
     }
+  }
+
+  if (mpSink != nullptr)
+  {
+    mpSink->add_audio_frames(numAUs, numFaultyAUs);
   }
 }
 

@@ -47,10 +47,12 @@
 #include "dab_channel_desc.h"
 #include "traffic_light.h"
 #include "dl_plus.h"
+#include <QDateTime>
 #ifdef  DATA_STREAMER
   #include "tcp_server.h"
 #endif
 #include <array>
+#include <map>
 #include <memory>
 #include <optional>
 #include <QStringList>
@@ -67,6 +69,7 @@ class Configuration;
 class QSettings;
 class Qt_Audio;
 class EpgManager;
+class DeepScanCollector;
 class EpgCache;
 class EpgViewer;
 class ServiceListHandler;
@@ -226,6 +229,7 @@ private:
   QScopedPointer<ItuTables> mpItuTables;
   QScopedPointer<DabProcessor> mpDabProcessor;
   QScopedPointer<EpgManager> mpEpgManager;
+  std::unique_ptr<DeepScanCollector> mpDeepScanCollector; // only existing while a file is read by a deep scan, must be deleted after stopping the services
   std::unique_ptr<EpgCache> mpEpgCache; // received SPI (EPG) objects of all ensembles
   QScopedPointer<EpgViewer> mpEpgViewer;
   QScopedPointer<ServiceListHandler> mpServiceListHandler;
@@ -262,6 +266,8 @@ private:
 
   // QTimer objects
   QTimer mDisplayTimer;
+  QTimer mDeepScanStartTimer; // waits after the jump to the file begin
+  QTimer mDeepScanEndTimer;   // waits for the last results after the file end
   QTimer mScanSecurityTimer;
   QTimer mClockResetTimer;
   QTimer mEnsListRetriggerTimer; // if some data still missing (e.g., DateTime and EnsembleName to give more time)
@@ -288,6 +294,7 @@ private:
   // Atomic booleans
   std::atomic<bool> mIsChannelRunning{false};
   std::atomic<bool> mIsScanning{false};
+  bool mIsDeepScan = false; // the running scan is a deep scan (only valid with mIsScanning)
 
   // Complex types
   cf32 mLocalPos{};
@@ -309,6 +316,7 @@ private:
   QString mEnsFlagFileName; // resource path of the country flag shown in the ensemble header, empty if not known
   i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
   SChannelDescriptor mChannelDesc{mIsFileMode};
+  QDateTime mRecordStartUtc; // start time of the played file, calculated from the first received DAB time
   SDabService mCurPrimaryAudioService{};
   SDabService mCurPrimaryPacketService{};
   STheTime mLocalTime{};
@@ -362,6 +370,10 @@ private:
   void _update_scan_statistics(const QString& iFIdOrCh, const SServiceId& sl);
   void _check_for_itu_code();
   QString _get_scan_message(bool iEndMsg) const;
+  void _begin_deep_scan_of_file();
+  std::map<u32, SServiceId> _get_unique_services() const; // key is the SId
+  bool _is_deep_scan_reading_file() const { return mpDeepScanCollector != nullptr || mDeepScanStartTimer.isActive(); }
+  void _collect_deep_scan_data_and_emit_to_ensemble_list(const SChannelDescriptor& iChannelDesc) const;
 
   // Dumping and Recording
   void _start_eti_handler(const SChannelDescriptor& iChannelDesc, SDumpStatus& ioDumpStatus);
@@ -576,7 +588,9 @@ private slots:
   void _slot_device_connected();
   void _slot_service_changed(const QString& iFIdOrCh, const QString& iService, u32 iSId);
   void _slot_file_or_channel_to_play(const SIdentInfoEL& iIdentInfo);
-  void _slot_start_stop_scan(bool iIsScanning);
+  void _slot_start_stop_scan(bool iIsScanning, EScanType iScanType);
+  void _slot_start_deep_scan_collecting();
+  void _slot_finish_deep_scan_of_file();
   void _slot_service_list_src_change(int iIdClicked);
   void _slot_handle_dropped_paths(const QStringList& iPaths);
   void _slot_show_current_fid_or_ch_only(bool iShowOnlyCurrentFIdOrCh) const;

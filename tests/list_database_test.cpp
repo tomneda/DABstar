@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <memory>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -368,6 +369,18 @@ bool test_open_handling(const QString& iDir)
   return ok;
 }
 
+// removes the tables and columns added with schema version 4
+bool remove_deep_scan_schema(QSqlQuery& ioQuery)
+{
+  bool ok = ioQuery.exec("DROP TABLE ServiceDetails");
+  for (const char* const pCol : { "RecStart", "RecLength", "NumSlides", "NumLogos", "NumProgrammes", "NumJournaline", "NumDlPlus", "NumTransmitters",
+                                  "Transmitter", "FicErrorRate", "AudioErrorRate" })
+  {
+    ok = ioQuery.exec(QString("ALTER TABLE Ensemble DROP COLUMN ") + pCol) && ok;
+  }
+  return ok;
+}
+
 bool test_migration_v1(const QString& iDbFileName)
 {
   bool ok = true;
@@ -380,6 +393,7 @@ bool test_migration_v1(const QString& iDbFileName)
     srvDb.set_favorite("5C", 0x1101, true);
     QSqlQuery query(dabDb.get_db());
     ok &= check("drop user data table", query.exec("DROP TABLE EnsembleUserData"));
+    ok &= check("remove deep scan schema", remove_deep_scan_schema(query));
     ok &= check("set version 1", query.exec("PRAGMA user_version = 1"));
   }
 
@@ -417,6 +431,7 @@ bool test_migration_v2(const QString& iDbFileName)
                                                         "IsFav INTEGER NOT NULL DEFAULT 0, Note TEXT NOT NULL DEFAULT '', PRIMARY KEY(Mode, FIdOrCh))"));
     ok &= check("insert v2 user data", query.exec("INSERT INTO EnsembleUserData (Mode, FIdOrCh, IsFav, Note) VALUES "
                                                   "(0, '5C', 1, 'scanned'), (0, '11D', 0, 'not scanned'), (0, '13F', 1, ''), (1, 'a1b2c3d4', 1, 'file')"));
+    ok &= check("remove deep scan schema", remove_deep_scan_schema(query));
     ok &= check("set version 2", query.exec("PRAGMA user_version = 2"));
   }
 
@@ -445,6 +460,103 @@ bool test_migration_v2(const QString& iDbFileName)
     ok &= check("v2 file shown", get_ens_user_data(ensDb, "a1b2c3d4") == std::make_pair(1, QString("file")));
   }
   ok &= check("v2 migrated schema version", exec_raw(iDbFileName, "PRAGMA user_version").toInt() == DabDatabase::cSchemaVersion);
+
+  return ok;
+}
+
+EnsembleListDB::SDbEntryData make_deep_scan_entry(const QString& iFId)
+{
+  EnsembleListDB::SDbEntryData entry = make_entry(iFId);
+  auto& ds = entry.S4DeepScan;
+  ds.recStart = "2025-12-31 23:59";
+  ds.recLength = "00:06:18";
+  ds.numSlides = 12;
+  ds.numLogos = 3;
+  ds.numProgrammes = 240;
+  ds.numTransmitters = 2;
+  ds.transmitter = "Berlin";
+  ds.audioErrorRate = 0.5;
+  EnsembleListDB::SServiceDetails sd;
+  sd.SId = 0xD210;
+  sd.label = "Radio A";
+  sd.isAudio = true;
+  sd.isDabPlus = true;
+  sd.bitRate = 96;
+  sd.errorProtection = "EEP 3-A";
+  sd.programType = 0;
+  sd.numSlides = 7;
+  ds.services.push_back(sd);
+  sd = {};
+  sd.SId = 0xE0D01234;
+  sd.label = "Data";
+  ds.services.push_back(sd);
+  return entry;
+}
+
+// a schema version 3 database had neither the deep scan columns nor the service details
+bool test_deep_scan(const QString& iDbFileName)
+{
+  bool ok = true;
+  const QString fId = "a1b2c3d4";
+
+  {
+    DabDatabase dabDb(iDbFileName);
+    ok &= check("open for migration v3", dabDb.open_db() == DabDatabase::EOpenResult::Ok);
+    EnsembleListDB ensDb(dabDb);
+    ensDb.set_data_mode(EnsembleListDB::EDataMode::Files);
+    ok &= check("v3 insert file", ensDb.insert_or_update_entry(make_entry(fId), EnsembleListDB::EDbDataType::InsertKeyAndS0WsData));
+    ok &= check("v3 scan file", set_eid(ensDb, fId, "10c1"));
+
+    QSqlQuery query(dabDb.get_db());
+    ok &= check("remove deep scan schema", remove_deep_scan_schema(query));
+    ok &= check("set version 3", query.exec("PRAGMA user_version = 3"));
+  }
+
+  DabDatabase dabDb(iDbFileName);
+  ok &= check("open v3 database", dabDb.open_db() == DabDatabase::EOpenResult::Ok);
+  const QSqlDatabase& db = dabDb.get_db();
+  ok &= check("v3 entry kept", count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE EnsembleId = '10c1' AND ScanLevel = 3 AND NumSlides IS NULL") == 1);
+
+  EnsembleListDB ensDb(dabDb);
+  ServiceDB srvDb(dabDb);
+  ensDb.set_data_mode(EnsembleListDB::EDataMode::Files);
+  srvDb.set_data_mode(ServiceDB::EDataMode::FilePlayer);
+
+  ok &= check("store deep scan", ensDb.insert_or_update_entry(make_deep_scan_entry(fId), EnsembleListDB::EDbDataType::UpdateSL4DeepScanData));
+  ok &= check("deep scan level", ensDb.get_entry(fId).S0Ws.scanLevel == 4);
+  ok &= check("deep scan data", count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE NumSlides = 12 AND Transmitter = 'Berlin' AND FicErrorRate IS NULL AND EnsembleId = '10c1'") == 1);
+
+  std::vector<EnsembleListDB::SServiceDetails> details = ensDb.get_service_details(fId);
+  ok &= check("service details", details.size() == 2 && details[0].SId == 0xD210 && details[0].label == "Radio A" && details[0].isDabPlus && details[0].numSlides == 7);
+  ok &= check("32 bit SId", details.size() == 2 && details[1].SId == 0xE0D01234 && !details[1].isAudio);
+  ok &= check("programme type 0 differs from unknown", details.size() == 2 && details[0].programType == 0 && !details[1].programType.has_value());
+
+  // the path must stay in its column, the model is used with fixed column indices
+  const std::unique_ptr<QAbstractItemModel> pModel(ensDb.create_model());
+  ok &= check("file path is last column", pModel->columnCount() == EnsembleListDB::CI_FPath + 1 &&
+                                          pModel->headerData(EnsembleListDB::CI_FPath, Qt::Horizontal).toString() == "FilePath");
+
+  // neither an auto scan nor playing the file reduces the scan level, also the service details are kept
+  srvDb.add_entry(fId, "Radio A", 0xD210);
+  srvDb.delete_channel(fId);
+  ok &= check("auto scan FIB data", ensDb.insert_or_update_entry(make_entry(fId), EnsembleListDB::EDbDataType::UpdateSL2FibData));
+  ok &= check("auto scan deferred data", set_eid(ensDb, fId, "10c2"));
+  ok &= check("level kept after auto scan", ensDb.get_entry(fId).S0Ws.scanLevel == 4);
+  ok &= check("details kept after auto scan", ensDb.get_service_details(fId).size() == 2);
+
+  // a repeated deep scan replaces the details
+  EnsembleListDB::SDbEntryData entry = make_deep_scan_entry(fId);
+  entry.S4DeepScan.services.pop_back();
+  ok &= check("repeat deep scan", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL4DeepScanData));
+  ok &= check("details replaced", ensDb.get_service_details(fId).size() == 1);
+
+  ok &= check("re-init file", ensDb.insert_or_update_entry(make_entry(fId), EnsembleListDB::EDbDataType::InsertKeyAndS0WsData));
+  ok &= check("re-init resets deep scan", ensDb.get_entry(fId).S0Ws.scanLevel == 0 && ensDb.get_service_details(fId).empty() &&
+                                          count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE NumSlides IS NULL") == 1);
+
+  ok &= check("deep scan again", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL4DeepScanData));
+  ok &= check("delete file entry", ensDb.delete_entry(fId));
+  ok &= check("details deleted with the entry", count_rows(db, "SELECT COUNT(*) FROM ServiceDetails") == 0);
 
   return ok;
 }
@@ -504,6 +616,7 @@ int main(int argc, char** argv)
   ok &= test_ensemble_entry_counts(tempDir.filePath("entrycounts.db"));
   ok &= test_migration_v1(tempDir.filePath("migration.db"));
   ok &= test_migration_v2(tempDir.filePath("migration_v2.db"));
+  ok &= test_deep_scan(tempDir.filePath("migration_v3.db"));
   ok &= test_delete_db_file(tempDir.filePath("deletefile.db"));
 
   if (!ok)

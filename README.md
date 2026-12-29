@@ -46,6 +46,7 @@
     * [Target Button](#target-button)
     * [File end action (Stop / Loop / ANS)](#file-end-action-stop--loop--ans)
     * [Fast file playback](#fast-file-playback)
+    * [Deep scan of files](#deep-scan-of-files)
     * [Some help for scanning](#some-help-for-scanning)
 * [EPG (Electronic Programme Guide)](#epg-electronic-programme-guide)
 * [Saving slides, MOT objects and EPG](#saving-slides-mot-objects-and-epg)
@@ -413,6 +414,7 @@ device or from pre-recorded IQ sample files.
 | Reset database                             | both      | Clears the database for the current mode. Use this to force a complete rescan. Favorites and notes are kept. *Note: rescanning a large set of files takes time.*                                                                                  |
 | Service list: current only                 | both      | Filters the **Service List** in the main window to show the current selected ensemble only (same as the channel chip in the service list).                                                                                                        |
 | Auto scan                                  | both      | Scans all entries currently visible in the list. While scanning the button shows the progress ("Stop scan 42%") and stops the scan when clicked. After the scan the channel/file and service played before are selected again. Individual rows can also be scanned by clicking them directly. |
+| Deep scan                                  | file only | Reads each visible file completely once and collects the data of all its services, see [Deep scan of files](#deep-scan-of-files). |
 | Target button                              | both      | Scrolls the list to show the current entry in the center.                                                                                                                                                                                         |
 | Filter entries                             | both      | Shows only the entries containing the entered text in any column (including the full note), case-insensitive.                                                                                                                                     |
 | Note                                       | both      | A personal note for the current entry (max. 128 characters), saved automatically. The list shows the first characters of the note.                                                                                                                |
@@ -437,6 +439,7 @@ The table uses background colors to give a quick status overview:
 |----------|--------------------------------|
 | Greenish | Channel / file not yet scanned |
 | Grayish  | Successfully scanned entry     |
+| Bluish   | Completed deep scan (file mode) |
 | Reddish  | No signal detected (failed)    |
 
 ### Filter chips
@@ -469,6 +472,12 @@ The SQLite database stores the following information for each entry (exact field
 | Last SId            | Last played Service ID — used to resume the same service after switching ensembles |
 | Date                | The date (UTC) which is coded within the DAB signal                                |
 | Scan level          | Highest scan level reached (not shown as a column in the list)                     |
+| Start / Length      | Start time (UTC) and play time of the recording (deep scan)                        |
+| Slides / Logos / EPG Progr. | Number of different slides, services with a logo, and EPG programmes (deep scan) |
+| Journaline / DL+    | Number of services with Journaline and with DL Plus (deep scan)                    |
+| TII / Strongest Transmitter | Number of received transmitters and the name of the strongest one (deep scan, not with ETI files) |
+| FIC err. / Audio err. | Share of faulty FIBs and audio frames in the whole file (deep scan)              |
+| Service details     | Programme type, language, bit rate, protection level and number of slides per service (deep scan, not shown in the list yet) |
 | Favorite / Note     | Favorite state and personal note (kept on database reset and rescans)              |
 
 ---
@@ -540,6 +549,19 @@ much faster than IQ sample files, as no OFDM and Viterbi decoding is needed.
 - After the selection of a file it is played in real time until the services are found, then the fast playback begins.
 - The button state is kept when another file is selected, but it is not stored for the next program start.
 - It has no effect while scanning files.
+- To collect the data of all services of many files, use the [deep scan](#deep-scan-of-files) instead.
+
+### Deep scan of files
+
+Click **Deep scan** in the [Ensemble List](#ensemble-list) (file mode) to read all visible files completely, each one only once, as fast as the computer can decode them.
+All services of a file are decoded at the same time without audio. The slides, logos and EPG data are collected and further columns of the list are filled.
+ETI files are read much faster than IQ sample files.
+
+- An auto scan is not needed before. Files with a completed deep scan are skipped, so a stopped deep scan can be continued later.
+  If a deep scan was already done for all visible files, you are asked whether to scan them again.
+- Slides, MOT objects and the EPG as XMLTV are saved as selected in the configuration. If saving slides is switched off, the slides are only counted.
+- A file which was not read to its end keeps its former data in the list. Slides already saved are kept.
+- The result is kept with an auto scan or when the file is played. It is deleted with **Reset database**.
 
 
 ### Some help for scanning

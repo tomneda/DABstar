@@ -64,6 +64,7 @@ public:
 
   // Called from DabRadio wrappers (not slots — invoked directly)
   void handle_mot_object(const QByteArray& iResult, const QString& iObjectName, i32 iContentType, bool iDirElement);
+  void save_collected_mot_object(const QByteArray& iData, i32 iContentType, const QString& iServiceLabel) const; // only saves the object (if selected in the configuration), without showing it
   void save_epg_xmltv(const EpgManager& iEpgManager, u8 iEcc, u16 iEId); // saves the EPG of the ensemble as XMLTV file, if selected in the configuration
   void trigger_mot_indicator();
 
@@ -95,12 +96,14 @@ private:
   // File handles
   FILE* mpDlTextFile = nullptr;
 
-  void _save_mot_file(const QByteArray& iData, i32 iContentType) const;
+  void _save_mot_file(const QByteArray& iData, i32 iContentType, const QString& iServiceLabel) const;
+  QString _save_slide(const QByteArray& iData, const QString& iFileExt, const QString& iServiceLabel) const; // returns the path (native separators), empty if not saved
+  [[nodiscard]] static const char* _get_picture_type(i32 iContentType); // file extension, nullptr if unknown
   void _show_mot_image(const QByteArray& iData, i32 iContentType, const QString& iPictureName, i32 iDirs);
   void _write_picture(const QPixmap& iPixMap) const;
   QString _check_and_create_dir(const QString& iPath) const;
   void _create_directory(const QString& iDirOrPath, bool iContainsFileName) const;
-  QString _generate_unique_file_name_from_hash(const QString& iFileExt, const QByteArray& iData) const; // <ensemble>_<service>_<hash>.<ext>
+  QString _generate_unique_file_name_from_hash(const QString& iFileExt, const QByteArray& iData, const QString& iServiceLabel) const; // <ensemble>_<service>_<hash>.<ext>
 
 public slots:
   void slot_init_paths(); // Called once after construction to load paths from settings

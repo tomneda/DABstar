@@ -33,7 +33,7 @@ public:
   [[nodiscard]] QString get_type_info() const { return (usingFile ? "FId " : "channel ") + identInfoEL.fIdOrCh; }
   [[nodiscard]] bool check_ensemble_list_scan_level_should_be_achieved(const EScanLevel iScanLevelToAchieve) const
   {
-    assert(identInfoEL.curScanLevel <= identInfoEL.scanLevelToAchieve);
+    // the current scan level can be higher than the level to achieve (e.g. after an auto or deep scan)
     if (identInfoEL.reReadScanLevel || identInfoEL.curScanLevel < identInfoEL.scanLevelToAchieve)
     {
       return (identInfoEL.scanLevelToAchieve == iScanLevelToAchieve);
