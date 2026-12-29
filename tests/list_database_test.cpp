@@ -370,9 +370,18 @@ bool test_open_handling(const QString& iDir)
 }
 
 // removes the tables and columns added with schema version 4
+// back to schema version 4
+bool join_num_dab_columns(QSqlQuery& ioQuery)
+{
+  return ioQuery.exec("ALTER TABLE Ensemble ADD COLUMN NumDabDabPlus TEXT") &&
+         ioQuery.exec("ALTER TABLE Ensemble DROP COLUMN NumDab") &&
+         ioQuery.exec("ALTER TABLE Ensemble DROP COLUMN NumDabPlus");
+}
+
+// back to schema version 3
 bool remove_deep_scan_schema(QSqlQuery& ioQuery)
 {
-  bool ok = ioQuery.exec("DROP TABLE ServiceDetails");
+  bool ok = join_num_dab_columns(ioQuery) && ioQuery.exec("DROP TABLE ServiceDetails");
   for (const char* const pCol : { "RecStart", "RecLength", "NumSlides", "NumLogos", "NumProgrammes", "NumJournaline", "NumDlPlus", "NumTransmitters",
                                   "Transmitter", "FicErrorRate", "AudioErrorRate" })
   {
@@ -509,6 +518,45 @@ bool test_record_start(const QString& iDbFileName)
   ok &= check("length kept", get_length() == "00:06:18");
 
   ok &= check("record start delete", ensDb.delete_entry("a1b2c3d4"));
+  return ok;
+}
+
+// a schema version 4 database had the numbers of DAB and DAB+ services in one text column
+bool test_migration_v4(const QString& iDbFileName)
+{
+  bool ok = true;
+
+  {
+    DabDatabase dabDb(iDbFileName);
+    ok &= check("open for migration v4", dabDb.open_db() == DabDatabase::EOpenResult::Ok);
+    EnsembleListDB ensDb(dabDb);
+    ensDb.set_data_mode(EnsembleListDB::EDataMode::Files);
+    ok &= check("v4 insert scanned", ensDb.insert_or_update_entry(make_entry("a1b2c3d4"), EnsembleListDB::EDbDataType::InsertKeyAndS0WsData));
+    ok &= check("v4 insert not scanned", ensDb.insert_or_update_entry(make_entry("b1b2c3d4"), EnsembleListDB::EDbDataType::InsertKeyAndS0WsData));
+
+    QSqlQuery query(dabDb.get_db());
+    ok &= check("join columns", join_num_dab_columns(query));
+    ok &= check("v4 data", query.exec("UPDATE Ensemble SET NumDabDabPlus = '03|12' WHERE FIdOrCh = 'a1b2c3d4'"));
+    ok &= check("set version 4", query.exec("PRAGMA user_version = 4"));
+  }
+
+  DabDatabase dabDb(iDbFileName);
+  ok &= check("open v4 database", dabDb.open_db() == DabDatabase::EOpenResult::Ok);
+  const QSqlDatabase& db = dabDb.get_db();
+  ok &= check("v4 numbers split", count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE FIdOrCh = 'a1b2c3d4' AND NumDab = 3 AND NumDabPlus = 12") == 1);
+  ok &= check("v4 not scanned stays empty", count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE FIdOrCh = 'b1b2c3d4' AND NumDab IS NULL AND NumDabPlus IS NULL") == 1);
+
+  EnsembleListDB ensDb(dabDb);
+  ensDb.set_data_mode(EnsembleListDB::EDataMode::Files);
+  EnsembleListDB::SDbEntryData entry = make_entry("b1b2c3d4");
+  entry.S1Fib.numDab = 1;
+  entry.S1Fib.numDabPlus = 9;
+  ok &= check("store numbers", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL2FibData));
+  ok &= check("numbers stored", count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE FIdOrCh = 'b1b2c3d4' AND NumDab = 1 AND NumDabPlus = 9") == 1);
+
+  // the frequency column is accessed with a fixed column index
+  const std::unique_ptr<QAbstractItemModel> pModel(ensDb.create_model());
+  ok &= check("frequency column", pModel->headerData(EnsembleListDB::CI_FFreq, Qt::Horizontal).toString() == "Ch");
   return ok;
 }
 
@@ -665,6 +713,7 @@ int main(int argc, char** argv)
   ok &= test_migration_v1(tempDir.filePath("migration.db"));
   ok &= test_migration_v2(tempDir.filePath("migration_v2.db"));
   ok &= test_record_start(tempDir.filePath("recordstart.db"));
+  ok &= test_migration_v4(tempDir.filePath("migration_v4.db"));
   ok &= test_deep_scan(tempDir.filePath("migration_v3.db"));
   ok &= test_delete_db_file(tempDir.filePath("deletefile.db"));
 

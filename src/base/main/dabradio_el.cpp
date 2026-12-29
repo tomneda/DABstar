@@ -246,7 +246,8 @@ void DabRadio::_collect_fib_data_and_emit_to_ensemble_list(const SChannelDescrip
   sr.S1Fib.dscTyAppTy = dscTyAppTyList.join("|");
   if (sr.S1Fib.dscTyAppTy.isEmpty()) sr.S1Fib.dscTyAppTy = "-";
 
-  sr.S1Fib.numDabDabPlus = QSL("%1|%2").arg(numDab, 2, 10, QChar('0')).arg(numDabPlus, 2, 10, QChar('0'));
+  sr.S1Fib.numDab = numDab;
+  sr.S1Fib.numDabPlus = numDabPlus;
 
   emit signal_fib_data_status(sr); // this fills up the EnsembleList database
 }

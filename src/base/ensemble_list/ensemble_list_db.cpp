@@ -34,7 +34,8 @@ static const QString sTeScanLevel           = QSL("ScanLevel");
 static const QString sTeEnsembleName        = QSL("EnsembleName");
 static const QString& sTeEnsembleId         = DbNames::cColEnsId;
 static const QString sTeItuCode             = QSL("ItuCode");
-static const QString sTeNumDabDabPlus       = QSL("NumDabDabPlus");
+static const QString sTeNumDab              = QSL("NumDab");
+static const QString sTeNumDabPlus          = QSL("NumDabPlus");
 static const QString sTeDscTyAppTy          = QSL("DscTyAppTy");
 static const QString sTeAudioDataRates      = QSL("AudioDataRates");
 static const QString sTeErrorProtection     = QSL("ErrorProtection");
@@ -137,7 +138,8 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
                      sTeLastPlayedSId    + " = NULL, " +
                      sTeDscTyAppTy       + " = NULL, " +
                      sTeAudioDataRates   + " = NULL, " +
-                     sTeNumDabDabPlus    + " = NULL, " +
+                     sTeNumDab           + " = NULL, " +
+                     sTeNumDabPlus       + " = NULL, " +
                      sTeErrorProtection  + " = NULL, " +
                      sTeNomFreq          + " = 0, " +
                      sTeSNR              + " = 0, " +
@@ -175,7 +177,8 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
   case EDbDataType::UpdateSL2FibData:
     queryAdd.prepare("UPDATE " + sTabEnsList + " SET " +
                      sTeErrorProtection  + " = :errprot, " +
-                     sTeNumDabDabPlus    + " = :dabdabplus, " +
+                     sTeNumDab           + " = :numdab, " +
+                     sTeNumDabPlus       + " = :numdabplus, " +
                      sTeDscTyAppTy       + " = :dscTyAppTy, " +
                      sTeAudioDataRates   + " = :datarates, " +
                      sTeScanLevel        + " = MAX(COALESCE(" + sTeScanLevel + ", 0), :scanlevel), " +
@@ -184,7 +187,8 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
 
     queryAdd.bindValue(":fidorch", iEntryData.key.fIdOrCh);
     queryAdd.bindValue(":errprot", iEntryData.S1Fib.errorProtection);
-    queryAdd.bindValue(":dabdabplus", iEntryData.S1Fib.numDabDabPlus);
+    queryAdd.bindValue(":numdab", iEntryData.S1Fib.numDab);
+    queryAdd.bindValue(":numdabplus", iEntryData.S1Fib.numDabPlus);
     queryAdd.bindValue(":dscTyAppTy", iEntryData.S1Fib.dscTyAppTy);
     queryAdd.bindValue(":datarates", iEntryData.S1Fib.audioDataRates);
     queryAdd.bindValue(":scanlevel", (int)EScanLevel::SL2_FibData);
@@ -366,7 +370,8 @@ QAbstractItemModel* EnsembleListDB::create_model()
   cols << sTeEnsembleId        + " AS 'EId'";
   cols << sTeItuCode           + " AS 'ITU\nCode'"; // see CI_CItu and CI_FItu
   cols << sTeLastPlayedSId     + " AS 'Played\nSId'";
-  cols << sTeNumDabDabPlus     + " AS 'Audio\nDAB|DAB+'";
+  cols << sTeNumDab            + " AS 'Audio\nDAB'";
+  cols << sTeNumDabPlus        + " AS 'Audio\nDAB+'";
   cols << sTeAudioDataRates    + " AS 'Data Rates\n[kbps]'";
   cols << sTeErrorProtection   + " AS 'Protection\nLevels'";
   cols << sTeDscTyAppTy        + " AS 'DSCTy[AppTy]'";

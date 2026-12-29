@@ -59,8 +59,8 @@ public:
   static constexpr i32 CI_CNote = 4; // column index of the user note in device mode
   static constexpr i32 CI_FItu  = 8; // column index of the ITU code in file mode
   static constexpr i32 CI_CItu  = 6; // column index of the ITU code in device mode
-  static constexpr i32 CI_FFreq = 17; // column index of the nominal frequency in file mode (shown as channel name)
-  static constexpr i32 CI_FPath = 29; // column index of the file path in file mode (last column)
+  static constexpr i32 CI_FFreq = 18; // column index of the nominal frequency in file mode (shown as channel name)
+  static constexpr i32 CI_FPath = 30; // column index of the file path in file mode (last column)
 
   struct SDataFilter
   {
@@ -115,7 +115,8 @@ public:
       QString errorProtection;
       QString dscTyAppTy;
       QString audioDataRates;
-      QString numDabDabPlus;
+      i32 numDab;     // number of DAB audio services
+      i32 numDabPlus; // number of DAB+ audio services
     } S1Fib;
 
     struct

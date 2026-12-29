@@ -64,7 +64,7 @@ public:
 
   // Schema version stored in "PRAGMA user_version". Increase it with each schema change and add a migration step
   // in _migrate(). The file name of the database is independent of this version.
-  static constexpr i32 cSchemaVersion = 4;
+  static constexpr i32 cSchemaVersion = 5;
   static constexpr i32 cBusyTimeoutMs = 2000;
 
   explicit DabDatabase(QString iDbFileName); // copy is intended
@@ -103,6 +103,7 @@ private:
   bool _create_schema_v2();
   bool _migrate_to_schema_v3();
   bool _migrate_to_schema_v4();
+  bool _migrate_to_schema_v5();
   bool _exec(const QString& iQuery);
   bool _exec(QSqlQuery& ioQuery, const QString& iQueryStr);
   bool _delete_db_file();

@@ -176,8 +176,13 @@ bool DabDatabase::_migrate(const i32 iFromVersion)
     return false;
   }
 
+  if (iFromVersion < 5 && !_migrate_to_schema_v5())
+  {
+    return false;
+  }
+
   // add further steps here, e.g.:
-  // if (iFromVersion < 5 && !_exec("ALTER TABLE ...")) return false;
+  // if (iFromVersion < 6 && !_exec("ALTER TABLE ...")) return false;
 
   return _exec(QSL("PRAGMA user_version = %1").arg(cSchemaVersion));
 }
@@ -306,6 +311,16 @@ bool DabDatabase::_migrate_to_schema_v4()
                                ");";
 
   return _exec(queryDetails);
+}
+
+bool DabDatabase::_migrate_to_schema_v5()
+{
+  // the text "<DAB>|<DAB+>" with the number of audio services is split into two numbers
+  return _exec("ALTER TABLE " + cTabEnsemble + " ADD COLUMN NumDab INTEGER") &&
+         _exec("ALTER TABLE " + cTabEnsemble + " ADD COLUMN NumDabPlus INTEGER") &&
+         _exec("UPDATE " + cTabEnsemble + " SET NumDab = CAST(NumDabDabPlus AS INTEGER), "
+               "NumDabPlus = CAST(SUBSTR(NumDabDabPlus, INSTR(NumDabDabPlus, '|') + 1) AS INTEGER) WHERE NumDabDabPlus LIKE '%|%'") &&
+         _exec("ALTER TABLE " + cTabEnsemble + " DROP COLUMN NumDabDabPlus");
 }
 
 bool DabDatabase::_exec(const QString& iQuery)

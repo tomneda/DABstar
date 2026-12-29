@@ -466,6 +466,7 @@ The SQLite database stores the following information for each entry (exact field
 | ITU country code    | Country of origin encoded per ITU standard                                         |
 | Frequency           | Nominal frequency (if known)                                                       |
 | Offset              | The measured baseband offset                                                       |
+| Audio DAB / DAB+    | Number of audio services in DAB (MP2) and in DAB+ (AAC) format                     |
 | Error protection    | Error protection level and scheme parameters                                       |
 | DSCTy / AppType     | Service type information, e.g., Journaline, EPG                                    |
 | SNR / MER           | Signal-to-Noise Ratio and Modulation Error Ratio                                   |

@@ -469,6 +469,7 @@ Die SQLite-Datenbank speichert für jeden Eintrag die folgenden Informationen (d
 | ITU-Ländercode       | Herkunftsland, kodiert nach ITU-Standard                                                         |
 | Frequenz             | Nennfrequenz (falls bekannt)                                                                     |
 | Offset               | Der gemessene Basisband-Offset                                                                   |
+| Audio DAB / DAB+     | Anzahl der Audiodienste im Format DAB (MP2) und DAB+ (AAC)                                       |
 | Fehlerschutz         | Fehlerschutzstufe und Parameter des Schutzverfahrens                                             |
 | DSCTy / AppType      | Informationen zum Diensttyp, z. B. Journaline, EPG                                               |
 | SNR / MER            | Signal-Rausch-Verhältnis (Signal-to-Noise Ratio) und Modulation Error Ratio                      |
