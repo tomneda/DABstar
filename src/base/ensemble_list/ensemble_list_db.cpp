@@ -197,6 +197,8 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
                       sTeEnsembleId     + " = :ensid, " +
                       sTeItuCode        + " = :itucode, " +
                       sTeDateUtc        + " = :dateutc, " +
+                      sTeRecStart       + " = COALESCE(NULLIF(:start, ''), " + sTeRecStart + "), " + // keep a former value if not known now
+                      sTeRecLength      + " = COALESCE(NULLIF(:length, ''), " + sTeRecLength + "), " +
                       sTeSNR            + " = :snr, " +
                       sTeMER            + " = :mer, " +
                       sTeBasebandOffset + " = :offset, " +
@@ -210,6 +212,8 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
     queryAdd.bindValue(":ensid", iEntryData.S2MedRun.ensembleId);
     queryAdd.bindValue(":itucode", iEntryData.S2MedRun.ituCountry);
     queryAdd.bindValue(":dateutc", iEntryData.S2MedRun.dateUtc);
+    queryAdd.bindValue(":start", iEntryData.S2MedRun.recStart);
+    queryAdd.bindValue(":length", iEntryData.S2MedRun.recLength);
     queryAdd.bindValue(":snr", iEntryData.S2MedRun.snr);
     queryAdd.bindValue(":mer", iEntryData.S2MedRun.mer);
     queryAdd.bindValue(":offset", iEntryData.S2MedRun.basebandOffset);
@@ -379,10 +383,9 @@ QAbstractItemModel* EnsembleListDB::create_model()
   }
   if (mDataMode == EDataMode::Files)
   {
-    cols << sTeDateUtc         + " AS 'Date\n(UTC)'";
-    // data of the deep scan, empty until it was done
-    cols << sTeRecStart        + " AS 'Start\n(UTC)'";
+    cols << "COALESCE(NULLIF(" + sTeRecStart + ", ''), " + sTeDateUtc + ") AS 'Start\n(UTC)'"; // only the date if the start time is not known
     cols << sTeRecLength       + " AS 'Length\n(h:m:s)'";
+    // data of the deep scan, empty until it was done
     cols << sTeNumSlides       + " AS 'Slides'";
     cols << sTeNumLogos        + " AS 'Logos'";
     cols << sTeNumProgrammes   + " AS 'EPG\nProgr.'";
@@ -596,8 +599,8 @@ bool EnsembleListDB::_store_deep_scan_data(const SDbEntryData& iEntryData) const
   QSqlQuery query(mDB);
   query.prepare("UPDATE " + sTabEnsList + " SET " +
                 sTeScanLevel       + " = :scanlevel, " +
-                sTeRecStart        + " = :start, " +
-                sTeRecLength       + " = :length, " +
+                sTeRecStart        + " = COALESCE(NULLIF(:start, ''), " + sTeRecStart + "), " +
+                sTeRecLength       + " = COALESCE(NULLIF(:length, ''), " + sTeRecLength + "), " +
                 sTeNumSlides       + " = :slides, " +
                 sTeNumLogos        + " = :logos, " +
                 sTeNumProgrammes   + " = :programmes, " +
@@ -609,8 +612,8 @@ bool EnsembleListDB::_store_deep_scan_data(const SDbEntryData& iEntryData) const
                 sTeAudioErrorRate  + " = :audioerr " +
                 "WHERE " + sTeMode + " = :mode AND " + sTeFIdOrCh + " = :fidorch");
   query.bindValue(":scanlevel", (int)EScanLevel::SL4_DeepScan);
-  query.bindValue(":start", ds.recStart);
-  query.bindValue(":length", ds.recLength);
+  query.bindValue(":start", iEntryData.S2MedRun.recStart);
+  query.bindValue(":length", iEntryData.S2MedRun.recLength);
   query.bindValue(":slides", ds.numSlides);
   query.bindValue(":logos", ds.numLogos);
   query.bindValue(":programmes", ds.numProgrammes);

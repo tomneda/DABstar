@@ -317,6 +317,8 @@ private:
   i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
   SChannelDescriptor mChannelDesc{mIsFileMode};
   QDateTime mRecordStartUtc; // start time of the played file, calculated from the first received DAB time
+  bool mIsFileAtBegin = false; // the file reader was not started yet since the file was opened
+  bool mIsPlayTimeValid = false; // the file is read continuously from its beginning, necessary to calculate mRecordStartUtc
   SDabService mCurPrimaryAudioService{};
   SDabService mCurPrimaryPacketService{};
   STheTime mLocalTime{};
@@ -371,6 +373,8 @@ private:
   void _check_for_itu_code();
   QString _get_scan_message(bool iEndMsg) const;
   void _begin_deep_scan_of_file();
+  QString _get_record_start_str() const;
+  QString _get_record_length_str() const;
   std::map<u32, SServiceId> _get_unique_services() const; // key is the SId
   bool _is_deep_scan_reading_file() const { return mpDeepScanCollector != nullptr || mDeepScanStartTimer.isActive(); }
   void _collect_deep_scan_data_and_emit_to_ensemble_list(const SChannelDescriptor& iChannelDesc) const;

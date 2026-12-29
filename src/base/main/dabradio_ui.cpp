@@ -1371,7 +1371,8 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
   mpEpgManager->set_current_time(QDateTime(QDate(mUTC.year, mUTC.month, mUTC.day), QTime(mUTC.hour, mUTC.minute, std::max<i32>(iFibTimeInfo.Second, 0)), utc_time_zone()),
                                  iFibTimeInfo.LTO_Minutes);
 
-  if (mIsFileMode && !mRecordStartUtc.isValid() && mpDabProcessor != nullptr)
+  // without a date in the FIB decoder this is a still queued time of the former file
+  if (mIsPlayTimeValid && !mRecordStartUtc.isValid() && mpDabProcessor != nullptr && mpDabProcessor->get_fib_decoder()->get_mod_julian_date() != 0)
   {
     // the number of FIBs is a more exact measure of the play time than the progress of the file reader (which is ahead of the decoder)
     constexpr i32 cFibDurationMs = 8; // 12 FIBs per 96 ms frame
@@ -1894,6 +1895,8 @@ void DabRadio::_slot_handle_next_service_button()
 
 void DabRadio::_slot_handle_file_looped()
 {
+  mIsPlayTimeValid = false;
+
   if (mpDeepScanCollector != nullptr)
   {
     mDeepScanEndTimer.start(); // the file reader waits at the file end, as it is not acknowledged here
@@ -2080,6 +2083,7 @@ void DabRadio::_slot_file_slider_moved(const i32 iPerMill)
     return;
   }
   mFileSliderMovementPos = iPerMill; // iPerMill = [0; 1000]
+  mIsPlayTimeValid = false;
   mpInputDevice->jump_to_file_pos_per_mill(iPerMill);
 }
 

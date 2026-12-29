@@ -464,12 +464,60 @@ bool test_migration_v2(const QString& iDbFileName)
   return ok;
 }
 
+// the column "Start" shows the start time of the recording, or only the date if it is not known, the length is stored by each scan
+bool test_record_start(const QString& iDbFileName)
+{
+  DabDatabase dabDb(iDbFileName);
+  bool ok = check("open for record start", dabDb.open_db() == DabDatabase::EOpenResult::Ok);
+  EnsembleListDB ensDb(dabDb);
+  ensDb.set_data_mode(EnsembleListDB::EDataMode::Files);
+
+  const auto get_text = [&ensDb](const QString& iHeader)
+  {
+    const std::unique_ptr<QAbstractItemModel> pModel(ensDb.create_model());
+    for (i32 col = 0; col < pModel->columnCount(); ++col)
+    {
+      if (pModel->headerData(col, Qt::Horizontal).toString() == iHeader)
+      {
+        return pModel->data(pModel->index(0, col)).toString();
+      }
+    }
+    return QString("no column");
+  };
+  const auto get_start = [&get_text]() { return get_text("Start\n(UTC)"); };
+  const auto get_length = [&get_text]() { return get_text("Length\n(h:m:s)"); };
+
+  EnsembleListDB::SDbEntryData entry = make_entry("a1b2c3d4");
+  ok &= check("record start insert", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::InsertKeyAndS0WsData));
+  ok &= check("record start empty", get_start().isEmpty() && get_length().isEmpty());
+
+  entry.S2MedRun.dateUtc = "2025-12-31";
+  ok &= check("store date only", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL3MedRunData));
+  ok &= check("date shown", get_start() == "2025-12-31");
+
+  entry.S2MedRun.recStart = "2025-12-31 23:59";
+  entry.S2MedRun.recLength = "00:06:18";
+  ok &= check("store start time", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL3MedRunData));
+  ok &= check("start time shown", get_start() == "2025-12-31 23:59");
+  ok &= check("length shown", get_length() == "00:06:18");
+
+  entry.S2MedRun.recStart.clear();
+  entry.S2MedRun.recLength.clear();
+  ok &= check("store unknown start time", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL3MedRunData));
+  ok &= check("store unknown start time (deep scan)", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL4DeepScanData));
+  ok &= check("start time kept", get_start() == "2025-12-31 23:59");
+  ok &= check("length kept", get_length() == "00:06:18");
+
+  ok &= check("record start delete", ensDb.delete_entry("a1b2c3d4"));
+  return ok;
+}
+
 EnsembleListDB::SDbEntryData make_deep_scan_entry(const QString& iFId)
 {
   EnsembleListDB::SDbEntryData entry = make_entry(iFId);
+  entry.S2MedRun.recStart = "2025-12-31 23:59";
+  entry.S2MedRun.recLength = "00:06:18";
   auto& ds = entry.S4DeepScan;
-  ds.recStart = "2025-12-31 23:59";
-  ds.recLength = "00:06:18";
   ds.numSlides = 12;
   ds.numLogos = 3;
   ds.numProgrammes = 240;
@@ -616,6 +664,7 @@ int main(int argc, char** argv)
   ok &= test_ensemble_entry_counts(tempDir.filePath("entrycounts.db"));
   ok &= test_migration_v1(tempDir.filePath("migration.db"));
   ok &= test_migration_v2(tempDir.filePath("migration_v2.db"));
+  ok &= test_record_start(tempDir.filePath("recordstart.db"));
   ok &= test_deep_scan(tempDir.filePath("migration_v3.db"));
   ok &= test_delete_db_file(tempDir.filePath("deletefile.db"));
 

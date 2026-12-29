@@ -123,6 +123,8 @@ void DabRadio::_create_new_input_device_and_dab_processor(const QString& iDevice
     }
   }
 
+  mIsFileAtBegin = mIsFileMode;
+
   if (mIsFileMode)
   {
     _setup_file_player_bar(iDeviceNameOrFileName);
@@ -218,7 +220,10 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
   mRecordStartUtc = {};
   mpInputDevice->restartReader(tunedFrequencyHz);
 
-  if (mIsDeepScan) // the reader could already exist and be paused somewhere within the file
+  mIsPlayTimeValid = mIsFileMode && (mIsFileAtBegin || mIsScanning);
+  mIsFileAtBegin = false;
+
+  if (mIsFileMode && mIsScanning) // the reader could already exist and be paused somewhere within the file
   {
     mpInputDevice->jump_to_file_pos_per_mill(0);
     _set_file_paused(false);

@@ -283,6 +283,12 @@ bool DabRadio::_collect_deferred_data_and_emit_to_ensemble_list(const SChannelDe
     if (!iForceSend) return false;
   }
 
+  if (mIsPlayTimeValid && !mRecordStartUtc.isValid())
+  {
+    qDebug() << "Start time of the file is not known yet, wait a bit longer for FIB data";
+    if (!iForceSend) return false;
+  }
+
   const auto& idi = iChannelDesc.get_ident_info();
   assert(idi.nrPackets > 0);
   assert(idi.curPacketIdx < idi.nrPackets);
@@ -317,10 +323,30 @@ bool DabRadio::_collect_deferred_data_and_emit_to_ensemble_list(const SChannelDe
     sr.S2MedRun.dateUtc = QDate(year, month, day).toString("yyyy-MM-dd");
   }
 
+  sr.S2MedRun.recStart = _get_record_start_str();
+  sr.S2MedRun.recLength = _get_record_length_str();
+
   qDebug() << "Sending deferred data to ensemble list, ForceSend" << iForceSend;
   emit signal_fib_data_status(sr); // this fills up the EnsembleList database
 
   return true;
+}
+
+QString DabRadio::_get_record_start_str() const
+{
+  return (mIsFileMode && mRecordStartUtc.isValid() ? mRecordStartUtc.toString("yyyy-MM-dd hh:mm") : QString());
+}
+
+QString DabRadio::_get_record_length_str() const
+{
+  const i32 length_s = (mIsFileMode && mpInputDevice != nullptr ? (i32)std::lround(mpInputDevice->get_file_duration_s()) : 0);
+
+  if (length_s <= 0)
+  {
+    return {};
+  }
+
+  return QSL("%1:%2:%3").arg(length_s / 3600, 2, 10, QChar('0')).arg((length_s / 60) % 60, 2, 10, QChar('0')).arg(length_s % 60, 2, 10, QChar('0'));
 }
 
 // All necessary data to start the services of the file are known now
@@ -451,9 +477,8 @@ void DabRadio::_collect_deep_scan_data_and_emit_to_ensemble_list(const SChannelD
   sr.S0Ws.filePath = fileInfo.absolutePath();
 
   auto& ds = sr.S4DeepScan;
-  const i32 length_s = (i32)std::lround(mpInputDevice->get_file_duration_s());
-  ds.recLength = QSL("%1:%2:%3").arg(length_s / 3600, 2, 10, QChar('0')).arg((length_s / 60) % 60, 2, 10, QChar('0')).arg(length_s % 60, 2, 10, QChar('0'));
-  ds.recStart = (mRecordStartUtc.isValid() ? mRecordStartUtc.toString("yyyy-MM-dd hh:mm") : QString());
+  sr.S2MedRun.recStart = _get_record_start_str();
+  sr.S2MedRun.recLength = _get_record_length_str();
   ds.numSlides = result.numSlides;
   ds.numDlPlus = result.numDlPlus;
   ds.numProgrammes = (i32)mpEpgManager->get_num_programmes();

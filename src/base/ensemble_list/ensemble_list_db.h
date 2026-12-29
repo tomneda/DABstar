@@ -60,7 +60,7 @@ public:
   static constexpr i32 CI_FItu  = 8; // column index of the ITU code in file mode
   static constexpr i32 CI_CItu  = 6; // column index of the ITU code in device mode
   static constexpr i32 CI_FFreq = 17; // column index of the nominal frequency in file mode (shown as channel name)
-  static constexpr i32 CI_FPath = 30; // column index of the file path in file mode (last column)
+  static constexpr i32 CI_FPath = 29; // column index of the file path in file mode (last column)
 
   struct SDataFilter
   {
@@ -124,6 +124,8 @@ public:
       QString ensembleId;
       QString ituCountry;
       QString dateUtc;
+      QString recStart;  // start date and time of the recording (UTC), empty if not known (only file mode)
+      QString recLength; // play time of the recording (hh:mm:ss), empty if not known (only file mode)
       f64 snr;
       f64 mer;
       f64 basebandOffset;
@@ -132,8 +134,6 @@ public:
 
     struct
     {
-      QString recStart;  // start time of the recording (UTC), empty if not known
-      QString recLength; // hh:mm:ss
       i32 numSlides;     // different slides of all services
       i32 numLogos;      // services with a logo
       i32 numProgrammes; // EPG programmes of all services

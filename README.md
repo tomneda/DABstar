@@ -470,9 +470,9 @@ The SQLite database stores the following information for each entry (exact field
 | DSCTy / AppType     | Service type information, e.g., Journaline, EPG                                    |
 | SNR / MER           | Signal-to-Noise Ratio and Modulation Error Ratio                                   |
 | Last SId            | Last played Service ID — used to resume the same service after switching ensembles |
-| Date                | The date (UTC) which is coded within the DAB signal                                |
+| Start               | Start date and time (UTC) of the recording, calculated from the DAB time. Only the date if the time is not known |
 | Scan level          | Highest scan level reached (not shown as a column in the list)                     |
-| Start / Length      | Start time (UTC) and play time of the recording (deep scan)                        |
+| Length              | Play time of the recording                                                         |
 | Slides / Logos / EPG Progr. | Number of different slides, services with a logo, and EPG programmes (deep scan) |
 | Journaline / DL+    | Number of services with Journaline and with DL Plus (deep scan)                    |
 | TII / Strongest Transmitter | Number of received transmitters and the name of the strongest one (deep scan, not with ETI files) |
