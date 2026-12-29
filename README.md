@@ -207,6 +207,8 @@ below the bottom row of the main window (it is hidden in device mode). It shows:
 | Position slider    | Shows the current position within the file. Grab the handle (or click on the groove) to jump to another position |
 | File end action    | What to do when the file end is reached: **Stop**, **Loop** or **ANS** (see [File end action](#file-end-action-stop--loop--ans)) |
 
+While files are scanned, the bar only shows the progress and its controls are disabled.
+
 Files and folders can also be dropped onto the main window or the Ensemble List, see [Drag and drop](#drag-and-drop).
 
 ### Ensemble List window (device mode)

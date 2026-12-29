@@ -2018,6 +2018,14 @@ void DabRadio::_show_file_player_bar(const bool iShow)
   setFixedHeight(mWindowBaseHeight + barHeight);
 }
 
+void DabRadio::_enable_file_player_controls(const bool iEnable) const
+{
+  ui->btnFilePlayPause->setEnabled(iEnable);
+  ui->btnFileFast->setEnabled(iEnable);
+  ui->sliderFilePos->setEnabled(iEnable);
+  ui->cmbFileEndAction->setEnabled(iEnable);
+}
+
 void DabRadio::_set_file_paused(const bool iPaused)
 {
   mFilePaused = iPaused;

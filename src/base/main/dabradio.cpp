@@ -1213,9 +1213,7 @@ void DabRadio::_start_scanning(SChannelDescriptor& ioChannelDesc)
 
   if (mpDabProcessor != nullptr) mpDabProcessor->set_scan_mode(!mIsDeepScan); // avoid MSC activities (but these are needed for the deep scan)
 
-  // the deep scan has to read the whole file
-  ui->sliderFilePos->setEnabled(!mIsDeepScan);
-  ui->btnFileFast->setEnabled(!mIsDeepScan);
+  _enable_file_player_controls(false); // the scan controls the reading of the files
   mpConfig->btnResetSync->setEnabled(!mIsDeepScan);
 
   ui->rbDevicePlayer->setEnabled(false);
@@ -1247,8 +1245,7 @@ void DabRadio::_stop_scanning(SChannelDescriptor& ioChannelDesc)
     // ioChannelDesc.set_device_channel(""); // trigger restart of channel after next service list click (TODO: ??)
     mDeepScanStartTimer.stop();
     mDeepScanEndTimer.stop();
-    ui->sliderFilePos->setEnabled(true);
-    ui->btnFileFast->setEnabled(true);
+    _enable_file_player_controls(true);
     mpConfig->btnResetSync->setEnabled(true);
     mIsDeepScan = false;
     mIsScanning.store(false);

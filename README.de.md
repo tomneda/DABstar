@@ -210,6 +210,8 @@ unterhalb der unteren Zeile des Hauptfensters eine Dateiplayer-Leiste (im Gerät
 | Positionsschieber       | Zeigt die aktuelle Position innerhalb der Datei. Ziehen Sie den Griff (oder klicken Sie auf die Schiene), um an eine andere Position zu springen |
 | Aktion am Dateiende     | Was beim Erreichen des Dateiendes passiert: **Stop**, **Loop** oder **ANS** (siehe [Aktion am Dateiende](#aktion-am-dateiende-stop--loop--ans)) |
 
+Während eines Dateisuchlaufs zeigt die Leiste nur den Fortschritt an, ihre Bedienelemente sind gesperrt.
+
 Dateien und Ordner können auch auf das Hauptfenster oder die Ensemble-Liste gezogen werden, siehe [Drag and Drop](#drag-and-drop).
 
 ### Fenster Ensemble-Liste (Gerätemodus)

@@ -468,6 +468,7 @@ private:
   void _initialize_ensemble_labels() const;
   void _initialize_file_player_bar();
   void _setup_file_player_bar(const QString& iFileName);
+  void _enable_file_player_controls(bool iEnable) const;
   void _set_file_paused(bool iPaused);
   void _update_file_fast_mode();
   void _handle_file_end();
