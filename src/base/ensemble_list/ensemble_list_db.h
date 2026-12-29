@@ -55,12 +55,12 @@ public:
   static constexpr i32 CI_CH    = 1; // column index of channel name in device mode
   static constexpr i32 CI_FSL   = 4; // column index of scan level in file mode
   static constexpr i32 CI_CSL   = 2; // column index of scan level in device mode
-  static constexpr i32 CI_FNote = 6; // column index of the user note in file mode
+  static constexpr i32 CI_FNote = 7; // column index of the user note in file mode
   static constexpr i32 CI_CNote = 4; // column index of the user note in device mode
-  static constexpr i32 CI_FItu  = 8; // column index of the ITU code in file mode
+  static constexpr i32 CI_FItu  = 9; // column index of the ITU code in file mode
   static constexpr i32 CI_CItu  = 6; // column index of the ITU code in device mode
-  static constexpr i32 CI_FFreq = 18; // column index of the nominal frequency in file mode (shown as channel name)
-  static constexpr i32 CI_FPath = 30; // column index of the file path in file mode (last column)
+  static constexpr i32 CI_FFreq = 19; // column index of the nominal frequency in file mode (shown as channel name)
+  static constexpr i32 CI_FPath = 31; // column index of the file path in file mode (last column)
 
   struct SDataFilter
   {

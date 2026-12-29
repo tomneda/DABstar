@@ -439,7 +439,6 @@ The table uses background colors to give a quick status overview:
 |----------|--------------------------------|
 | Greenish | Channel / file not yet scanned |
 | Grayish  | Successfully scanned entry     |
-| Bluish   | Completed deep scan (file mode) |
 | Reddish  | No signal detected (failed)    |
 
 ### Filter chips
@@ -472,7 +471,7 @@ The SQLite database stores the following information for each entry (exact field
 | SNR / MER           | Signal-to-Noise Ratio and Modulation Error Ratio                                   |
 | Last SId            | Last played Service ID — used to resume the same service after switching ensembles |
 | Start               | Start date and time (UTC) of the recording, calculated from the DAB time. Only the date if the time is not known |
-| Scan level          | Highest scan level reached (not shown as a column in the list)                     |
+| Scan                | How the file was scanned: "Quick" or "Deep" (completed [deep scan](#deep-scan-of-files)), empty if not yet scanned or without signal (file mode only) |
 | Length              | Play time of the recording                                                         |
 | Slides / Logos / EPG Progr. | Number of different slides, services with a logo, and EPG programmes (deep scan) |
 | Journaline / DL+    | Number of services with Journaline and with DL Plus (deep scan)                    |
@@ -560,6 +559,7 @@ ETI files are read much faster than IQ sample files.
 
 - A quick scan is not needed before.
 - **Deep scan (missing)** skips files with a completed deep scan, so a stopped deep scan can be continued later. **Deep scan (all)** reads them again.
+- The **Scan** column shows "Deep" for files with a completed deep scan. Enter "deep" or "quick" in the text filter to show only these files.
 - To scan only one file, right-click its entry in the list and select **Deep scan this file**. It is also read again if its deep scan was already done.
 - Slides, MOT objects and the EPG as XMLTV are saved as selected in the configuration. If saving slides is switched off, the slides are only counted.
 - A file which was not read to its end keeps its former data in the list. Slides already saved are kept.

@@ -26,7 +26,6 @@ class QSettings;
 
 constexpr u32 cBgColorUnselected = 0x3a3e46;
 constexpr u32 cBgColorNewEntries = 0x1e6b52;
-constexpr u32 cBgColorDeepScan   = 0x36425a; // slightly bluish
 constexpr u32 cBgColorFailed     = 0x5a2f3a;
 
 class CustomItemDelegate2 final: public QStyledItemDelegate

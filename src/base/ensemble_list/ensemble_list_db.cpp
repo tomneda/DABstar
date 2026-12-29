@@ -365,6 +365,12 @@ QAbstractItemModel* EnsembleListDB::create_model()
     cols << sTeFIdOrCh         + " AS 'Ch'"; // see CI_CH
   }
   cols << sTeScanLevel         + " AS 'SL'"; // see CI_CSL and CI_FSL
+  if (mDataMode == EDataMode::Files)
+  {
+    // the (hidden) scan level as text, empty for new files and files without signal
+    cols << QSL("CASE WHEN %1 >= %2 THEN 'Deep' WHEN %1 >= %3 THEN 'Quick' ELSE '' END AS 'Scan'")
+            .arg(sTeScanLevel).arg((int)EScanLevel::SL4_DeepScan).arg((int)EScanLevel::SL2_FibData);
+  }
   cols << sTeEnsembleName      + " AS 'Ensemble\nName'";
   cols << "COALESCE(" + sel_user_data_col(sTuNote) + ", '') AS 'Note'"; // see CI_CNote and CI_FNote
   cols << sTeEnsembleId        + " AS 'EId'";

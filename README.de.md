@@ -442,7 +442,6 @@ Die Tabelle verwendet Hintergrundfarben für einen schnellen Statusüberblick:
 |----------|-------------------------------------------|
 | Grünlich | Kanal / Datei noch nicht durchsucht       |
 | Gräulich | Erfolgreich durchsuchter Eintrag          |
-| Bläulich | Abgeschlossener Deep Scan (Dateimodus)    |
 | Rötlich  | Kein Signal erkannt (fehlgeschlagen)      |
 
 ### Filter-Chips
@@ -475,7 +474,7 @@ Die SQLite-Datenbank speichert für jeden Eintrag die folgenden Informationen (d
 | SNR / MER            | Signal-Rausch-Verhältnis (Signal-to-Noise Ratio) und Modulation Error Ratio                      |
 | Last SId             | Zuletzt gespielte Service-ID – dient dazu, nach einem Ensemblewechsel denselben Dienst fortzusetzen |
 | Start                | Startdatum und -zeit (UTC) der Aufnahme, berechnet aus der DAB-Zeit. Nur das Datum, wenn die Zeit nicht bekannt ist |
-| Suchlaufstufe        | Höchste erreichte Suchlaufstufe (wird in der Liste nicht als Spalte angezeigt)                   |
+| Scan                 | Wie die Datei durchsucht wurde: „Quick“ oder „Deep“ (abgeschlossener Deep Scan), leer, wenn noch nicht durchsucht oder ohne Signal (nur Dateimodus) |
 | Length               | Spieldauer der Aufnahme                                                                          |
 | Slides / Logos / EPG Progr. | Anzahl der verschiedenen Slides, der Dienste mit Logo und der EPG-Sendungen (Deep Scan)   |
 | Journaline / DL+     | Anzahl der Dienste mit Journaline und mit DL Plus (Deep Scan)                                    |
@@ -563,6 +562,7 @@ ETI-Dateien werden wesentlich schneller gelesen als IQ-Sample-Dateien.
 
 - Ein vorheriger Quick Scan ist nicht nötig.
 - **Deep scan (missing)** überspringt Dateien mit abgeschlossenem Deep Scan, ein abgebrochener Deep Scan lässt sich also später fortsetzen. **Deep scan (all)** liest sie erneut ein.
+- Die Spalte **Scan** zeigt „Deep“ für Dateien mit abgeschlossenem Deep Scan. Geben Sie „deep“ oder „quick“ in den Textfilter ein, um nur diese Dateien anzuzeigen.
 - Um nur eine Datei einzulesen, klicken Sie mit der rechten Maustaste auf ihren Eintrag in der Liste und wählen Sie **Deep scan this file**. Sie wird auch dann erneut gelesen, wenn ihr Deep Scan bereits abgeschlossen war.
 - Slides, MOT-Objekte und das EPG als XMLTV werden so gespeichert, wie es in der Konfiguration ausgewählt ist. Ist das Speichern der Slides ausgeschaltet, werden sie nur gezählt.
 - Eine nicht bis zum Ende gelesene Datei behält ihre bisherigen Daten in der Liste. Bereits gespeicherte Slides bleiben erhalten.
