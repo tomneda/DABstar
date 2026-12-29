@@ -74,11 +74,14 @@ public:
     i16 Minute;
     i16 Second;        // if -1, no seconds information is given
     i16 LTO_Minutes;   // Local Time Offset
+    i64 FibCount;      // number of FIBs received until this time (see set_fib_count())
   };
 
   ~IFibDecoder() override = default;
 
   virtual void process_FIB(const std::array<std::byte, cFibSizeVitOut>&, u16) = 0;
+
+  void set_fib_count(const i64 iFibCount) { mFibCount = iFibCount; } // called before each process_FIB(), a measure of the play time
 
   virtual void connect_channel() = 0;
   virtual void disconnect_channel() = 0;
@@ -110,6 +113,8 @@ public:
 
 protected:
   IFibDecoder() = default;
+
+  i64 mFibCount = 0; // only used in the thread which calls process_FIB()
   
 signals:
   void signal_name_of_ensemble(i32, const QString&, const QString&);

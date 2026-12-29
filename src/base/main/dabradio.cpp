@@ -230,6 +230,11 @@ void DabRadio::_slot_device_selected(const QString& iDeviceName)
 // might be called when scanning only from DAB processor and security timer
 void DabRadio::_slot_no_dip_sync_found()
 {
+  if (mNumPendingStarts > 0)
+  {
+    return;
+  }
+
   if (_is_deep_scan_reading_file())
   {
     return; // the signal was already found, it may be lost for some time within the file
@@ -1044,7 +1049,7 @@ void DabRadio::_slot_fib_loaded_state(IFibDecoder::EFibLoadingState iFibLoadingS
   assert(iFibLoadingState >= IFibDecoder::EFibLoadingState::S1_FastAudioDataLoaded &&
          iFibLoadingState <= IFibDecoder::EFibLoadingState::S5_DeferredDataLoaded);
 
-  if (!mIsChannelRunning)
+  if (!mIsChannelRunning || mNumPendingStarts > 0)
   {
     return;
   }

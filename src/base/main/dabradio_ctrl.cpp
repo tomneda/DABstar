@@ -243,6 +243,10 @@ void DabRadio::_start_channel(const QString& iFIdOrCh, const u32 iSId)
   // read their samples in this thread (rtl_tcp) and their stale samples would be decoded afterwards. The settle
   // time is skipped sample-wise in DabProcessor::run() instead.
 
+  // the queued signals are processed in their order, so all results before this call belong to the former channel or file
+  ++mNumPendingStarts;
+  QMetaObject::invokeMethod(this, [this]() { --mNumPendingStarts; }, Qt::QueuedConnection);
+
   mpDabProcessor->start(); // resets also the FIB decoder
 
   if (iSId > 0)

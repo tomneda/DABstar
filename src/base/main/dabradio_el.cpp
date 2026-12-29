@@ -109,11 +109,18 @@ void DabRadio::_slot_start_stop_scan(const bool iIsScanning, const EScanType iSc
   {
     _stop_scanning(mChannelDesc);
 
-    if (iScanType == EScanType::Deep && mIsChannelRunning)
+    if (mIsFileMode && mIsChannelRunning)
     {
       // stop also the services of the last file, they are only used to collect data
       _stop_channel();
       mChannelDesc.clean_channel();
+    }
+
+    if (mIsFileMode && mpInputDevice != nullptr)
+    {
+      // the file was read with maximum speed, so play it from its beginning if it is also the file from before the scan
+      mpInputDevice->jump_to_file_pos_per_mill(0);
+      mIsFileAtBegin = true;
     }
 
     // do not keep the last scanned file/channel running, play again the file/channel and service from before the scan (the presets are not written while scanning)
@@ -143,18 +150,25 @@ void DabRadio::_slot_ensemble_list_retrigger_timeout()
     _collect_fib_data_and_emit_to_ensemble_list(mChannelDesc);
   }
 
+  // with maximum speed, the first stable SNR and MER values are received very early, so give them some time to swing-in completely
+  const bool isSwingInTime = (_is_quick_file_scan() && !mIsEtiMode && mEnsListRetriggerCnt < cMinDeferredDataChecksFast);
+
   // Second, try to send deferred data
-  if (!_collect_deferred_data_and_emit_to_ensemble_list(mChannelDesc, false))
+  if (isSwingInTime || !_collect_deferred_data_and_emit_to_ensemble_list(mChannelDesc, false))
   {
     // still waiting for data... wait a bit longer for FIB data
+    const i32 checkInterval_ms = (_is_quick_file_scan() ? cDeferredDataCheckFastMs : cDeferredDataCheckMs);
+    // if the whole file was already read, only the measured values (e.g. SNR) could still need some time
+    const i32 maxWait_ms = (_is_quick_file_scan() && !mIsPlayTimeValid ? cDeferredDataMaxWaitMs / 5 : cDeferredDataMaxWaitMs);
+
     mEnsListRetriggerCnt++;
-    if (mEnsListRetriggerCnt > 5)
+    if (mEnsListRetriggerCnt > maxWait_ms / checkInterval_ms)
     {
       qWarning() << "FIB data timeout, giving up";
       (void)_collect_deferred_data_and_emit_to_ensemble_list(mChannelDesc, true);
       return;
     }
-    mEnsListRetriggerTimer.start(1000); // wait a bit longer for FIB data
+    mEnsListRetriggerTimer.start(checkInterval_ms); // wait a bit longer for FIB data
   }
 }
 

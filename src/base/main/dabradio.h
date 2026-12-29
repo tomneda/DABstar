@@ -150,6 +150,10 @@ public:
 
 private:
   static constexpr i32 cDisplayTimeoutMs     = 1000;
+  static constexpr i32 cDeferredDataCheckMs     = 1000; // interval to check whether all data for the ensemble list are received
+  static constexpr i32 cDeferredDataCheckFastMs = 100;  // same, while a file is read with maximum speed
+  static constexpr i32 cMinDeferredDataChecksFast = 3;
+  static constexpr i32 cDeferredDataMaxWaitMs   = 5000; // give up then
   static constexpr i32 cScanningTimeoutMs    = 6000; // max. waiting time for signal and FIB audio data while scanning
   static constexpr i32 cClockResetTimeoutMs  = 5000;
   static constexpr i32 cEpgViewerFreezeTimeoutMs = 10000; // max. time the EPG viewer is frozen after a channel change (if the FIB is not loaded)
@@ -317,6 +321,7 @@ private:
   i32 mServiceListMinute = -1; // the service list is repainted every minute (the current programmes change)
   SChannelDescriptor mChannelDesc{mIsFileMode};
   QDateTime mRecordStartUtc; // start time of the played file, calculated from the first received DAB time
+  i32 mNumPendingStarts = 0; // > 0: results of the former channel or file could still be queued
   bool mIsFileAtBegin = false; // the file reader was not started yet since the file was opened
   bool mIsPlayTimeValid = false; // the file is read continuously from its beginning, necessary to calculate mRecordStartUtc
   SDabService mCurPrimaryAudioService{};
@@ -374,6 +379,7 @@ private:
   QString _get_scan_message(bool iEndMsg) const;
   void _begin_deep_scan_of_file();
   QString _get_record_start_str() const;
+  [[nodiscard]] bool _is_quick_file_scan() const { return mIsFileMode && mIsScanning && !mIsDeepScan; }
   QString _get_record_length_str() const;
   std::map<u32, SServiceId> _get_unique_services() const; // key is the SId
   bool _is_deep_scan_reading_file() const { return mpDeepScanCollector != nullptr || mDeepScanStartTimer.isActive(); }

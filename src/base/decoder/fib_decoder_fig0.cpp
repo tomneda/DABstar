@@ -510,6 +510,7 @@ void FibDecoder::_process_Fig0s10(const u8* dd)
   mModJulianDate = fig0s10.MJD;
 
   mUtcTimeSet.ModJulianDate = fig0s10.MJD;
+  mUtcTimeSet.FibCount = mFibCount;
 
   if (fig0s10.UTC_Flag == 1)
   {

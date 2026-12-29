@@ -240,7 +240,7 @@ void FicDecoder::_process_fic_input(const i16 iFicIdx, bool& oFicValid)
 
 void FicDecoder::_process_one_fib(const std::array<std::byte, cFibSizeVitOut>& iOneFib, const i16 iFicIdx, bool& ioFicValid)
 {
-  ++mFibCount;
+  const i64 fibCount = ++mFibCount;
 
   if (check_CRC_bits(iOneFib))
   {
@@ -249,6 +249,7 @@ void FicDecoder::_process_one_fib(const std::array<std::byte, cFibSizeVitOut>& i
       _dump_fib_to_file(iOneFib.data());
     }
 
+    mpFibDecoder->set_fib_count(fibCount);
     mpFibDecoder->process_FIB(iOneFib, iFicIdx);
 
     if (mFicDecodeSuccessRatio < 10)

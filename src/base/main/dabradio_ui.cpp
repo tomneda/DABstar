@@ -1267,6 +1267,11 @@ void DabRadio::slot_set_and_show_freq_corr_rf_Hz(const i32 iFreqCorrRF)
 
 void DabRadio::slot_show_freq_corr_bb_Hz(i32 iFreqCorrBB)
 {
+  if (mNumPendingStarts > 0)
+  {
+    return;
+  }
+
   mChannelDesc.deferredData.bbOffset = iFreqCorrBB;
   mpSpectrumViewer->show_freq_corr_bb_Hz(iFreqCorrBB);
 }
@@ -1359,6 +1364,11 @@ QString DabRadio::_conv_to_time_str(const i32 iYear, const i32 iMonth, const i32
 
 void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
 {
+  if (mNumPendingStarts > 0)
+  {
+    return;
+  }
+
   // convert to local time and adapt date if needed
   const i32 daysOffs = _get_local_time(mLocalTime.hour, mLocalTime.minute, iFibTimeInfo.Hour, iFibTimeInfo.Minute, iFibTimeInfo.LTO_Minutes);
 
@@ -1371,12 +1381,11 @@ void DabRadio::slot_fib_time(const IFibDecoder::SUtcTimeSet& iFibTimeInfo)
   mpEpgManager->set_current_time(QDateTime(QDate(mUTC.year, mUTC.month, mUTC.day), QTime(mUTC.hour, mUTC.minute, std::max<i32>(iFibTimeInfo.Second, 0)), utc_time_zone()),
                                  iFibTimeInfo.LTO_Minutes);
 
-  // without a date in the FIB decoder this is a still queued time of the former file
-  if (mIsPlayTimeValid && !mRecordStartUtc.isValid() && mpDabProcessor != nullptr && mpDabProcessor->get_fib_decoder()->get_mod_julian_date() != 0)
+  if (mIsPlayTimeValid && !mRecordStartUtc.isValid())
   {
     // the number of FIBs is a more exact measure of the play time than the progress of the file reader (which is ahead of the decoder)
     constexpr i32 cFibDurationMs = 8; // 12 FIBs per 96 ms frame
-    mRecordStartUtc = DeepScanCollector::calc_start_time(mpEpgManager->get_current_time(), mpDabProcessor->get_fib_counts().total * cFibDurationMs);
+    mRecordStartUtc = DeepScanCollector::calc_start_time(mpEpgManager->get_current_time(), iFibTimeInfo.FibCount * cFibDurationMs);
   }
 
   if (mUTC.minute != mServiceListMinute) // the current programmes in the service list could have changed
@@ -1679,7 +1688,7 @@ void DabRadio::slot_show_iq(i32 iAmount, f32 iAvg) const
 
 void DabRadio::slot_show_lcd_data(const OfdmDecoder::SLcdData& iQD)
 {
-  if (!mIsChannelRunning.load())
+  if (!mIsChannelRunning.load() || mNumPendingStarts > 0)
   {
     return;
   }
@@ -1895,7 +1904,10 @@ void DabRadio::_slot_handle_next_service_button()
 
 void DabRadio::_slot_handle_file_looped()
 {
-  mIsPlayTimeValid = false;
+  if (mNumPendingStarts == 0)
+  {
+    mIsPlayTimeValid = false;
+  }
 
   if (mpDeepScanCollector != nullptr)
   {
@@ -2033,8 +2045,9 @@ void DabRadio::_slot_handle_file_fast_button(const bool iChecked)
 // Therefore, the fast mode begins not before the services are started.
 void DabRadio::_update_file_fast_mode()
 {
-  const bool isFastWanted = (mIsScanning ? mIsDeepScan : ui->btnFileFast->isChecked());
-  const bool isFast = mIsFileMode && isFastWanted && mFileServicesStarted;
+  // the quick scan starts no services, so the file can be read fast from its beginning
+  const bool isFastWanted = mIsDeepScan || ui->btnFileFast->isChecked();
+  const bool isFast = _is_quick_file_scan() || (mIsFileMode && isFastWanted && mFileServicesStarted);
 
   // disconnect the audio before the file gets fast
   mpAudioManager->set_fast_playback(isFast);
