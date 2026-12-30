@@ -67,6 +67,11 @@ public:
   SFibCounts get_fib_counts() const { return { mFibCount.load(), mFaultyFibCount.load() }; }
   void reset_fib_counts() { mFibCount = 0; mFaultyFibCount = 0; }
 
+  // The FIBs are not counted until the frame after the first valid FIB, as there is no (correct) synchronization before and
+  // the averages of the OFDM decoder have to swing-in. Only allowed if the DAB processor is stopped.
+  void wait_for_sync() { mIsWaitingForSync = true; mHasValidFib = false; }
+  [[nodiscard]] bool is_waiting_for_sync() const { return mIsWaitingForSync; }
+
   IFibDecoder* get_fib_decoder() { return mpFibDecoder.get(); };
 
 private:
@@ -82,6 +87,8 @@ private:
   std::array<bool, 4> mFicValid{false};
   std::atomic<i64> mFibCount = 0;
   std::atomic<i64> mFaultyFibCount = 0;
+  bool mIsWaitingForSync = false; // only used in the DAB processor thread while it is running
+  bool mHasValidFib = false;
   i16 mIndex = 0;
   i16 mFicIdx = 0;
   i32 mFicBlock = 0;

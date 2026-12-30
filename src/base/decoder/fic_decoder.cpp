@@ -149,6 +149,11 @@ void FicDecoder::process_block(const std::vector<i16>& iOfdmSoftBits, const i32 
   {
     mIndex = 0;
     mFicIdx = 0;
+
+    if (mHasValidFib)
+    {
+      mIsWaitingForSync = false;
+    }
   }
 
   for (i32 i = 0; i < c2K; i++)
@@ -240,10 +245,12 @@ void FicDecoder::_process_fic_input(const i16 iFicIdx, bool& oFicValid)
 
 void FicDecoder::_process_one_fib(const std::array<std::byte, cFibSizeVitOut>& iOneFib, const i16 iFicIdx, bool& ioFicValid)
 {
-  const i64 fibCount = ++mFibCount;
+  const i64 fibCount = (mIsWaitingForSync ? mFibCount.load() : ++mFibCount);
 
   if (check_CRC_bits(iOneFib))
   {
+    mHasValidFib = true;
+
     if (mpFicDump != nullptr)
     {
       _dump_fib_to_file(iOneFib.data());
@@ -260,7 +267,10 @@ void FicDecoder::_process_one_fib(const std::array<std::byte, cFibSizeVitOut>& i
   else
   {
     ioFicValid = false;
-    ++mFaultyFibCount;
+    if (!mIsWaitingForSync)
+    {
+      ++mFaultyFibCount;
+    }
 
     if (mFicDecodeSuccessRatio > 0)
     {
@@ -311,6 +321,7 @@ void FicDecoder::stop()
 void FicDecoder::restart()
 {
   mFicDecodeSuccessRatio = 0;
+  mIsWaitingForSync = false;
   mpFibDecoder->connect_channel();
   mIsRunning.store(true);
 }

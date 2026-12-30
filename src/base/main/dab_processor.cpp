@@ -113,6 +113,22 @@ void DabProcessor::stop()
   mFicHandler.stop();
 }
 
+void DabProcessor::restart_sync()
+{
+  if (mpEtiSource != nullptr || !isRunning()) // there is nothing to synchronize with ETI input
+  {
+    return;
+  }
+
+  mSampleReader.set_running(false);
+  wait();
+  mSampleReader.clear();
+  mKeepFreqOffset = true;
+  mFicHandler.wait_for_sync();
+  mSampleReader.set_running(true);
+  QThread::start();
+}
+
 void DabProcessor::run()  // run QThread
 {
   // this method is called with each new set frequency
@@ -131,11 +147,15 @@ void DabProcessor::run()  // run QThread
     WAIT_FOR_TIME_SYNC_MARKER, EVAL_SYNC_SYMBOL, PROCESS_REST_OF_FRAME
   };
 
-  _set_rf_freq_offs_Hz(0.0f);
-  _set_bb_freq_offs_Hz(0.0f);
+  if (!mKeepFreqOffset)
+  {
+    _set_rf_freq_offs_Hz(0.0f);
+    _set_bb_freq_offs_Hz(0.0f);
+    mFreqOffsSyncSymb = 0.0f;
+  }
+  mKeepFreqOffset = false;
 
   mFicHandler.reset_fic_decode_success_ratio(); // mCorrectionNeeded will be true next call to getFicDecodeRatioPercent()
-  mFreqOffsSyncSymb = 0.0f;
   mTimeSyncAttemptCount = 0;
   mFalseSyncFrameCount = 0;
   mTimeSyncerStateLast = TimeSyncer::EState::IDLE;
@@ -545,7 +565,7 @@ f32 DabProcessor::_process_ofdm_symbols_1_to_L(i32& ioSampleCount)
       mpEtiGenerator->process_block(mBits, ofdmSymbIdx);
     }
 
-    if (ofdmSymbIdx > 3 && !mScanMode)
+    if (ofdmSymbIdx > 3 && !mScanMode && !mFicHandler.is_waiting_for_sync()) // wrong data would stay some time in the time deinterleaver
     {
       mMscHandler.process_block(mBits, ofdmSymbIdx);
     }

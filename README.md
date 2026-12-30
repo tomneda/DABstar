@@ -478,7 +478,7 @@ The SQLite database stores the following information for each entry (exact field
 | Slides / Logos / EPG Progr. | Number of different slides, services with a logo, and EPG programmes (deep scan) |
 | Journaline / DL+    | Number of services with Journaline and with DL Plus (deep scan)                    |
 | TII / Strongest Transmitter | Number of received transmitters and the name of the strongest one (deep scan, not with ETI files) |
-| FIC err. / Audio err. | Share of faulty FIBs and audio frames in the whole file (deep scan)              |
+| FIC err. / Audio err. | Share of faulty FIBs and audio frames (of all services, after the error correction) in the whole file, with IQ sample files counted from the first valid reception (deep scan)              |
 | Service details     | Programme type, language, bit rate, protection level and number of slides per service (deep scan, not shown in the list yet) |
 | Favorite / Note     | Favorite state and personal note (kept on database reset and rescans)              |
 

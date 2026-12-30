@@ -56,6 +56,7 @@ public:
   ~SampleReader() override = default;
 
   void set_running(bool b);
+  void clear(); // forget the buffered samples and the level, only allowed if the DAB processor is stopped
   bool is_running() const { return running.load(); }
   void discard_samples(i32 iSampleCnt);
   void get_linear_peak_level_and_clear(f32& oLevelPeak, f32& oLevelMean);
@@ -92,7 +93,8 @@ private:
 #endif
   i32 specBuffIdx = 0;
   std::atomic<bool> running;
-  f32 sLevel = 0.1f;
+  static constexpr f32 cInitialLevel = 0.1f;
+  f32 sLevel = cInitialLevel;
   i32 sampleCount = 0;
   bool dumping;
   i16 dumpIndex = 0;

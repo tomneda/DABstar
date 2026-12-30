@@ -72,6 +72,20 @@ void SampleReader::set_running(bool b)
   }
 }
 
+void SampleReader::clear()
+{
+  i32 available = theRig->Samples();
+
+  while (available > 0)
+  {
+    const i32 count = std::min(available, (i32)mSampleBuffer.size());
+    theRig->getSamples(std::span(mSampleBuffer).first(count));
+    available -= count;
+  }
+
+  sLevel = cInitialLevel;
+}
+
 // Read and throw away the samples of the settle time after a (re-)tune. The LO of some devices needs some time to
 // swing-in and the sample stream may still contain samples of the formerly tuned frequency. Sleeping instead of
 // reading would not work: devices which deliver their samples in the GUI thread (rtl_tcp) do not produce anything

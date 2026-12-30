@@ -374,8 +374,8 @@ void DabRadio::_begin_deep_scan_of_file()
 
   // read the file from the beginning, as the part until here was read without decoding the services,
   // but wait at the beginning until the already read data are processed and the services are started
+  mpInputDevice->set_file_paused(true); // before the jump, otherwise the first data could be read too early
   mpInputDevice->jump_to_file_pos_per_mill(0);
-  mpInputDevice->set_file_paused(true);
   mDeepScanLastFibCount = -1;
   mDeepScanIdleCnt = 0;
   mDeepScanStartTimer.start();
@@ -422,6 +422,9 @@ void DabRadio::_slot_start_deep_scan_collecting()
     mDeepScanStartTimer.start(); // still data in the buffers
     return;
   }
+
+  // the receiver is still synchronized to the former file position, without this the first frames would be faulty
+  mpDabProcessor->restart_sync();
 
   mpDeepScanCollector = std::make_unique<DeepScanCollector>();
   connect(mpDeepScanCollector.get(), &DeepScanCollector::signal_new_mot_object, mpEpgMotHandler.get(), &EpgMotHandler::save_collected_mot_object);

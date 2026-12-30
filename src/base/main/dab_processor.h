@@ -81,6 +81,7 @@ public:
 
   void start();
   void stop();
+  void restart_sync(); // new time sync with fresh averages, but keeps the FIB data and the frequency offset (e.g. after a jump within a file)
   void start_dumping(SNDFILE*);
   void stop_dumping();
   bool start_eti_generator(const QString&);
@@ -142,6 +143,7 @@ private:
   i32 mFalseSyncFrameCount = 0; // number of consecutive frames without a recognized sync symbol and without any valid FIB
   i32 mClockOffsetTotalSamples = 0;
   i32 mClockOffsetFrameCount = 0;
+  bool mKeepFreqOffset = false; // for the next start of run()
   bool mRfFreqShiftUsed = false;
   bool mAllowRfFreqShift = false;
   f32 mClockErrHz = 0.0f;

@@ -481,7 +481,7 @@ Die SQLite-Datenbank speichert für jeden Eintrag die folgenden Informationen (d
 | Slides / Logos / EPG Progr. | Anzahl der verschiedenen Slides, der Dienste mit Logo und der EPG-Sendungen (Deep Scan)   |
 | Journaline / DL+     | Anzahl der Dienste mit Journaline und mit DL Plus (Deep Scan)                                    |
 | TII / Strongest Transmitter | Anzahl der empfangenen Sender und Name des stärksten Senders (Deep Scan, nicht bei ETI-Dateien) |
-| FIC err. / Audio err. | Anteil fehlerhafter FIBs und Audio-Frames in der gesamten Datei (Deep Scan)                     |
+| FIC err. / Audio err. | Anteil fehlerhafter FIBs und Audio-Frames (aller Dienste, nach der Fehlerkorrektur) in der gesamten Datei, bei IQ-Sample-Dateien ab dem ersten gültigen Empfang (Deep Scan)                     |
 | Dienstdetails        | Programmtyp, Sprache, Bitrate, Fehlerschutz und Anzahl der Slides pro Dienst (Deep Scan, wird noch nicht in der Liste angezeigt) |
 | Favorit / Notiz      | Favoritenstatus und persönliche Notiz (bleiben beim Zurücksetzen der Datenbank und bei erneuten Suchläufen erhalten) |
 
