@@ -8,6 +8,7 @@
 #include "techdata.h"
 #include "itu_regions.h"
 #include "copyright_info.h"
+#include "appversion.h"
 #include "map_viewer.h"
 #include "spectrum_viewer.h"
 #include "cir_viewer.h"
@@ -699,7 +700,7 @@ void DabRadio::_initialize_device_selector(SChannelDescriptor& ioChannelDesc) co
 
 void DabRadio::_initialize_version_and_copyright_info()
 {
-  ui->lblVersion->setText(QSL("V") + mVersionStr);
+  ui->lblVersion->setText(AppVersion(mVersionStr).toDisplayString());
 
   // show the DABstar logo, scaled smoothly for the device pixel ratio to keep it sharp on HiDPI screens
   const f64 dpr = devicePixelRatioF();

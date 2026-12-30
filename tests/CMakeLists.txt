@@ -186,6 +186,11 @@ add_executable(mean_filter_test mean_filter_test.cpp)
 target_include_directories(mean_filter_test PRIVATE ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME mean_filter_test COMMAND mean_filter_test)
 
+add_executable(app_version_test app_version_test.cpp)
+target_include_directories(app_version_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/update ${PROJECT_SOURCE_DIR}/src/common)
+target_link_libraries(app_version_test PRIVATE Qt6::Core)
+add_test(NAME app_version_test COMMAND app_version_test)
+
 add_executable(fpad_test fpad_test.cpp)
 target_include_directories(fpad_test PRIVATE ${PROJECT_SOURCE_DIR}/src/base/backend/data ${PROJECT_SOURCE_DIR}/src/common)
 add_test(NAME fpad_test COMMAND fpad_test)

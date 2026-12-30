@@ -72,13 +72,16 @@ public:
   bool operator<=(const AppVersion& other) const { return !(*this > other); }
 
   [[nodiscard]] bool isValid() const { return m_major != 0; }
+  [[nodiscard]] bool isBeta() const { return m_patch >= cFirstBetaPatch; }
   [[nodiscard]] QString toString() const { return QSL("V%1.%2.%3").arg(m_major).arg(m_minor).arg(m_patch); }
+  [[nodiscard]] QString toDisplayString() const { return toString() + (isBeta() ? QSL(" beta") : QString()); }
 
 private:
+  static constexpr uint cFirstBetaPatch = 90; // e.g. 7.3.90 is the first beta of 7.4.0
   uint m_major = 0;
   uint m_minor = 0;
   uint m_patch = 0;
   uint m_git = 0;
-  [[nodiscard]] uint64_t toUInt64() const { return uint64_t((m_major << 30) + (m_minor << 20) + (m_patch << 10) + m_git); }
+  [[nodiscard]] uint64_t toUInt64() const { return (uint64_t(m_major) << 30) + (uint64_t(m_minor) << 20) + (uint64_t(m_patch) << 10) + m_git; }
 };
 

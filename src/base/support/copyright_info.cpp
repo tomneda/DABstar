@@ -12,6 +12,7 @@
  */
 
 #include "copyright_info.h"
+#include "appversion.h"
 #include "git_hash.h"
 #include "qt_compat.h"
 #include <fftw3.h>
@@ -85,7 +86,7 @@ QString get_copyright_text()
 #endif
 
   QString versionText = QSL("<html><head/><body>");
-  versionText += QSL("<h3>") + QSL(PRJ_NAME) + QSL(" ") + QSL(PRJ_VERS) + QSL("</h3>");
+  versionText += QSL("<h3>") + QSL(PRJ_NAME) + QSL(" ") + AppVersion(QSL(PRJ_VERS)).toDisplayString() + QSL("</h3>");
   // __TIMESTAMP__ seems to use the file date not the compile date, so use __DATE__/__TIME__ instead
   versionText += QSL("<p><b>Built on ") + QSL(__DATE__) + QSL("&nbsp;&nbsp;") + QSL(__TIME__) + QSL("<br/>Commit ") + QSL(GITHASH) + QSL("</b></p>");
   versionText += QSL("<p><b>Used libraries with version:</b><br/>") +

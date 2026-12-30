@@ -16,7 +16,7 @@ try_find_vcpkg_toolset_path()
 print(CMAKE_TOOLCHAIN_FILE)
 
 ##############################
-project(DABstar VERSION 7.3.0)
+project(DABstar VERSION 7.3.90)
 ##############################
 
 set(objectName "dabstar")
