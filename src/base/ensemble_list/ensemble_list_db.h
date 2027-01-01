@@ -180,6 +180,8 @@ public:
   void delete_table(); // deletes all entries of the current data mode (and their services)
   [[nodiscard]] bool is_table_existing(EDataMode iDataMode) const;
   bool insert_or_update_entry(const SDbEntryData& iEntryData, EDbDataType iDataType) const;
+  bool begin_transaction() const; // all following changes are written at once with commit_transaction(), which is much faster with many entries
+  bool commit_transaction() const; // all changes since begin_transaction() are discarded if this fails
   bool delete_entry(const QString& iFIdOrCh) const;
   bool delete_invalid_entries() const;
   [[nodiscard]] i32 get_nr_unscanned_entries() const; // get number of entries with EId not given yet

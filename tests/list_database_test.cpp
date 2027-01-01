@@ -657,6 +657,31 @@ bool test_deep_scan(const QString& iDbFileName)
   return ok;
 }
 
+// many files are added within one transaction
+bool test_transaction(const QString& iDbFileName)
+{
+  bool ok = true;
+  DabDatabase dabDb(iDbFileName);
+  ok &= check("transaction: open database", dabDb.open_db() == DabDatabase::EOpenResult::Ok);
+
+  EnsembleListDB ensDb(dabDb);
+  ensDb.set_data_mode(EnsembleListDB::EDataMode::Files);
+
+  const auto insert = [&ensDb](const QString& iFId) { return ensDb.insert_or_update_entry(make_entry(iFId), EnsembleListDB::EDbDataType::InsertKeyAndS0WsData); };
+
+  ok &= check("transaction: begin", ensDb.begin_transaction());
+  ok &= check("transaction: no second begin", !ensDb.begin_transaction());
+  ok &= check("transaction: insert 1", insert("00000001"));
+  ok &= check("transaction: insert 2", insert("00000002"));
+  ok &= check("transaction: own entry found before commit", ensDb.is_entry_existing("00000001")); // needed to detect duplicates
+  ok &= check("transaction: commit", ensDb.commit_transaction());
+  ok &= check("transaction: no commit without begin", !ensDb.commit_transaction());
+  ok &= check("transaction: insert 3 without transaction", insert("00000003"));
+  ok &= check("transaction: entries stored", is_counts(ensDb.get_entry_counts(), 3, 3, 0, 0));
+
+  return ok;
+}
+
 bool test_delete_db_file(const QString& iDbFileName)
 {
   bool ok = true;
@@ -715,6 +740,7 @@ int main(int argc, char** argv)
   ok &= test_record_start(tempDir.filePath("recordstart.db"));
   ok &= test_migration_v4(tempDir.filePath("migration_v4.db"));
   ok &= test_deep_scan(tempDir.filePath("migration_v3.db"));
+  ok &= test_transaction(tempDir.filePath("transaction.db"));
   ok &= test_delete_db_file(tempDir.filePath("deletefile.db"));
 
   if (!ok)

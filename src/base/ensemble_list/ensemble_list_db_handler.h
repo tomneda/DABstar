@@ -72,6 +72,8 @@ public:
   void create_new_table();
   [[nodiscard]] bool is_table_existing(EDataMode iDataMode) const;
   void insert_or_update_entry(const EnsembleListDB::SDbEntryData& iEntryData, EnsembleListDB::EDbDataType iDataType);
+  void begin_batch_insert(); // the following entries are written at once and the table view is only updated with end_batch_insert()
+  bool end_batch_insert();   // returns false if the entries could not be stored
   bool delete_entry(const QString& iFIdOrCh);
   bool delete_invalid_entries();
   [[nodiscard]] EnsembleListDB::SDbEntryData get_entry(const QString& iFIdOrCh) const;
@@ -95,6 +97,8 @@ private:
   QString mFIdOrChLast;
   EnsembleListDB::SUserDataKey mUserDataKeyLast; // user data key of mFIdOrChLast
   bool mHideUnusedEntries = false;
+  bool mIsBatchInsert = false;
+  bool mIsTransactionActive = false;
   i32 mOldSortCol = -1;
   Qt::SortOrder mOldSortOrder = Qt::AscendingOrder;
   ItuTables mItuTables;

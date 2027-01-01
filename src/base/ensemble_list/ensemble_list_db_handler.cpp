@@ -201,9 +201,32 @@ void EnsembleListDbHandler::insert_or_update_entry(const EnsembleListDB::SDbEntr
   if (mEnsembleListDb.insert_or_update_entry(iEntryData, iDataType)) // true if new entry was added
   {
     qCDebug(sLogFilePlayerDbHandler) << "Added/Updated in database: file" << iEntryData.S0Ws.filePath << "with FId/channel" << iEntryData.key.fIdOrCh << "DataType" << (int)iDataType;
-    _fill_table_view_from_db();
-    _jump_to_list_entry();
+
+    if (!mIsBatchInsert)
+    {
+      _fill_table_view_from_db();
+      _jump_to_list_entry();
+    }
   }
+}
+
+void EnsembleListDbHandler::begin_batch_insert()
+{
+  assert(!mIsBatchInsert);
+  mIsBatchInsert = true;
+  mIsTransactionActive = mEnsembleListDb.begin_transaction(); // without a transaction each entry is written on its own
+}
+
+bool EnsembleListDbHandler::end_batch_insert()
+{
+  assert(mIsBatchInsert);
+  const bool result = (!mIsTransactionActive || mEnsembleListDb.commit_transaction());
+  mIsTransactionActive = false;
+  mIsBatchInsert = false;
+
+  _fill_table_view_from_db();
+  _jump_to_list_entry();
+  return result;
 }
 
 bool EnsembleListDbHandler::delete_entry(const QString& iFIdOrCh)

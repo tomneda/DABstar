@@ -257,6 +257,29 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
   return true;
 }
 
+bool EnsembleListDB::begin_transaction() const
+{
+  if (!mDB.transaction())
+  {
+    qCritical() << "Error: Unable to start transaction:" << mDB.lastError().text();
+    return false;
+  }
+
+  return true;
+}
+
+bool EnsembleListDB::commit_transaction() const
+{
+  if (!mDB.commit())
+  {
+    qCritical() << "Error: Unable to commit transaction:" << mDB.lastError().text();
+    mDB.rollback();
+    return false;
+  }
+
+  return true;
+}
+
 EnsembleListDB::SDbEntryData EnsembleListDB::get_entry(const QString& iFIdOrCh) const
 {
   QSqlQuery query(mDB);

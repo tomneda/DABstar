@@ -22,6 +22,7 @@
 #include "file_drop_filter.h"
 #include "qt_compat.h"
 #include "openfiledialog.h"
+#include <QApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QCryptographicHash>
@@ -793,8 +794,15 @@ QString EnsembleList::_add_files_in_folder(const QString& iPath) const
   QString firstFId;
 
   _log_to_result_display(ELogType::INFOACK, QSL("Adding files of '%1' to list (may take a while) ...").arg(QDir::toNativeSeparators(iPath)));
+  ui->teScanResult->viewport()->repaint(); // show the message now, as the event loop is blocked while adding the files
 
-  while (it.hasNext())
+  constexpr i32 cMaxFileCount = 10000; // plausibility check to not throttle the system
+  bool hasTooManyFiles = false;
+
+  QApplication::setOverrideCursor(Qt::WaitCursor);
+  mpDbHandler->begin_batch_insert();
+
+  while (it.hasNext() && !hasTooManyFiles)
   {
     const QString filePath = it.next();
     const QString fId = _add_file_to_file_scan_list(filePath, minFileSizeSample, minFileSizeEti);
@@ -802,13 +810,24 @@ QString EnsembleList::_add_files_in_folder(const QString& iPath) const
     {
       firstFId = fId;
     }
-    constexpr i32 cMaxFileCount = 10000; // plausibility check to not throttle the system
-    if (fileCount++ > cMaxFileCount)
-    {
-      _log_to_result_display(ELogType::ERROR2, QSL("File folder contains more than %1 files. Is the correct base directory chosen?").arg(cMaxFileCount));
-      return firstFId;
-    }
+    hasTooManyFiles = (fileCount++ > cMaxFileCount);
   }
+
+  const bool isStored = mpDbHandler->end_batch_insert();
+  QApplication::restoreOverrideCursor();
+
+  if (!isStored)
+  {
+    _log_to_result_display(ELogType::ERROR2, QSL("The files could not be stored in the database"));
+    return {};
+  }
+
+  if (hasTooManyFiles)
+  {
+    _log_to_result_display(ELogType::ERROR2, QSL("File folder contains more than %1 files. Is the correct base directory chosen?").arg(cMaxFileCount));
+    return firstFId;
+  }
+
   _log_to_result_display(ELogType::INFOACK, QSL("Added %1 files to list").arg(fileCount));
   return firstFId;
 }
