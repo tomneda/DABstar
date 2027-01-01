@@ -35,5 +35,14 @@ int main()
   ok &= check("CI flag and Z bit are ignored", FPad::get_drc_value(0x07) == 1);
   ok &= check("DRC value 42", FPad::get_drc_value((u8)(42 << 2)) == 42);
 
+  // ScF-CRC size: depends on the bit rate per channel with 48 kHz, always 4 bytes with 24 kHz
+  ok &= check("ScF-CRC 48 kHz mono 48 kbit/s", FPad::get_scf_crc_size(48, true, 48000) == 2);
+  ok &= check("ScF-CRC 48 kHz mono 56 kbit/s", FPad::get_scf_crc_size(56, true, 48000) == 4);
+  ok &= check("ScF-CRC 48 kHz stereo 96 kbit/s", FPad::get_scf_crc_size(96, false, 48000) == 2);
+  ok &= check("ScF-CRC 48 kHz stereo 112 kbit/s", FPad::get_scf_crc_size(112, false, 48000) == 4);
+  ok &= check("ScF-CRC 48 kHz stereo 160 kbit/s", FPad::get_scf_crc_size(160, false, 48000) == 4);
+  ok &= check("ScF-CRC 24 kHz mono 32 kbit/s", FPad::get_scf_crc_size(32, true, 24000) == 4);
+  ok &= check("ScF-CRC 24 kHz stereo 64 kbit/s", FPad::get_scf_crc_size(64, false, 24000) == 4);
+
   return ok ? 0 : 1;
 }

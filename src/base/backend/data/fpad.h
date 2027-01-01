@@ -34,4 +34,16 @@ constexpr bool is_drc_signalled(const u8 iL1) { return get_fpad_type(iL1) == 0x0
 
 // 6 bit DRC value in steps of 0.25 dB (only valid if is_drc_signalled() is true)
 constexpr u8 get_drc_value(const u8 iL0) { return (iL0 >> 2) & 0x3F; }
+
+// Size in bytes of the ScF-CRC field which lies between the X-PAD and the F-PAD in a DAB (MPEG Layer II) audio frame,
+// see ETSI TS 103 466, clause B.3. It depends on the bit rate per channel, only with 24 kHz sample rate it is fixed.
+constexpr i16 get_scf_crc_size(const i32 iBitRateKbps, const bool iIsMono, const i32 iSampleRate)
+{
+  if (iSampleRate == 24000)
+  {
+    return 4;
+  }
+  const i32 bitRatePerChannel = iIsMono ? iBitRateKbps : iBitRateKbps / 2;
+  return bitRatePerChannel >= 56 ? 4 : 2;
+}
 }

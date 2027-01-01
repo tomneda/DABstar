@@ -669,7 +669,8 @@ void Mp2Processor::_process_pad_data(const std::vector<u8>& iBits)
     qCritical() << "MP2: pad data length mismatch" << vLengthBytes << iBits.size();
   }
 
-  const i16 scfCrcSize = bitRate * 1000 >= 56000 ? 4 : 2;
+  const bool isMono = (MP2frame[3] >> 6) == MONO; // the header of the current frame is already complete here
+  const i16 scfCrcSize = FPad::get_scf_crc_size(bitRate, isMono, sampleRate);
   vLengthBytes -= scfCrcSize + 2; // remove CRC bytes and L0, L1
 
   const u8 L0 = getBits_8(iBits.data(), iBits.size() - 1 * 8);
@@ -687,9 +688,8 @@ void Mp2Processor::_process_pad_data(const std::vector<u8>& iBits)
     return;
   }
 
-  if (xPadInd == 0x0) // no X-PAD, stop further processing
+  if (xPadInd == 0x0) // no X-PAD (a normal state, some services never send it), stop further processing
   {
-    qDebug() << "no X-PAD";
     return;
   }
 
