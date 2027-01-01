@@ -123,7 +123,7 @@ private:
 
   // Only with mpSink: the DRC metadata can only be found by decoding the audio. To keep this fast, the decoder is deleted if DRC was
   // found or after cMaxDrcSuperFrames.
-  static constexpr i32 cMaxDrcSuperFrames = 84; // about 10 s
+  static constexpr i32 cMaxDrcSuperFrames = 25; // 3 s (120 ms per super frame)
   std::unique_ptr<FdkAAC> mpDrcDetector;
   i32 mNumDrcSuperFrames = 0;
   void _update_drc_detector();

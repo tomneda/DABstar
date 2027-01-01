@@ -476,7 +476,7 @@ The SQLite database stores the following information for each entry (exact field
 | Scan                | How the file was scanned: "Quick" or "Deep" (completed [deep scan](#deep-scan-of-files)), empty if not yet scanned or without signal (file mode only) |
 | Length              | Play time of the recording                                                         |
 | Slides / Logos / EPG Progr. | Number of different slides, services with a logo, and EPG programmes (deep scan) |
-| Journaline / DL+ / DRC | Number of services with Journaline, with DL Plus and with DRC data (deep scan). For DAB+ services, DRC is only searched in the first 10 seconds and only with the FDK-AAC decoder |
+| Journaline / DL+ / DRC | Number of services with Journaline, with DL Plus and with DRC data (deep scan). For DAB+ services, DRC is only searched in the first 3 seconds and only with the FDK-AAC decoder |
 | TII / Strongest Transmitter | Number of received transmitters and the name of the strongest one (deep scan, not with ETI files) |
 | FIC err. / Audio err. | Share of faulty FIBs and audio frames (of all services, after the error correction) in the whole file, with IQ sample files counted from the first valid reception (deep scan)              |
 | Service details     | Programme type, language, bit rate, protection level and number of slides per service (deep scan, not shown in the list yet) |
