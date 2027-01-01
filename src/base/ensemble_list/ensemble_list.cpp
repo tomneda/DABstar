@@ -124,7 +124,7 @@ EnsembleList::EnsembleList(const DabDatabase& iDabDatabase)
   Settings::EnsembleList::cbShowELNewEntries.register_widget_and_update_ui_from_setting(ui->cbShowELNewEntries, 2);
   Settings::EnsembleList::cbShowELValidSignals.register_widget_and_update_ui_from_setting(ui->cbShowELValidSignals, 2);
   Settings::EnsembleList::spMinFileSizeMB.register_widget_and_update_ui_from_setting(ui->sbMinFileSizeMB, 100);
-  Settings::EnsembleList::spMinFileSizeEtiMB.register_widget_and_update_ui_from_setting(ui->sbMinFileSizeEtiMB, 10);
+  Settings::EnsembleList::spMinFileSizeEtiMB.register_widget_and_update_ui_from_setting(ui->sbMinFileSizeEtiMB, 4);
 
   // the size hint of the spin boxes contains quite some unused space, the minimum size hint fits the text (prefix, max. value, suffix) well
   for (QSpinBox* const pSpinBox : { ui->sbMinFileSizeMB, ui->sbMinFileSizeEtiMB })

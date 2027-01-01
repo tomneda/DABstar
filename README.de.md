@@ -426,7 +426,7 @@ angeschlossenes SDR-Gerät oder aus zuvor aufgezeichneten IQ-Sample-Dateien.
 | Remove 'No signals'                        | nur Datei | Entfernt Einträge, bei denen kein gültiges DAB-Signal gefunden wurde. Damit die Schaltfläche aktiv ist, muss der Filter-Chip „No signal“ aktiv sein.                                                                                              |
 | Folder with files to add                   | nur Datei | Legt den Ordnerpfad fest, dessen Dateien der Datenbank hinzugefügt werden.                                                                                                                                                                        |
 | Add files in folder to list                | nur Datei | Fügt alle Dateien des gewählten Ordners der Datenbank hinzu. Auch Nicht-Sample-Dateien werden angenommen und beim Suchlauf als ungültig markiert. Höchstens 10 000 Dateien, um das System nicht auszubremsen.                                   |
-| Minimum file size (Sample / ETI, MB)       | nur Datei | Sample-Dateien und ETI-Dateien unterhalb dieser Schwellwerte (Standard 100 MB bzw. 10 MB) werden beim Hinzufügen zur Datenbank übersprungen. Das feste Minimum liegt bei 4 MB.                                                                   |
+| Minimum file size (Sample / ETI, MB)       | nur Datei | Sample-Dateien und ETI-Dateien unterhalb dieser Schwellwerte (Standard 100 MB bzw. 4 MB) werden beim Hinzufügen zur Datenbank übersprungen. Das feste Minimum liegt bei 4 MB.                                                                   |
 | Add a single file and play                 | nur Datei | Fügt eine einzelne Aufnahme der Datenbank hinzu und startet sofort die Wiedergabe. Ist die Datei bereits in der Datenbank, wird sie ausgewählt und abgespielt. Die Mindestgrößen gelten hier nicht (nur das feste Minimum von 4 MB).            |
 
 Dateien und Ordner können auch auf die Liste gezogen werden, siehe [Drag and Drop](#drag-and-drop).
@@ -641,7 +641,7 @@ Da eine ETI-Datei die bereits dekodierten Daten des Ensembles enthält (keine IQ
 in diesem Modus nicht verfügbar: Spectrum Scope (**SIG**), **CIR**, **TII**, die Karte (**MAP**) und die SNR/MER-Balkenanzeige (der Umschalter **A/Q** ist deaktiviert). Auch die Dump-Schaltflächen ETI und RAW sind deaktiviert.
 Bereits geöffnete Fenster dieser Art werden während der Wiedergabe einer ETI-Datei ausgeblendet und danach wieder angezeigt.
 
-In der [Ensemble-Liste](#ensemble-liste) haben ETI-Dateien eine eigene Mindestdateigröße (Standard 10 MB).
+In der [Ensemble-Liste](#ensemble-liste) haben ETI-Dateien eine eigene Mindestdateigröße (Standard 4 MB).
 
 ## Drag and Drop
 

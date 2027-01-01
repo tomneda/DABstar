@@ -423,7 +423,7 @@ device or from pre-recorded IQ sample files.
 | Remove 'No signals'                        | file only | Removes entries identified as containing no valid DAB signal. The "No signal" filter chip must be active to enable this button.                                                                                                                   |
 | Folder with files to add                   | file only | Specifies the folder path whose files will be added to the database.                                                                                                                                                                              |
 | Add files in folder to list                | file only | Adds all files from the selected folder to the database. Non-sample files are accepted and will be flagged as invalid during scanning. Maximum 10 000 files to avoid system slowdown.                                                             |
-| Minimum file size (Sample / ETI, MB)       | file only | Sample files and ETI files smaller than these thresholds (default 100 MB and 10 MB) are skipped when adding files to the database. The hard minimum is 4 MB.                                                                                      |
+| Minimum file size (Sample / ETI, MB)       | file only | Sample files and ETI files smaller than these thresholds (default 100 MB and 4 MB) are skipped when adding files to the database. The hard minimum is 4 MB.                                                                                      |
 | Add a single file and play                 | file only | Adds one recording to the database and starts playback immediately. If the file is already in the database it is selected and played. The minimum size thresholds do not apply (only the hard 4 MB minimum).                                    |
 
 Files and folders can also be dropped onto the list, see [Drag and drop](#drag-and-drop).
@@ -638,7 +638,7 @@ As an ETI file contains the already decoded data of the ensemble (no IQ samples)
 not available in this mode: Spectrum Scope (**SIG**), **CIR**, **TII**, the **MAP** and the SNR/MER bar graph (the **A/Q** toggle is disabled). The ETI and RAW dump buttons are disabled, too.
 Windows of these kinds which were open are hidden while an ETI file is played and shown again afterwards.
 
-In the [Ensemble List](#ensemble-list) ETI files have their own minimum file size (default 10 MB).
+In the [Ensemble List](#ensemble-list) ETI files have their own minimum file size (default 4 MB).
 
 ## Drag and drop
 
