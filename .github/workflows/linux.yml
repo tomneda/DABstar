@@ -45,3 +45,34 @@ jobs:
         run: ctest --test-dir build --output-on-failure -LE long
         env:
           QT_QPA_PLATFORM: offscreen
+
+  # FDK-AAC is used in all other builds, so this is the only check that DABstar can still be built with libfaad
+  build-linux-faad:
+    name: Linux (Ubuntu 24.04, libfaad)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            git cmake build-essential g++ pkg-config \
+            libsndfile1-dev libfftw3-dev zlib1g-dev libusb-1.0-0-dev \
+            qt6-base-dev qt6-multimedia-dev qt6-charts-dev qt6-tools-dev qt6-l10n-tools \
+            libfaad-dev libvolk-dev
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DRTLSDR=OFF -DFDK_AAC=OFF -DVITERBI_AVX2=ON -DSSE_OR_AVX=ON
+
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -LE long
+        env:
+          QT_QPA_PLATFORM: offscreen
