@@ -525,6 +525,7 @@ void DabRadio::_collect_deep_scan_data_and_emit_to_ensemble_list(const SChannelD
   sr.S2MedRun.recLength = _get_record_length_str();
   ds.numSlides = result.numSlides;
   ds.numDlPlus = result.numDlPlus;
+  ds.numDrc = result.numDrc;
   ds.numProgrammes = (i32)mpEpgManager->get_num_programmes();
 
   const auto round_percent = [](const f64 iPercent) { return std::round(iPercent * 100.0) / 100.0; };

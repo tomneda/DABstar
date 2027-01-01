@@ -382,7 +382,7 @@ bool join_num_dab_columns(QSqlQuery& ioQuery)
 bool remove_deep_scan_schema(QSqlQuery& ioQuery)
 {
   bool ok = join_num_dab_columns(ioQuery) && ioQuery.exec("DROP TABLE ServiceDetails");
-  for (const char* const pCol : { "RecStart", "RecLength", "NumSlides", "NumLogos", "NumProgrammes", "NumJournaline", "NumDlPlus", "NumTransmitters",
+  for (const char* const pCol : { "RecStart", "RecLength", "NumSlides", "NumLogos", "NumProgrammes", "NumJournaline", "NumDlPlus", "NumDrc", "NumTransmitters",
                                   "Transmitter", "FicErrorRate", "AudioErrorRate" })
   {
     ok = ioQuery.exec(QString("ALTER TABLE Ensemble DROP COLUMN ") + pCol) && ok;
@@ -569,6 +569,8 @@ EnsembleListDB::SDbEntryData make_deep_scan_entry(const QString& iFId)
   ds.numSlides = 12;
   ds.numLogos = 3;
   ds.numProgrammes = 240;
+  ds.numDlPlus = 5;
+  ds.numDrc = 4;
   ds.numTransmitters = 2;
   ds.transmitter = "Berlin";
   ds.audioErrorRate = 0.5;
@@ -620,7 +622,7 @@ bool test_deep_scan(const QString& iDbFileName)
 
   ok &= check("store deep scan", ensDb.insert_or_update_entry(make_deep_scan_entry(fId), EnsembleListDB::EDbDataType::UpdateSL4DeepScanData));
   ok &= check("deep scan level", ensDb.get_entry(fId).S0Ws.scanLevel == 4);
-  ok &= check("deep scan data", count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE NumSlides = 12 AND Transmitter = 'Berlin' AND FicErrorRate IS NULL AND EnsembleId = '10c1'") == 1);
+  ok &= check("deep scan data", count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE NumSlides = 12 AND NumDlPlus = 5 AND NumDrc = 4 AND Transmitter = 'Berlin' AND FicErrorRate IS NULL AND EnsembleId = '10c1'") == 1);
 
   std::vector<EnsembleListDB::SServiceDetails> details = ensDb.get_service_details(fId);
   ok &= check("service details", details.size() == 2 && details[0].SId == 0xD210 && details[0].label == "Radio A" && details[0].isDabPlus && details[0].numSlides == 7);
@@ -631,6 +633,17 @@ bool test_deep_scan(const QString& iDbFileName)
   const std::unique_ptr<QAbstractItemModel> pModel(ensDb.create_model());
   ok &= check("file path is last column", pModel->columnCount() == EnsembleListDB::CI_FPath + 1 &&
                                           pModel->headerData(EnsembleListDB::CI_FPath, Qt::Horizontal).toString() == "FilePath");
+
+  i32 drcCol = -1;
+  for (i32 colIdx = 1; colIdx < pModel->columnCount(); ++colIdx)
+  {
+    if (pModel->headerData(colIdx, Qt::Horizontal).toString() == "DRC")
+    {
+      drcCol = colIdx;
+    }
+  }
+  ok &= check("DRC column behind DL+", drcCol > 0 && pModel->headerData(drcCol - 1, Qt::Horizontal).toString() == "DL+" &&
+                                       pModel->data(pModel->index(0, drcCol)).toInt() == 4);
 
   // neither a quick scan nor playing the file reduces the scan level, also the service details are kept
   srvDb.add_entry(fId, "Radio A", 0xD210);
@@ -648,7 +661,7 @@ bool test_deep_scan(const QString& iDbFileName)
 
   ok &= check("re-init file", ensDb.insert_or_update_entry(make_entry(fId), EnsembleListDB::EDbDataType::InsertKeyAndS0WsData));
   ok &= check("re-init resets deep scan", ensDb.get_entry(fId).S0Ws.scanLevel == 0 && ensDb.get_service_details(fId).empty() &&
-                                          count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE NumSlides IS NULL") == 1);
+                                          count_rows(db, "SELECT COUNT(*) FROM Ensemble WHERE NumSlides IS NULL AND NumDrc IS NULL") == 1);
 
   ok &= check("deep scan again", ensDb.insert_or_update_entry(entry, EnsembleListDB::EDbDataType::UpdateSL4DeepScanData));
   ok &= check("delete file entry", ensDb.delete_entry(fId));

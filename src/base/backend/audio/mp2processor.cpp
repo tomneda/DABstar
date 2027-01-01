@@ -728,6 +728,16 @@ void Mp2Processor::_process_pad_data(const std::vector<u8>& iBits)
   my_padhandler.process_PAD(pPadData, vLengthBytes - 1, L1, L0);
 }
 
+void Mp2Processor::_report_drc_to_sink(const bool iFrameValid)
+{
+  mNumDrcFrames = (iFrameValid && mDrcPresent ? mNumDrcFrames + 1 : 0);
+
+  if (mNumDrcFrames == cMinDrcFrames)
+  {
+    mpSink->set_drc_present();
+  }
+}
+
 //
 //	bits to MP2 frames, amount is amount of bits
 void Mp2Processor::add_to_frame(const std::vector<u8>& iBits)
@@ -753,6 +763,7 @@ void Mp2Processor::add_to_frame(const std::vector<u8>& iBits)
         if (mpSink != nullptr)
         {
           mpSink->add_audio_frames(1, frameSize > 0 ? 0 : 1);
+          _report_drc_to_sink(frameSize > 0);
         }
         else if (frameSize > 0 && !_is_audio_discarded())
         {

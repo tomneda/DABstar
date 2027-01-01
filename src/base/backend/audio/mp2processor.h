@@ -93,6 +93,8 @@ private:
   i16 numberofFrames;
   i16 errorFrames;
   bool mDrcPresent = false; // DRC data are signalled in the F-PAD of the last frame
+  static constexpr i32 cMinDrcFrames = 10; // the F-PAD has no error protection, so some frames in a row are needed to report DRC to mpSink
+  i32 mNumDrcFrames = 0;
 
   i32 _get_mp2_sample_rate(const std::vector<u8>& iFrame);
   i32 _mp2_decode_frame(const std::vector<u8>& iFrame, i16*);
@@ -102,6 +104,7 @@ private:
   i32 _get_bits(i32);
   void _add_bit_to_mp2(std::vector<u8>&, u8, i16);
   void _process_pad_data(const std::vector<u8>& iBits);
+  void _report_drc_to_sink(bool iFrameValid);
   bool _is_audio_discarded() const;
   [[nodiscard]] i32 _get_bit_pos(const std::vector<u8>& iFrame) const; // number of bits of the frame read so far
   [[nodiscard]] static bool _check_frame_crc(const std::vector<u8>& iFrame, i32 iEndBitPos);

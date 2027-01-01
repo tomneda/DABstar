@@ -59,11 +59,12 @@ class FdkAAC : public QObject
 {
   Q_OBJECT
 public:
-  FdkAAC(const DabRadio* ipDR, RingBuffer<i16>* ipBuffer);
+  FdkAAC(const DabRadio* ipDR, RingBuffer<i16>* ipBuffer); // no audio output if ipBuffer is null
   ~FdkAAC() override;
 
   i16 convert_mp4_to_pcm(const SStreamParms* iSP, const std::span<const u8>& iPacket);
   void conceal_lost_frame(i32 iNumSamples);
+  [[nodiscard]] bool is_drc_present() const; // DRC metadata were found in the stream, state of the last decoded frame
 
 private:
   RingBuffer<i16>* const mpAudioBuffer;

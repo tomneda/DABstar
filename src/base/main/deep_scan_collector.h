@@ -36,6 +36,7 @@ public:
     QString label;
     i32 numSlides = 0; // different slides
     bool hasDlPlus = false;
+    bool hasDrc = false;
   };
 
   struct STransmitter
@@ -49,6 +50,7 @@ public:
     std::map<u32, SServiceResult> services; // key is the SId
     i32 numSlides = 0;                      // different slides of all services
     i32 numDlPlus = 0;                      // services with DL Plus
+    i32 numDrc = 0;                         // services with DRC data
     i32 numTransmitters = 0;
     std::optional<STransmitter> strongestTransmitter;
     std::optional<f64> audioErrorRate;      // in percent, empty if there was no audio frame

@@ -285,8 +285,8 @@ bool DabDatabase::_migrate_to_schema_v4()
 {
   // results of the deep scan (file mode only), NULL until a deep scan was done
   for (const char* const pColumn : { "RecStart TEXT", "RecLength TEXT", "NumSlides INTEGER", "NumLogos INTEGER", "NumProgrammes INTEGER",
-                                     "NumJournaline INTEGER", "NumDlPlus INTEGER", "NumTransmitters INTEGER", "Transmitter TEXT",
-                                     "FicErrorRate REAL", "AudioErrorRate REAL" })
+                                     "NumJournaline INTEGER", "NumDlPlus INTEGER", "NumDrc INTEGER", "NumTransmitters INTEGER",
+                                     "Transmitter TEXT", "FicErrorRate REAL", "AudioErrorRate REAL" })
   {
     if (!_exec("ALTER TABLE " + cTabEnsemble + " ADD COLUMN " + pColumn))
     {

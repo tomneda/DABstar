@@ -60,7 +60,7 @@ public:
   static constexpr i32 CI_FItu  = 9; // column index of the ITU code in file mode
   static constexpr i32 CI_CItu  = 6; // column index of the ITU code in device mode
   static constexpr i32 CI_FFreq = 19; // column index of the nominal frequency in file mode (shown as channel name)
-  static constexpr i32 CI_FPath = 31; // column index of the file path in file mode (last column)
+  static constexpr i32 CI_FPath = 32; // column index of the file path in file mode (last column)
 
   struct SDataFilter
   {
@@ -140,6 +140,7 @@ public:
       i32 numProgrammes; // EPG programmes of all services
       i32 numJournaline; // services with Journaline
       i32 numDlPlus;     // services with DL Plus
+      i32 numDrc;        // services with DRC data
       std::optional<i32> numTransmitters; // empty if no TII is available (ETI)
       QString transmitter; // name of the strongest transmitter
       std::optional<f64> ficErrorRate;   // in percent

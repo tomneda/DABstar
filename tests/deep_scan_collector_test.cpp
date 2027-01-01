@@ -76,6 +76,8 @@ bool test_services()
   dlPlus.title = "Title";
   emit sinkB.signal_dl_plus(dlPlus);
   emit sinkB.signal_dl_plus(SDlPlusInfo{});
+  ok &= check("no DRC by default", collector.get_result().numDrc == 0);
+  sinkA.set_drc_present();
 
   const DeepScanCollector::SResult result = collector.get_result();
   ok &= check("two services", result.services.size() == 2);
@@ -83,6 +85,7 @@ bool test_services()
   ok &= check("slides of B (without text)", result.services.at(0xD220).numSlides == 2);
   ok &= check("different slides of all services", result.numSlides == 3);
   ok &= check("DL Plus only in B", result.numDlPlus == 1 && !result.services.at(0xD210).hasDlPlus && result.services.at(0xD220).hasDlPlus);
+  ok &= check("DRC only in A", result.numDrc == 1 && result.services.at(0xD210).hasDrc && !result.services.at(0xD220).hasDrc);
   ok &= check("no audio error rate without frames", !result.audioErrorRate.has_value());
 
   sinkA.add_audio_frames(150, 0);

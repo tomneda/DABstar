@@ -134,7 +134,11 @@ i16 FdkAAC::convert_mp4_to_pcm(const SStreamParms* const iSP, const std::span<co
                          (iSP->sbrFlag ? DabRadio::AFL_SBR_USED    : DabRadio::AFL_NONE) |
                          (drcPresent   ? DabRadio::AFL_DRC_PRESENT : DabRadio::AFL_NONE);
 
-  if (info->numChannels == 2)
+  if (mpAudioBuffer == nullptr)
+  {
+    // only the stream properties are wanted
+  }
+  else if (info->numChannels == 2)
   {
     mpAudioBuffer->put_data_into_ring_buffer(bufp, stereoFrameSize);
 
@@ -168,6 +172,11 @@ i16 FdkAAC::convert_mp4_to_pcm(const SStreamParms* const iSP, const std::span<co
   mLastSampleRate = info->sampleRate;
   mLastAudioFlags = audioFlags;
   return info->numChannels;
+}
+
+bool FdkAAC::is_drc_present() const
+{
+  return (mLastAudioFlags & DabRadio::AFL_DRC_PRESENT) != 0;
 }
 
 void FdkAAC::conceal_lost_frame(const i32 iNumSamples)

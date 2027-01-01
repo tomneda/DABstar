@@ -87,8 +87,10 @@ DeepScanCollector::SResult DeepScanCollector::get_result() const
 
   for (const auto& [SId, service] : mServices)
   {
-    result.services[SId] = { service.label, service.numSlides, service.hasDlPlus };
+    const bool hasDrc = service.pSink->is_drc_present();
+    result.services[SId] = { service.label, service.numSlides, service.hasDlPlus, hasDrc };
     result.numDlPlus += (service.hasDlPlus ? 1 : 0);
+    result.numDrc += (hasDrc ? 1 : 0);
     numFrames += service.pSink->get_num_audio_frames();
     numFaultyFrames += service.pSink->get_num_faulty_audio_frames();
   }

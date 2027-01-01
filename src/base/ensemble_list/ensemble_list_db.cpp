@@ -54,6 +54,7 @@ static const QString sTeNumLogos            = QSL("NumLogos");
 static const QString sTeNumProgrammes       = QSL("NumProgrammes");
 static const QString sTeNumJournaline       = QSL("NumJournaline");
 static const QString sTeNumDlPlus           = QSL("NumDlPlus");
+static const QString sTeNumDrc              = QSL("NumDrc");
 static const QString sTeNumTransmitters     = QSL("NumTransmitters");
 static const QString sTeTransmitter         = QSL("Transmitter");
 static const QString sTeFicErrorRate        = QSL("FicErrorRate");
@@ -152,6 +153,7 @@ bool EnsembleListDB::insert_or_update_entry(const SDbEntryData& iEntryData, cons
                      sTeNumProgrammes    + " = NULL, " +
                      sTeNumJournaline    + " = NULL, " +
                      sTeNumDlPlus        + " = NULL, " +
+                     sTeNumDrc           + " = NULL, " +
                      sTeNumTransmitters  + " = NULL, " +
                      sTeTransmitter      + " = NULL, " +
                      sTeFicErrorRate     + " = NULL, " +
@@ -425,6 +427,7 @@ QAbstractItemModel* EnsembleListDB::create_model()
     cols << sTeNumProgrammes   + " AS 'EPG\nProgr.'";
     cols << sTeNumJournaline   + " AS 'Jour-\nnaline'";
     cols << sTeNumDlPlus       + " AS 'DL+'";
+    cols << sTeNumDrc          + " AS 'DRC'";
     cols << sTeNumTransmitters + " AS 'TII'";
     cols << sTeTransmitter     + " AS 'Strongest\nTransmitter'";
     cols << sTeFicErrorRate    + " AS 'FIC err.\n(%)'";
@@ -640,6 +643,7 @@ bool EnsembleListDB::_store_deep_scan_data(const SDbEntryData& iEntryData) const
                 sTeNumProgrammes   + " = :programmes, " +
                 sTeNumJournaline   + " = :journaline, " +
                 sTeNumDlPlus       + " = :dlplus, " +
+                sTeNumDrc          + " = :drc, " +
                 sTeNumTransmitters + " = :numtx, " +
                 sTeTransmitter     + " = :tx, " +
                 sTeFicErrorRate    + " = :ficerr, " +
@@ -653,6 +657,7 @@ bool EnsembleListDB::_store_deep_scan_data(const SDbEntryData& iEntryData) const
   query.bindValue(":programmes", ds.numProgrammes);
   query.bindValue(":journaline", ds.numJournaline);
   query.bindValue(":dlplus", ds.numDlPlus);
+  query.bindValue(":drc", ds.numDrc);
   query.bindValue(":numtx", to_variant(ds.numTransmitters));
   query.bindValue(":tx", ds.transmitter);
   query.bindValue(":ficerr", to_variant(ds.ficErrorRate));

@@ -479,7 +479,7 @@ Die SQLite-Datenbank speichert für jeden Eintrag die folgenden Informationen (d
 | Scan                 | Wie die Datei durchsucht wurde: „Quick“ oder „Deep“ (abgeschlossener Deep Scan), leer, wenn noch nicht durchsucht oder ohne Signal (nur Dateimodus) |
 | Length               | Spieldauer der Aufnahme                                                                          |
 | Slides / Logos / EPG Progr. | Anzahl der verschiedenen Slides, der Dienste mit Logo und der EPG-Sendungen (Deep Scan)   |
-| Journaline / DL+     | Anzahl der Dienste mit Journaline und mit DL Plus (Deep Scan)                                    |
+| Journaline / DL+ / DRC | Anzahl der Dienste mit Journaline, mit DL Plus und mit DRC-Daten (Deep Scan). Bei DAB+-Diensten wird DRC nur in den ersten 10 Sekunden und nur mit dem FDK-AAC-Decoder gesucht |
 | TII / Strongest Transmitter | Anzahl der empfangenen Sender und Name des stärksten Senders (Deep Scan, nicht bei ETI-Dateien) |
 | FIC err. / Audio err. | Anteil fehlerhafter FIBs und Audio-Frames (aller Dienste, nach der Fehlerkorrektur) in der gesamten Datei, bei IQ-Sample-Dateien ab dem ersten gültigen Empfang (Deep Scan)                     |
 | Dienstdetails        | Programmtyp, Sprache, Bitrate, Fehlerschutz und Anzahl der Slides pro Dienst (Deep Scan, wird noch nicht in der Liste angezeigt) |

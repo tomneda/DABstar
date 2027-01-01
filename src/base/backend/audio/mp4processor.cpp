@@ -77,7 +77,10 @@ Mp4Processor::Mp4Processor(DabRadio* iRI, const i16 iBitRate, RingBuffer<i16>* c
 
   if (mpSink != nullptr)
   {
-    return; // neither the GUI nor the AAC decoder is needed
+#ifdef  __WITH_FDK_AAC__
+    mpDrcDetector = std::make_unique<FdkAAC>(nullptr, nullptr);
+#endif
+    return; // neither the GUI nor the audio output is needed
   }
 
   connect(this, &Mp4Processor::signal_show_frame_errors, iRI, &DabRadio::slot_show_frame_errors);
@@ -402,6 +405,13 @@ void Mp4Processor::_process_super_frame()
 
       if (discardAudio)
       {
+#ifdef  __WITH_FDK_AAC__
+        if (mpDrcDetector != nullptr)
+        {
+          _build_aac_stream(&streamParameters, auWithCrc.first(aacFrameLen), aacStreamBuffer);
+          mpDrcDetector->convert_mp4_to_pcm(&streamParameters, aacStreamBuffer); // a decoding error is not of interest here
+        }
+#endif
         continue;
       }
 
@@ -451,8 +461,33 @@ void Mp4Processor::_process_super_frame()
   if (mpSink != nullptr)
   {
     mpSink->add_audio_frames(numAUs, numFaultyAUs);
+#ifdef  __WITH_FDK_AAC__
+    _update_drc_detector();
+#endif
   }
 }
+
+#ifdef  __WITH_FDK_AAC__
+void Mp4Processor::_update_drc_detector()
+{
+  if (mpDrcDetector == nullptr)
+  {
+    return;
+  }
+
+  const bool drcPresent = mpDrcDetector->is_drc_present();
+
+  if (drcPresent)
+  {
+    mpSink->set_drc_present();
+  }
+
+  if (drcPresent || ++mNumDrcSuperFrames >= cMaxDrcSuperFrames)
+  {
+    mpDrcDetector.reset();
+  }
+}
+#endif
 
 i32 Mp4Processor::_build_aac_stream(const SStreamParms* const iSp, const std::span<const u8>& iAacFrame, std::vector<u8>& oFileBuffer) const
 {

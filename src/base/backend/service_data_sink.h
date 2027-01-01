@@ -42,6 +42,9 @@ public:
     mNumFaultyAudioFrames += iNumFaultyFrames;
   }
 
+  void set_drc_present() { mDrcPresent = true; } // called from the backend thread
+  [[nodiscard]] bool is_drc_present() const { return mDrcPresent.load(); } // DRC data were signalled in the audio stream
+
   [[nodiscard]] i64 get_num_audio_frames() const { return mNumAudioFrames.load(); }
   [[nodiscard]] i64 get_num_faulty_audio_frames() const { return mNumFaultyAudioFrames.load(); }
 
@@ -49,6 +52,7 @@ private:
   const i16 mSpiXPadAppTy;
   std::atomic<i64> mNumAudioFrames = 0;
   std::atomic<i64> mNumFaultyAudioFrames = 0;
+  std::atomic<bool> mDrcPresent = false;
 
 signals: // emitted by the backends
   void signal_mot_object(const QByteArray& oData, const QString& oName, i32 oContentType, bool oDirElement);
